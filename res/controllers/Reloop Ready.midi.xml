@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MixxxMIDIPreset mixxxVersion="2.5+" schemaVersion="1">
+    <info>
+        <name>Reloop Ready</name>
+        <author>Custom DJ Setup (Mixxx Android)</author>
+        <description>MIDI mapping for Reloop Ready 2-deck DJ controller</description>
+    </info>
+    <controller id="Reloop Ready">
+        <scriptfiles>
+            <file filename="lodash.mixxx.js"/>
+            <file filename="midi-components-0.0.js"/>
+            <file functionprefix="ReloopReady" filename="Reloop-Ready-scripts.js"/>
+        </scriptfiles>
+        <controls>
+            <!-- Deck 1 Transport (Channel 1: 0x90 / 0xB0) -->
+            <control>
+                <group>[Channel1]</group>
+                <key>play</key>
+                <description>Deck 1 Play/Pause</description>
+                <status>0x90</status>
+                <midino>0x00</midino>
+                <options><normal/></options>
+            </control>
+            <control>
+                <group>[Channel1]</group>
+                <key>cue_default</key>
+                <description>Deck 1 Cue</description>
+                <status>0x90</status>
+                <midino>0x01</midino>
+                <options><normal/></options>
+            </control>
+            <control>
+                <group>[Channel1]</group>
+                <key>sync_enabled</key>
+                <description>Deck 1 Sync</description>
+                <status>0x90</status>
+                <midino>0x02</midino>
+                <options><normal/></options>
+            </control>
+            <control>
+                <group>[Channel1]</group>
+                <key>pfl</key>
+                <description>Deck 1 Headphone Cue (PFL)</description>
+                <status>0x90</status>
+                <midino>0x03</midino>
+                <options><normal/></options>
+            </control>
+            <control>
+                <group>[Channel1]</group>
+                <key>LoadSelectedTrack</key>
+                <description>Deck 1 Load Track</description>
+                <status>0x90</status>
+                <midino>0x04</midino>
+                <options><normal/></options>
+            </control>
+            <control>
+                <group>[Channel1]</group>
+                <key>ReloopReady.shiftButton</key>
+                <description>Deck 1 Shift</description>
+                <status>0x90</status>
+                <midino>0x05</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <group>[Channel1]</group>
+                <key>ReloopReady.wheelTouch</key>
+                <description>Deck 1 Jog Touch</description>
+                <status>0x90</status>
+                <midino>0x22</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <group>[Channel1]</group>
+                <key>ReloopReady.wheelTurn</key>
+                <description>Deck 1 Jog Wheel</description>
+                <status>0xB0</status>
+                <midino>0x21</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <group>[Channel1]</group>
+                <key>volume</key>
+                <description>Deck 1 Channel Fader</description>
+                <status>0xB0</status>
+                <midino>0x06</midino>
+                <options><soft-takeover/></options>
+            </control>
+            <control>
+                <group>[Channel1]</group>
+                <key>rate</key>
+                <description>Deck 1 Tempo Fader</description>
+                <status>0xB0</status>
+                <midino>0x09</midino>
+                <options><soft-takeover/></options>
+            </control>
+            <control>
+                <group>[Channel1]</group>
+                <key>pregain</key>
+                <description>Deck 1 Trim/Gain</description>
+                <status>0xB0</status>
+                <midino>0x0A</midino>
+                <options><soft-takeover/></options>
+            </control>
+            <control>
+                <group>[EqualizerRack1_[Channel1]_Effect1]</group>
+                <key>parameter3</key>
+                <description>Deck 1 EQ High</description>
+                <status>0xB0</status>
+                <midino>0x0B</midino>
+                <options><soft-takeover/></options>
+            </control>
+            <control>
+                <group>[EqualizerRack1_[Channel1]_Effect1]</group>
+                <key>parameter2</key>
+                <description>Deck 1 EQ Mid</description>
+                <status>0xB0</status>
+                <midino>0x0C</midino>
+                <options><soft-takeover/></options>
+            </control>
+            <control>
+                <group>[EqualizerRack1_[Channel1]_Effect1]</group>
+                <key>parameter1</key>
+                <description>Deck 1 EQ Low</description>
+                <status>0xB0</status>
+                <midino>0x0D</midino>
+                <options><soft-takeover/></options>
+            </control>
+            <control>
+                <group>[QuickEffectRack1_[Channel1]]</group>
+                <key>super1</key>
+                <description>Deck 1 Filter</description>
+                <status>0xB0</status>
+                <midino>0x0E</midino>
+                <options><soft-takeover/></options>
+            </control>
+
+            <!-- Deck 1 Hot Cues (Pads 1-8) -->
+            <control><group>[Channel1]</group><key>hotcue_1_activate</key><status>0x90</status><midino>0x10</midino><options><normal/></options></control>
+            <control><group>[Channel1]</group><key>hotcue_2_activate</key><status>0x90</status><midino>0x11</midino><options><normal/></options></control>
+            <control><group>[Channel1]</group><key>hotcue_3_activate</key><status>0x90</status><midino>0x12</midino><options><normal/></options></control>
+            <control><group>[Channel1]</group><key>hotcue_4_activate</key><status>0x90</status><midino>0x13</midino><options><normal/></options></control>
+            <control><group>[Channel1]</group><key>hotcue_5_activate</key><status>0x90</status><midino>0x14</midino><options><normal/></options></control>
+            <control><group>[Channel1]</group><key>hotcue_6_activate</key><status>0x90</status><midino>0x15</midino><options><normal/></options></control>
+            <control><group>[Channel1]</group><key>hotcue_7_activate</key><status>0x90</status><midino>0x16</midino><options><normal/></options></control>
+            <control><group>[Channel1]</group><key>hotcue_8_activate</key><status>0x90</status><midino>0x17</midino><options><normal/></options></control>
+
+            <!-- Deck 2 Transport (Channel 2: 0x91 / 0xB1) -->
+            <control>
+                <group>[Channel2]</group>
+                <key>play</key>
+                <description>Deck 2 Play/Pause</description>
+                <status>0x91</status>
+                <midino>0x00</midino>
+                <options><normal/></options>
+            </control>
+            <control>
+                <group>[Channel2]</group>
+                <key>cue_default</key>
+                <description>Deck 2 Cue</description>
+                <status>0x91</status>
+                <midino>0x01</midino>
+                <options><normal/></options>
+            </control>
+            <control>
+                <group>[Channel2]</group>
+                <key>sync_enabled</key>
+                <description>Deck 2 Sync</description>
+                <status>0x91</status>
+                <midino>0x02</midino>
+                <options><normal/></options>
+            </control>
+            <control>
+                <group>[Channel2]</group>
+                <key>pfl</key>
+                <description>Deck 2 Headphone Cue (PFL)</description>
+                <status>0x91</status>
+                <midino>0x03</midino>
+                <options><normal/></options>
+            </control>
+            <control>
+                <group>[Channel2]</group>
+                <key>LoadSelectedTrack</key>
+                <description>Deck 2 Load Track</description>
+                <status>0x91</status>
+                <midino>0x04</midino>
+                <options><normal/></options>
+            </control>
+            <control>
+                <group>[Channel2]</group>
+                <key>ReloopReady.shiftButton</key>
+                <description>Deck 2 Shift</description>
+                <status>0x91</status>
+                <midino>0x05</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <group>[Channel2]</group>
+                <key>ReloopReady.wheelTouch</key>
+                <description>Deck 2 Jog Touch</description>
+                <status>0x91</status>
+                <midino>0x22</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <group>[Channel2]</group>
+                <key>ReloopReady.wheelTurn</key>
+                <description>Deck 2 Jog Wheel</description>
+                <status>0xB1</status>
+                <midino>0x21</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <group>[Channel2]</group>
+                <key>volume</key>
+                <description>Deck 2 Channel Fader</description>
+                <status>0xB1</status>
+                <midino>0x06</midino>
+                <options><soft-takeover/></options>
+            </control>
+            <control>
+                <group>[Channel2]</group>
+                <key>rate</key>
+                <description>Deck 2 Tempo Fader</description>
+                <status>0xB1</status>
+                <midino>0x09</midino>
+                <options><soft-takeover/></options>
+            </control>
+            <control>
+                <group>[Channel2]</group>
+                <key>pregain</key>
+                <description>Deck 2 Trim/Gain</description>
+                <status>0xB1</status>
+                <midino>0x0A</midino>
+                <options><soft-takeover/></options>
+            </control>
+            <control>
+                <group>[EqualizerRack1_[Channel2]_Effect1]</group>
+                <key>parameter3</key>
+                <description>Deck 2 EQ High</description>
+                <status>0xB1</status>
+                <midino>0x0B</midino>
+                <options><soft-takeover/></options>
+            </control>
+            <control>
+                <group>[EqualizerRack1_[Channel2]_Effect1]</group>
+                <key>parameter2</key>
+                <description>Deck 2 EQ Mid</description>
+                <status>0xB1</status>
+                <midino>0x0C</midino>
+                <options><soft-takeover/></options>
+            </control>
+            <control>
+                <group>[EqualizerRack1_[Channel2]_Effect1]</group>
+                <key>parameter1</key>
+                <description>Deck 2 EQ Low</description>
+                <status>0xB1</status>
+                <midino>0x0D</midino>
+                <options><soft-takeover/></options>
+            </control>
+            <control>
+                <group>[QuickEffectRack1_[Channel2]]</group>
+                <key>super1</key>
+                <description>Deck 2 Filter</description>
+                <status>0xB1</status>
+                <midino>0x0E</midino>
+                <options><soft-takeover/></options>
+            </control>
+
+            <!-- Deck 2 Hot Cues (Pads 1-8) -->
+            <control><group>[Channel2]</group><key>hotcue_1_activate</key><status>0x91</status><midino>0x10</midino><options><normal/></options></control>
+            <control><group>[Channel2]</group><key>hotcue_2_activate</key><status>0x91</status><midino>0x11</midino><options><normal/></options></control>
+            <control><group>[Channel2]</group><key>hotcue_3_activate</key><status>0x91</status><midino>0x12</midino><options><normal/></options></control>
+            <control><group>[Channel2]</group><key>hotcue_4_activate</key><status>0x91</status><midino>0x13</midino><options><normal/></options></control>
+            <control><group>[Channel2]</group><key>hotcue_5_activate</key><status>0x91</status><midino>0x14</midino><options><normal/></options></control>
+            <control><group>[Channel2]</group><key>hotcue_6_activate</key><status>0x91</status><midino>0x15</midino><options><normal/></options></control>
+            <control><group>[Channel2]</group><key>hotcue_7_activate</key><status>0x91</status><midino>0x16</midino><options><normal/></options></control>
+            <control><group>[Channel2]</group><key>hotcue_8_activate</key><status>0x91</status><midino>0x17</midino><options><normal/></options></control>
+
+            <!-- Master & Library (Channel 5: 0x94 / 0xB4) -->
+            <control>
+                <group>[Master]</group>
+                <key>crossfader</key>
+                <description>Crossfader</description>
+                <status>0xB4</status>
+                <midino>0x08</midino>
+                <options><soft-takeover/></options>
+            </control>
+            <control>
+                <group>[Master]</group>
+                <key>headMix</key>
+                <description>Headphones Cue/Master Mix</description>
+                <status>0xB4</status>
+                <midino>0x09</midino>
+                <options><soft-takeover/></options>
+            </control>
+            <control>
+                <group>[Master]</group>
+                <key>headGain</key>
+                <description>Headphones Level</description>
+                <status>0xB4</status>
+                <midino>0x0A</midino>
+                <options><soft-takeover/></options>
+            </control>
+            <control>
+                <group>[Library]</group>
+                <key>ReloopReady.browseEncoder</key>
+                <description>Library Browse Encoder</description>
+                <status>0xB4</status>
+                <midino>0x40</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <group>[Library]</group>
+                <key>GoToItem</key>
+                <description>Library Browse Press</description>
+                <status>0x94</status>
+                <midino>0x41</midino>
+                <options><normal/></options>
+            </control>
+        </controls>
+    </controller>
+</MixxxMIDIPreset>

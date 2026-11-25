@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MixxxMIDIPreset mixxxVersion="2.5+" schemaVersion="1">
+    <info>
+        <name>Arturia MiniLab Mk2</name>
+        <author>Custom DJ Setup (Mixxx Android)</author>
+        <description>MIDI mapping for Arturia MiniLab Mk2 (Pads to Samplers/Stems, Encoders to EQ/Filter/FX)</description>
+    </info>
+    <controller id="Arturia MiniLab Mk2">
+        <scriptfiles>
+            <file filename="lodash.mixxx.js"/>
+            <file filename="midi-components-0.0.js"/>
+            <file functionprefix="ArturiaMiniLabMk2" filename="Arturia-MiniLab-Mk2-scripts.js"/>
+        </scriptfiles>
+        <controls>
+            <!-- Pads 1-8 (Bank A: Notes 0x24-0x2B) -> Samplers 1-8 -->
+            <control><group>[Sampler1]</group><key>cue_gotoandplay</key><status>0x90</status><midino>0x24</midino><options><normal/></options></control>
+            <control><group>[Sampler2]</group><key>cue_gotoandplay</key><status>0x90</status><midino>0x25</midino><options><normal/></options></control>
+            <control><group>[Sampler3]</group><key>cue_gotoandplay</key><status>0x90</status><midino>0x26</midino><options><normal/></options></control>
+            <control><group>[Sampler4]</group><key>cue_gotoandplay</key><status>0x90</status><midino>0x27</midino><options><normal/></options></control>
+            <control><group>[Sampler5]</group><key>cue_gotoandplay</key><status>0x90</status><midino>0x28</midino><options><normal/></options></control>
+            <control><group>[Sampler6]</group><key>cue_gotoandplay</key><status>0x90</status><midino>0x29</midino><options><normal/></options></control>
+            <control><group>[Sampler7]</group><key>cue_gotoandplay</key><status>0x90</status><midino>0x2A</midino><options><normal/></options></control>
+            <control><group>[Sampler8]</group><key>cue_gotoandplay</key><status>0x90</status><midino>0x2B</midino><options><normal/></options></control>
+
+            <!-- Pads 9-16 (Bank B: Notes 0x2C-0x33) -> Deck 1 & 2 Stems Mute -->
+            <control><group>[Channel1_Stem1]</group><key>mute</key><status>0x90</status><midino>0x2C</midino><options><normal/></options></control>
+            <control><group>[Channel1_Stem2]</group><key>mute</key><status>0x90</status><midino>0x2D</midino><options><normal/></options></control>
+            <control><group>[Channel1_Stem3]</group><key>mute</key><status>0x90</status><midino>0x2E</midino><options><normal/></options></control>
+            <control><group>[Channel1_Stem4]</group><key>mute</key><status>0x90</status><midino>0x2F</midino><options><normal/></options></control>
+            <control><group>[Channel2_Stem1]</group><key>mute</key><status>0x90</status><midino>0x30</midino><options><normal/></options></control>
+            <control><group>[Channel2_Stem2]</group><key>mute</key><status>0x90</status><midino>0x31</midino><options><normal/></options></control>
+            <control><group>[Channel2_Stem3]</group><key>mute</key><status>0x90</status><midino>0x32</midino><options><normal/></options></control>
+            <control><group>[Channel2_Stem4]</group><key>mute</key><status>0x90</status><midino>0x33</midino><options><normal/></options></control>
+
+            <!-- Top Encoders (Default CC) -> Deck 1 EQ / Filter & FX Unit 1 -->
+            <control><group>[EqualizerRack1_[Channel1]_Effect1]</group><key>parameter3</key><status>0xB0</status><midino>0x70</midino><options><soft-takeover/></options></control>
+            <control><group>[EqualizerRack1_[Channel1]_Effect1]</group><key>parameter2</key><status>0xB0</status><midino>0x4A</midino><options><soft-takeover/></options></control>
+            <control><group>[EqualizerRack1_[Channel1]_Effect1]</group><key>parameter1</key><status>0xB0</status><midino>0x47</midino><options><soft-takeover/></options></control>
+            <control><group>[QuickEffectRack1_[Channel1]]</group><key>super1</key><status>0xB0</status><midino>0x4C</midino><options><soft-takeover/></options></control>
+
+            <!-- Deck 2 EQ / Filter -->
+            <control><group>[EqualizerRack1_[Channel2]_Effect1]</group><key>parameter3</key><status>0xB0</status><midino>0x4D</midino><options><soft-takeover/></options></control>
+            <control><group>[EqualizerRack1_[Channel2]_Effect1]</group><key>parameter2</key><status>0xB0</status><midino>0x5D</midino><options><soft-takeover/></options></control>
+            <control><group>[EqualizerRack1_[Channel2]_Effect1]</group><key>parameter1</key><status>0xB0</status><midino>0x49</midino><options><soft-takeover/></options></control>
+            <control><group>[QuickEffectRack1_[Channel2]]</group><key>super1</key><status>0xB0</status><midino>0x4B</midino><options><soft-takeover/></options></control>
+
+            <!-- FX Units 1 & 2 Super / Mix -->
+            <control><group>[EffectRack1_EffectUnit1]</group><key>super1</key><status>0xB0</status><midino>0x72</midino><options><soft-takeover/></options></control>
+            <control><group>[EffectRack1_EffectUnit1]</group><key>mix</key><status>0xB0</status><midino>0x12</midino><options><soft-takeover/></options></control>
+            <control><group>[EffectRack1_EffectUnit2]</group><key>super1</key><status>0xB0</status><midino>0x13</midino><options><soft-takeover/></options></control>
+            <control><group>[EffectRack1_EffectUnit2]</group><key>mix</key><status>0xB0</status><midino>0x10</midino><options><soft-takeover/></options></control>
+        </controls>
+    </controller>
+</MixxxMIDIPreset>

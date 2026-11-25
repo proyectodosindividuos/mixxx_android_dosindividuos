@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MixxxMIDIPreset mixxxVersion="2.5+" schemaVersion="1">
+    <info>
+        <name>Arturia MiniLab Mk3</name>
+        <author>Custom DJ Setup (Mixxx Android)</author>
+        <description>MIDI mapping for Arturia MiniLab Mk3 (4 Faders, 8 Encoders, 8 Pads, Browse Encoder)</description>
+    </info>
+    <controller id="Arturia MiniLab Mk3">
+        <scriptfiles>
+            <file filename="lodash.mixxx.js"/>
+            <file filename="midi-components-0.0.js"/>
+            <file functionprefix="ArturiaMiniLabMk3" filename="Arturia-MiniLab-Mk3-scripts.js"/>
+        </scriptfiles>
+        <controls>
+            <!-- 4 Faders -> Deck 1 Vol, Deck 2 Vol, Crossfader, FX Unit 1 Mix -->
+            <control><group>[Channel1]</group><key>volume</key><status>0xB0</status><midino>0x52</midino><options><soft-takeover/></options></control>
+            <control><group>[Channel2]</group><key>volume</key><status>0xB0</status><midino>0x53</midino><options><soft-takeover/></options></control>
+            <control><group>[Master]</group><key>crossfader</key><status>0xB0</status><midino>0x55</midino><options><soft-takeover/></options></control>
+            <control><group>[EffectRack1_EffectUnit1]</group><key>mix</key><status>0xB0</status><midino>0x11</midino><options><soft-takeover/></options></control>
+
+            <!-- 8 Encoders -> Deck 1 & 2 EQ / Filter -->
+            <control><group>[EqualizerRack1_[Channel1]_Effect1]</group><key>parameter3</key><status>0xB0</status><midino>0x56</midino><options><soft-takeover/></options></control>
+            <control><group>[EqualizerRack1_[Channel1]_Effect1]</group><key>parameter2</key><status>0xB0</status><midino>0x57</midino><options><soft-takeover/></options></control>
+            <control><group>[EqualizerRack1_[Channel1]_Effect1]</group><key>parameter1</key><status>0xB0</status><midino>0x59</midino><options><soft-takeover/></options></control>
+            <control><group>[QuickEffectRack1_[Channel1]]</group><key>super1</key><status>0xB0</status><midino>0x5A</midino><options><soft-takeover/></options></control>
+
+            <control><group>[EqualizerRack1_[Channel2]_Effect1]</group><key>parameter3</key><status>0xB0</status><midino>0x6E</midino><options><soft-takeover/></options></control>
+            <control><group>[EqualizerRack1_[Channel2]_Effect1]</group><key>parameter2</key><status>0xB0</status><midino>0x6F</midino><options><soft-takeover/></options></control>
+            <control><group>[EqualizerRack1_[Channel2]_Effect1]</group><key>parameter1</key><status>0xB0</status><midino>0x74</midino><options><soft-takeover/></options></control>
+            <control><group>[QuickEffectRack1_[Channel2]]</group><key>super1</key><status>0xB0</status><midino>0x75</midino><options><soft-takeover/></options></control>
+
+            <!-- 8 Pads (Notes 0x24-0x2B) -> Samplers 1-4 & Deck 1 Stems Mute -->
+            <control><group>[Sampler1]</group><key>cue_gotoandplay</key><status>0x90</status><midino>0x24</midino><options><normal/></options></control>
+            <control><group>[Sampler2]</group><key>cue_gotoandplay</key><status>0x90</status><midino>0x25</midino><options><normal/></options></control>
+            <control><group>[Sampler3]</group><key>cue_gotoandplay</key><status>0x90</status><midino>0x26</midino><options><normal/></options></control>
+            <control><group>[Sampler4]</group><key>cue_gotoandplay</key><status>0x90</status><midino>0x27</midino><options><normal/></options></control>
+            <control><group>[Channel1_Stem1]</group><key>mute</key><status>0x90</status><midino>0x28</midino><options><normal/></options></control>
+            <control><group>[Channel1_Stem2]</group><key>mute</key><status>0x90</status><midino>0x29</midino><options><normal/></options></control>
+            <control><group>[Channel1_Stem3]</group><key>mute</key><status>0x90</status><midino>0x2A</midino><options><normal/></options></control>
+            <control><group>[Channel1_Stem4]</group><key>mute</key><status>0x90</status><midino>0x2B</midino><options><normal/></options></control>
+
+            <!-- Main Encoder -> Browse -->
+            <control>
+                <group>[Library]</group>
+                <key>ArturiaMiniLabMk3.mainEncoder</key>
+                <description>Main Browse Encoder</description>
+                <status>0xB0</status>
+                <midino>0x1C</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <group>[Library]</group>
+                <key>GoToItem</key>
+                <description>Main Encoder Press</description>
+                <status>0x90</status>
+                <midino>0x76</midino>
+                <options><normal/></options>
+            </control>
+        </controls>
+    </controller>
+</MixxxMIDIPreset>
