@@ -77,7 +77,7 @@
 
           <meta-data
                 android:name="android.app.splash_screen_drawable"
-                android:value="@drawable/ic_launcher_foreground" />
+                android:value="@drawable/ic_launcher_fg_custom" />
 
           <meta-data
                 android:name="android.app.arguments"
