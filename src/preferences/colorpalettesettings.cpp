@@ -131,7 +131,7 @@ ColorPalette ColorPaletteSettings::getHotcueColorPalette(
         const QString& name) const {
     return getColorPalette(
             name,
-            mixxx::PredefinedColorPalettes::kDefaultHotcueColorPalette);
+            mixxx::PredefinedColorPalettes::kSeratoDJProHotcueColorPalette);
 }
 
 void ColorPaletteSettings::setHotcueColorPalette(const ColorPalette& colorPalette) {

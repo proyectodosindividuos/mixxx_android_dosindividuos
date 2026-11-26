@@ -1059,7 +1059,7 @@ void CueControl::hotcueSet(HotcueControl* pControl, double value, HotcueSetMode 
         }
     } else {
         ConfigKey autoHotcueColorsKey("[Controls]", "auto_hotcue_colors");
-        if (getConfig()->getValue(autoHotcueColorsKey, false)) {
+        if (getConfig()->getValue(autoHotcueColorsKey, true)) {
             color = m_colorPaletteSettings.getHotcueColorPalette().colorForHotcueIndex(hotcueIndex);
         } else {
             color = colorFromConfig(ConfigKey("[Controls]", "HotcueDefaultColorIndex"));

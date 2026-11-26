@@ -905,7 +905,7 @@ PROPERTY_IMPL(kConfigGroup,
         kHotcueColorPaletteKey,
         QString,
         configHotcueColorPalette,
-        mixxx::PredefinedColorPalettes::kDefaultHotcueColorPalette.getName());
+        mixxx::PredefinedColorPalettes::kSeratoDJProHotcueColorPalette.getName());
 PROPERTY_IMPL(kConfigGroup,
         kTrackColorPaletteKey,
         QString,
