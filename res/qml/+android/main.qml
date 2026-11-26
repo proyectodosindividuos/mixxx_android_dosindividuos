@@ -311,7 +311,7 @@ ApplicationWindow {
                 font.pixelSize: 15
                 font.bold: true
                 font.letterSpacing: 0.8
-                text: qsTr("By JaviLabarumDJ on Android")
+                text: "by Dosindividuos"
             }
 
             Item {
