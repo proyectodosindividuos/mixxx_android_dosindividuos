@@ -531,15 +531,22 @@ Reloop_Ready.paintPads = function (group) {
         var rgb = (pad && pad.rgb) ? pad.rgb : (scheme.rgb || [1, 1, 1]);
         var lit = true;
         if (scheme.fromHotcue) {
-            // Mixxx stores a hot cue's colour as 0xRRGGBB.
+            // Serato DJ Pro 8-pad default palette: Red, Orange, Yellow, Green, Cyan, Blue, Purple, Magenta
+            var seratoPalette = [
+                [3, 0, 0], // Pad 1: Red
+                [3, 1, 0], // Pad 2: Orange
+                [3, 3, 0], // Pad 3: Yellow
+                [0, 3, 0], // Pad 4: Green
+                [0, 3, 3], // Pad 5: Cyan
+                [0, 0, 3], // Pad 6: Blue
+                [2, 0, 3], // Pad 7: Purple
+                [3, 0, 2]  // Pad 8: Magenta
+            ];
             if (engine.getValue(group, "hotcue_" + i + "_enabled")) {
-                var c = engine.getValue(group, "hotcue_" + i + "_color");
-                rgb = [Reloop_Ready.quantise((c >> 16) & 0xFF),
-                       Reloop_Ready.quantise((c >> 8) & 0xFF),
-                       Reloop_Ready.quantise(c & 0xFF)];
+                rgb = seratoPalette[i - 1];
             } else {
-                rgb = scheme.unset;
-                lit = false;   // no cue here
+                rgb = seratoPalette[i - 1];
+                lit = false;   // dim colour hint when cue is unset
             }
         } else if (pad && pad.state) {
             // Dim until whatever this pad controls is engaged.
