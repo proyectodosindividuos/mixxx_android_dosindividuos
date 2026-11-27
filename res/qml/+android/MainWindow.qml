@@ -381,6 +381,36 @@ Item {
                         onClicked: fxStationLoader.active = !fxStationLoader.active
                     }
 
+                    // 16-Pad Sampler Station
+                    Skin.Button {
+                        Layout.preferredHeight: 30
+                        Layout.preferredWidth: 52
+                        activeColor: "#00e676"
+                        backgroundColor: samplerStationLoader.active ? "#133a24" : "#222733"
+                        normalColor: samplerStationLoader.active ? "#69f0ae" : "#b0bec5"
+                        checkable: true
+                        checked: samplerStationLoader.active
+                        text: "SMP"
+                        font.bold: true
+                        font.pixelSize: 10
+                        onClicked: samplerStationLoader.active = !samplerStationLoader.active
+                    }
+
+                    // DMX Light Rack (uDMX + QLC+)
+                    Skin.Button {
+                        Layout.preferredHeight: 30
+                        Layout.preferredWidth: 52
+                        activeColor: "#00e5ff"
+                        backgroundColor: dmxRackLoader.active ? "#122b38" : "#222733"
+                        normalColor: dmxRackLoader.active ? "#80d8ff" : "#b0bec5"
+                        checkable: true
+                        checked: dmxRackLoader.active
+                        text: "DMX"
+                        font.bold: true
+                        font.pixelSize: 10
+                        onClicked: dmxRackLoader.active = !dmxRackLoader.active
+                    }
+
                     Skin.Button {
                         id: splitCueButton
                         visible: root.topBarItemShown("split")
@@ -1073,6 +1103,32 @@ Item {
         z: 92
         sourceComponent: Skin.FxStation {
             onCloseRequested: fxStationLoader.active = false
+        }
+    }
+
+    Loader {
+        id: samplerStationLoader
+        active: false
+        height: parent.height - 44
+        width: parent.width
+        x: 0
+        y: 44
+        z: 93
+        sourceComponent: Skin.SamplerStation {
+            onCloseRequested: samplerStationLoader.active = false
+        }
+    }
+
+    Loader {
+        id: dmxRackLoader
+        active: false
+        height: parent.height - 44
+        width: parent.width
+        x: 0
+        y: 44
+        z: 94
+        sourceComponent: Skin.DmxLightRack {
+            onCloseRequested: dmxRackLoader.active = false
         }
     }
 

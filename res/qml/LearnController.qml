@@ -68,6 +68,10 @@ Rectangle {
         {
             "title": qsTr("Main, Mic & Recording"),
             "items": [["crossfader", qsTr("Crossfader")], ["headMix", qsTr("Headphones mix")], ["headGain", qsTr("Headphones level")], ["main_gain", qsTr("Main level")], ["mic_talkover", qsTr("Microphone Talkover")], ["mic_volume", qsTr("Microphone Volume")], ["rec_toggle", qsTr("Record Toggle")]]
+        },
+        {
+            "title": qsTr("DMX / Lights (uDMX & QLC+)"),
+            "items": [["dmx:blackout", qsTr("DMX Blackout")], ["dmx:strobe", qsTr("DMX Strobe")], ["dmx:auto_bpm", qsTr("DMX Sync BPM")], ["dmx:master_dimmer", qsTr("DMX Master Dimmer")], ["dmx:scene_1", qsTr("DMX Scene 1")], ["dmx:scene_2", qsTr("DMX Scene 2")], ["dmx:scene_3", qsTr("DMX Scene 3")], ["dmx:scene_4", qsTr("DMX Scene 4")], ["dmx:scene_5", qsTr("DMX Scene 5")], ["dmx:scene_6", qsTr("DMX Scene 6")], ["dmx:scene_7", qsTr("DMX Scene 7")], ["dmx:scene_8", qsTr("DMX Scene 8")]]
         }
     ]
 
@@ -104,6 +108,8 @@ Rectangle {
         default:
             if (item.startsWith("fx:"))
                 return ["[FxStation]", item.slice(3)];
+            if (item.startsWith("dmx:"))
+                return ["[DMX]", item.slice(4)];
             if (item.startsWith("stem:")) {
                 const parts = item.split(":");
                 return ["[Channel" + n + "_Stem" + parts[1] + "]", parts[2]];

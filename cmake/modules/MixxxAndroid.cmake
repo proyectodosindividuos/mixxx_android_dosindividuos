@@ -36,6 +36,7 @@ if(QML)
       src/qml/qmlmobilelibraryproxy.cpp
       src/qml/qmlmobilesingletons.cpp
       src/qml/qmlstreamingproxy.cpp
+      src/qml/qmldmxproxy.cpp
   )
 endif()
 

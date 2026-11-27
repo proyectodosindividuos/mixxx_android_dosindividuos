@@ -2,6 +2,8 @@
 <resources>
     <!-- Class-compliant USB MIDI DJ Controllers (Audio Class 1, Subclass 3 = MIDISTREAMING) -->
     <usb-device class="1" subclass="3" />
+    <!-- Anyma uDMX USB-DMX Interface (0x16C0:0x05DC) -->
+    <usb-device vendor-id="5824" product-id="1500" />
     <!-- Specific HID / Bulk DJ Controllers -->
     @USB_DEVICE_ENTRIES@
 </resources>
