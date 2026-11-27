@@ -41,7 +41,21 @@ QmlDmxProxy::QmlDmxProxy(QObject* parent)
 
     initControls();
     buildDefaultDemoScenes();
+
+    // Auto-install and load bundled show_luces.qxw so user needs zero manual setup
+    const QString targetShow = m_lightsDirectory + QStringLiteral("/show_luces.qxw");
+    const QString bundledShow = QStringLiteral("assets:/lights/show_luces.qxw");
+    if (QFile::exists(bundledShow)) {
+        if (QFile::exists(targetShow)) {
+            QFile::remove(targetShow);
+        }
+        QFile::copy(bundledShow, targetShow);
+    }
+
     refreshProjects();
+    if (QFile::exists(targetShow)) {
+        loadProject(targetShow);
+    }
 
     connect(&m_timer, &QTimer::timeout, this, &QmlDmxProxy::onTick);
     m_timer.start(kTickIntervalMs);
@@ -304,6 +318,12 @@ void QmlDmxProxy::triggerScene(int index) {
     m_activeSceneIndex = index;
     m_chaserStepIndex = 0;
     m_lastStepMs = QDateTime::currentMSecsSinceEpoch();
+    const auto& fn = m_playableFunctions[index];
+    if (!fn.isChaser) {
+        applySceneValues(fn, m_universe);
+    } else if (!fn.steps.isEmpty() && m_functionsById.contains(fn.steps.first().sceneId)) {
+        applySceneValues(m_functionsById.value(fn.steps.first().sceneId), m_universe);
+    }
     emit activeSceneChanged();
 }
 
@@ -381,9 +401,7 @@ void QmlDmxProxy::onTick() {
     } else {
         if (m_activeSceneIndex >= 0 && m_activeSceneIndex < m_playableFunctions.size()) {
             const auto& fn = m_playableFunctions[m_activeSceneIndex];
-            if (!fn.isChaser) {
-                applySceneValues(fn, out);
-            } else if (!fn.steps.isEmpty()) {
+            if (fn.isChaser && !fn.steps.isEmpty()) {
                 const qint64 now = QDateTime::currentMSecsSinceEpoch();
                 const auto& step = fn.steps[m_chaserStepIndex % fn.steps.size()];
                 int holdMs = step.holdMs;
@@ -396,15 +414,14 @@ void QmlDmxProxy::onTick() {
                 if (now - m_lastStepMs >= qMax(50, holdMs)) {
                     m_chaserStepIndex = (m_chaserStepIndex + 1) % fn.steps.size();
                     m_lastStepMs = now;
-                }
-                const auto& curStep = fn.steps[m_chaserStepIndex % fn.steps.size()];
-                if (m_functionsById.contains(curStep.sceneId)) {
-                    applySceneValues(m_functionsById.value(curStep.sceneId), out);
+                    const auto& curStep = fn.steps[m_chaserStepIndex % fn.steps.size()];
+                    if (m_functionsById.contains(curStep.sceneId)) {
+                        applySceneValues(m_functionsById.value(curStep.sceneId), m_universe);
+                    }
                 }
             }
-        } else {
-            out = m_universe;
         }
+        out = m_universe;
 
         if (m_strobe) {
             m_strobePhase = !m_strobePhase;
