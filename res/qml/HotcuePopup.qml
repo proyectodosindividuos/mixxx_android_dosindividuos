@@ -10,26 +10,18 @@ Popup {
     required property Hotcue hotcue
 
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-    contentHeight: colorGrid.implicitHeight + clearButton.implicitHeight
+    contentHeight: colorGrid.implicitHeight + clearButton.implicitHeight + 12
     contentWidth: colorGrid.implicitWidth
     dim: false
     focus: true
     modal: true
+    padding: 10
 
-    background: BorderImage {
-        id: backgroundImage
-
-        anchors.fill: parent
-        horizontalTileMode: BorderImage.Stretch
-        source: Theme.imgPopupBackground
-        verticalTileMode: BorderImage.Stretch
-
-        border {
-            bottom: 10
-            left: 20
-            right: 20
-            top: 10
-        }
+    background: Rectangle {
+        color: "#161b24"
+        border.color: "#323946"
+        border.width: 1
+        radius: 8
     }
     enter: Transition {
         NumberAnimation {
@@ -51,8 +43,8 @@ Popup {
     Grid {
         id: colorGrid
 
-        columns: 4
-        spacing: 2
+        columns: 6
+        spacing: 6
 
         Repeater {
             model: Mixxx.Config.hotcueColorPalette
@@ -60,9 +52,12 @@ Popup {
             Rectangle {
                 required property color modelData
 
+                border.color: Qt.colorEqual(modelData, root.hotcue.color) ? "#ffffff" : "#2b3240"
+                border.width: Qt.colorEqual(modelData, root.hotcue.color) ? 2 : 1
                 color: modelData
-                height: 24
-                width: 24
+                height: 36
+                radius: 6
+                width: 36
 
                 MouseArea {
                     anchors.fill: parent
@@ -80,8 +75,9 @@ Popup {
 
         activeColor: Theme.deckActiveColor
         anchors.left: parent.left
+        anchors.right: parent.right
         anchors.top: colorGrid.bottom
-        anchors.topMargin: 5
+        anchors.topMargin: 8
         text: qsTr("Clear")
 
         onPressed: root.hotcue.clear = 1

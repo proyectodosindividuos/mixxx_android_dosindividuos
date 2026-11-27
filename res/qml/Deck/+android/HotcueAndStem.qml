@@ -99,13 +99,18 @@ Item {
 
                             readonly property var label: (isSet && root.currentTrack && root.currentTrack.hotcuesModel) ? root.currentTrack.hotcuesModel.get(index).label : null
 
-                            activate: activator.pressedButtons == Qt.LeftButton
-                            // onIsSetChanged: {
-                            //     if (!isSet)
-                            //         popup.close();
-                            // }
+                            activate: activator.pressedButtons == Qt.LeftButton && !popup.opened
+                            onIsSetChanged: {
+                                if (!isSet)
+                                    popup.close();
+                            }
                             group: root.group
                             hotcueNumber: index + 1
+                        }
+                        Skin.HotcuePopup {
+                            id: popup
+
+                            hotcue: hotcue
                         }
                         Rectangle {
                             id: backgroundImage
@@ -121,6 +126,18 @@ Item {
 
                                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                                 anchors.fill: parent
+                                pressAndHoldInterval: 450
+
+                                onClicked: mouse => {
+                                    if (mouse.button === Qt.RightButton && hotcue.isSet) {
+                                        popup.open();
+                                    }
+                                }
+                                onPressAndHold: {
+                                    if (hotcue.isSet) {
+                                        popup.open();
+                                    }
+                                }
                             }
                         }
                         DropShadow {
