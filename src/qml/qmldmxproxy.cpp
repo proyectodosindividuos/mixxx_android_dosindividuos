@@ -273,7 +273,10 @@ bool QmlDmxProxy::loadProject(const QString& fileNameOrPath) {
 
             if (type == QLatin1String("Scene") || type == QLatin1String("Chaser")) {
                 functionsById.insert(id, fn);
-                playable.append(fn);
+                // Skip internal QLC+ chaser step scenes (e.g. _S188_0) from the UI grid
+                if (!name.startsWith(QLatin1String("_S"))) {
+                    playable.append(fn);
+                }
             }
         }
     }
@@ -301,11 +304,38 @@ QVariantList QmlDmxProxy::scenes() const {
     list.reserve(m_playableFunctions.size());
     for (int i = 0; i < m_playableFunctions.size(); ++i) {
         const auto& fn = m_playableFunctions[i];
+        const QString lower = fn.name.toLower();
+        QString category = QStringLiteral("other");
+        QString accent = QStringLiteral("#00e5ff");
+
+        if (fn.isChaser || lower.contains(QLatin1String("party"))) {
+            category = QStringLiteral("party");
+            accent = QStringLiteral("#ff9100");
+        } else if (lower.contains(QLatin1String("laser"))) {
+            category = QStringLiteral("laser");
+            accent = lower.contains(QLatin1String("verde")) ? QStringLiteral("#00e676") : QStringLiteral("#ff1744");
+        } else if (lower.contains(QLatin1String("pan")) || lower.contains(QLatin1String("tambor")) || lower.contains(QLatin1String("posicion"))) {
+            category = QStringLiteral("motion");
+            accent = QStringLiteral("#40c4ff");
+        } else if (lower.contains(QLatin1String("color")) || lower.contains(QLatin1String("luz")) || lower.contains(QLatin1String("blackout")) || lower.contains(QLatin1String("full"))) {
+            category = QStringLiteral("color");
+            if (lower.contains(QLatin1String("rojo")) || lower.contains(QLatin1String("red"))) accent = QStringLiteral("#ff1744");
+            else if (lower.contains(QLatin1String("verde")) || lower.contains(QLatin1String("green"))) accent = QStringLiteral("#00e676");
+            else if (lower.contains(QLatin1String("azul")) || lower.contains(QLatin1String("blue"))) accent = QStringLiteral("#2979ff");
+            else if (lower.contains(QLatin1String("amarillo")) || lower.contains(QLatin1String("yellow"))) accent = QStringLiteral("#ffea00");
+            else if (lower.contains(QLatin1String("magenta")) || lower.contains(QLatin1String("fuchsia"))) accent = QStringLiteral("#ff00aa");
+            else if (lower.contains(QLatin1String("cian")) || lower.contains(QLatin1String("cyan"))) accent = QStringLiteral("#00e5ff");
+            else if (lower.contains(QLatin1String("blanca")) || lower.contains(QLatin1String("full"))) accent = QStringLiteral("#ffffff");
+            else if (lower.contains(QLatin1String("blackout"))) accent = QStringLiteral("#546e7a");
+        }
+
         QVariantMap item;
         item.insert(QStringLiteral("index"), i);
         item.insert(QStringLiteral("id"), fn.id);
         item.insert(QStringLiteral("name"), fn.name);
         item.insert(QStringLiteral("isChaser"), fn.isChaser);
+        item.insert(QStringLiteral("category"), category);
+        item.insert(QStringLiteral("accent"), accent);
         list.append(item);
     }
     return list;
@@ -436,6 +466,25 @@ void QmlDmxProxy::onTick() {
                 out[i] = static_cast<char>(qRound(v * m_masterDimmer));
             }
         }
+    }
+
+    // Update live fixture monitor (Ch 0=Pan, Ch 6=R, Ch 7=G, Ch 8=B, Ch 9=W, Ch 11=LaserR, Ch 12=LaserG)
+    const int r = qMin(255, static_cast<quint8>(out[6]) + static_cast<quint8>(out[9]) / 2);
+    const int g = qMin(255, static_cast<quint8>(out[7]) + static_cast<quint8>(out[9]) / 2);
+    const int b = qMin(255, static_cast<quint8>(out[8]) + static_cast<quint8>(out[9]) / 2);
+    const QString newColor = QStringLiteral("#%1%2%3")
+                                     .arg(r, 2, 16, QLatin1Char('0'))
+                                     .arg(g, 2, 16, QLatin1Char('0'))
+                                     .arg(b, 2, 16, QLatin1Char('0'));
+    const bool newLaserR = static_cast<quint8>(out[11]) > 0;
+    const bool newLaserG = static_cast<quint8>(out[12]) > 0;
+    const int newPan = static_cast<quint8>(out[0]);
+    if (newColor != m_liveColor || newLaserR != m_liveLaserRed || newLaserG != m_liveLaserGreen || newPan != m_livePan) {
+        m_liveColor = newColor;
+        m_liveLaserRed = newLaserR;
+        m_liveLaserGreen = newLaserG;
+        m_livePan = newPan;
+        emit universeChanged();
     }
 
 #ifdef Q_OS_ANDROID

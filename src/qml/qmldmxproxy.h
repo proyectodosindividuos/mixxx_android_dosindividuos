@@ -62,6 +62,10 @@ class QmlDmxProxy : public QObject {
     Q_PROPERTY(bool autoBpm READ autoBpm WRITE setAutoBpm NOTIFY stateChanged)
     Q_PROPERTY(double masterDimmer READ masterDimmer WRITE setMasterDimmer NOTIFY stateChanged)
     Q_PROPERTY(QString statusText READ statusText NOTIFY statusChanged)
+    Q_PROPERTY(QString liveColor READ liveColor NOTIFY universeChanged)
+    Q_PROPERTY(bool liveLaserRed READ liveLaserRed NOTIFY universeChanged)
+    Q_PROPERTY(bool liveLaserGreen READ liveLaserGreen NOTIFY universeChanged)
+    Q_PROPERTY(int livePan READ livePan NOTIFY universeChanged)
 
   public:
     explicit QmlDmxProxy(QObject* parent = nullptr);
@@ -81,6 +85,10 @@ class QmlDmxProxy : public QObject {
     bool autoBpm() const { return m_autoBpm; }
     double masterDimmer() const { return m_masterDimmer; }
     QString statusText() const { return m_statusText; }
+    QString liveColor() const { return m_liveColor; }
+    bool liveLaserRed() const { return m_liveLaserRed; }
+    bool liveLaserGreen() const { return m_liveLaserGreen; }
+    int livePan() const { return m_livePan; }
 
     void setBlackout(bool on);
     void setStrobe(bool on);
@@ -102,6 +110,7 @@ class QmlDmxProxy : public QObject {
     void activeSceneChanged();
     void stateChanged();
     void statusChanged();
+    void universeChanged();
 
   private slots:
     void onTick();
@@ -116,6 +125,10 @@ class QmlDmxProxy : public QObject {
     QStringList m_availableProjects;
     QString m_currentProjectName;
     QString m_statusText;
+    QString m_liveColor = QStringLiteral("#000000");
+    bool m_liveLaserRed = false;
+    bool m_liveLaserGreen = false;
+    int m_livePan = 128;
 
     bool m_connected = false;
     QString m_deviceName;
