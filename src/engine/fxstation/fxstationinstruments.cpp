@@ -21,7 +21,18 @@ constexpr float kPi = 3.14159265358979f;
 // User sounds are cut after this long
 constexpr double kMaxUserSeconds = 4.0;
 
-const char* const kNamePrefixes[kInstruments] = {"kick", "snare", "clap", "hat"};
+// The beginnings of the file names of the sounds, in their order
+// Aligned with 4 drum tracks x 4 sample slots each
+const char* const kNamePrefixes[kGrooveSounds] = {
+        // 0..3: Drum 1 (Kicks / Low end)
+        "kick", "sub", "lowtom", "zap",
+        // 4..7: Drum 2 (Hats / Tops)
+        "hat", "openhat", "shaker", "ride",
+        // 8..11: Drum 3 (Snares / Claps)
+        "snare", "clap", "rim", "clave",
+        // 12..15: Drum 4 (Percs / Cymbals)
+        "cowbell", "midtom", "hightom", "crash"
+};
 
 /// A mono sound into stereo, peaking at peak
 Instrument stereo(const std::vector<float>& mono, float peak) {
@@ -128,6 +139,158 @@ Instrument synthesizeHat() {
     return stereo(sound, 0.5f);
 }
 
+Instrument synthesizeOpenHat() {
+    std::vector<float> sound = silence(0.45f);
+    std::mt19937 random(5);
+    std::uniform_real_distribution<float> noise(-1.f, 1.f);
+    HighPass highPass1(7000.f);
+    HighPass highPass2(7000.f);
+    for (size_t i = 0; i < sound.size(); ++i) {
+        const float t = static_cast<float>(i) / kSynthesisRate;
+        sound[i] = highPass2.process(highPass1.process(noise(random))) * std::exp(-t * 9.f);
+    }
+    return stereo(sound, 0.45f);
+}
+
+/// A tom: a sine falling to its pitch, with a little noise at the start
+Instrument synthesizeTom(float frequency, unsigned seed) {
+    std::vector<float> sound = silence(0.5f);
+    std::mt19937 random(seed);
+    std::uniform_real_distribution<float> noise(-1.f, 1.f);
+    float phase = 0.f;
+    for (size_t i = 0; i < sound.size(); ++i) {
+        const float t = static_cast<float>(i) / kSynthesisRate;
+        phase += 2.f * kPi * frequency * (1.f + 0.6f * std::exp(-t * 30.f)) / kSynthesisRate;
+        const float body = std::sin(phase) * std::exp(-t * 8.f);
+        const float attack = t < 0.004f ? noise(random) * (1.f - t / 0.004f) * 0.3f : 0.f;
+        sound[i] = std::tanh(1.3f * body) + attack;
+    }
+    return stereo(sound, 0.8f);
+}
+
+/// A crash: bright noise with a long tail and a metallic ring
+Instrument synthesizeCrash() {
+    std::vector<float> sound = silence(1.6f);
+    std::mt19937 random(8);
+    std::uniform_real_distribution<float> noise(-1.f, 1.f);
+    HighPass highPass(3500.f);
+    float phase1 = 0.f;
+    float phase2 = 0.f;
+    for (size_t i = 0; i < sound.size(); ++i) {
+        const float t = static_cast<float>(i) / kSynthesisRate;
+        phase1 += 2.f * kPi * 4870.f / kSynthesisRate;
+        phase2 += 2.f * kPi * 6130.f / kSynthesisRate;
+        const float ring = 0.15f * (std::sin(phase1) + std::sin(phase2));
+        sound[i] = (highPass.process(noise(random)) + ring) * std::exp(-t * 2.6f);
+    }
+    return stereo(sound, 0.5f);
+}
+
+Instrument synthesizeSubKick() {
+    std::vector<float> sound = silence(0.7f);
+    float phase = 0.f;
+    for (size_t i = 0; i < sound.size(); ++i) {
+        const float t = static_cast<float>(i) / kSynthesisRate;
+        const float frequency = 36.f + 50.f * std::exp(-t * 22.f);
+        phase += 2.f * kPi * frequency / kSynthesisRate;
+        const float body = std::sin(phase) * std::exp(-t * 4.5f);
+        sound[i] = std::tanh(1.8f * body);
+    }
+    return stereo(sound, 0.95f);
+}
+
+Instrument synthesizeRimshot() {
+    std::vector<float> sound = silence(0.12f);
+    std::mt19937 random(9);
+    std::uniform_real_distribution<float> noise(-1.f, 1.f);
+    HighPass hp(2200.f);
+    float phase = 0.f;
+    for (size_t i = 0; i < sound.size(); ++i) {
+        const float t = static_cast<float>(i) / kSynthesisRate;
+        phase += 2.f * kPi * 480.f / kSynthesisRate;
+        const float tone = std::sin(phase) * std::exp(-t * 45.f) * 0.7f;
+        const float click = hp.process(noise(random)) * std::exp(-t * 90.f) * 0.9f;
+        sound[i] = tone + click;
+    }
+    return stereo(sound, 0.75f);
+}
+
+Instrument synthesizeClave() {
+    std::vector<float> sound = silence(0.08f);
+    float phase = 0.f;
+    for (size_t i = 0; i < sound.size(); ++i) {
+        const float t = static_cast<float>(i) / kSynthesisRate;
+        phase += 2.f * kPi * 2450.f / kSynthesisRate;
+        sound[i] = std::sin(phase) * std::exp(-t * 60.f);
+    }
+    return stereo(sound, 0.65f);
+}
+
+Instrument synthesizeShaker() {
+    std::vector<float> sound = silence(0.16f);
+    std::mt19937 random(10);
+    std::uniform_real_distribution<float> noise(-1.f, 1.f);
+    HighPass hp(3800.f);
+    for (size_t i = 0; i < sound.size(); ++i) {
+        const float t = static_cast<float>(i) / kSynthesisRate;
+        float env = 0.f;
+        if (t < 0.05f) {
+            env = (t / 0.05f) * std::exp(-t * 25.f);
+        } else {
+            env = 0.8f * std::exp(-(t - 0.05f) * 35.f);
+        }
+        sound[i] = hp.process(noise(random)) * env;
+    }
+    return stereo(sound, 0.5f);
+}
+
+Instrument synthesizeCowbell() {
+    std::vector<float> sound = silence(0.35f);
+    float phase1 = 0.f;
+    float phase2 = 0.f;
+    for (size_t i = 0; i < sound.size(); ++i) {
+        const float t = static_cast<float>(i) / kSynthesisRate;
+        phase1 += 2.f * kPi * 540.f / kSynthesisRate;
+        phase2 += 2.f * kPi * 800.f / kSynthesisRate;
+        const float sq1 = std::sin(phase1) > 0.f ? 0.6f : -0.6f;
+        const float sq2 = std::sin(phase2) > 0.f ? 0.4f : -0.4f;
+        const float decay = std::exp(-t * 14.f);
+        sound[i] = (sq1 + sq2) * decay;
+    }
+    return stereo(sound, 0.65f);
+}
+
+Instrument synthesizeRide() {
+    std::vector<float> sound = silence(1.4f);
+    std::mt19937 random(11);
+    std::uniform_real_distribution<float> noise(-1.f, 1.f);
+    HighPass hp(4200.f);
+    float phase1 = 0.f;
+    float phase2 = 0.f;
+    for (size_t i = 0; i < sound.size(); ++i) {
+        const float t = static_cast<float>(i) / kSynthesisRate;
+        phase1 += 2.f * kPi * 3050.f / kSynthesisRate;
+        phase2 += 2.f * kPi * 5220.f / kSynthesisRate;
+        const float ping = 0.25f * std::sin(phase1) * std::exp(-t * 12.f);
+        const float ring = 0.12f * std::sin(phase2) * std::exp(-t * 3.f);
+        const float wash = hp.process(noise(random)) * std::exp(-t * 3.2f);
+        sound[i] = ping + ring + wash;
+    }
+    return stereo(sound, 0.5f);
+}
+
+Instrument synthesizeZap() {
+    std::vector<float> sound = silence(0.18f);
+    float phase = 0.f;
+    for (size_t i = 0; i < sound.size(); ++i) {
+        const float t = static_cast<float>(i) / kSynthesisRate;
+        const float frequency = 60.f + 2800.f * std::exp(-t * 40.f);
+        phase += 2.f * kPi * frequency / kSynthesisRate;
+        sound[i] = std::sin(phase) * std::exp(-t * 20.f);
+    }
+    return stereo(sound, 0.75f);
+}
+
 /// Decodes a sound file into stereo, at most kMaxUserSeconds long
 Instrument decode(const QString& path) {
     Instrument instrument;
@@ -139,44 +302,122 @@ Instrument decode(const QString& path) {
         return instrument;
     }
     const auto sampleRate = pAudioSource->getSignalInfo().getSampleRate();
+    const auto channelCount = pAudioSource->getSignalInfo().getChannelCount();
     IndexRange range = pAudioSource->frameIndexRange();
     const SINT maxFrames = static_cast<SINT>(kMaxUserSeconds * sampleRate);
     if (range.length() > maxFrames) {
         range = IndexRange::forward(range.start(), maxFrames);
     }
-    mixxx::SampleBuffer buffer(2 * range.length());
+    const int channels = channelCount.isValid() ? static_cast<int>(channelCount) : 2;
+    mixxx::SampleBuffer buffer(channels * range.length());
     const auto readable = pAudioSource->readSampleFrames(mixxx::WritableSampleFrames(
             range, mixxx::SampleBuffer::WritableSlice(buffer)));
     instrument.sampleRate = static_cast<float>(sampleRate);
-    instrument.samples.assign(readable.readableData(),
-            readable.readableData() + readable.readableLength());
+
+    const float* pData = readable.readableData();
+    const SINT readSamples = readable.readableLength();
+
+    if (channels == 1) {
+        // Mono to dual-mono (stereo interleaved)
+        instrument.samples.resize(readSamples * 2);
+        for (SINT i = 0; i < readSamples; ++i) {
+            instrument.samples[2 * i] = pData[i];
+            instrument.samples[2 * i + 1] = pData[i];
+        }
+    } else if (channels == 2) {
+        instrument.samples.assign(pData, pData + readSamples);
+    } else if (channels > 2) {
+        const SINT readFrames = readSamples / channels;
+        instrument.samples.resize(readFrames * 2);
+        for (SINT f = 0; f < readFrames; ++f) {
+            instrument.samples[2 * f] = pData[f * channels];
+            instrument.samples[2 * f + 1] = pData[f * channels + 1];
+        }
+    }
+    // [AI-GENERATED DISCLAIMER START: Autonomously generated by an AI agent]
+    float peak = 0.f;
+    for (float sample : instrument.samples) {
+        peak = std::max(peak, std::fabs(sample));
+    }
+    if (peak > 0.02f && peak < 0.70f) {
+        const float gain = 0.85f / peak;
+        for (float& sample : instrument.samples) {
+            sample *= gain;
+        }
+    }
+    // [AI-GENERATED DISCLAIMER END: Autonomously generated by an AI agent]
     return instrument;
 }
 
 } // namespace
 
-Instruments::Instruments(QObject* pParent)
-        : QObject(pParent) {
+Instruments::Instruments(Kind kind, QObject* pParent)
+        : QObject(pParent),
+          m_kind(kind),
+          m_sounds(kind == Kind::Groove ? kGrooveSounds : kInstruments) {
     for (auto& bank : m_banks) {
         bank.store(nullptr);
     }
-    auto pFactory = std::make_unique<Bank>();
-    pFactory->instruments[0] = synthesizeKick();
-    pFactory->instruments[1] = synthesizeSnare();
-    pFactory->instruments[2] = synthesizeClap();
-    pFactory->instruments[3] = synthesizeHat();
-    publish(0, std::move(pFactory));
+    publish(0, createFactoryBank());
     m_threadPool.setMaxThreadCount(1);
     reloadUserBanks();
+}
+
+std::unique_ptr<Bank> Instruments::createFactoryBank() const {
+    auto pFactory = std::make_unique<Bank>();
+    pFactory->instruments.resize(m_sounds);
+    if (m_kind == Kind::XPad) {
+        pFactory->instruments[0] = synthesizeKick();
+        pFactory->instruments[1] = synthesizeSnare();
+        pFactory->instruments[2] = synthesizeClap();
+        pFactory->instruments[3] = synthesizeHat();
+        return pFactory;
+    }
+    // Groove Station: 16-sample pool aligned with 4 drum tracks x 4 samples each
+    // Slots 0..3: Drum 1 (Kicks / Low end)
+    pFactory->instruments[0] = synthesizeKick();
+    pFactory->instruments[1] = synthesizeSubKick();
+    pFactory->instruments[2] = synthesizeTom(95.f, 6);
+    pFactory->instruments[3] = synthesizeZap();
+    // Slots 4..7: Drum 2 (Hats / Tops)
+    pFactory->instruments[4] = synthesizeHat();
+    pFactory->instruments[5] = synthesizeOpenHat();
+    pFactory->instruments[6] = synthesizeShaker();
+    pFactory->instruments[7] = synthesizeRide();
+    // Slots 8..11: Drum 3 (Snares / Claps)
+    pFactory->instruments[8] = synthesizeSnare();
+    pFactory->instruments[9] = synthesizeClap();
+    pFactory->instruments[10] = synthesizeRimshot();
+    pFactory->instruments[11] = synthesizeClave();
+    // Slots 12..15: Drum 4 (Percs / Cymbals)
+    pFactory->instruments[12] = synthesizeCowbell();
+    pFactory->instruments[13] = synthesizeTom(130.f, 13);
+    pFactory->instruments[14] = synthesizeTom(165.f, 7);
+    pFactory->instruments[15] = synthesizeCrash();
+    return pFactory;
+}
+
+void Instruments::fillFactoryFallbacks(Bank* pBank) const {
+    if (!pBank) {
+        return;
+    }
+    auto pFactory = createFactoryBank();
+    pBank->instruments.resize(m_sounds);
+    for (int i = 0; i < m_sounds; ++i) {
+        if (pBank->instruments[i].frames() == 0 && i < static_cast<int>(pFactory->instruments.size())) {
+            pBank->instruments[i] = std::move(pFactory->instruments[i]);
+        }
+    }
 }
 
 Instruments::~Instruments() {
     m_threadPool.waitForDone();
 }
 
-// static
-QString Instruments::bankDirectory(int index) {
-    return QStringLiteral("/storage/emulated/0/Mixxx/FxStation/Bank %1").arg(index + 1);
+QString Instruments::bankDirectory(int index) const {
+    return m_kind == Kind::Groove
+            ? QStringLiteral("/storage/emulated/0/Mixxx/GrooveStation/Kit %1").arg(index + 1)
+            : QStringLiteral("/storage/emulated/0/Mixxx/FxStation/Bank %1").arg(index + 1);
 }
 
 void Instruments::publish(int index, std::unique_ptr<Bank> pBank) {
@@ -188,8 +429,7 @@ void Instruments::publish(int index, std::unique_ptr<Bank> pBank) {
     m_banks[index].store(pPublished, std::memory_order_release);
 }
 
-// static
-std::unique_ptr<Bank> Instruments::loadBank(int index) {
+std::unique_ptr<Bank> Instruments::loadBank(int index) const {
     const QDir dir(bankDirectory(index));
     // The sounds stay out of the music apps
     const QString noMedia = QFileInfo(dir.absolutePath()).path() + QStringLiteral("/.nomedia");
@@ -200,30 +440,110 @@ std::unique_ptr<Bank> Instruments::loadBank(int index) {
     if (!QFile::exists(noMedia)) {
         QFile(noMedia).open(QIODevice::WriteOnly);
     }
-    if (dir.isEmpty()) {
-        return nullptr;
-    }
-    QStringList files;
-    const auto entries = dir.entryInfoList(QDir::Files, QDir::Name);
-    for (const QFileInfo& entry : entries) {
-        if (SoundSourceProxy::isFileNameSupported(entry.fileName())) {
-            files.append(entry.absoluteFilePath());
+
+    auto collectAudioFiles = [](const QDir& directory) {
+        QStringList result;
+        if (!directory.exists()) {
+            return result;
+        }
+        const auto entries = directory.entryInfoList(QDir::Files, QDir::Name);
+        for (const QFileInfo& entry : entries) {
+            if (SoundSourceProxy::isFileNameSupported(entry.fileName())) {
+                result.append(entry.absoluteFilePath());
+            }
+        }
+        return result;
+    };
+
+    QStringList files = collectAudioFiles(dir);
+
+#if defined(Q_OS_ANDROID)
+    // [AI-GENERATED DISCLAIMER START: Autonomously generated by an AI agent]
+    bool replacedLegacySnare = false;
+    if (m_kind == Kind::XPad && index == 0) {
+        const QFileInfo legacySnare(dir.absoluteFilePath(QStringLiteral("02_snare_rmx.mp3")));
+        if (legacySnare.exists() && legacySnare.size() == 10108 &&
+                !QFile::exists(dir.absoluteFilePath(QStringLiteral("02_snare_rmx.wav")))) {
+            QFile::remove(legacySnare.absoluteFilePath());
+            files = collectAudioFiles(dir);
+            replacedLegacySnare = true;
         }
     }
+    if (files.isEmpty() || replacedLegacySnare) {
+        const QString assetSubdir = m_kind == Kind::Groove
+                ? QStringLiteral("assets:/samples/GrooveStation/Kit %1").arg(index + 1)
+                : QStringLiteral("assets:/samples/FxStation/Bank %1").arg(index + 1);
+        QDir assetDir(assetSubdir);
+        if (assetDir.exists()) {
+            const QStringList assetFiles = assetDir.entryList(QDir::Files);
+            for (const QString& file : assetFiles) {
+                const QString dstPath = dir.absoluteFilePath(file);
+                if (QFile::exists(dstPath)) {
+                    continue;
+                }
+                QFile srcFile(assetDir.absoluteFilePath(file));
+                QFile dstFile(dstPath);
+                if (srcFile.open(QIODevice::ReadOnly) && dstFile.open(QIODevice::WriteOnly)) {
+                    dstFile.write(srcFile.readAll());
+                }
+            }
+            files = collectAudioFiles(dir);
+        }
+    }
+    // [AI-GENERATED DISCLAIMER END: Autonomously generated by an AI agent]
+#endif
+
+    if (files.isEmpty()) {
+        // Desktop fallback: bundled sample files in res/samples/...
+        const QString resSubdir = m_kind == Kind::Groove
+                ? QStringLiteral("res/samples/GrooveStation/Kit %1").arg(index + 1)
+                : QStringLiteral("res/samples/FxStation/Bank %1").arg(index + 1);
+        files = collectAudioFiles(QDir(resSubdir));
+    }
+
     if (files.isEmpty()) {
         return nullptr;
     }
-    // By name, or else in order
-    std::array<QString, kInstruments> chosen;
-    for (int instrument = 0; instrument < kInstruments; ++instrument) {
+
+    // By numerical slot prefix (1..64), name prefix, or file order
+    std::vector<QString> chosen(m_sounds);
+
+    // 1. Check if filename starts with slot number 1..64 (e.g. 01_..16_ for Page 1, 17_..32_ for Page 2, etc.)
+    for (const QString& file : std::as_const(files)) {
+        const QString name = QFileInfo(file).fileName();
+        int num = 0;
+        int i = 0;
+        while (i < name.size() && name[i].isDigit()) {
+            num = num * 10 + name[i].digitValue();
+            ++i;
+        }
+        if (num >= 1 && num <= 64 && i < name.size() && (name[i] == '_' || name[i] == '-' || name[i] == '.' || name[i] == ' ')) {
+            int slot = (num - 1) % m_sounds;
+            if (slot >= 0 && slot < m_sounds && chosen[slot].isEmpty()) {
+                chosen[slot] = file;
+            }
+        }
+    }
+
+    // 2. By instrument name prefix
+    for (int instrument = 0; instrument < m_sounds; ++instrument) {
+        if (!chosen[instrument].isEmpty()) {
+            continue;
+        }
         for (const QString& file : std::as_const(files)) {
-            if (QFileInfo(file).fileName().startsWith(
-                        QLatin1String(kNamePrefixes[instrument]), Qt::CaseInsensitive)) {
+            if (std::count(chosen.begin(), chosen.end(), file)) {
+                continue;
+            }
+            const QString name = QFileInfo(file).fileName();
+            if (name.startsWith(QLatin1String(kNamePrefixes[instrument]), Qt::CaseInsensitive) ||
+                    name.contains(QLatin1String(kNamePrefixes[instrument]), Qt::CaseInsensitive)) {
                 chosen[instrument] = file;
                 break;
             }
         }
     }
+
+    // 3. Unused files in alphabetical order
     int next = 0;
     for (auto& path : chosen) {
         while (path.isEmpty() && next < files.size()) {
@@ -233,8 +553,10 @@ std::unique_ptr<Bank> Instruments::loadBank(int index) {
             ++next;
         }
     }
+
     auto pBank = std::make_unique<Bank>();
-    for (int instrument = 0; instrument < kInstruments; ++instrument) {
+    pBank->instruments.resize(m_sounds);
+    for (int instrument = 0; instrument < m_sounds; ++instrument) {
         if (!chosen[instrument].isEmpty()) {
             pBank->instruments[instrument] = decode(chosen[instrument]);
         }
@@ -243,7 +565,7 @@ std::unique_ptr<Bank> Instruments::loadBank(int index) {
 }
 
 void Instruments::reloadUserBanks() {
-    for (int index = 1; index < kBanks; ++index) {
+    for (int index = 0; index < kBanks; ++index) {
         m_threadPool.start([this, index]() {
             auto pBank = loadBank(index);
             int sounds = 0;
@@ -253,9 +575,16 @@ void Instruments::reloadUserBanks() {
                 }
             }
             if (sounds > 0) {
+                if (index == 0) {
+                    fillFactoryFallbacks(pBank.get());
+                }
                 publish(index, std::move(pBank));
             } else {
-                m_banks[index].store(nullptr, std::memory_order_release);
+                if (index == 0) {
+                    publish(0, createFactoryBank());
+                } else {
+                    m_banks[index].store(nullptr, std::memory_order_release);
+                }
             }
             emit bankLoaded(index, sounds);
         });
