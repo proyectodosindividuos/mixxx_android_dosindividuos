@@ -2,7 +2,7 @@
 
 ## Convención de Versionado
 - Formato: **`MAJOR.MINOR.PATCH-m<upstream>`** (ej. `1.8.1-m1.9`)
-  - **`MAJOR`** (`+1.0.0`): Rediseños mayores o cambios arquitectónicos.
+  - **`MAJOR`** (`+1.0.0`): Se dará el salto a **`2.0.0-m2.0`** cuando **`JaviLabarumDJ/mixxx-android` lance `v2.0.0-android`** (mientras tanto se puede avanzar libremente en `1.9.x`, `1.10.x`, `1.11.x`, etc.).
   - **`MINOR`** (`+0.1.0`): Nueva función, cambio de interfaz, soporte para nuevo dispositivo o fusión de actualización `upstream`.
   - **`PATCH`** (`+0.0.1`): Corrección de errores o ajustes puntuales.
   - **`-m<upstream>`**: Versión base de `JaviLabarumDJ/mixxx-android` integrada (ej. `-m1.9` = `v1.9.0-android`).
