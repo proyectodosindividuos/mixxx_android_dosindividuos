@@ -326,7 +326,7 @@ ApplicationWindow {
                 font.pixelSize: 15
                 font.bold: true
                 font.letterSpacing: 0.8
-                text: "by Dosindividuos • v" + Mixxx.MobileApp.appVersion
+                text: "by Dosindividuos • v" + Mixxx.MobileApp.packageVersion
             }
 
             Item {

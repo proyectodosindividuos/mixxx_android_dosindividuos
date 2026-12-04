@@ -12,6 +12,9 @@
 
 ## Historial
 
+### `1.8.2-m1.9` (`versionCode 23`)
+- **Fix**: Corregido `vundefined` en pantalla de carga usando `Mixxx.MobileApp.packageVersion` en [`main.qml`](res/qml/+android/main.qml).
+
 ### `1.8.1-m1.9` (`versionCode 22`)
 - **Fix**: Pads de Hot Cue vacíos en [`Reloop-Ready-scripts.js`](res/controllers/Reloop-Ready-scripts.js) ahora quedan completamente apagados (`[0, 0, 0]`) en lugar de brillo tenue; los pads activos reflejan `hotcue_N_color`.
 - **Versioning**: Adopción de versionado híbrido `1.8.1-m1.9` visible en pantalla de carga (`by Dosindividuos • v1.8.1-m1.9`) y Ajustes.
