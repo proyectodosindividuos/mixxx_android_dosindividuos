@@ -1,0 +1,44 @@
+# Historial de Versiones — Mixxx Android (`by Dosindividuos`)
+
+## Convención de Versionado
+- Formato: **`MAJOR.MINOR.PATCH-m<upstream>`** (ej. `1.8.1-m1.9`)
+  - **`MAJOR`** (`+1.0.0`): Rediseños mayores o cambios arquitectónicos.
+  - **`MINOR`** (`+0.1.0`): Nueva función, cambio de interfaz, soporte para nuevo dispositivo o fusión de actualización `upstream`.
+  - **`PATCH`** (`+0.0.1`): Corrección de errores o ajustes puntuales.
+  - **`-m<upstream>`**: Versión base de `JaviLabarumDJ/mixxx-android` integrada (ej. `-m1.9` = `v1.9.0-android`).
+- **`android:versionCode`**: Se incrementa `+1` en cada APK compilado para permitir actualizar en Android sin desinstalar.
+
+---
+
+## Historial
+
+### `1.8.1-m1.9` (`versionCode 22`)
+- **Fix**: Pads de Hot Cue vacíos en [`Reloop-Ready-scripts.js`](res/controllers/Reloop-Ready-scripts.js) ahora quedan completamente apagados (`[0, 0, 0]`) en lugar de brillo tenue; los pads activos reflejan `hotcue_N_color`.
+- **Versioning**: Adopción de versionado híbrido `1.8.1-m1.9` visible en pantalla de carga (`by Dosindividuos • v1.8.1-m1.9`) y Ajustes.
+
+### `1.8.0-m1.9`
+- **Upstream**: Fusión de `JaviLabarumDJ/mixxx-android` **`v1.9.0-android`** (Groove Station, nueva SamplerStation de 16 pads, Smart AutoDJ, mejoras de Audio USB y MIDI Android).
+
+### `1.7.0`
+- **UI**: Rediseño de [`DmxLightRack.qml`](res/qml/DmxLightRack.qml) como consola visual de luces (monitor RGBW/Láser/Pan en vivo, pestañas por categoría y ocultado de escenas internas `_S*`).
+
+### `1.6.0`
+- **Feature**: Driver USB directo para **uDMX** (`UdmxHelper.java`), importador QLC+ (`QmlDmxProxy`), proyecto [`show_luces.qxw`](res/lights/show_luces.qxw) embebido y autocargado, y controles MIDI `[DMX],*`.
+
+### `1.5.0`
+- **UI**: Selector táctil de color por Hot Cue ([`HotcuePopup.qml`](res/qml/HotcuePopup.qml) + [`HotcueAndStem.qml`](res/qml/Deck/+android/HotcueAndStem.qml)) al hacer clic derecho o pulsación larga en todas las skins.
+
+### `1.4.0`
+- **Feature**: Paleta global **Serato DJ Pro** activada por defecto (`auto_hotcue_colors = true`) para toda la app y todas las controladoras.
+
+### `1.3.0`
+- **Hardware**: Mapeo completo de **Reloop Ready** medido sobre hardware real (234 controles, 38 salidas LED, pitch 14-bit, 8 modos RGB).
+
+### `1.2.0`
+- **Branding**: Crédito `by Dosindividuos` en pantalla de carga e icono personalizado negro/blanco.
+
+### `1.1.0`
+- **Hardware & UI**: Mapeos iniciales para `Reloop RP-8000 MK2`, `Arturia MiniLab Mk2/Mk3` y expansión de [`LearnController.qml`](res/qml/LearnController.qml) (`Stems`, `Samplers 1–16`, `Effect Units`, `Beatloops` y `FREE LEARN`).
+
+### `1.0.0`
+- **Base**: Clon inicial de `JaviLabarumDJ/mixxx-android` (`v1.8.0-android`).
