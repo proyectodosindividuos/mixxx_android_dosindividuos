@@ -97,15 +97,21 @@ QmlLibraryTrackListModel::QmlLibraryTrackListModel(
         : QIdentityProxyModel(pParent),
           m_columns() {
     m_columns.reserve(librarySource.size());
-    for (const auto* pColumn : std::as_const(librarySource)) {
-        m_columns.emplace_back(make_parented<QmlLibraryTrackListColumn>(this,
+    for (auto* pColumn : std::as_const(librarySource)) {
+        auto pCopy = make_parented<QmlLibraryTrackListColumn>(this,
                 pColumn->label(),
                 pColumn->fillSpan(),
                 pColumn->columnIdx(),
                 pColumn->preferredWidth(),
                 pColumn->autoHideWidth(),
                 pColumn->delegate(),
-                pColumn->role()));
+                pColumn->role());
+        pCopy->setHidden(pColumn->hidden());
+        QmlLibraryTrackListColumn* pRawCopy = pCopy.get();
+        connect(pColumn, &QmlLibraryTrackListColumn::hiddenChanged, pRawCopy, [pRawCopy, pColumn]() {
+            pRawCopy->setHidden(pColumn->hidden());
+        });
+        m_columns.emplace_back(std::move(pCopy));
     }
 
     auto* pTrackModel = dynamic_cast<TrackModel*>(pModel);

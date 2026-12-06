@@ -255,9 +255,11 @@ Item {
                     text: root.searchAllLibrary ? qsTr("🌐 Toda la biblioteca") : qsTr("📍 En esta lista")
                     onClicked: {
                         root.searchAllLibrary = !root.searchAllLibrary;
-                        if (searchField.text.length > 0) {
-                            root.applySearch();
+                        if (root.searchAllLibrary && browser) {
+                            browser.selectRow(0);
+                            browser.activateCurrent();
                         }
+                        root.applySearch();
                     }
                 }
 
@@ -458,7 +460,7 @@ Item {
         width: Math.min(440, (Overlay.overlay ? Overlay.overlay.width : root.width) - 32)
         padding: 18
         background: Rectangle {
-            color: Theme.libraryPopupBackground
+            color: "#121722"
             border.color: "#ff9100"
             border.width: 2
             radius: 10
@@ -591,7 +593,7 @@ Item {
         }
 
         background: Rectangle {
-            color: Theme.libraryPopupBackground
+            color: "#121722"
             border.color: "#00e676"
             border.width: 2
             radius: 10
@@ -790,23 +792,29 @@ Item {
             { key: "duration", label: qsTr("Duración") },
             { key: "genre", label: qsTr("Género") },
             { key: "rating", label: qsTr("Calificación ★") },
+            { key: "color", label: qsTr("Etiqueta (Color)") },
+            { key: "grouping", label: qsTr("Label / Agrupación") },
+            { key: "comment", label: qsTr("Comentario") },
             { key: "album", label: qsTr("Álbum") },
             { key: "year", label: qsTr("Año") },
-            { key: "comment", label: qsTr("Comentario") },
-            { key: "grouping", label: qsTr("Agrupación") },
             { key: "trackNumber", label: qsTr("N° Pista") },
             { key: "albumArtist", label: qsTr("Artista del álbum") },
             { key: "composer", label: qsTr("Compositor") },
             { key: "timesPlayed", label: qsTr("Reproducciones") },
+            { key: "played", label: qsTr("Reproducida") },
             { key: "lastPlayed", label: qsTr("Última vez") },
             { key: "dateAdded", label: qsTr("Añadida") },
             { key: "fileType", label: qsTr("Tipo") },
             { key: "bitrate", label: qsTr("Bitrate") },
+            { key: "sampleRate", label: qsTr("Sample Rate") },
+            { key: "channels", label: qsTr("Canales") },
+            { key: "replayGain", label: qsTr("ReplayGain") },
+            { key: "bpmLock", label: qsTr("BPM Bloqueado") },
             { key: "location", label: qsTr("Ubicación / Archivo") }
         ]
 
         background: Rectangle {
-            color: Theme.libraryPopupBackground
+            color: "#121722"
             border.color: "#b388ff"
             border.width: 2
             radius: 10

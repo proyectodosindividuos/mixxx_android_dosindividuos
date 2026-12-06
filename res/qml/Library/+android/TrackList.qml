@@ -290,6 +290,22 @@ Rectangle {
         pointerNavigationEnabled: false
         reuseItems: true
 
+        Repeater {
+            model: view.model ? view.model.columns : []
+            Item {
+                required property var modelData
+                Connections {
+                    target: modelData
+                    function onHiddenChanged() {
+                        Qt.callLater(() => {
+                            view.updateColumnSize();
+                            view.forceLayout();
+                        });
+                    }
+                }
+            }
+        }
+
         ScrollBar.vertical: ScrollBar {
             id: verticalScrollBar
             policy: ScrollBar.AlwaysOn

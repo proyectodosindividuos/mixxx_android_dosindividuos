@@ -12,6 +12,11 @@
 
 ## Historial
 
+### `1.14.1-m1.9` (`versionCode 32`)
+- **Fix Selector de Columnas en Vivo**: Propagado `hidden` y `hiddenChanged` en `QmlLibraryTrackListModel` (`qmllibrarytracklistmodel.cpp`) + relayout automático en `TrackList.qml` para que activar/desactivar columnas funcione al instante.
+- **27 Columnas Serato/Mixxx**: Añadidas `Etiqueta (Color)`, `Sello / Agrupación (Label)`, `Sample Rate`, `Canales`, `ReplayGain`, `BPM Bloqueado` y `Reproducida`, además de corregir el fondo oscuro del popup `⚙️ Columnas`.
+- **Fix Alcance `🌐 Toda la biblioteca`**: Al activar el botón en el buscador, salta automáticamente a `Pistas` (toda la colección) y aplica el filtro.
+
 ### `1.14.0-m1.9` (`versionCode 31`)
 - **Sin Deezer**: Ocultado Deezer en **Cargar pista** (`QuickLoadDrawer.qml`) y en la barra de la **Biblioteca** ([`+android/Library.qml`](res/qml/+android/Library.qml)).
 - **Panel Lateral Adaptado a Teléfonos ([`Browser.qml`](res/qml/Library/+android/Browser.qml))**: Botón `+` de expansión **siempre visible** en pantallas táctiles (sin depender de hover de ratón), tope de desplazamiento horizontal en submenús (`Math.min(depth, 3) * 8`) y texto con ajuste de línea (`Text.Wrap`) para leer completos los nombres de Crates, Subcrates, Equipo, Dispositivos y rutas.

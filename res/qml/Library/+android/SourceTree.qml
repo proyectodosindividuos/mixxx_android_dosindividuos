@@ -23,10 +23,16 @@ Mixxx.LibrarySourceTree {
         "albumArtist": Mixxx.Library.getColumnVisible("albumArtist", false),
         "composer": Mixxx.Library.getColumnVisible("composer", false),
         "timesPlayed": Mixxx.Library.getColumnVisible("timesPlayed", false),
+        "played": Mixxx.Library.getColumnVisible("played", false),
         "lastPlayed": Mixxx.Library.getColumnVisible("lastPlayed", false),
         "dateAdded": Mixxx.Library.getColumnVisible("dateAdded", true),
         "fileType": Mixxx.Library.getColumnVisible("fileType", false),
         "bitrate": Mixxx.Library.getColumnVisible("bitrate", false),
+        "sampleRate": Mixxx.Library.getColumnVisible("sampleRate", false),
+        "channels": Mixxx.Library.getColumnVisible("channels", false),
+        "replayGain": Mixxx.Library.getColumnVisible("replayGain", false),
+        "bpmLock": Mixxx.Library.getColumnVisible("bpmLock", false),
+        "color": Mixxx.Library.getColumnVisible("color", false),
         "location": Mixxx.Library.getColumnVisible("location", false)
     })
 
@@ -257,6 +263,60 @@ Mixxx.LibrarySourceTree {
             columnIdx: Mixxx.TrackListColumn.SQLColumns.Bitrate
             label: qsTr("Bitrate")
             preferredWidth: 68
+
+            delegate: DefaultDelegate {
+            }
+        },
+        Mixxx.TrackListColumn {
+            hidden: !root.colState.color
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.Color
+            label: qsTr("Etiqueta")
+            preferredWidth: 74
+
+            delegate: DefaultDelegate {
+            }
+        },
+        Mixxx.TrackListColumn {
+            hidden: !root.colState.sampleRate
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.SampleRate
+            label: qsTr("Sample Rate")
+            preferredWidth: 84
+
+            delegate: DefaultDelegate {
+            }
+        },
+        Mixxx.TrackListColumn {
+            hidden: !root.colState.channels
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.Channels
+            label: qsTr("Channels")
+            preferredWidth: 70
+
+            delegate: DefaultDelegate {
+            }
+        },
+        Mixxx.TrackListColumn {
+            hidden: !root.colState.replayGain
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.ReplayGain
+            label: qsTr("ReplayGain")
+            preferredWidth: 80
+
+            delegate: DefaultDelegate {
+            }
+        },
+        Mixxx.TrackListColumn {
+            hidden: !root.colState.bpmLock
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.BpmLock
+            label: qsTr("BPM Lock")
+            preferredWidth: 74
+
+            delegate: DefaultDelegate {
+            }
+        },
+        Mixxx.TrackListColumn {
+            hidden: !root.colState.played
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.Played
+            label: qsTr("Played?")
+            preferredWidth: 64
 
             delegate: DefaultDelegate {
             }

@@ -43,9 +43,14 @@ class QmlLibraryTrackListColumn : public QObject {
         Composer = ColumnCache::COLUMN_LIBRARYTABLE_COMPOSER,
         Color = ColumnCache::COLUMN_LIBRARYTABLE_COLOR,
         TimesPlayed = ColumnCache::COLUMN_LIBRARYTABLE_TIMESPLAYED,
+        Played = ColumnCache::COLUMN_LIBRARYTABLE_PLAYED,
         LastPlayed = ColumnCache::COLUMN_LIBRARYTABLE_LAST_PLAYED_AT,
         FileType = ColumnCache::COLUMN_LIBRARYTABLE_FILETYPE,
         Bitrate = ColumnCache::COLUMN_LIBRARYTABLE_BITRATE,
+        SampleRate = ColumnCache::COLUMN_LIBRARYTABLE_SAMPLERATE,
+        Channels = ColumnCache::COLUMN_LIBRARYTABLE_CHANNELS,
+        ReplayGain = ColumnCache::COLUMN_LIBRARYTABLE_REPLAYGAIN,
+        BpmLock = ColumnCache::COLUMN_LIBRARYTABLE_BPM_LOCK,
         DateAdded = ColumnCache::COLUMN_LIBRARYTABLE_DATETIMEADDED,
         Location = ColumnCache::COLUMN_TRACKLOCATIONSTABLE_LOCATION,
         Position = ColumnCache::COLUMN_PLAYLISTTRACKSTABLE_POSITION,
@@ -86,6 +91,15 @@ class QmlLibraryTrackListColumn : public QObject {
     }
     double autoHideWidth() const {
         return m_autoHideWidth;
+    }
+    bool hidden() const {
+        return m_hidden;
+    }
+    void setHidden(bool hidden) {
+        if (m_hidden != hidden) {
+            m_hidden = hidden;
+            emit hiddenChanged();
+        }
     }
     QQmlComponent* delegate() const {
         return m_pDelegate;
