@@ -12,6 +12,9 @@
 
 ## Historial
 
+### `2.0.0-beta.3-m1.9` (`versionCode 35`)
+- **Notificaciones de Actualización In-App (`Mixxx.AppUpdate`)**: Conectado [`qmlappupdateproxy.cpp`](src/qml/qmlappupdateproxy.cpp) al manifiesto oficial (`proyectodosindividuos/mixxx-android-bridge/main/update_manifest.json`) comparando por `versionCode` entero para mostrar el banner y diálogo de descarga/instalación directamente dentro de Mixxx Android.
+
 ### `2.0.0-beta.2-m1.9` (`versionCode 34`)
 - **Branding Icono Android**: Restaurado el icono anterior de la app (fondo negro con isotipo blanco) manteniendo el nuevo splash y toda la suite DMX/VJ de `2.0.0-beta.1`.
 

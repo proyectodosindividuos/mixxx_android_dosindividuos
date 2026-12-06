@@ -1,0 +1,10 @@
+{
+  "version_code": 35,
+  "version_name": "2.0.0-beta.3-m1.9",
+  "apk_name": "mixxx-android-v2.0.0-beta.3-m1.9-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx-android-bridge/releases/download/v2.0.0-beta.3-m1.9/mixxx-android-v2.0.0-beta.3-m1.9-signed.apk",
+  "release_url": "https://github.com/proyectodosindividuos/mixxx-android-bridge/releases",
+  "size": 279083036,
+  "sha256": "5799c6552c6ee27c1f885f53f2ec8f2124f425b184ba3275121f40d6826aa195",
+  "notes": "- Notificaciones de actualización in-app por versionCode\n- Icono fondo negro con isotipo blanco\n- Panel DMX 6 módulos a 25 Hz + Transporte Dual + Modo VJ"
+}
