@@ -1,0 +1,103 @@
+{
+  "manufacturer": "Generic",
+  "model": "Moving Head 17CH Dual Tilt RGBW Laser",
+  "type": "Moving Head",
+  "channel_count": 17,
+  "platinum_channel_rule": {
+    "channel_1based": 11,
+    "value": 152,
+    "rgbw_zero": [
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  "channels": [
+    {
+      "number_0based": 0,
+      "number_1based": 1,
+      "name": "Pan"
+    },
+    {
+      "number_0based": 1,
+      "number_1based": 2,
+      "name": "Tilt 1"
+    },
+    {
+      "number_0based": 2,
+      "number_1based": 3,
+      "name": "Tilt 2"
+    },
+    {
+      "number_0based": 3,
+      "number_1based": 4,
+      "name": "Velocidad Pan/Tilt"
+    },
+    {
+      "number_0based": 4,
+      "number_1based": 5,
+      "name": "Master Dimmer"
+    },
+    {
+      "number_0based": 5,
+      "number_1based": 6,
+      "name": "Destello Estroboscopico"
+    },
+    {
+      "number_0based": 6,
+      "number_1based": 7,
+      "name": "Rojo"
+    },
+    {
+      "number_0based": 7,
+      "number_1based": 8,
+      "name": "Verde"
+    },
+    {
+      "number_0based": 8,
+      "number_1based": 9,
+      "name": "Azul"
+    },
+    {
+      "number_0based": 9,
+      "number_1based": 10,
+      "name": "Blanco"
+    },
+    {
+      "number_0based": 10,
+      "number_1based": 11,
+      "name": "Macro Color Platino"
+    },
+    {
+      "number_0based": 11,
+      "number_1based": 12,
+      "name": "Laser Rojo"
+    },
+    {
+      "number_0based": 12,
+      "number_1based": 13,
+      "name": "Laser Verde"
+    },
+    {
+      "number_0based": 13,
+      "number_1based": 14,
+      "name": "Macro Emision de Luz"
+    },
+    {
+      "number_0based": 14,
+      "number_1based": 15,
+      "name": "Macro Motor"
+    },
+    {
+      "number_0based": 15,
+      "number_1based": 16,
+      "name": "Macro de la Luz (Auto/Sonido)"
+    },
+    {
+      "number_0based": 16,
+      "number_1based": 17,
+      "name": "Restauracion de Fabrica (Reset)"
+    }
+  ]
+}

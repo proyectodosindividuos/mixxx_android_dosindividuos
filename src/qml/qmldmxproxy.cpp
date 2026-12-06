@@ -6,8 +6,12 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QStandardPaths>
 #include <QXmlStreamReader>
+#include <cmath>
 
 #ifdef Q_OS_ANDROID
 #include <QJniEnvironment>
@@ -408,6 +412,135 @@ void QmlDmxProxy::setMasterDimmer(double val) {
     }
 }
 
+void QmlDmxProxy::setTricolorEq(bool on) {
+    if (m_tricolorEq != on) {
+        m_tricolorEq = on;
+        emit stateChanged();
+    }
+}
+
+void QmlDmxProxy::setMotorActive(bool on) {
+    if (m_motorActive != on) {
+        m_motorActive = on;
+        emit stateChanged();
+    }
+}
+
+void QmlDmxProxy::setSlaveMode(bool on) {
+    if (m_slaveMode != on) {
+        m_slaveMode = on;
+        if (m_slaveMode) {
+            m_universe.fill(0);
+            disconnectUdmx();
+        }
+        emit stateChanged();
+    }
+}
+
+void QmlDmxProxy::triggerPlatinum() {
+    if (m_slaveMode) {
+        return;
+    }
+    m_activeSceneIndex = -1;
+    // Immutable Platinum rule: CH 11 (idx 10) = 152, RGBW CH 7-10 (idx 6..9) = 0
+    m_universe[6] = 0;
+    m_universe[7] = 0;
+    m_universe[8] = 0;
+    m_universe[9] = 0;
+    m_universe[10] = static_cast<char>(152);
+    // Ensure shutter/dimmer CH 6 (idx 5) is open if zero
+    if (static_cast<quint8>(m_universe[5]) == 0) {
+        m_universe[5] = static_cast<char>(255);
+    }
+    emit activeSceneChanged();
+}
+
+bool QmlDmxProxy::loadCustomScenesJson() {
+    QString path = m_lightsDirectory + QStringLiteral("/custom_scenes.json");
+    if (!QFile::exists(path)) {
+        const QString bundled = QStringLiteral("assets:/lights/custom_scenes.json");
+        if (QFile::exists(bundled)) {
+            QFile::copy(bundled, path);
+        } else {
+            return false;
+        }
+    }
+
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) {
+        return false;
+    }
+    const QJsonDocument doc = QJsonDocument::fromJson(file.readAll());
+    if (!doc.isObject()) {
+        return false;
+    }
+
+    const QJsonObject rootObj = doc.object();
+    m_playableFunctions.clear();
+    m_functionsById.clear();
+    m_activeSceneIndex = -1;
+
+    auto parseColor = [](const QJsonValue& val, int& r, int& g, int& b, int& w) {
+        if (val.isArray()) {
+            const QJsonArray arr = val.toArray();
+            r = arr.size() > 0 ? arr[0].toInt() : 0;
+            g = arr.size() > 1 ? arr[1].toInt() : 0;
+            b = arr.size() > 2 ? arr[2].toInt() : 0;
+            w = arr.size() > 3 ? arr[3].toInt() : 0;
+        } else if (val.isObject()) {
+            const QJsonObject o = val.toObject();
+            r = o.value(QStringLiteral("r")).toInt();
+            g = o.value(QStringLiteral("g")).toInt();
+            b = o.value(QStringLiteral("b")).toInt();
+            w = o.value(QStringLiteral("w")).toInt();
+        }
+    };
+
+    int idCounter = 0;
+    for (auto it = rootObj.constBegin(); it != rootObj.constEnd(); ++it) {
+        if (!it.value().isObject()) {
+            continue;
+        }
+        const QJsonObject sc = it.value().toObject();
+        DmxFunction fn;
+        fn.id = idCounter++;
+        fn.name = sc.value(QStringLiteral("name")).toString(QStringLiteral("Scene %1").arg(it.key()));
+        fn.isChaser = false;
+
+        int r = 0, g = 0, b = 0, w = 0;
+        parseColor(sc.value(QStringLiteral("color_low")), r, g, b, w);
+        if (r == 0 && g == 0 && b == 0 && w == 0) {
+            parseColor(sc.value(QStringLiteral("color_mid")), r, g, b, w);
+        }
+
+        const int dimmer = sc.value(QStringLiteral("master_dimmer")).toInt(255);
+        const int strobe = sc.value(QStringLiteral("strobe_rate")).toInt(0);
+        const bool laserR = sc.value(QStringLiteral("flash_laser_red_enabled")).toBool(false);
+        const bool laserG = sc.value(QStringLiteral("flash_laser_green_enabled")).toBool(false);
+
+        fn.values.append({5, static_cast<quint8>(qBound(0, dimmer, 255))}); // CH 6 Dimmer
+        fn.values.append({6, static_cast<quint8>(qBound(0, r, 255))});      // CH 7 R
+        fn.values.append({7, static_cast<quint8>(qBound(0, g, 255))});      // CH 8 G
+        fn.values.append({8, static_cast<quint8>(qBound(0, b, 255))});      // CH 9 B
+        fn.values.append({9, static_cast<quint8>(qBound(0, w, 255))});      // CH 10 W
+        fn.values.append({10, static_cast<quint8>(0)});                     // CH 11 Color Macro off
+        fn.values.append({11, static_cast<quint8>(laserR ? 255 : 0)});      // CH 12 Laser R
+        fn.values.append({12, static_cast<quint8>(laserG ? 255 : 0)});      // CH 13 Laser G
+        if (strobe > 0) {
+            fn.values.append({14, static_cast<quint8>(qBound(0, strobe, 255))}); // CH 15 Strobe
+        }
+
+        m_functionsById.insert(fn.id, fn);
+        m_playableFunctions.append(fn);
+    }
+
+    m_currentProjectName = QStringLiteral("custom_scenes.json");
+    emit projectLoaded();
+    emit activeSceneChanged();
+    setStatus(tr("Loaded custom_scenes.json (%1 scenes)").arg(m_playableFunctions.size()));
+    return true;
+}
+
 void QmlDmxProxy::copyLightsPathToClipboard() {
     if (QClipboard* cb = QGuiApplication::clipboard()) {
         cb->setText(m_lightsDirectory);
@@ -426,8 +559,8 @@ void QmlDmxProxy::applySceneValues(const DmxFunction& fn, QByteArray& universe) 
 void QmlDmxProxy::onTick() {
     QByteArray out(kUniverseSize, 0);
 
-    if (m_blackout) {
-        // out stays all zeroes
+    if (m_slaveMode || m_blackout) {
+        // out stays all zeroes (slave devices never output DMX)
     } else {
         if (m_activeSceneIndex >= 0 && m_activeSceneIndex < m_playableFunctions.size()) {
             const auto& fn = m_playableFunctions[m_activeSceneIndex];
@@ -452,6 +585,36 @@ void QmlDmxProxy::onTick() {
             }
         }
         out = m_universe;
+
+        // 15 Hz Pan/Tilt oscillation motor
+        if (m_motorActive) {
+            m_motorPhase += 0.14;
+            if (m_motorPhase > 6.28318530718) {
+                m_motorPhase -= 6.28318530718;
+            }
+            const int pan = qBound(0, static_cast<int>(128.0 + 110.0 * std::sin(m_motorPhase)), 255);
+            const int tilt1 = qBound(0, static_cast<int>(128.0 + 90.0 * std::cos(m_motorPhase)), 255);
+            const int tilt2 = qBound(0, static_cast<int>(128.0 - 90.0 * std::cos(m_motorPhase)), 255);
+            out[0] = static_cast<char>(pan);   // CH 1 Pan
+            out[2] = static_cast<char>(tilt1); // CH 3 Tilt1
+            out[4] = static_cast<char>(tilt2); // CH 5 Tilt2
+        }
+
+        // Auto-EQ Tricolor reactive RGB
+        if (m_tricolorEq) {
+            ControlObject* pVu = ControlObject::getControl(
+                    ConfigKey(QStringLiteral("[Main]"), QStringLiteral("vu_meter")));
+            const double vu = pVu ? qBound(0.0, pVu->get(), 1.0) : 0.5;
+            const int r = qBound(0, static_cast<int>(255.0 * vu * (0.5 + 0.5 * std::sin(m_motorPhase * 1.5))), 255);
+            const int g = qBound(0, static_cast<int>(255.0 * vu * (0.5 + 0.5 * std::sin(m_motorPhase * 1.5 + 2.094))), 255);
+            const int b = qBound(0, static_cast<int>(255.0 * vu * (0.5 + 0.5 * std::sin(m_motorPhase * 1.5 + 4.188))), 255);
+            out[5] = static_cast<char>(255); // CH 6 Dimmer open
+            out[6] = static_cast<char>(r);
+            out[7] = static_cast<char>(g);
+            out[8] = static_cast<char>(b);
+            out[9] = 0;
+            out[10] = 0;
+        }
 
         if (m_strobe) {
             m_strobePhase = !m_strobePhase;
@@ -488,7 +651,7 @@ void QmlDmxProxy::onTick() {
     }
 
 #ifdef Q_OS_ANDROID
-    if (m_connected) {
+    if (!m_slaveMode && m_connected) {
         QJniEnvironment env;
         jbyteArray jArr = env->NewByteArray(kUniverseSize);
         if (jArr) {

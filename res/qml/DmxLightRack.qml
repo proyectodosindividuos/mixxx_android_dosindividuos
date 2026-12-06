@@ -74,6 +74,24 @@ Rectangle {
                 }
             }
 
+            Skin.Button {
+                Layout.preferredHeight: 30
+                Layout.preferredWidth: 130
+                activeColor: "#b388ff"
+                backgroundColor: Mixxx.Dmx.currentProjectName === "custom_scenes.json" ? "#2a1b4e" : "#1c222e"
+                normalColor: "#ffffff"
+                text: Mixxx.Dmx.currentProjectName === "custom_scenes.json" ? qsTr("Cargar show.qxw") : qsTr("custom_scenes.json")
+                font.bold: true
+                font.pixelSize: 10
+                onClicked: {
+                    if (Mixxx.Dmx.currentProjectName === "custom_scenes.json") {
+                        Mixxx.Dmx.loadProject(Mixxx.Dmx.lightsDirectory + "/show_luces.qxw");
+                    } else {
+                        Mixxx.Dmx.loadCustomScenesJson();
+                    }
+                }
+            }
+
             Item {
                 Layout.fillWidth: true
             }
@@ -231,6 +249,46 @@ Rectangle {
                     font.bold: true
                     font.pixelSize: 11
                     onClicked: Mixxx.Dmx.autoBpm = checked
+                }
+
+                Skin.Button {
+                    Layout.preferredHeight: 44
+                    Layout.preferredWidth: 86
+                    activeColor: "#e0e0e0"
+                    backgroundColor: "#263238"
+                    normalColor: "#ffffff"
+                    text: "PLATINO\nCH11"
+                    font.bold: true
+                    font.pixelSize: 10
+                    onClicked: Mixxx.Dmx.triggerPlatinum()
+                }
+
+                Skin.Button {
+                    Layout.preferredHeight: 44
+                    Layout.preferredWidth: 78
+                    activeColor: "#ff4081"
+                    backgroundColor: Mixxx.Dmx.tricolorEq ? "#880e4f" : "#221822"
+                    normalColor: "#ffffff"
+                    checkable: true
+                    checked: Mixxx.Dmx.tricolorEq
+                    text: "AUTO-EQ"
+                    font.bold: true
+                    font.pixelSize: 10
+                    onClicked: Mixxx.Dmx.tricolorEq = checked
+                }
+
+                Skin.Button {
+                    Layout.preferredHeight: 44
+                    Layout.preferredWidth: 76
+                    activeColor: "#69f0ae"
+                    backgroundColor: Mixxx.Dmx.motorActive ? "#1b5e20" : "#16241b"
+                    normalColor: "#ffffff"
+                    checkable: true
+                    checked: Mixxx.Dmx.motorActive
+                    text: "MOTOR\n15Hz"
+                    font.bold: true
+                    font.pixelSize: 10
+                    onClicked: Mixxx.Dmx.motorActive = checked
                 }
 
                 // Master Dimmer

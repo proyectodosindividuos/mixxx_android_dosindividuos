@@ -813,7 +813,7 @@
       <!-- FX dry/wet knob -->
       <control>
         <group>[EffectRack1_EffectUnit1]</group>
-        <key>NumarkScratch.effect[0].dryWetKnob.input</key>
+        <key>NumarkScratch.fxDryWetInput</key>
         <status>0xB8</status>
         <midino>0x04</midino>
         <options>
@@ -822,7 +822,7 @@
       </control>
       <control>
         <group>[EffectRack1_EffectUnit2]</group>
-        <key>NumarkScratch.effect[1].dryWetKnob.input</key>
+        <key>NumarkScratch.fxDryWetInput</key>
         <status>0xB9</status>
         <midino>0x04</midino>
         <options>
@@ -832,7 +832,7 @@
       <!-- FX Echo button (press) -->
       <control>
         <group>[EffectRack1_EffectUnit1]</group>
-        <key>NumarkScratch.effect[0].effectButtons[0].input</key>
+        <key>NumarkScratch.fxButtonInput</key>
         <status>0x98</status>
         <midino>0x00</midino>
         <options>
@@ -842,7 +842,7 @@
       <!-- FX Echo button (release) -->
       <control>
         <group>[EffectRack1_EffectUnit1]</group>
-        <key>NumarkScratch.effect[0].effectButtons[0].input</key>
+        <key>NumarkScratch.fxButtonInput</key>
         <status>0x88</status>
         <midino>0x00</midino>
         <options>
@@ -852,7 +852,7 @@
       <!-- FX Delay button (press) -->
       <control>
         <group>[EffectRack1_EffectUnit1]</group>
-        <key>NumarkScratch.effect[0].effectButtons[1].input</key>
+        <key>NumarkScratch.fxButtonInput</key>
         <status>0x98</status>
         <midino>0x01</midino>
         <options>
@@ -862,7 +862,7 @@
       <!-- FX Delay button (release) -->
       <control>
         <group>[EffectRack1_EffectUnit1]</group>
-        <key>NumarkScratch.effect[0].effectButtons[1].input</key>
+        <key>NumarkScratch.fxButtonInput</key>
         <status>0x88</status>
         <midino>0x01</midino>
         <options>
@@ -872,7 +872,7 @@
       <!-- FX Flanger button (press) -->
       <control>
         <group>[EffectRack1_EffectUnit1]</group>
-        <key>NumarkScratch.effect[0].effectButtons[2].input</key>
+        <key>NumarkScratch.fxButtonInput</key>
         <status>0x98</status>
         <midino>0x02</midino>
         <options>
@@ -882,7 +882,7 @@
       <!-- FX Flanger button (release) -->
       <control>
         <group>[EffectRack1_EffectUnit1]</group>
-        <key>NumarkScratch.effect[0].effectButtons[2].input</key>
+        <key>NumarkScratch.fxButtonInput</key>
         <status>0x88</status>
         <midino>0x02</midino>
         <options>
@@ -892,7 +892,7 @@
       <!-- FX Reverb button (press) -->
       <control>
         <group>[EffectRack1_EffectUnit2]</group>
-        <key>NumarkScratch.effect[1].effectButtons[0].input</key>
+        <key>NumarkScratch.fxButtonInput</key>
         <status>0x99</status>
         <midino>0x03</midino>
         <options>
@@ -902,7 +902,7 @@
       <!-- FX Reverb button (release) -->
       <control>
         <group>[EffectRack1_EffectUnit2]</group>
-        <key>NumarkScratch.effect[1].effectButtons[0].input</key>
+        <key>NumarkScratch.fxButtonInput</key>
         <status>0x89</status>
         <midino>0x03</midino>
         <options>
@@ -912,7 +912,7 @@
       <!-- FX V.Echo button (press) -->
       <control>
         <group>[EffectRack1_EffectUnit2]</group>
-        <key>NumarkScratch.effect[1].effectButtons[1].input</key>
+        <key>NumarkScratch.fxButtonInput</key>
         <status>0x99</status>
         <midino>0x04</midino>
         <options>
@@ -922,7 +922,7 @@
       <!-- FX V.Echo button (release) -->
       <control>
         <group>[EffectRack1_EffectUnit2]</group>
-        <key>NumarkScratch.effect[1].effectButtons[1].input</key>
+        <key>NumarkScratch.fxButtonInput</key>
         <status>0x89</status>
         <midino>0x04</midino>
         <options>
@@ -932,7 +932,7 @@
       <!-- FX Phaser button (press) -->
       <control>
         <group>[EffectRack1_EffectUnit2]</group>
-        <key>NumarkScratch.effect[1].effectButtons[2].input</key>
+        <key>NumarkScratch.fxButtonInput</key>
         <status>0x99</status>
         <midino>0x05</midino>
         <options>
@@ -942,7 +942,7 @@
       <!-- FX Phaser button (release) -->
       <control>
         <group>[EffectRack1_EffectUnit2]</group>
-        <key>NumarkScratch.effect[1].effectButtons[2].input</key>
+        <key>NumarkScratch.fxButtonInput</key>
         <status>0x89</status>
         <midino>0x05</midino>
         <options>
@@ -952,7 +952,7 @@
       <!-- FX enable switch -->
       <control>
         <group>[EffectRack1_EffectUnit1]</group>
-        <key>NumarkScratch.effect[0].paddle.input</key>
+        <key>NumarkScratch.paddleDeck1</key>
         <status>0xB8</status>
         <midino>0x03</midino>
         <options>
@@ -961,7 +961,7 @@
       </control>
       <control>
         <group>[EffectRack1_EffectUnit2]</group>
-        <key>NumarkScratch.effect[1].paddle.input</key>
+        <key>NumarkScratch.paddleDeck2</key>
         <status>0xB9</status>
         <midino>0x03</midino>
         <options>

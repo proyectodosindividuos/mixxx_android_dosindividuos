@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='utf-8'?>
+<MixxxControllerPreset schemaVersion="1" mixxxVersion="2.5.0+">
+    <info>
+        <name>Mixxx To Luces Bridge</name>
+        <author>Antigravity DJ Suite</author>
+        <description>Real-time Audiovisual Bridge from Mixxx to QLC+ and Serato Flip Engine</description>
+    </info>
+    <controller id="loopMIDI Port">
+        <scriptfiles>
+            <file filename="custom_scenes_data.js"/>
+            <file filename="custom_midi_mappings.js"/>
+            <file filename="control_catalog.js"/>
+            <file filename="Mixxx-Universal-MidiLearn.js"/>
+            <file filename="Serato_Flips_DB.js"/>
+            <file functionprefix="Mixxx_Flip_Engine" filename="Mixxx-Flip-Engine.js"/>
+            <file functionprefix="Mixxx_Luces_Bridge" filename="Mixxx-To-Luces-Bridge.js"/>
+        </scriptfiles>
+        <controls>
+            <control>
+                <group>[Master]</group>
+                <key>Mixxx_Luces_Bridge.onMidiLearnPopupCmd</key>
+                <status>0xBF</status>
+                <midino>0x64</midino>
+                <options><script-binding /></options>
+            </control>
+            <control>
+                <group>[Master]</group>
+                <key>Mixxx_Luces_Bridge.onMidiLearnPopupCmd</key>
+                <status>0xBF</status>
+                <midino>0x65</midino>
+                <options><script-binding /></options>
+            </control>
+            <control>
+                <group>[Master]</group>
+                <key>Mixxx_Luces_Bridge.onMidiLearnPopupCmd</key>
+                <status>0xBF</status>
+                <midino>0x66</midino>
+                <options><script-binding /></options>
+            </control>
+            <control>
+                <group>[Master]</group>
+                <key>Mixxx_Luces_Bridge.onScenePickerCmd</key>
+                <status>0xBF</status>
+                <midino>0x67</midino>
+                <options><script-binding /></options>
+            </control>
+        </controls>
+        <outputs/>
+    </controller>
+</MixxxControllerPreset>

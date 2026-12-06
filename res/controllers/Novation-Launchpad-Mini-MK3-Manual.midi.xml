@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MixxxControllerPreset schemaVersion="1" mixxxVersion="2.5.0+">
+    <info>
+        <name>Novation Launchpad Mini MK3 (Manual User Mapping)</name>
+        <author>Usuario</author>
+        <description>Plantilla limpia y abierta para mapeo manual libre desde Mixxx (soporta plantillas Drums, Keys y User).</description>
+    </info>
+    <controller id="LPMiniMK3 MIDI">
+        <controls>
+            <!-- Mapeos nativos asignados manualmente por el usuario mediante MIDI Learn de Mixxx -->
+        </controls>
+        <outputs />
+    </controller>
+</MixxxControllerPreset>

@@ -66,6 +66,9 @@ class QmlDmxProxy : public QObject {
     Q_PROPERTY(bool liveLaserRed READ liveLaserRed NOTIFY universeChanged)
     Q_PROPERTY(bool liveLaserGreen READ liveLaserGreen NOTIFY universeChanged)
     Q_PROPERTY(int livePan READ livePan NOTIFY universeChanged)
+    Q_PROPERTY(bool tricolorEq READ tricolorEq WRITE setTricolorEq NOTIFY stateChanged)
+    Q_PROPERTY(bool motorActive READ motorActive WRITE setMotorActive NOTIFY stateChanged)
+    Q_PROPERTY(bool slaveMode READ slaveMode WRITE setSlaveMode NOTIFY stateChanged)
 
   public:
     explicit QmlDmxProxy(QObject* parent = nullptr);
@@ -89,16 +92,24 @@ class QmlDmxProxy : public QObject {
     bool liveLaserRed() const { return m_liveLaserRed; }
     bool liveLaserGreen() const { return m_liveLaserGreen; }
     int livePan() const { return m_livePan; }
+    bool tricolorEq() const { return m_tricolorEq; }
+    bool motorActive() const { return m_motorActive; }
+    bool slaveMode() const { return m_slaveMode; }
 
     void setBlackout(bool on);
     void setStrobe(bool on);
     void setAutoBpm(bool on);
     void setMasterDimmer(double val);
+    void setTricolorEq(bool on);
+    void setMotorActive(bool on);
+    void setSlaveMode(bool on);
 
     Q_INVOKABLE void connectUdmx();
     Q_INVOKABLE void disconnectUdmx();
     Q_INVOKABLE void refreshProjects();
     Q_INVOKABLE bool loadProject(const QString& fileNameOrPath);
+    Q_INVOKABLE bool loadCustomScenesJson();
+    Q_INVOKABLE void triggerPlatinum();
     Q_INVOKABLE void triggerScene(int index);
     Q_INVOKABLE void setManualChannel(int channel1Based, int value);
     Q_INVOKABLE void copyLightsPathToClipboard();
@@ -144,6 +155,10 @@ class QmlDmxProxy : public QObject {
     bool m_blackout = false;
     bool m_strobe = false;
     bool m_autoBpm = false;
+    bool m_tricolorEq = false;
+    bool m_motorActive = false;
+    bool m_slaveMode = false;
+    double m_motorPhase = 0.0;
     double m_masterDimmer = 1.0;
 
     QByteArray m_universe;

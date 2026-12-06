@@ -12,6 +12,13 @@
 
 ## Historial
 
+### `1.9.0-m1.9` (`versionCode 24`)
+- **Submódulo `mixxx-android-bridge`**: Integrado en `external/mixxx-android-bridge` (`proyectodosindividuos/mixxx-android-bridge`).
+- **Mapeos MIDI**: Añadidos presets `Reloop RP-8000 MK2`, `Numark Scratch`, `Launchpad Mini MK3` y `Mixxx-To-Luces-Bridge`, preservando `Reloop Ready` con 38 LEDs RGB y pads vacíos apagados.
+- **Motor DMX 17CH (Solo Maestro)**: Regla inmutable Platino (`CH 11 = 152`, `RGBW CH 7–10 = 0`), motor Pan/Tilt 15 Hz, Auto-EQ Tricolor, carga de `custom_scenes.json` y aislamiento estricto en dispositivos Esclavos (`slaveMode`).
+- **Serato Crates, Flip & DriveSync**: Lector nativo de `.crate`/`.scrate`, `android_crates_bundle.json`, `.m3u8` y `serato_flips_data.json` en vista `CRATES` (`Mixxx.SeratoSync`).
+- **Dual-Deck Network (1–4 Esclavos)**: Servidor/Cliente WebSocket RFC 6455 en puerto `9980` (`Mixxx.DualDeck` + `DualDeckView.qml`) con pantalla Kiosk de Deck 1–4 y bloqueo de controles DMX en esclavos.
+
 ### `1.8.2-m1.9` (`versionCode 23`)
 - **Fix**: Corregido `vundefined` en pantalla de carga usando `Mixxx.MobileApp.packageVersion` en [`main.qml`](res/qml/+android/main.qml).
 

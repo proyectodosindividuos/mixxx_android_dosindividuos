@@ -1,0 +1,520 @@
+<?xml version='1.0' encoding='utf-8'?>
+<MixxxControllerPreset schemaVersion="1" mixxxVersion="2.5.0+">
+  <info>
+    <name>Reloop RP-8000 MK2 Custom (Dynamic Deck Selector)</name>
+    <author>DJ Suite Custom</author>
+    <description>Mapeo universal para Reloop RP-8000 MK2 (Canales Serato 12..15, Canales Pads 6..9 y Canales 1..4; Decks 1..4 dinámicos en Pads RGB, LCD SysEx, Stems, Hot Cues, Pitch Play, Sampler y Trax Encoder)</description>
+  </info>
+  <controller id="RP8000mk2">
+    <scriptfiles>
+      <file filename="custom_midi_mappings.js"/>
+      <file filename="control_catalog.js"/>
+      <file filename="Mixxx-Universal-MidiLearn.js"/>
+      <file functionprefix="ReloopRP8000MK2" filename="Reloop-RP8000MK2-scripts.js"/>
+    </scriptfiles>
+    <controls>
+      <!-- ============================================================= -->
+      <!-- TRAX ENCODER ROTATE & PUSH / BACK (UNIVERSAL BUS COVERAGE)   -->
+      <!-- Controls: Rotate (0x40, 0x00, 0x01), Push (0x41, 0x0B, 0x0C)  -->
+      <!-- ============================================================= -->
+      <!-- Standard Channels 1 to 4 Rotate (0xB0..0xB3) -->
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xB0</status><midino>0x40</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xB0</status><midino>0x00</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xB0</status><midino>0x01</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xB1</status><midino>0x40</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xB1</status><midino>0x00</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xB1</status><midino>0x01</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xB2</status><midino>0x40</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xB2</status><midino>0x00</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xB2</status><midino>0x01</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xB3</status><midino>0x40</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xB3</status><midino>0x00</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xB3</status><midino>0x01</midino><options><script-binding/></options></control>
+
+      <!-- Pad Bus Channels 6 to 9 Rotate (0xB5..0xB8) -->
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xB5</status><midino>0x40</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xB5</status><midino>0x00</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xB5</status><midino>0x01</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xB6</status><midino>0x40</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xB6</status><midino>0x00</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xB6</status><midino>0x01</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xB7</status><midino>0x40</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xB7</status><midino>0x00</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xB7</status><midino>0x01</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xB8</status><midino>0x40</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xB8</status><midino>0x00</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xB8</status><midino>0x01</midino><options><script-binding/></options></control>
+
+      <!-- Native Serato Channels 12 to 15 Rotate (0xBB..0xBE) -->
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xBB</status><midino>0x40</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xBB</status><midino>0x00</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xBB</status><midino>0x01</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xBC</status><midino>0x40</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xBC</status><midino>0x00</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xBC</status><midino>0x01</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xBD</status><midino>0x40</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xBD</status><midino>0x00</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xBD</status><midino>0x01</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xBE</status><midino>0x40</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xBE</status><midino>0x00</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xBE</status><midino>0x01</midino><options><script-binding/></options></control>
+
+      <!-- Global Channel 16 Trax Rotate (0xBF: CC 0x00 Track, CC 0x01 Crate) -->
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xBF</status><midino>0x00</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xBF</status><midino>0x01</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxRotate</key><status>0xBF</status><midino>0x40</midino><options><script-binding/></options></control>
+
+      <!-- Standard Channels 1 to 4 Push & Back (0x90..0x93 / 0x80..0x83) -->
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x90</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x80</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x90</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x80</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x90</status><midino>0x0C</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x80</status><midino>0x0C</midino><options><script-binding/></options></control>
+
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x91</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x81</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x91</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x81</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x91</status><midino>0x0C</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x81</status><midino>0x0C</midino><options><script-binding/></options></control>
+
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x92</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x82</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x92</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x82</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x92</status><midino>0x0C</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x82</status><midino>0x0C</midino><options><script-binding/></options></control>
+
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x93</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x83</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x93</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x83</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x93</status><midino>0x0C</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x83</status><midino>0x0C</midino><options><script-binding/></options></control>
+
+      <!-- Pad Bus Channels 6 to 9 Push & Back (0x95..0x98 / 0x85..0x88) -->
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x95</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x85</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x95</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x85</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x95</status><midino>0x0C</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x85</status><midino>0x0C</midino><options><script-binding/></options></control>
+
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x96</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x86</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x96</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x86</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x96</status><midino>0x0C</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x86</status><midino>0x0C</midino><options><script-binding/></options></control>
+
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x97</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x87</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x97</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x87</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x97</status><midino>0x0C</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x87</status><midino>0x0C</midino><options><script-binding/></options></control>
+
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x98</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x88</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x98</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x88</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x98</status><midino>0x0C</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x88</status><midino>0x0C</midino><options><script-binding/></options></control>
+
+      <!-- Native Serato Channels 12 to 15 Push & Back (0x9B..0x9E / 0x8B..0x8E) -->
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9B</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8B</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9B</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8B</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9B</status><midino>0x0C</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8B</status><midino>0x0C</midino><options><script-binding/></options></control>
+
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9C</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8C</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9C</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8C</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9C</status><midino>0x0C</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8C</status><midino>0x0C</midino><options><script-binding/></options></control>
+
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9D</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8D</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9D</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8D</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9D</status><midino>0x0C</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8D</status><midino>0x0C</midino><options><script-binding/></options></control>
+
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9E</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8E</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9E</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8E</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9E</status><midino>0x0C</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8E</status><midino>0x0C</midino><options><script-binding/></options></control>
+
+      <!-- Global Channel 16 Trax Push (0x03) & Back (0x07) -->
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9F</status><midino>0x03</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8F</status><midino>0x03</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9F</status><midino>0x07</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8F</status><midino>0x07</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9F</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8F</status><midino>0x41</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9F</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8F</status><midino>0x0B</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9F</status><midino>0x0C</midino><options><script-binding/></options></control>
+      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8F</status><midino>0x0C</midino><options><script-binding/></options></control>
+
+      <!-- ============================================================= -->
+      <!-- MODE BUTTONS (0x01..0x08: Cue, Loop, Sampler, Slicer, etc.)   -->
+      <!-- ============================================================= -->
+      <!-- Standard Channels 1 & 2 -->
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x90</status><midino>0x01</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x90</status><midino>0x02</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x90</status><midino>0x03</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x90</status><midino>0x04</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x90</status><midino>0x05</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x90</status><midino>0x06</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x90</status><midino>0x07</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x90</status><midino>0x08</midino><options><script-binding/></options></control>
+
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x91</status><midino>0x01</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x91</status><midino>0x02</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x91</status><midino>0x03</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x91</status><midino>0x04</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x91</status><midino>0x05</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x91</status><midino>0x06</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x91</status><midino>0x07</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x91</status><midino>0x08</midino><options><script-binding/></options></control>
+
+      <!-- Native Serato Channel 12 (Deck 1) -->
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9B</status><midino>0x01</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9B</status><midino>0x02</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9B</status><midino>0x03</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9B</status><midino>0x04</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9B</status><midino>0x05</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9B</status><midino>0x06</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9B</status><midino>0x07</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9B</status><midino>0x08</midino><options><script-binding/></options></control>
+
+      <!-- Native Serato Channel 13 (Deck 2) -->
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9C</status><midino>0x01</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9C</status><midino>0x02</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9C</status><midino>0x03</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9C</status><midino>0x04</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9C</status><midino>0x05</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9C</status><midino>0x06</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9C</status><midino>0x07</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9C</status><midino>0x08</midino><options><script-binding/></options></control>
+
+      <!-- Native Serato Channel 14 (Deck 3) -->
+      <control><group>[Channel3]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9D</status><midino>0x01</midino><options><script-binding/></options></control>
+      <control><group>[Channel3]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9D</status><midino>0x02</midino><options><script-binding/></options></control>
+      <control><group>[Channel3]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9D</status><midino>0x03</midino><options><script-binding/></options></control>
+      <control><group>[Channel3]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9D</status><midino>0x04</midino><options><script-binding/></options></control>
+      <control><group>[Channel3]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9D</status><midino>0x05</midino><options><script-binding/></options></control>
+      <control><group>[Channel3]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9D</status><midino>0x06</midino><options><script-binding/></options></control>
+      <control><group>[Channel3]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9D</status><midino>0x07</midino><options><script-binding/></options></control>
+      <control><group>[Channel3]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9D</status><midino>0x08</midino><options><script-binding/></options></control>
+
+      <!-- Native Serato Channel 15 (Deck 4) -->
+      <control><group>[Channel4]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9E</status><midino>0x01</midino><options><script-binding/></options></control>
+      <control><group>[Channel4]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9E</status><midino>0x02</midino><options><script-binding/></options></control>
+      <control><group>[Channel4]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9E</status><midino>0x03</midino><options><script-binding/></options></control>
+      <control><group>[Channel4]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9E</status><midino>0x04</midino><options><script-binding/></options></control>
+      <control><group>[Channel4]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9E</status><midino>0x05</midino><options><script-binding/></options></control>
+      <control><group>[Channel4]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9E</status><midino>0x06</midino><options><script-binding/></options></control>
+      <control><group>[Channel4]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9E</status><midino>0x07</midino><options><script-binding/></options></control>
+      <control><group>[Channel4]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9E</status><midino>0x08</midino><options><script-binding/></options></control>
+
+      <!-- ============================================================= -->
+      <!-- PERFORMANCE PADS 1 TO 8 ON CHANNELS 6 & 7 (0x95/0x85, 0x96/0x86)-->
+      <!-- NATIVE RP-8000 MK2 PAD BUS                                    -->
+      <!-- ============================================================= -->
+      <!-- Channel 6 (Deck 1 Pad Bus) Range A: 0x14..0x1B -->
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x95</status><midino>0x14</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x85</status><midino>0x14</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x95</status><midino>0x15</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x85</status><midino>0x15</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x95</status><midino>0x16</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x85</status><midino>0x16</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x95</status><midino>0x17</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x85</status><midino>0x17</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x95</status><midino>0x18</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x85</status><midino>0x18</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x95</status><midino>0x19</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x85</status><midino>0x19</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x95</status><midino>0x1A</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x85</status><midino>0x1A</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x95</status><midino>0x1B</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x85</status><midino>0x1B</midino><options><script-binding/></options></control>
+
+      <!-- Channel 6 (Deck 1 Pad Bus) Range C (Shifted): 0x1C..0x23 -->
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x95</status><midino>0x1C</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x85</status><midino>0x1C</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x95</status><midino>0x1D</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x85</status><midino>0x1D</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x95</status><midino>0x1E</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x85</status><midino>0x1E</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x95</status><midino>0x1F</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x85</status><midino>0x1F</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x95</status><midino>0x20</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x85</status><midino>0x20</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x95</status><midino>0x21</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x85</status><midino>0x21</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x95</status><midino>0x22</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x85</status><midino>0x22</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x95</status><midino>0x23</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x85</status><midino>0x23</midino><options><script-binding/></options></control>
+
+      <!-- Channel 6 (Deck 1 Pad Bus) Range B: 0x01..0x08 -->
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x95</status><midino>0x01</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x85</status><midino>0x01</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x95</status><midino>0x02</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x85</status><midino>0x02</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x95</status><midino>0x03</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x85</status><midino>0x03</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x95</status><midino>0x04</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x85</status><midino>0x04</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x95</status><midino>0x05</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x85</status><midino>0x05</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x95</status><midino>0x06</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x85</status><midino>0x06</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x95</status><midino>0x07</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x85</status><midino>0x07</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x95</status><midino>0x08</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x85</status><midino>0x08</midino><options><script-binding/></options></control>
+
+      <!-- Channel 7 (Deck 2 Pad Bus) Range A: 0x14..0x1B -->
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x96</status><midino>0x14</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x86</status><midino>0x14</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x96</status><midino>0x15</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x86</status><midino>0x15</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x96</status><midino>0x16</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x86</status><midino>0x16</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x96</status><midino>0x17</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x86</status><midino>0x17</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x96</status><midino>0x18</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x86</status><midino>0x18</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x96</status><midino>0x19</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x86</status><midino>0x19</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x96</status><midino>0x1A</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x86</status><midino>0x1A</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x96</status><midino>0x1B</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x86</status><midino>0x1B</midino><options><script-binding/></options></control>
+
+      <!-- Channel 7 (Deck 2 Pad Bus) Range C (Shifted): 0x1C..0x23 -->
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x96</status><midino>0x1C</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x86</status><midino>0x1C</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x96</status><midino>0x1D</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x86</status><midino>0x1D</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x96</status><midino>0x1E</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x86</status><midino>0x1E</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x96</status><midino>0x1F</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x86</status><midino>0x1F</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x96</status><midino>0x20</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x86</status><midino>0x20</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x96</status><midino>0x21</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x86</status><midino>0x21</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x96</status><midino>0x22</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x86</status><midino>0x22</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x96</status><midino>0x23</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x86</status><midino>0x23</midino><options><script-binding/></options></control>
+
+      <!-- Channel 7 (Deck 2 Pad Bus) Range B: 0x01..0x08 -->
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x96</status><midino>0x01</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x86</status><midino>0x01</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x96</status><midino>0x02</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x86</status><midino>0x02</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x96</status><midino>0x03</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x86</status><midino>0x03</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x96</status><midino>0x04</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x86</status><midino>0x04</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x96</status><midino>0x05</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x86</status><midino>0x05</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x96</status><midino>0x06</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x86</status><midino>0x06</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x96</status><midino>0x07</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x86</status><midino>0x07</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x96</status><midino>0x08</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x86</status><midino>0x08</midino><options><script-binding/></options></control>
+
+      <!-- ============================================================= -->
+      <!-- PERFORMANCE PADS ON CHANNELS 12 TO 15 (SERATO BUS)            -->
+      <!-- RANGE A: 0x14..0x1B (decimal 20..27)                          -->
+      <!-- ============================================================= -->
+      <!-- Channel 12 (Native Deck 1) -->
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x9B</status><midino>0x14</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x8B</status><midino>0x14</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x9B</status><midino>0x15</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x8B</status><midino>0x15</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x9B</status><midino>0x16</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x8B</status><midino>0x16</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x9B</status><midino>0x17</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x8B</status><midino>0x17</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x9B</status><midino>0x18</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x8B</status><midino>0x18</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x9B</status><midino>0x19</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x8B</status><midino>0x19</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x9B</status><midino>0x1A</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x8B</status><midino>0x1A</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x9B</status><midino>0x1B</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x8B</status><midino>0x1B</midino><options><script-binding/></options></control>
+
+      <!-- Channel 12 (Deck 1 Serato Bus) Range C (Shifted): 0x1C..0x23 -->
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x9B</status><midino>0x1C</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x8B</status><midino>0x1C</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x9B</status><midino>0x1D</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x8B</status><midino>0x1D</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x9B</status><midino>0x1E</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x8B</status><midino>0x1E</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x9B</status><midino>0x1F</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x8B</status><midino>0x1F</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x9B</status><midino>0x20</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x8B</status><midino>0x20</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x9B</status><midino>0x21</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x8B</status><midino>0x21</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x9B</status><midino>0x22</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x8B</status><midino>0x22</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x9B</status><midino>0x23</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x8B</status><midino>0x23</midino><options><script-binding/></options></control>
+
+      <!-- Channel 13 (Native Deck 2) -->
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x9C</status><midino>0x14</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x8C</status><midino>0x14</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x9C</status><midino>0x15</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x8C</status><midino>0x15</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x9C</status><midino>0x16</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x8C</status><midino>0x16</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x9C</status><midino>0x17</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x8C</status><midino>0x17</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x9C</status><midino>0x18</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x8C</status><midino>0x18</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x9C</status><midino>0x19</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x8C</status><midino>0x19</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x9C</status><midino>0x1A</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x8C</status><midino>0x1A</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x9C</status><midino>0x1B</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x8C</status><midino>0x1B</midino><options><script-binding/></options></control>
+
+      <!-- Channel 13 (Deck 2 Serato Bus) Range C (Shifted): 0x1C..0x23 -->
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x9C</status><midino>0x1C</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x8C</status><midino>0x1C</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x9C</status><midino>0x1D</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x8C</status><midino>0x1D</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x9C</status><midino>0x1E</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x8C</status><midino>0x1E</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x9C</status><midino>0x1F</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x8C</status><midino>0x1F</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x9C</status><midino>0x20</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x8C</status><midino>0x20</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x9C</status><midino>0x21</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x8C</status><midino>0x21</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x9C</status><midino>0x22</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x8C</status><midino>0x22</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x9C</status><midino>0x23</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x8C</status><midino>0x23</midino><options><script-binding/></options></control>
+
+      <!-- ============================================================= -->
+      <!-- PERFORMANCE PADS ON CHANNELS 1 & 2 (STANDARD USB BUS)         -->
+      <!-- RANGE A: 0x14..0x1B (decimal 20..27)                          -->
+      <!-- ============================================================= -->
+      <!-- Channel 1 Range A -->
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x90</status><midino>0x14</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x80</status><midino>0x14</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x90</status><midino>0x15</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x80</status><midino>0x15</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x90</status><midino>0x16</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x80</status><midino>0x16</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x90</status><midino>0x17</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x80</status><midino>0x17</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x90</status><midino>0x18</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x80</status><midino>0x18</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x90</status><midino>0x19</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x80</status><midino>0x19</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x90</status><midino>0x1A</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x80</status><midino>0x1A</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x90</status><midino>0x1B</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x80</status><midino>0x1B</midino><options><script-binding/></options></control>
+
+      <!-- Channel 1 (Standard USB Bus) Range C (Shifted): 0x1C..0x23 -->
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x90</status><midino>0x1C</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x80</status><midino>0x1C</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x90</status><midino>0x1D</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x80</status><midino>0x1D</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x90</status><midino>0x1E</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x80</status><midino>0x1E</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x90</status><midino>0x1F</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x80</status><midino>0x1F</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x90</status><midino>0x20</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x80</status><midino>0x20</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x90</status><midino>0x21</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x80</status><midino>0x21</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x90</status><midino>0x22</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x80</status><midino>0x22</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x90</status><midino>0x23</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.padInput</key><status>0x80</status><midino>0x23</midino><options><script-binding/></options></control>
+
+      <!-- Channel 2 Range A -->
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x91</status><midino>0x14</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x81</status><midino>0x14</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x91</status><midino>0x15</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x81</status><midino>0x15</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x91</status><midino>0x16</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x81</status><midino>0x16</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x91</status><midino>0x17</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x81</status><midino>0x17</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x91</status><midino>0x18</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x81</status><midino>0x18</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x91</status><midino>0x19</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x81</status><midino>0x19</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x91</status><midino>0x1A</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x81</status><midino>0x1A</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x91</status><midino>0x1B</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x81</status><midino>0x1B</midino><options><script-binding/></options></control>
+
+      <!-- Channel 2 (Standard USB Bus) Range C (Shifted): 0x1C..0x23 -->
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x91</status><midino>0x1C</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x81</status><midino>0x1C</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x91</status><midino>0x1D</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x81</status><midino>0x1D</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x91</status><midino>0x1E</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x81</status><midino>0x1E</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x91</status><midino>0x1F</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x81</status><midino>0x1F</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x91</status><midino>0x20</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x81</status><midino>0x20</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x91</status><midino>0x21</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x81</status><midino>0x21</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x91</status><midino>0x22</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x81</status><midino>0x22</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x91</status><midino>0x23</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.padInput</key><status>0x81</status><midino>0x23</midino><options><script-binding/></options></control>
+
+      <!-- ============================================================= -->
+      <!-- SHIFT & PITCH RANGE BUTTONS                                   -->
+      <!-- ============================================================= -->
+      <!-- Shift (Note 0x32 on Channels 1, 2, 6, 12, 13) -->
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.shiftInput</key><status>0x90</status><midino>0x32</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.shiftInput</key><status>0x80</status><midino>0x32</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.shiftInput</key><status>0x91</status><midino>0x32</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.shiftInput</key><status>0x81</status><midino>0x32</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.shiftInput</key><status>0x95</status><midino>0x32</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.shiftInput</key><status>0x85</status><midino>0x32</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.shiftInput</key><status>0x9B</status><midino>0x32</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.shiftInput</key><status>0x8B</status><midino>0x32</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.shiftInput</key><status>0x9C</status><midino>0x32</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.shiftInput</key><status>0x8C</status><midino>0x32</midino><options><script-binding/></options></control>
+
+      <!-- Channel 16 Shift (Note 0x00) -->
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.shiftInput</key><status>0x9F</status><midino>0x00</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.shiftInput</key><status>0x8F</status><midino>0x00</midino><options><script-binding/></options></control>
+
+      <!-- Pitch Range (Note 0x10 on Channels 1, 2, 6, 12, 13) -->
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.pitchRangeInput</key><status>0x90</status><midino>0x10</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.pitchRangeInput</key><status>0x91</status><midino>0x10</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.pitchRangeInput</key><status>0x95</status><midino>0x10</midino><options><script-binding/></options></control>
+      <control><group>[Channel1]</group><key>ReloopRP8000MK2.pitchRangeInput</key><status>0x9B</status><midino>0x10</midino><options><script-binding/></options></control>
+      <control><group>[Channel2]</group><key>ReloopRP8000MK2.pitchRangeInput</key><status>0x9C</status><midino>0x10</midino><options><script-binding/></options></control>
+    </controls>
+    <outputs/>
+  </controller>
+</MixxxControllerPreset>

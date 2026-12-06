@@ -1,0 +1,3 @@
+[submodule "external/mixxx-android-bridge"]
+	path = external/mixxx-android-bridge
+	url = https://github.com/proyectodosindividuos/mixxx-android-bridge.git
