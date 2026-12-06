@@ -146,6 +146,19 @@ Item {
 
             Item { Layout.fillWidth: true }
 
+            Skin.Button {
+                visible: root.librarySourceMode === 0
+                Layout.fillHeight: true
+                Layout.preferredWidth: 165
+                activeColor: "#ff9100"
+                backgroundColor: "#2b1d12"
+                normalColor: "#ffcc80"
+                font.bold: true
+                font.pixelSize: 10
+                text: qsTr("🔄 Reescanear y Limpiar")
+                onClicked: purgeConfirmPopup.open()
+            }
+
             // Shows or hides the sidebar (playlists, crates, history...),
             // remembered across restarts. A toggle rather than a tab: always
             // the same label, lit while the sidebar is shown.
@@ -361,6 +374,101 @@ Item {
                     }
                 }
             }
+        }
+    }
+
+    Popup {
+        id: purgeConfirmPopup
+        modal: true
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(440, (Overlay.overlay ? Overlay.overlay.width : root.width) - 32)
+        padding: 18
+        background: Rectangle {
+            color: Theme.libraryPopupBackground
+            border.color: "#ff9100"
+            border.width: 2
+            radius: 10
+        }
+
+        ColumnLayout {
+            width: parent.width
+            spacing: 14
+
+            Text {
+                color: "#ffcc80"
+                font.bold: true
+                font.pixelSize: 16
+                text: qsTr("🔄 Reescanear y Limpiar Biblioteca")
+            }
+
+            Text {
+                Layout.fillWidth: true
+                color: Theme.textColor
+                font.pixelSize: 13
+                wrapMode: Text.WordWrap
+                text: qsTr("Se eliminarán de la base de datos todos los enlaces rotos (archivos que ya no existen en el teléfono) y se volverán a escanear todas tus carpetas de música.")
+            }
+
+            RowLayout {
+                Layout.alignment: Qt.AlignRight
+                spacing: 10
+
+                Skin.Button {
+                    Layout.preferredHeight: 40
+                    Layout.preferredWidth: 110
+                    text: qsTr("Cancelar")
+                    onClicked: purgeConfirmPopup.close()
+                }
+
+                Skin.Button {
+                    Layout.preferredHeight: 40
+                    Layout.preferredWidth: 170
+                    activeColor: "#ff9100"
+                    backgroundColor: "#e65100"
+                    normalColor: "#ffffff"
+                    font.bold: true
+                    text: qsTr("Limpiar y Reescanear")
+                    onClicked: {
+                        purgeConfirmPopup.close();
+                        const purged = Mixxx.Library.purgeMissingTracksAndRescan();
+                        if (Mixxx.MobileLibrary && Mixxx.MobileLibrary.refresh) {
+                            Mixxx.MobileLibrary.refresh();
+                        }
+                        purgeResultText.text = qsTr("✅ Se eliminaron %1 enlaces rotos y se inició el reescaneo completo.").arg(purged);
+                        purgeResultBanner.visible = true;
+                        purgeBannerTimer.restart();
+                    }
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        id: purgeResultBanner
+        visible: false
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 14
+        z: 50
+        height: 38
+        width: Math.min(parent.width - 24, purgeResultText.implicitWidth + 32)
+        radius: 8
+        color: "#103522"
+        border.color: "#00e676"
+        border.width: 1
+
+        Text {
+            id: purgeResultText
+            anchors.centerIn: parent
+            color: "#69f0ae"
+            font.bold: true
+            font.pixelSize: 12
+        }
+
+        Timer {
+            id: purgeBannerTimer
+            interval: 6000
+            onTriggered: purgeResultBanner.visible = false
         }
     }
 }

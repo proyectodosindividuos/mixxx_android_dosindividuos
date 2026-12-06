@@ -190,6 +190,7 @@ class QmlLibraryProxy : public QObject {
     Q_INVOKABLE void createPlaylist();
     Q_INVOKABLE void exportLibrary();
     Q_INVOKABLE void rescanLibrary();
+    Q_INVOKABLE int purgeMissingTracksAndRescan();
     Q_INVOKABLE void searchInCurrentView();
     Q_INVOKABLE void searchInTracksLibrary();
     Q_INVOKABLE void showAutoDJ();

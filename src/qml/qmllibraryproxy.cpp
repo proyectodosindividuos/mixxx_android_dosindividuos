@@ -1,9 +1,11 @@
 #include "qml/qmllibraryproxy.h"
 
 #include <QAbstractItemModel>
+#include <QFileInfo>
 #include <QLocale>
 #include <QQmlEngine>
 #include <QSqlDatabase>
+#include <QSqlQuery>
 #include <QStringList>
 #include <cmath>
 
@@ -349,6 +351,42 @@ void QmlLibraryProxy::rescanLibrary() {
         return;
     }
     pTrackCollectionManager->startLibraryScan();
+}
+
+int QmlLibraryProxy::purgeMissingTracksAndRescan() {
+    VERIFY_OR_DEBUG_ASSERT(s_pLibrary) {
+        return 0;
+    }
+    TrackCollectionManager* pTrackCollectionManager =
+            s_pLibrary->trackCollectionManager();
+    VERIFY_OR_DEBUG_ASSERT(pTrackCollectionManager && pTrackCollectionManager->internalCollection()) {
+        return 0;
+    }
+
+    const QSqlDatabase db = pTrackCollectionManager->internalCollection()->database();
+    QList<TrackRef> missingRefs;
+    if (db.isOpen()) {
+        QSqlQuery q(db);
+        if (q.exec(QStringLiteral(
+                    "SELECT l.id, tl.location FROM library l "
+                    "JOIN track_locations tl ON l.location = tl.id"))) {
+            while (q.next()) {
+                const QString location = q.value(1).toString();
+                if (location.isEmpty() || !QFileInfo::exists(location)) {
+                    missingRefs.append(TrackRef::fromFilePath(location, TrackId(q.value(0))));
+                }
+            }
+        }
+    }
+
+    const int purgedCount = missingRefs.size();
+    if (!missingRefs.isEmpty()) {
+        pTrackCollectionManager->purgeTracks(missingRefs);
+    }
+    if (!libraryScanActive()) {
+        pTrackCollectionManager->startLibraryScan();
+    }
+    return purgedCount;
 }
 
 void QmlLibraryProxy::searchInCurrentView() {
