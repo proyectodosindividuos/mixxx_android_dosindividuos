@@ -215,6 +215,7 @@ class QmlDmxProxy : public QObject {
     int m_beatCounter = 0;
     bool m_prevBeatActive = false;
     qint64 m_beatFlashUntilMs = 0;
+    qint64 m_lastMusicPlayingMs = 0;
     double m_vuEnvFast = 0.0;
     double m_vuEnvSlow = 0.0;
 

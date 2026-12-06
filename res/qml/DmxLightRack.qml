@@ -136,6 +136,26 @@ Rectangle {
 
             Skin.Button {
                 Layout.preferredHeight: 30
+                Layout.preferredWidth: 108
+                readonly property bool motorsStopped: (Mixxx.Dmx.lightingState.motor_preset === 12) && !Mixxx.Dmx.motorActive
+                activeColor: "#FF9800"
+                backgroundColor: motorsStopped ? bgBtnIdle : "#5C2D00"
+                normalColor: motorsStopped ? textPrimary : "#FFB74D"
+                text: motorsStopped ? "▶ MOTOR" : "⏹ PARAR MOTORES"
+                font.bold: true
+                font.pixelSize: 10
+                onClicked: {
+                    if (motorsStopped) {
+                        Mixxx.Dmx.setLightingParam("motor_preset", 4);
+                    } else {
+                        Mixxx.Dmx.motorActive = false;
+                        Mixxx.Dmx.setLightingParam("motor_preset", 12);
+                    }
+                }
+            }
+
+            Skin.Button {
+                Layout.preferredHeight: 30
                 Layout.preferredWidth: 74
                 activeColor: accentRed
                 backgroundColor: Mixxx.Dmx.blackout ? accentRed : bgBtnIdle

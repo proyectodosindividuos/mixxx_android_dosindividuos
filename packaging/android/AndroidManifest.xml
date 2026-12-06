@@ -2,8 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.mixxx"
     android:installLocation="internalOnly"
-    android:versionCode="35"
-    android:versionName="2.0.0-beta.3-m1.9">
+    android:versionCode="36"
+    android:versionName="2.0.0-beta.4-m1.9">
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"  />
     <uses-permission android:name="android.permission.INTERNET"  />
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>

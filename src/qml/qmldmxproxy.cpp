@@ -959,8 +959,17 @@ void QmlDmxProxy::onTick() {
     m_prevBeatActive = rawBeat;
     const bool inBeatFlash = (now < m_beatFlashUntilMs);
 
+    const bool anyDeckPlaying = (m_pCh1Play && m_pCh1Play->get() > 0.0) ||
+            (m_pCh2Play && m_pCh2Play->get() > 0.0);
+    if (anyDeckPlaying) {
+        m_lastMusicPlayingMs = now;
+    }
+
     if (m_slaveMode || m_blackout || !showMaster) {
-        // Slave mode, blackout, or SHOW MASTER OFF -> zero DMX output
+        // Slave mode, blackout, or SHOW MASTER OFF -> park motors centered and zero dimmer/RGBW
+        out[0] = static_cast<char>(128);
+        out[2] = static_cast<char>(64);
+        out[4] = static_cast<char>(64);
     } else {
         if (m_activeSceneIndex >= 0 && m_activeSceneIndex < m_playableFunctions.size()) {
             const auto& fn = m_playableFunctions[m_activeSceneIndex];
@@ -992,11 +1001,11 @@ void QmlDmxProxy::onTick() {
         const int tiltMode = m_lightingState.value(QStringLiteral("tilt_mode"), 0).toInt();
         const int panDir = m_lightingState.value(QStringLiteral("pan_direction"), 0).toInt() == 1 ? -1 : 1;
 
-        static const double kSpeedMult[] = {0.03, 0.06, 0.11, 0.18, 0.28, 0.42};
+        static const double kSpeedMult[] = {0.015, 0.03, 0.055, 0.09, 0.14, 0.22};
         static const double kPresetSpan[] = {5, 10, 15, 45, 90, 180, 360, 1, 3, 5, 10, 540, 0};
         const double spanDeg = kPresetSpan[qBound(0, motorPreset, 12)];
 
-        if (m_motorActive || spanDeg > 0.0) {
+        if ((anyDeckPlaying || m_motorActive) && motorPreset != 12 && spanDeg > 0.0) {
             const double panAmp = qBound(0.0, (spanDeg / 540.0) * 127.0, 127.0);
             const double tiltAmp = qBound(0.0, (spanDeg / 270.0) * 90.0, 110.0);
             m_motorPhase += kSpeedMult[panSpeedIdx] * panDir;
@@ -1025,6 +1034,11 @@ void QmlDmxProxy::onTick() {
                 out[2] = static_cast<char>(64);
                 out[4] = static_cast<char>(64);
             }
+        } else {
+            // Music stopped or motor stopped -> centered rest position
+            out[0] = static_cast<char>(128);
+            out[2] = static_cast<char>(64);
+            out[4] = static_cast<char>(64);
         }
 
         // 2. EQ & Color (3-Band reactive or Tricolor)
@@ -1076,7 +1090,7 @@ void QmlDmxProxy::onTick() {
             }
         }
 
-        // 5. Dimmer + Vol-Dimmer + Pump Depth
+        // 5. Dimmer + Vol-Dimmer + Pump Depth + Stop Fade-Out
         double dimScale = m_masterDimmer;
         const double dimMin = m_lightingState.value(QStringLiteral("dimmer_min"), 0.15).toDouble();
         const double dimMax = m_lightingState.value(QStringLiteral("dimmer_max"), 1.0).toDouble();
@@ -1085,6 +1099,16 @@ void QmlDmxProxy::onTick() {
             const bool invertDuck = m_lightingState.value(QStringLiteral("invert_duck_active"), 0).toInt() > 0;
             double reactive = inBeatFlash ? (invertDuck ? dimMin : dimMax) : (dimMin + vu * (dimMax - dimMin) * pump);
             dimScale *= qBound(0.0, reactive, 1.0);
+        }
+        if (!anyDeckPlaying && m_lastMusicPlayingMs > 0) {
+            static const double kFadeSecs[] = {0.0, 5.0, 10.0, 15.0, 30.0};
+            const int fadeIdx = qBound(0, m_lightingState.value(QStringLiteral("fade_close_duration"), 0).toInt(), 4);
+            const double fadeSec = kFadeSecs[fadeIdx];
+            if (fadeSec > 0.0) {
+                const double elapsedSec = static_cast<double>(now - m_lastMusicPlayingMs) / 1000.0;
+                const double fadeScale = qBound(0.0, 1.0 - (elapsedSec / fadeSec), 1.0);
+                dimScale *= fadeScale;
+            }
         }
 
         // 6. Strobe

@@ -12,6 +12,12 @@
 
 ## Historial
 
+### `2.0.0-beta.4-m1.9` (`versionCode 36`)
+- **Control de Motores DMX en STOP (`QmlDmxProxy` + `DmxLightRack.qml`)**:
+  - Los motores Pan/Tilt ahora se detienen automáticamente y vuelven a reposo centrado (`Pan = 128`, `Tilt1 = 64`, `Tilt2 = 64`) cuando ambos decks están en STOP/PAUSA (o en Blackout / Show Master OFF), aplicando Fade-Out configurable (`0s/5s/10s/15s/30s`) según `fade_close_duration`.
+  - Botón directo **`⏹ PARAR MOTORES`** / **`▶ MOTOR`** en la barra superior de `DmxLightRack.qml` para detener o reanudar los motores al instante.
+  - Curva de velocidad Pan/Tilt suavizada para movimientos más controlados en pistas reales.
+
 ### `2.0.0-beta.3-m1.9` (`versionCode 35`)
 - **Notificaciones de Actualización In-App (`Mixxx.AppUpdate`)**: Conectado [`qmlappupdateproxy.cpp`](src/qml/qmlappupdateproxy.cpp) al manifiesto oficial (`proyectodosindividuos/mixxx-android-bridge/main/update_manifest.json`) comparando por `versionCode` entero para mostrar el banner y diálogo de descarga/instalación directamente dentro de Mixxx Android.
 
