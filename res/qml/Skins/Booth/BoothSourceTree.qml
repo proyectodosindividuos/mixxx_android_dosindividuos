@@ -137,14 +137,6 @@ Mixxx.LibrarySourceTree {
         feature: Mixxx.LibraryFeatureSource.Feature.Browse
     }
     Mixxx.LibraryFeatureSource {
-        columns: root.playlistColumns()
-        feature: Mixxx.LibraryFeatureSource.Feature.Rekordbox
-    }
-    Mixxx.LibraryFeatureSource {
-        columns: root.defaultColumns
-        feature: Mixxx.LibraryFeatureSource.Feature.EngineDJ
-    }
-    Mixxx.LibraryFeatureSource {
         columns: root.defaultColumns
         feature: Mixxx.LibraryFeatureSource.Feature.Recordings
     }

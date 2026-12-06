@@ -149,6 +149,22 @@ Item {
             Skin.Button {
                 visible: root.librarySourceMode === 0
                 Layout.fillHeight: true
+                Layout.preferredWidth: 118
+                activeColor: "#00e676"
+                backgroundColor: "#103522"
+                normalColor: "#69f0ae"
+                font.bold: true
+                font.pixelSize: 10
+                text: qsTr("📁 + Carpeta")
+                onClicked: {
+                    quickFolderPopup.refreshAll();
+                    quickFolderPopup.open();
+                }
+            }
+
+            Skin.Button {
+                visible: root.librarySourceMode === 0
+                Layout.fillHeight: true
                 Layout.preferredWidth: 165
                 activeColor: "#ff9100"
                 backgroundColor: "#2b1d12"
@@ -469,6 +485,233 @@ Item {
             id: purgeBannerTimer
             interval: 6000
             onTriggered: purgeResultBanner.visible = false
+        }
+    }
+
+    Popup {
+        id: quickFolderPopup
+        modal: true
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(580, (Overlay.overlay ? Overlay.overlay.width : root.width) - 24)
+        height: Math.min(440, (Overlay.overlay ? Overlay.overlay.height : root.height) - 32)
+        padding: 14
+
+        property var sourcesList: []
+        property string currentPath: "/storage/emulated/0/Music"
+        property var subDirs: []
+
+        function refreshAll() {
+            if (Mixxx.MobileLibrary && Mixxx.MobileLibrary.getSourcesList) {
+                sourcesList = Mixxx.MobileLibrary.getSourcesList();
+            }
+            if (Mixxx.MobileLibrary && Mixxx.MobileLibrary.getSubDirectories) {
+                subDirs = Mixxx.MobileLibrary.getSubDirectories(currentPath);
+            }
+        }
+
+        function isAdded(path) {
+            for (var i = 0; i < sourcesList.length; i++) {
+                if (sourcesList[i].path === path) return true;
+            }
+            return false;
+        }
+
+        function addAndScan(path) {
+            if (Mixxx.MobileLibrary && !Mixxx.MobileLibrary.hasFullStorageAccess()) {
+                Mixxx.MobileLibrary.requestFullStorageAccess();
+            }
+            if (Mixxx.MobileLibrary && Mixxx.MobileLibrary.addSourcePath) {
+                Mixxx.MobileLibrary.addSourcePath(path);
+                if (Mixxx.Library && Mixxx.Library.rescanLibrary) {
+                    Mixxx.Library.rescanLibrary();
+                }
+                refreshAll();
+                purgeResultText.text = qsTr("✅ Carpeta agregada y escaneando: %1").arg(path);
+                purgeResultBanner.visible = true;
+                purgeBannerTimer.restart();
+            }
+        }
+
+        background: Rectangle {
+            color: Theme.libraryPopupBackground
+            border.color: "#00e676"
+            border.width: 2
+            radius: 10
+        }
+
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 10
+
+            RowLayout {
+                Layout.fillWidth: true
+
+                Text {
+                    Layout.fillWidth: true
+                    color: "#69f0ae"
+                    font.bold: true
+                    font.pixelSize: 15
+                    text: qsTr("📁 Agregar Carpetas de Música")
+                }
+
+                Skin.Button {
+                    Layout.preferredHeight: 30
+                    Layout.preferredWidth: 74
+                    activeColor: "#ff5252"
+                    backgroundColor: "#222733"
+                    normalColor: "#ffffff"
+                    text: qsTr("Cerrar")
+                    font.bold: true
+                    font.pixelSize: 11
+                    onClicked: quickFolderPopup.close()
+                }
+            }
+
+            // 1-tap standard Android folders + SD/USB
+            Flow {
+                Layout.fillWidth: true
+                spacing: 6
+
+                Skin.Button {
+                    height: 30
+                    width: 145
+                    activeColor: "#00e676"
+                    backgroundColor: quickFolderPopup.isAdded("/storage/emulated/0/Music") ? "#004d40" : "#1a2533"
+                    normalColor: "#ffffff"
+                    font.bold: true
+                    font.pixelSize: 10
+                    text: (quickFolderPopup.isAdded("/storage/emulated/0/Music") ? "✔ " : "+ ") + "🎵 Music"
+                    onClicked: quickFolderPopup.addAndScan("/storage/emulated/0/Music")
+                }
+
+                Skin.Button {
+                    height: 30
+                    width: 155
+                    activeColor: "#00e676"
+                    backgroundColor: quickFolderPopup.isAdded("/storage/emulated/0/Download") ? "#004d40" : "#1a2533"
+                    normalColor: "#ffffff"
+                    font.bold: true
+                    font.pixelSize: 10
+                    text: (quickFolderPopup.isAdded("/storage/emulated/0/Download") ? "✔ " : "+ ") + "📥 Downloads"
+                    onClicked: quickFolderPopup.addAndScan("/storage/emulated/0/Download")
+                }
+
+                Skin.Button {
+                    height: 30
+                    width: 135
+                    activeColor: "#00e676"
+                    backgroundColor: quickFolderPopup.isAdded("/storage/emulated/0/Mixxx") ? "#004d40" : "#1a2533"
+                    normalColor: "#ffffff"
+                    font.bold: true
+                    font.pixelSize: 10
+                    text: (quickFolderPopup.isAdded("/storage/emulated/0/Mixxx") ? "✔ " : "+ ") + "💽 Mixxx"
+                    onClicked: quickFolderPopup.addAndScan("/storage/emulated/0/Mixxx")
+                }
+
+                Repeater {
+                    model: quickFolderPopup.visible && Mixxx.MobileLibrary ? Mixxx.MobileLibrary.removableVolumes() : []
+                    Skin.Button {
+                        required property var modelData
+                        height: 30
+                        width: Math.max(150, implicitWidth + 20)
+                        activeColor: "#00e676"
+                        backgroundColor: quickFolderPopup.isAdded(modelData.path) ? "#004d40" : "#1a2533"
+                        normalColor: "#ffffff"
+                        font.bold: true
+                        font.pixelSize: 10
+                        text: (quickFolderPopup.isAdded(modelData.path) ? "✔ " : "+ ") + (modelData.kind === "sd" ? "💾 " : "🔌 ") + modelData.name
+                        onClicked: quickFolderPopup.addAndScan(modelData.path)
+                    }
+                }
+            }
+
+            // Current browser path + Add this folder button
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 6
+
+                Skin.Button {
+                    Layout.preferredHeight: 32
+                    Layout.preferredWidth: 52
+                    text: "⬆"
+                    font.bold: true
+                    onClicked: {
+                        const p = quickFolderPopup.currentPath;
+                        const idx = p.lastIndexOf("/");
+                        quickFolderPopup.currentPath = idx > 0 ? p.substring(0, idx) : "/storage/emulated/0";
+                        quickFolderPopup.refreshAll();
+                    }
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    color: "#80d8ff"
+                    elide: Text.ElideMiddle
+                    font.bold: true
+                    font.pixelSize: 11
+                    text: quickFolderPopup.currentPath
+                }
+
+                Skin.Button {
+                    Layout.preferredHeight: 32
+                    Layout.preferredWidth: 165
+                    activeColor: "#00e676"
+                    backgroundColor: "#103522"
+                    normalColor: "#69f0ae"
+                    font.bold: true
+                    font.pixelSize: 10
+                    text: qsTr("+ Agregar esta carpeta")
+                    onClicked: quickFolderPopup.addAndScan(quickFolderPopup.currentPath)
+                }
+            }
+
+            // Subdirectories list
+            ListView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                spacing: 4
+                model: quickFolderPopup.subDirs
+
+                delegate: Rectangle {
+                    required property string modelData
+                    width: ListView.view.width
+                    height: 36
+                    radius: 6
+                    color: "#161b24"
+                    border.color: "#283344"
+                    border.width: 1
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.margins: 8
+                        spacing: 8
+
+                        Text {
+                            text: "📁"
+                            font.pixelSize: 14
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            color: "#ffffff"
+                            elide: Text.ElideRight
+                            font.pixelSize: 12
+                            text: modelData
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            var base = quickFolderPopup.currentPath;
+                            if (!base.endsWith("/")) base += "/";
+                            quickFolderPopup.currentPath = base + modelData;
+                            quickFolderPopup.refreshAll();
+                        }
+                    }
+                }
+            }
         }
     }
 }

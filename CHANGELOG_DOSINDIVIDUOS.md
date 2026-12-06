@@ -12,6 +12,10 @@
 
 ## Historial
 
+### `1.12.0-m1.9` (`versionCode 27`)
+- **Biblioteca Simplificada**: Ocultados **Rekordbox** y **Engine DJ** del panel lateral y de Ajustes para dejar solo tus carpetas, Playlists, Crates y Serato.
+- **Botón Directo `📁 + Carpeta`**: Nuevo botón en la barra de la biblioteca (`QuickLoadDrawer` y vista completa [`Library.qml`](res/qml/+android/Library.qml)) con accesos de 1 toque a `Music`, `Downloads`, `Mixxx`, tarjeta SD/USB y explorador de carpetas para añadir música y reescanear al instante.
+
 ### `1.11.0-m1.9` (`versionCode 26`)
 - **Biblioteca (`Reescanear y Limpiar`)**: Nuevo botón **🔄 Reescanear y Limpiar** en la barra de la biblioteca (`QuickLoadDrawer` y vista completa [`Library.qml`](res/qml/+android/Library.qml)) que purga de `mixxxdb.sqlite` todos los enlaces rotos cuyos archivos ya no existen en el almacenamiento (`purgeMissingTracksAndRescan()`), muestra cuántas pistas rotas se eliminaron y lanza un reescaneo completo.
 

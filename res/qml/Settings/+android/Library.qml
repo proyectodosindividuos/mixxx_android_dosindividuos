@@ -878,6 +878,7 @@ Category {
             // library/rekordbox/rekordboxdrivebackup.h
             Rectangle {
                 id: driveBackupCard
+                visible: false
 
                 property string message: ""
                 property bool messageIsError: false
