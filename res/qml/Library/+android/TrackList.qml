@@ -279,9 +279,10 @@ Rectangle {
                 return columnDef.preferredWidth;
             }
             const span = columnDef.fillSpan || 1;
-            return span * (view.width - view.usedWidth) / view.dynamicColumnCount;
+            const remaining = view.width - view.usedWidth;
+            return Math.max(span * 70, span * remaining / Math.max(1, view.dynamicColumnCount));
         }
-        flickableDirection: Flickable.VerticalFlick
+        flickableDirection: Flickable.AutoFlickIfNeeded
         boundsBehavior: Flickable.StopAtBounds
         interactive: true
         keyNavigationEnabled: false

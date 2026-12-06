@@ -183,11 +183,30 @@ Rectangle {
                     anchors.margins: 8
                     spacing: 6
 
-                    Text {
-                        color: "#00e5ff"
-                        font.bold: true
-                        font.pixelSize: 13
-                        text: Mixxx.SeratoSync.currentCrateName !== "" ? Mixxx.SeratoSync.currentCrateName : qsTr("Selecciona un Crate")
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 8
+
+                        Text {
+                            color: "#00e5ff"
+                            font.bold: true
+                            font.pixelSize: 13
+                            text: Mixxx.SeratoSync.currentCrateName !== "" ? Mixxx.SeratoSync.currentCrateName : qsTr("Selecciona un Crate")
+                        }
+
+                        TextField {
+                            id: crateSearchField
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 30
+                            placeholderText: qsTr("Filtrar (ej: daddy gasoli)...")
+                            color: "#ffffff"
+                            font.pixelSize: 12
+                            background: Rectangle {
+                                color: "#0b0e14"
+                                border.color: "#253042"
+                                radius: 4
+                            }
+                        }
                     }
 
                     ListView {
@@ -196,7 +215,18 @@ Rectangle {
                         Layout.fillHeight: true
                         clip: true
                         spacing: 4
-                        model: Mixxx.SeratoSync.currentTracks || []
+                        model: {
+                            const all = Mixxx.SeratoSync.currentTracks || [];
+                            const q = crateSearchField.text.trim().toLowerCase();
+                            if (q === "") return all;
+                            const tokens = q.split(/\s+/).filter(t => t.length > 0);
+                            return all.filter(item => {
+                                const hay = (typeof item === "string"
+                                    ? item
+                                    : ((item.title || "") + " " + (item.artist || "") + " " + (item.fileName || "") + " " + (item.path || ""))).toLowerCase();
+                                return tokens.every(t => hay.indexOf(t) !== -1);
+                            });
+                        }
 
                         delegate: Rectangle {
                             required property var modelData

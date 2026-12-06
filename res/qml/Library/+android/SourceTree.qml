@@ -6,6 +6,37 @@ import "../Theme"
 Mixxx.LibrarySourceTree {
     id: root
 
+    property var colState: ({
+        "cover": Mixxx.Library.getColumnVisible("cover", true),
+        "title": Mixxx.Library.getColumnVisible("title", true),
+        "artist": Mixxx.Library.getColumnVisible("artist", true),
+        "album": Mixxx.Library.getColumnVisible("album", false),
+        "genre": Mixxx.Library.getColumnVisible("genre", true),
+        "year": Mixxx.Library.getColumnVisible("year", false),
+        "bpm": Mixxx.Library.getColumnVisible("bpm", true),
+        "key": Mixxx.Library.getColumnVisible("key", true),
+        "rating": Mixxx.Library.getColumnVisible("rating", false),
+        "duration": Mixxx.Library.getColumnVisible("duration", true),
+        "comment": Mixxx.Library.getColumnVisible("comment", false),
+        "grouping": Mixxx.Library.getColumnVisible("grouping", false),
+        "trackNumber": Mixxx.Library.getColumnVisible("trackNumber", false),
+        "albumArtist": Mixxx.Library.getColumnVisible("albumArtist", false),
+        "composer": Mixxx.Library.getColumnVisible("composer", false),
+        "timesPlayed": Mixxx.Library.getColumnVisible("timesPlayed", false),
+        "lastPlayed": Mixxx.Library.getColumnVisible("lastPlayed", false),
+        "dateAdded": Mixxx.Library.getColumnVisible("dateAdded", true),
+        "fileType": Mixxx.Library.getColumnVisible("fileType", false),
+        "bitrate": Mixxx.Library.getColumnVisible("bitrate", false),
+        "location": Mixxx.Library.getColumnVisible("location", false)
+    })
+
+    function setColumnVisible(key, visible) {
+        Mixxx.Library.setColumnVisible(key, visible);
+        const next = Object.assign({}, root.colState);
+        next[key] = visible;
+        root.colState = next;
+    }
+
     // The position in the playlist, for the sources made of playlists
     readonly property Mixxx.TrackListColumn positionColumn: Mixxx.TrackListColumn {
         columnIdx: Mixxx.TrackListColumn.SQLColumns.Position
@@ -30,9 +61,9 @@ Mixxx.LibrarySourceTree {
 
     defaultColumns: [
         Mixxx.TrackListColumn {
-            autoHideWidth: 750
+            hidden: !root.colState.cover
             columnIdx: Mixxx.TrackListColumn.SQLColumns.Album
-            preferredWidth: 100
+            preferredWidth: 56
 
             delegate: Rectangle {
                 color: decoration
@@ -47,70 +78,8 @@ Mixxx.LibrarySourceTree {
                 }
             }
         },
-        // FIXME: WaveformOverview is currently disabled due to performance limitation. Like for the legacy UI, a cache likely needs to be implemented to help
-        // Mixxx.TrackListColumn {
-        //     label: qsTr("Preview")
-        //     fillSpan: 3
-        //     preferredWidth: 300
-        //     columnIdx: Mixxx.TrackListColumn.SQLColumns.Title
-
-        //     delegate: LibraryCell {
-        //         // implicitHeight: 30
-        //         anchors.fill: parent
-
-        //         readonly property var trackProxy: track
-
-        //         Drag.active: dragArea.drag.active
-        //         Drag.dragType: Drag.Automatic
-        //         Drag.supportedActions: Qt.CopyAction
-        //         Drag.mimeData: {
-        //             "text/uri-list": file_url,
-        //             "text/plain": file_url
-        //         }
-
-        //         LibraryComponent.Track {
-        //             id: dragArea
-        //             anchors.fill: parent
-        //             capabilities: parent.capabilities
-
-        //             onPressed: {
-        //                 if (pressedButtons == Qt.LeftButton) {
-        //                     tableView.selectionModel.selectRow(row);
-        //                     parent.dragImage.grabToImage((result) => {
-        //                             parent.Drag.imageSource = result.url;
-        //                     });
-        //                 } else {
-        //                 }
-        //             }
-        //             onDoubleClicked: {
-        //                 tableView.selectionModel.selectRow(row);
-        //                 tableView.loadSelectedTrackIntoNextAvailableDeck(false);
-        //             }
-        //         }
-
-        //         Mixxx.WaveformOverview {
-        //             anchors.fill: parent
-        //             channels: Mixxx.WaveformOverview.Channels.LeftChannel
-        //             renderer: Mixxx.WaveformOverview.Renderer.Filtered
-        //             colorHigh: Theme.white
-        //             colorMid: Theme.blue
-        //             colorLow: Theme.green
-        //             track: trackProxy
-        //         }
-        //         Rectangle {
-        //             id: border
-        //             color: Theme.darkGray2
-        //             width: 1
-        //             anchors {
-        //                 top: parent.top
-        //                 bottom: parent.bottom
-        //                 right: parent.right
-        //             }
-        //         }
-        //     }
-
-        // },
         Mixxx.TrackListColumn {
+            hidden: !root.colState.title
             columnIdx: Mixxx.TrackListColumn.SQLColumns.Title
             fillSpan: 3
             label: qsTr("Title")
@@ -119,6 +88,7 @@ Mixxx.LibrarySourceTree {
             }
         },
         Mixxx.TrackListColumn {
+            hidden: !root.colState.artist
             columnIdx: Mixxx.TrackListColumn.SQLColumns.Artist
             fillSpan: 2
             label: qsTr("Artist")
@@ -127,63 +97,175 @@ Mixxx.LibrarySourceTree {
             }
         },
         Mixxx.TrackListColumn {
-            autoHideWidth: 690
-            columnIdx: Mixxx.TrackListColumn.SQLColumns.Album
-            fillSpan: 1
-            label: qsTr("Album")
-
-            delegate: DefaultDelegate {
-            }
-        },
-        Mixxx.TrackListColumn {
-            autoHideWidth: 750
-            columnIdx: Mixxx.TrackListColumn.SQLColumns.Year
-            label: qsTr("Year")
-            preferredWidth: 80
-
-            delegate: DefaultDelegate {
-            }
-        },
-        Mixxx.TrackListColumn {
+            hidden: !root.colState.bpm
             columnIdx: Mixxx.TrackListColumn.SQLColumns.Bpm
-            label: qsTr("Bpm")
-            preferredWidth: 60
+            label: qsTr("BPM")
+            preferredWidth: 64
 
             delegate: DefaultDelegate {
             }
         },
         Mixxx.TrackListColumn {
+            hidden: !root.colState.key
             columnIdx: Mixxx.TrackListColumn.SQLColumns.Key
             label: qsTr("Key")
-            preferredWidth: 70
+            preferredWidth: 68
 
             delegate: KeyDelegate {
             }
         },
-        // Sortable, e.g. to build a playlist from the newest tracks of a
-        // folder (where it is the time the file was last modified)
         Mixxx.TrackListColumn {
+            hidden: !root.colState.duration
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.Duration
+            label: qsTr("Duration")
+            preferredWidth: 72
+
+            delegate: DefaultDelegate {
+            }
+        },
+        Mixxx.TrackListColumn {
+            hidden: !root.colState.genre
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.Genre
+            label: qsTr("Genre")
+            preferredWidth: 110
+
+            delegate: DefaultDelegate {
+            }
+        },
+        Mixxx.TrackListColumn {
+            hidden: !root.colState.rating
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.Rating
+            label: qsTr("Rating")
+            preferredWidth: 86
+
+            delegate: LibraryComponent.Cell {
+                implicitHeight: 38
+                Text {
+                    anchors.fill: parent
+                    anchors.leftMargin: 6
+                    verticalAlignment: Text.AlignVCenter
+                    color: "#ffd54f"
+                    font.pixelSize: 12
+                    text: {
+                        const r = Number(display) || 0;
+                        return r > 0 ? "★".repeat(Math.min(5, r)) : "";
+                    }
+                }
+            }
+        },
+        Mixxx.TrackListColumn {
+            hidden: !root.colState.album
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.Album
+            label: qsTr("Album")
+            preferredWidth: 130
+
+            delegate: DefaultDelegate {
+            }
+        },
+        Mixxx.TrackListColumn {
+            hidden: !root.colState.year
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.Year
+            label: qsTr("Year")
+            preferredWidth: 64
+
+            delegate: DefaultDelegate {
+            }
+        },
+        Mixxx.TrackListColumn {
+            hidden: !root.colState.comment
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.Comment
+            label: qsTr("Comment")
+            preferredWidth: 140
+
+            delegate: DefaultDelegate {
+            }
+        },
+        Mixxx.TrackListColumn {
+            hidden: !root.colState.grouping
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.Grouping
+            label: qsTr("Grouping")
+            preferredWidth: 110
+
+            delegate: DefaultDelegate {
+            }
+        },
+        Mixxx.TrackListColumn {
+            hidden: !root.colState.trackNumber
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.TrackNumber
+            label: qsTr("Track #")
+            preferredWidth: 64
+
+            delegate: DefaultDelegate {
+            }
+        },
+        Mixxx.TrackListColumn {
+            hidden: !root.colState.albumArtist
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.AlbumArtist
+            label: qsTr("Album Artist")
+            preferredWidth: 120
+
+            delegate: DefaultDelegate {
+            }
+        },
+        Mixxx.TrackListColumn {
+            hidden: !root.colState.composer
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.Composer
+            label: qsTr("Composer")
+            preferredWidth: 120
+
+            delegate: DefaultDelegate {
+            }
+        },
+        Mixxx.TrackListColumn {
+            hidden: !root.colState.timesPlayed
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.TimesPlayed
+            label: qsTr("Played")
+            preferredWidth: 64
+
+            delegate: DefaultDelegate {
+            }
+        },
+        Mixxx.TrackListColumn {
+            hidden: !root.colState.lastPlayed
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.LastPlayed
+            label: qsTr("Last Played")
+            preferredWidth: 130
+
+            delegate: DefaultDelegate {
+            }
+        },
+        Mixxx.TrackListColumn {
+            hidden: !root.colState.dateAdded
             columnIdx: Mixxx.TrackListColumn.SQLColumns.DateAdded
             label: qsTr("Added")
-            preferredWidth: 150
+            preferredWidth: 130
 
             delegate: DefaultDelegate {
             }
         },
         Mixxx.TrackListColumn {
-            autoHideWidth: 900
+            hidden: !root.colState.fileType
             columnIdx: Mixxx.TrackListColumn.SQLColumns.FileType
-            label: qsTr("File Type")
-            preferredWidth: 70
+            label: qsTr("Type")
+            preferredWidth: 64
 
             delegate: DefaultDelegate {
             }
         },
         Mixxx.TrackListColumn {
-            autoHideWidth: 1200
+            hidden: !root.colState.bitrate
             columnIdx: Mixxx.TrackListColumn.SQLColumns.Bitrate
             label: qsTr("Bitrate")
-            preferredWidth: 70
+            preferredWidth: 68
+
+            delegate: DefaultDelegate {
+            }
+        },
+        Mixxx.TrackListColumn {
+            hidden: !root.colState.location
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.Location
+            label: qsTr("Location")
+            preferredWidth: 240
 
             delegate: DefaultDelegate {
             }

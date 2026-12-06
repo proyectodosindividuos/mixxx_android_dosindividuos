@@ -23,18 +23,31 @@ class QmlLibraryTrackListColumn : public QObject {
     Q_PROPERTY(double autoHideWidth MEMBER m_autoHideWidth FINAL)
     Q_PROPERTY(QQmlComponent* delegate READ delegate WRITE setDelegate FINAL)
     Q_PROPERTY(Role role MEMBER m_role FINAL)
+    Q_PROPERTY(bool hidden MEMBER m_hidden NOTIFY hiddenChanged FINAL)
     QML_NAMED_ELEMENT(TrackListColumn)
   public:
     enum class SQLColumns {
         Album = ColumnCache::COLUMN_LIBRARYTABLE_ALBUM,
+        AlbumArtist = ColumnCache::COLUMN_LIBRARYTABLE_ALBUMARTIST,
         Artist = ColumnCache::COLUMN_LIBRARYTABLE_ARTIST,
         Title = ColumnCache::COLUMN_LIBRARYTABLE_TITLE,
+        Genre = ColumnCache::COLUMN_LIBRARYTABLE_GENRE,
         Year = ColumnCache::COLUMN_LIBRARYTABLE_YEAR,
         Bpm = ColumnCache::COLUMN_LIBRARYTABLE_BPM,
         Key = ColumnCache::COLUMN_LIBRARYTABLE_KEY,
+        Rating = ColumnCache::COLUMN_LIBRARYTABLE_RATING,
+        Duration = ColumnCache::COLUMN_LIBRARYTABLE_DURATION,
+        Comment = ColumnCache::COLUMN_LIBRARYTABLE_COMMENT,
+        Grouping = ColumnCache::COLUMN_LIBRARYTABLE_GROUPING,
+        TrackNumber = ColumnCache::COLUMN_LIBRARYTABLE_TRACKNUMBER,
+        Composer = ColumnCache::COLUMN_LIBRARYTABLE_COMPOSER,
+        Color = ColumnCache::COLUMN_LIBRARYTABLE_COLOR,
+        TimesPlayed = ColumnCache::COLUMN_LIBRARYTABLE_TIMESPLAYED,
+        LastPlayed = ColumnCache::COLUMN_LIBRARYTABLE_LAST_PLAYED_AT,
         FileType = ColumnCache::COLUMN_LIBRARYTABLE_FILETYPE,
         Bitrate = ColumnCache::COLUMN_LIBRARYTABLE_BITRATE,
         DateAdded = ColumnCache::COLUMN_LIBRARYTABLE_DATETIMEADDED,
+        Location = ColumnCache::COLUMN_TRACKLOCATIONSTABLE_LOCATION,
         Position = ColumnCache::COLUMN_PLAYLISTTRACKSTABLE_POSITION,
     };
     Q_ENUM(SQLColumns)
@@ -81,6 +94,9 @@ class QmlLibraryTrackListColumn : public QObject {
         m_pDelegate = qml_owned_ptr(delegate);
     }
 
+  signals:
+    void hiddenChanged();
+
   private:
     QString m_label;
     Role m_role;
@@ -88,6 +104,7 @@ class QmlLibraryTrackListColumn : public QObject {
     int m_columnIdx{-1};
     double m_preferredWidth{-1};
     double m_autoHideWidth{-1};
+    bool m_hidden{false};
     qml_owned_ptr<QQmlComponent> m_pDelegate;
 };
 } // namespace qml

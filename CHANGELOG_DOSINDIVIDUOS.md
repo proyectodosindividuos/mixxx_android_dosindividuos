@@ -12,6 +12,12 @@
 
 ## Historial
 
+### `1.13.0-m1.9` (`versionCode 28`)
+- **Columnas Configurables (`⚙️ Columnas`)**: Selector en [`+android/Library.qml`](res/qml/+android/Library.qml) para mostrar u ocultar cualquiera de las 21 columnas de Mixxx/Serato (Portada, Título, Artista, BPM, Tonalidad, Duración, Género, Calificación `★`, Álbum, Año, Comentario, Agrupación, N° Pista, Artista del álbum, Compositor, Reproducciones, Última vez, Añadida, Tipo, Bitrate, Ubicación) con scroll horizontal automático.
+- **Alcance del Buscador**: Botón en la barra de búsqueda para alternar entre **`📍 En esta lista`** y **`🌐 Toda la biblioteca`**.
+- **Búsqueda Tokenizada**: Soporte para buscar fragmentos de palabras en cualquier orden (ej. `daddy gasoli` → `Gasolina - Daddy Yankee`) en Biblioteca, Serato Crates y Extractor Dual-Deck.
+- **Nombre de APK Versionado**: Compilación firmada como `mixxx-android-v1.13.0-m1.9-signed.apk`.
+
 ### `1.12.0-m1.9` (`versionCode 27`)
 - **Biblioteca Simplificada**: Ocultados **Rekordbox** y **Engine DJ** del panel lateral y de Ajustes para dejar solo tus carpetas, Playlists, Crates y Serato.
 - **Botón Directo `📁 + Carpeta`**: Nuevo botón en la barra de la biblioteca (`QuickLoadDrawer` y vista completa [`Library.qml`](res/qml/+android/Library.qml)) con accesos de 1 toque a `Music`, `Downloads`, `Mixxx`, tarjeta SD/USB y explorador de carpetas para añadir música y reescanear al instante.

@@ -191,6 +191,8 @@ class QmlLibraryProxy : public QObject {
     Q_INVOKABLE void exportLibrary();
     Q_INVOKABLE void rescanLibrary();
     Q_INVOKABLE int purgeMissingTracksAndRescan();
+    Q_INVOKABLE bool getColumnVisible(const QString& key, bool defaultVisible = true) const;
+    Q_INVOKABLE void setColumnVisible(const QString& key, bool visible);
     Q_INVOKABLE void searchInCurrentView();
     Q_INVOKABLE void searchInTracksLibrary();
     Q_INVOKABLE void showAutoDJ();

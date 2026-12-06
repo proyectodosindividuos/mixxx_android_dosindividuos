@@ -25,8 +25,17 @@ Item {
     // Remembered across restarts, see Mixxx.MobileLibrary
     readonly property bool showSidebar: Mixxx.MobileLibrary.sidebarVisible
 
+    property bool searchAllLibrary: false
+
     function applySearch() {
-        if (root.sidebar && root.sidebar.tracklist && root.librarySourceMode === 0) {
+        if (root.librarySourceMode !== 0) {
+            return;
+        }
+        if (root.searchAllLibrary && browser && browser.currentRow() !== 0) {
+            browser.selectRow(0);
+            browser.activateCurrent();
+        }
+        if (root.sidebar && root.sidebar.tracklist) {
             root.sidebar.tracklist.search(searchField.text);
         }
     }
@@ -207,13 +216,54 @@ Item {
             anchors.fill: parent
             visible: root.librarySourceMode === 0
 
-            TextField {
-                id: searchField
+            RowLayout {
+                id: searchRow
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                placeholderText: qsTr("Search your local collection...")
-                onTextChanged: root.applySearch()
+                anchors.leftMargin: 4
+                anchors.rightMargin: 4
+                height: 36
+                spacing: 6
+
+                TextField {
+                    id: searchField
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    placeholderText: root.searchAllLibrary
+                                     ? qsTr("Buscar en TODA la biblioteca (ej: daddy gasoli)...")
+                                     : qsTr("Buscar en esta playlist/carpeta (ej: daddy gasoli)...")
+                    onTextChanged: root.applySearch()
+                }
+
+                Skin.Button {
+                    Layout.fillHeight: true
+                    Layout.preferredWidth: 150
+                    activeColor: "#00e5ff"
+                    backgroundColor: root.searchAllLibrary ? "#004d40" : "#1c222e"
+                    normalColor: root.searchAllLibrary ? "#69f0ae" : "#b0bec5"
+                    font.bold: true
+                    font.pixelSize: 10
+                    text: root.searchAllLibrary ? qsTr("🌐 Toda la biblioteca") : qsTr("📍 En esta lista")
+                    onClicked: {
+                        root.searchAllLibrary = !root.searchAllLibrary;
+                        if (searchField.text.length > 0) {
+                            root.applySearch();
+                        }
+                    }
+                }
+
+                Skin.Button {
+                    Layout.fillHeight: true
+                    Layout.preferredWidth: 106
+                    activeColor: "#b388ff"
+                    backgroundColor: "#241b38"
+                    normalColor: "#e1bee7"
+                    font.bold: true
+                    font.pixelSize: 10
+                    text: qsTr("⚙️ Columnas")
+                    onClicked: columnsPopup.open()
+                }
             }
 
             SplitView {
@@ -221,7 +271,7 @@ Item {
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.top: searchField.bottom
+                anchors.top: searchRow.bottom
                 orientation: Qt.Horizontal
 
                 handle: Rectangle {
@@ -708,6 +758,109 @@ Item {
                             if (!base.endsWith("/")) base += "/";
                             quickFolderPopup.currentPath = base + modelData;
                             quickFolderPopup.refreshAll();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Popup {
+        id: columnsPopup
+        modal: true
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(540, (Overlay.overlay ? Overlay.overlay.width : root.width) - 24)
+        height: Math.min(400, (Overlay.overlay ? Overlay.overlay.height : root.height) - 32)
+        padding: 14
+
+        readonly property var columnDefs: [
+            { key: "cover", label: qsTr("Portada") },
+            { key: "title", label: qsTr("Título") },
+            { key: "artist", label: qsTr("Artista") },
+            { key: "bpm", label: qsTr("BPM") },
+            { key: "key", label: qsTr("Tonalidad (Key)") },
+            { key: "duration", label: qsTr("Duración") },
+            { key: "genre", label: qsTr("Género") },
+            { key: "rating", label: qsTr("Calificación ★") },
+            { key: "album", label: qsTr("Álbum") },
+            { key: "year", label: qsTr("Año") },
+            { key: "comment", label: qsTr("Comentario") },
+            { key: "grouping", label: qsTr("Agrupación") },
+            { key: "trackNumber", label: qsTr("N° Pista") },
+            { key: "albumArtist", label: qsTr("Artista del álbum") },
+            { key: "composer", label: qsTr("Compositor") },
+            { key: "timesPlayed", label: qsTr("Reproducciones") },
+            { key: "lastPlayed", label: qsTr("Última vez") },
+            { key: "dateAdded", label: qsTr("Añadida") },
+            { key: "fileType", label: qsTr("Tipo") },
+            { key: "bitrate", label: qsTr("Bitrate") },
+            { key: "location", label: qsTr("Ubicación / Archivo") }
+        ]
+
+        background: Rectangle {
+            color: Theme.libraryPopupBackground
+            border.color: "#b388ff"
+            border.width: 2
+            radius: 10
+        }
+
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 10
+
+            RowLayout {
+                Layout.fillWidth: true
+
+                Text {
+                    Layout.fillWidth: true
+                    color: "#e1bee7"
+                    font.bold: true
+                    font.pixelSize: 15
+                    text: qsTr("⚙️ Columnas visibles en la Biblioteca")
+                }
+
+                Skin.Button {
+                    Layout.preferredHeight: 30
+                    Layout.preferredWidth: 74
+                    activeColor: "#ff5252"
+                    backgroundColor: "#222733"
+                    normalColor: "#ffffff"
+                    text: qsTr("Cerrar")
+                    font.bold: true
+                    font.pixelSize: 11
+                    onClicked: columnsPopup.close()
+                }
+            }
+
+            ScrollView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+
+                Flow {
+                    width: columnsPopup.availableWidth
+                    spacing: 8
+
+                    Repeater {
+                        model: columnsPopup.columnDefs
+
+                        Skin.Button {
+                            required property var modelData
+                            readonly property bool isColOn: !!librarySources.colState[modelData.key]
+                            height: 34
+                            width: 155
+                            activeColor: "#b388ff"
+                            backgroundColor: isColOn ? "#311b92" : "#18202c"
+                            normalColor: isColOn ? "#ffffff" : "#90a4ae"
+                            font.bold: isColOn
+                            font.pixelSize: 11
+                            text: (isColOn ? "✔ " : "○ ") + modelData.label
+                            onClicked: {
+                                librarySources.setColumnVisible(modelData.key, !isColOn);
+                                if (trackList && trackList.forceLayout) {
+                                    Qt.callLater(() => trackList.forceLayout());
+                                }
+                            }
                         }
                     }
                 }

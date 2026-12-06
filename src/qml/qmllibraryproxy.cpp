@@ -4,6 +4,7 @@
 #include <QFileInfo>
 #include <QLocale>
 #include <QQmlEngine>
+#include <QSettings>
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QStringList>
@@ -387,6 +388,16 @@ int QmlLibraryProxy::purgeMissingTracksAndRescan() {
         pTrackCollectionManager->startLibraryScan();
     }
     return purgedCount;
+}
+
+bool QmlLibraryProxy::getColumnVisible(const QString& key, bool defaultVisible) const {
+    QSettings settings;
+    return settings.value(QStringLiteral("LibraryColumns/%1").arg(key), defaultVisible).toBool();
+}
+
+void QmlLibraryProxy::setColumnVisible(const QString& key, bool visible) {
+    QSettings settings;
+    settings.setValue(QStringLiteral("LibraryColumns/%1").arg(key), visible);
 }
 
 void QmlLibraryProxy::searchInCurrentView() {

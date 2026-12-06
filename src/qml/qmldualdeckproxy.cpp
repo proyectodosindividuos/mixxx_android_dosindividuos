@@ -440,6 +440,7 @@ QJsonArray QmlDualDeckProxy::queryMasterPlaylistsJson() const {
 QJsonArray QmlDualDeckProxy::queryMasterTracksJson(const QString& query, int playlistId, const QString& crateName) const {
     QJsonArray arr;
     const QString trimmed = query.trimmed();
+    const QStringList tokens = trimmed.split(QLatin1Char(' '), Qt::SkipEmptyParts);
 
     if (!crateName.isEmpty()) {
 #ifdef Q_OS_ANDROID
@@ -461,7 +462,15 @@ QJsonArray QmlDualDeckProxy::queryMasterTracksJson(const QString& query, int pla
                         const QString path = tv.isString() ? tv.toString() : tv.toObject().value(QStringLiteral("path")).toString();
                         const QFileInfo fi(path);
                         const QString title = fi.completeBaseName();
-                        if (!trimmed.isEmpty() && !title.contains(trimmed, Qt::CaseInsensitive)) {
+                        bool allMatch = true;
+                        for (const QString& tok : tokens) {
+                            if (!title.contains(tok, Qt::CaseInsensitive) &&
+                                    !fi.fileName().contains(tok, Qt::CaseInsensitive)) {
+                                allMatch = false;
+                                break;
+                            }
+                        }
+                        if (!allMatch) {
                             continue;
                         }
                         arr.append(QJsonObject{
@@ -489,29 +498,35 @@ QJsonArray QmlDualDeckProxy::queryMasterTracksJson(const QString& query, int pla
         return arr;
     }
 
-    QSqlQuery q(db);
+    QString sql = QStringLiteral(
+            "SELECT l.id, l.title, l.artist, l.bpm, tl.filename, tl.filesize ");
     if (playlistId > 0) {
-        q.prepare(QStringLiteral(
-                "SELECT l.id, l.title, l.artist, l.bpm, tl.filename, tl.filesize "
+        sql += QStringLiteral(
                 "FROM PlaylistTracks pt "
                 "JOIN library l ON pt.track_id = l.id "
                 "JOIN track_locations tl ON l.location = tl.id "
-                "WHERE pt.playlist_id = :pid AND l.mixxx_deleted = 0 "
-                "AND (:q = '' OR l.title LIKE :like OR l.artist LIKE :like) "
-                "ORDER BY pt.position ASC LIMIT 80"));
-        q.bindValue(QStringLiteral(":pid"), playlistId);
+                "WHERE pt.playlist_id = :pid AND l.mixxx_deleted = 0 ");
     } else {
-        q.prepare(QStringLiteral(
-                "SELECT l.id, l.title, l.artist, l.bpm, tl.filename, tl.filesize "
+        sql += QStringLiteral(
                 "FROM library l "
                 "JOIN track_locations tl ON l.location = tl.id "
-                "WHERE l.mixxx_deleted = 0 "
-                "AND (:q = '' OR l.title LIKE :like OR l.artist LIKE :like) "
-                "ORDER BY l.title ASC LIMIT 80"));
+                "WHERE l.mixxx_deleted = 0 ");
     }
-    const QString like = QStringLiteral("%%1%").arg(trimmed);
-    q.bindValue(QStringLiteral(":q"), trimmed);
-    q.bindValue(QStringLiteral(":like"), like);
+    for (int i = 0; i < tokens.size(); ++i) {
+        sql += QStringLiteral("AND (l.title LIKE :tok%1 OR l.artist LIKE :tok%1 OR tl.filename LIKE :tok%1 OR l.genre LIKE :tok%1) ").arg(i);
+    }
+    sql += playlistId > 0
+            ? QStringLiteral("ORDER BY pt.position ASC LIMIT 80")
+            : QStringLiteral("ORDER BY l.title ASC LIMIT 80");
+
+    QSqlQuery q(db);
+    q.prepare(sql);
+    if (playlistId > 0) {
+        q.bindValue(QStringLiteral(":pid"), playlistId);
+    }
+    for (int i = 0; i < tokens.size(); ++i) {
+        q.bindValue(QStringLiteral(":tok%1").arg(i), QStringLiteral("%%1%").arg(tokens[i]));
+    }
 
     if (q.exec()) {
         while (q.next()) {
