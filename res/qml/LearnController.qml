@@ -176,9 +176,17 @@ Rectangle {
         }
     }
 
+    property string initialControllerName: ""
+
     Component.onCompleted: {
-        if (Mixxx.ControllerLearning.controllers.length > 0)
-            Mixxx.ControllerLearning.start(controllerChoice.currentIndex);
+        const list = Mixxx.ControllerLearning.controllers;
+        if (list.length > 0) {
+            let idx = initialControllerName !== "" ? list.indexOf(initialControllerName) : -1;
+            if (idx < 0)
+                idx = 0;
+            controllerChoice.currentIndex = idx;
+            Mixxx.ControllerLearning.start(idx);
+        }
     }
     Component.onDestruction: Mixxx.ControllerLearning.cancel()
 

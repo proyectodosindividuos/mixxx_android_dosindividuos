@@ -8,6 +8,7 @@
 #include <QJsonObject>
 #include <QRegularExpression>
 #include <QSet>
+#include <QThread>
 
 #include "controllers/controllermanager.h"
 #include "controllers/learningutils.h"
@@ -26,7 +27,7 @@ namespace {
 // sends many)
 constexpr int kSettleMillis = 800;
 
-QList<MidiController*> openMidiControllers() {
+QList<MidiController*> availableMidiControllers() {
     QList<MidiController*> result;
     const auto pManager = QmlControllerManagerProxy::manager();
     if (!pManager) {
@@ -35,7 +36,7 @@ QList<MidiController*> openMidiControllers() {
     const auto controllers = pManager->getControllers();
     for (Controller* pController : controllers) {
         auto* pMidi = qobject_cast<MidiController*>(pController);
-        if (pMidi && pMidi->isOpen()) {
+        if (pMidi) {
             result.append(pMidi);
         }
     }
@@ -323,7 +324,7 @@ QmlControllerLearningProxy* QmlControllerLearningProxy::create(QQmlEngine* pQmlE
 
 QStringList QmlControllerLearningProxy::controllers() const {
     QStringList names;
-    for (MidiController* pController : openMidiControllers()) {
+    for (MidiController* pController : availableMidiControllers()) {
         names.append(pController->getName());
     }
     return names;
@@ -383,14 +384,45 @@ void QmlControllerLearningProxy::disconnectController() {
 }
 
 bool QmlControllerLearningProxy::start(int index) {
-    const auto controllers = openMidiControllers();
+    const auto controllers = availableMidiControllers();
     if (index < 0 || index >= controllers.size()) {
         return false;
     }
     cancel();
-    connectController(controllers[index]);
+    MidiController* pController = controllers[index];
+    if (!pController->isOpen()) {
+        if (const auto pManager = QmlControllerManagerProxy::manager()) {
+            auto pMapping = std::make_shared<LegacyMidiControllerMapping>();
+            if (const auto pCurrent = pController->getMapping()) {
+                if (const auto* pMidi = dynamic_cast<const LegacyMidiControllerMapping*>(pCurrent.get())) {
+                    pMapping = std::make_shared<LegacyMidiControllerMapping>(*pMidi);
+                }
+            }
+            const Qt::ConnectionType connType =
+                    (pManager->thread() == QThread::currentThread())
+                    ? Qt::DirectConnection
+                    : Qt::BlockingQueuedConnection;
+            QMetaObject::invokeMethod(
+                    pManager.get(),
+                    [pManager, pController, pMapping]() {
+                        pManager->slotApplyMapping(pController, pMapping, true);
+                    },
+                    connType);
+        }
+    }
+    connectController(pController);
     emit activeChanged();
     return true;
+}
+
+bool QmlControllerLearningProxy::startByName(const QString& controllerName) {
+    const auto controllers = availableMidiControllers();
+    for (int i = 0; i < controllers.size(); ++i) {
+        if (controllers[i]->getName() == controllerName) {
+            return start(i);
+        }
+    }
+    return false;
 }
 
 void QmlControllerLearningProxy::listen(const QString& group, const QString& key) {

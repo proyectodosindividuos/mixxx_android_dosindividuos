@@ -16,6 +16,7 @@ Category {
     property var manager: Mixxx.ControllerManager
     property bool processing: false
     property var selectedController: null
+    property string learnTargetName: ""
     property bool isRescanning: false
     property bool showGuide: true
     // MIDI controllers carry no product information, so they are never
@@ -841,6 +842,16 @@ Category {
                             text: modelData.name
                         }
                         Skin.FormButton {
+                            activeColor: "#00c853"
+                            text: qsTr("🎛 MIDI Learn")
+                            visible: modelData.type === Mixxx.ControllerDevice.Type.MIDI
+
+                            onPressed: {
+                                root.learnTargetName = modelData.name;
+                                learnPopup.open();
+                            }
+                        }
+                        Skin.FormButton {
                             activeColor: "#1e88e5"
                             text: qsTr("Configure mapping")
                             visible: true
@@ -1063,7 +1074,11 @@ Category {
             anchors.fill: parent
             active: learnPopup.opened
             sourceComponent: Skin.LearnController {
-                onCloseRequested: learnPopup.close()
+                initialControllerName: root.learnTargetName
+                onCloseRequested: {
+                    root.learnTargetName = "";
+                    learnPopup.close();
+                }
             }
         }
     }

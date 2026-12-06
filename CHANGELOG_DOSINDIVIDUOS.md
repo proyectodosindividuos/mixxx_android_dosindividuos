@@ -12,6 +12,11 @@
 
 ## Historial
 
+### `2.0.0-beta.5-m1.9` (`versionCode 37`)
+- **Mapeo Libre Universal & Liberación del Launchpad (`MappingMatcher` + `QmlControllerLearningProxy` + `Controller.qml`)**:
+  - **Sin secuestro automático del Launchpad**: Mixxx ya no asigna automáticamente los scripts de Groove Station / Programmer Mode (`SysEx 0x0E 0x01`) al conectar un Launchpad, dejándolo libre para que el usuario lo mapee a su gusto (respetando los mapeos guardados por el usuario).
+  - **MIDI Learn para cualquier dispositivo**: `QmlControllerLearningProxy` ahora lista y abre automáticamente cualquier controlador MIDI detectado (incluso sin mapeo previo), con botón directo **`🎛 MIDI Learn`** en Ajustes → Controladores.
+
 ### `2.0.0-beta.4-m1.9` (`versionCode 36`)
 - **Control de Motores DMX en STOP (`QmlDmxProxy` + `DmxLightRack.qml`)**:
   - Los motores Pan/Tilt ahora se detienen automáticamente y vuelven a reposo centrado (`Pan = 128`, `Tilt1 = 64`, `Tilt2 = 64`) cuando ambos decks están en STOP/PAUSA (o en Blackout / Show Master OFF), aplicando Fade-Out configurable (`0s/5s/10s/15s/30s`) según `fade_close_duration`.

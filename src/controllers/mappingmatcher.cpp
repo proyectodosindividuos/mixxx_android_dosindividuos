@@ -100,6 +100,11 @@ int mappingNameMatchScore(const QString& deviceName, const QString& mappingName)
 
 const MappingInfo* bestMatchingMapping(
         Controller* pController, const QList<MappingInfo>& mappings) {
+    // Do not auto-assign bundled Launchpad scripts (which take over LEDs/pads
+    // via SysEx Programmer Mode); leave Launchpads free for user MIDI Learn.
+    if (significantNameTokens(pController->getName()).contains(QStringLiteral("launchpad"))) {
+        return nullptr;
+    }
     const MappingInfo* pBestMatch = nullptr;
     int bestScore = 0;
     for (const MappingInfo& mapping : mappings) {

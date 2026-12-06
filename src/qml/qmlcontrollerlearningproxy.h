@@ -65,6 +65,8 @@ class QmlControllerLearningProxy : public QObject {
 
     /// Starts learning on a controller of `controllers`
     Q_INVOKABLE bool start(int index);
+    /// Starts learning on the controller matching `controllerName`
+    Q_INVOKABLE bool startByName(const QString& controllerName);
     /// Listens for the control of a function of Mixxx, e.g. "[Channel1]",
     /// "play"
     Q_INVOKABLE void listen(const QString& group, const QString& key);
