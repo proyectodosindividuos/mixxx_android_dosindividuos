@@ -12,6 +12,9 @@
 
 ## Historial
 
+### `1.10.0-m1.9` (`versionCode 25`)
+- **Dual-Deck Extractor Wi-Fi (`HTTP :9981` + `WS :9980`)**: Los teléfonos **Esclavos** ahora pueden explorar **toda la biblioteca de Mixxx, Playlists y Crates de Serato** del teléfono Maestro en la pestaña **📚 Música del Maestro** y **extraer (descargar)** las canciones por Wi-Fi a `/storage/emulated/0/Mixxx/DualDeckCache/` para cargarlas directamente en su propio Deck local (`D1` / `D2`), con caché instantánea si el archivo ya existe.
+
 ### `1.9.0-m1.9` (`versionCode 24`)
 - **Submódulo `mixxx-android-bridge`**: Integrado en `external/mixxx-android-bridge` (`proyectodosindividuos/mixxx-android-bridge`).
 - **Mapeos MIDI**: Añadidos presets `Reloop RP-8000 MK2`, `Numark Scratch`, `Launchpad Mini MK3` y `Mixxx-To-Luces-Bridge`, preservando `Reloop Ready` con 38 LEDs RGB y pads vacíos apagados.

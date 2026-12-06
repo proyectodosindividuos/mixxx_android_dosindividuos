@@ -1,22 +1,66 @@
 #include "qml/qmldualdeckproxy.h"
 
 #include <QCryptographicHash>
+#include <QDir>
+#include <QFileInfo>
 #include <QHostAddress>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkInterface>
 #include <QSettings>
+#include <QSqlDatabase>
+#include <QSqlQuery>
+#include <QStandardPaths>
+#include <QUrlQuery>
 
 #include "control/controlobject.h"
 #include "moc_qmldualdeckproxy.cpp"
+#include "qml/qmlconfigproxy.h"
 
 namespace mixxx {
 namespace qml {
 
 namespace {
 constexpr quint16 kDualDeckPort = 9980;
+constexpr quint16 kDualDeckHttpPort = 9981;
 constexpr int kMaxSlaves = 4;
+constexpr qint64 kHttpChunkSize = 65536;
 constexpr char kWsGuid[] = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
+
+QSqlDatabase openMasterReadOnlyDb() {
+    const QString connName = QStringLiteral("DualDeckReadOnlyDb");
+    if (QSqlDatabase::contains(connName)) {
+        QSqlDatabase existing = QSqlDatabase::database(connName);
+        if (existing.isOpen()) {
+            return existing;
+        }
+    }
+    QString dbPath;
+    if (QmlConfigProxy::get()) {
+        dbPath = QmlConfigProxy::get()->getSettingsPath() + QStringLiteral("/mixxxdb.sqlite");
+    }
+    if (dbPath.isEmpty() || !QFile::exists(dbPath)) {
+        dbPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) +
+                QStringLiteral("/mixxxdb.sqlite");
+    }
+    QSqlDatabase db = QSqlDatabase::contains(connName)
+            ? QSqlDatabase::database(connName)
+            : QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), connName);
+    db.setDatabaseName(dbPath);
+    db.setConnectOptions(QStringLiteral("QSQLITE_OPEN_READONLY"));
+    db.open();
+    return db;
+}
+
+bool isAudioFileExtension(const QString& path) {
+    const QString ext = QFileInfo(path).suffix().toLower();
+    return ext == QLatin1String("mp3") || ext == QLatin1String("flac") ||
+            ext == QLatin1String("wav") || ext == QLatin1String("m4a") ||
+            ext == QLatin1String("aac") || ext == QLatin1String("ogg") ||
+            ext == QLatin1String("aiff") || ext == QLatin1String("aif") ||
+            ext == QLatin1String("opus");
+}
 } // namespace
 
 QmlDualDeckProxy::QmlDualDeckProxy(QObject* parent)
@@ -42,6 +86,17 @@ void QmlDualDeckProxy::setStatus(const QString& text) {
         m_statusText = text;
         emit statusChanged();
     }
+}
+
+QString QmlDualDeckProxy::cacheDirectory() const {
+#ifdef Q_OS_ANDROID
+    const QString dir = QStringLiteral("/storage/emulated/0/Mixxx/DualDeckCache");
+#else
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) +
+            QStringLiteral("/Mixxx/DualDeckCache");
+#endif
+    QDir().mkpath(dir);
+    return dir;
 }
 
 QString QmlDualDeckProxy::detectLocalIp() const {
@@ -92,6 +147,7 @@ void QmlDualDeckProxy::setMasterHost(const QString& host) {
 void QmlDualDeckProxy::startMaster() {
     stopDualDeck();
     m_localAddress = detectLocalIp();
+
     m_pServer = new QTcpServer(this);
     connect(m_pServer, &QTcpServer::newConnection, this, &QmlDualDeckProxy::onNewConnection);
     if (!m_pServer->listen(QHostAddress::AnyIPv4, kDualDeckPort)) {
@@ -100,10 +156,18 @@ void QmlDualDeckProxy::startMaster() {
         m_pServer = nullptr;
         return;
     }
+
+    m_pHttpServer = new QTcpServer(this);
+    connect(m_pHttpServer, &QTcpServer::newConnection, this, &QmlDualDeckProxy::onHttpNewConnection);
+    if (!m_pHttpServer->listen(QHostAddress::AnyIPv4, kDualDeckHttpPort)) {
+        setStatus(tr("Master WS ok, HTTP port %1 failed").arg(kDualDeckHttpPort));
+    } else {
+        setStatus(tr("Master active: %1:%2 (HTTP %3)").arg(m_localAddress).arg(kDualDeckPort).arg(kDualDeckHttpPort));
+    }
+
     m_role = QStringLiteral("master");
     m_connected = true;
     m_broadcastTimer.start(33); // 30 Hz telemetry
-    setStatus(tr("Master active: %1:%2").arg(m_localAddress).arg(kDualDeckPort));
     emit stateChanged();
 }
 
@@ -142,16 +206,47 @@ void QmlDualDeckProxy::stopDualDeck() {
         it.key()->deleteLater();
     }
     m_clients.clear();
+
+    for (auto it = m_httpClients.begin(); it != m_httpClients.end(); ++it) {
+        if (it->file) {
+            it->file->close();
+            delete it->file;
+        }
+        it.key()->deleteLater();
+    }
+    m_httpClients.clear();
+
     if (m_pServer) {
         m_pServer->close();
         m_pServer->deleteLater();
         m_pServer = nullptr;
+    }
+    if (m_pHttpServer) {
+        m_pHttpServer->close();
+        m_pHttpServer->deleteLater();
+        m_pHttpServer = nullptr;
     }
     if (m_pSlaveSocket) {
         m_pSlaveSocket->disconnectFromHost();
         m_pSlaveSocket->deleteLater();
         m_pSlaveSocket = nullptr;
     }
+    if (m_pDownloadSocket) {
+        m_pDownloadSocket->abort();
+        m_pDownloadSocket->deleteLater();
+        m_pDownloadSocket = nullptr;
+    }
+    if (m_pDownloadFile) {
+        m_pDownloadFile->close();
+        delete m_pDownloadFile;
+        m_pDownloadFile = nullptr;
+    }
+    if (m_downloading) {
+        m_downloading = false;
+        m_downloadProgress = 0.0;
+        emit downloadStateChanged();
+    }
+
     m_role = QStringLiteral("standalone");
     m_connected = false;
     setStatus(tr("Standalone mode"));
@@ -233,11 +328,34 @@ void QmlDualDeckProxy::handleSlaveJson(QTcpSocket* client, const QJsonObject& ob
                 {QStringLiteral("type"), QStringLiteral("registered")},
                 {QStringLiteral("deck"), deck},
                 {QStringLiteral("master_platform"), QStringLiteral("android")},
+                {QStringLiteral("http_port"), kDualDeckHttpPort},
         };
         client->write(encodeWsTextFrame(QJsonDocument(ack).toJson(QJsonDocument::Compact)));
         emit slavesChanged();
         return;
     }
+
+    if (type == QLatin1String("browser_playlists")) {
+        QJsonObject resp{
+                {QStringLiteral("type"), QStringLiteral("browser_playlists_result")},
+                {QStringLiteral("playlists"), queryMasterPlaylistsJson()},
+        };
+        client->write(encodeWsTextFrame(QJsonDocument(resp).toJson(QJsonDocument::Compact)));
+        return;
+    }
+
+    if (type == QLatin1String("browser_query")) {
+        const QString query = obj.value(QStringLiteral("query")).toString();
+        const int playlistId = obj.value(QStringLiteral("playlist_id")).toInt(-1);
+        const QString crateName = obj.value(QStringLiteral("crate_name")).toString();
+        QJsonObject resp{
+                {QStringLiteral("type"), QStringLiteral("browser_results")},
+                {QStringLiteral("items"), queryMasterTracksJson(query, playlistId, crateName)},
+        };
+        client->write(encodeWsTextFrame(QJsonDocument(resp).toJson(QJsonDocument::Compact)));
+        return;
+    }
+
     if (type == QLatin1String("deck_cmd")) {
         const int deck = qBound(1, obj.value(QStringLiteral("deck")).toInt(1), 4);
         const QString action = obj.value(QStringLiteral("action")).toString();
@@ -246,7 +364,7 @@ void QmlDualDeckProxy::handleSlaveJson(QTcpSocket* client, const QJsonObject& ob
             return;
         }
         const QString group = QStringLiteral("[Channel%1]").arg(deck);
-        if (action == QLatin1String("play")) {
+        if (action == QLatin1String("play") || action == QLatin1String("play_toggle")) {
             const double cur = ControlObject::get(ConfigKey(group, QStringLiteral("play")));
             ControlObject::set(ConfigKey(group, QStringLiteral("play")), cur > 0.0 ? 0.0 : 1.0);
         } else if (action == QLatin1String("cue")) {
@@ -255,7 +373,10 @@ void QmlDualDeckProxy::handleSlaveJson(QTcpSocket* client, const QJsonObject& ob
             ControlObject::set(ConfigKey(group, QStringLiteral("beatsync")), 1.0);
         } else if (action == QLatin1String("pitch_set")) {
             ControlObject::set(ConfigKey(group, QStringLiteral("rate")), obj.value(QStringLiteral("value")).toDouble(0.0));
-        } else if (action == QLatin1String("hotcue_press")) {
+        } else if (action == QLatin1String("pitch_delta")) {
+            const double cur = ControlObject::get(ConfigKey(group, QStringLiteral("rate")));
+            ControlObject::set(ConfigKey(group, QStringLiteral("rate")), cur + obj.value(QStringLiteral("value")).toDouble(0.0));
+        } else if (action == QLatin1String("hotcue_press") || action == QLatin1String("hotcue")) {
             const int hc = qBound(1, obj.value(QStringLiteral("value")).toInt(1), 8);
             ControlObject::set(ConfigKey(group, QStringLiteral("hotcue_%1_activate").arg(hc)), 1.0);
         } else if (action == QLatin1String("hotcue_release")) {
@@ -265,6 +386,462 @@ void QmlDualDeckProxy::handleSlaveJson(QTcpSocket* client, const QJsonObject& ob
             const int beats = qMax(1, obj.value(QStringLiteral("value")).toInt(4));
             ControlObject::set(ConfigKey(group, QStringLiteral("beatloop_%1_toggle").arg(beats)), 1.0);
         }
+    }
+}
+
+QJsonArray QmlDualDeckProxy::queryMasterPlaylistsJson() const {
+    QJsonArray arr;
+    arr.append(QJsonObject{
+            {QStringLiteral("kind"), QStringLiteral("all")},
+            {QStringLiteral("id"), -1},
+            {QStringLiteral("name"), QStringLiteral("Toda la Biblioteca")},
+    });
+
+    QSqlDatabase db = openMasterReadOnlyDb();
+    if (db.isOpen()) {
+        QSqlQuery q(db);
+        if (q.exec(QStringLiteral("SELECT id, name FROM Playlists WHERE hidden = 0 ORDER BY name ASC"))) {
+            while (q.next()) {
+                arr.append(QJsonObject{
+                        {QStringLiteral("kind"), QStringLiteral("playlist")},
+                        {QStringLiteral("id"), q.value(0).toInt()},
+                        {QStringLiteral("name"), q.value(1).toString()},
+                });
+            }
+        }
+    }
+
+    // Also include Serato / DriveSync crates from android_crates_bundle.json
+#ifdef Q_OS_ANDROID
+    const QString bundlePath = QStringLiteral("/storage/emulated/0/Mixxx/Serato/android_crates_bundle.json");
+#else
+    const QString bundlePath = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) +
+            QStringLiteral("/Mixxx/Serato/android_crates_bundle.json");
+#endif
+    QFile f(bundlePath);
+    if (f.open(QIODevice::ReadOnly)) {
+        const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+        const QJsonArray crates = doc.isObject() ? doc.object().value(QStringLiteral("crates")).toArray() : doc.array();
+        for (const QJsonValue& v : crates) {
+            const QString cName = v.toObject().value(QStringLiteral("name")).toString();
+            if (!cName.isEmpty()) {
+                arr.append(QJsonObject{
+                        {QStringLiteral("kind"), QStringLiteral("crate")},
+                        {QStringLiteral("id"), -2},
+                        {QStringLiteral("crate_name"), cName},
+                        {QStringLiteral("name"), QStringLiteral("Crate: %1").arg(cName)},
+                });
+            }
+        }
+    }
+    return arr;
+}
+
+QJsonArray QmlDualDeckProxy::queryMasterTracksJson(const QString& query, int playlistId, const QString& crateName) const {
+    QJsonArray arr;
+    const QString trimmed = query.trimmed();
+
+    if (!crateName.isEmpty()) {
+#ifdef Q_OS_ANDROID
+        const QString bundlePath = QStringLiteral("/storage/emulated/0/Mixxx/Serato/android_crates_bundle.json");
+#else
+        const QString bundlePath = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) +
+                QStringLiteral("/Mixxx/Serato/android_crates_bundle.json");
+#endif
+        QFile f(bundlePath);
+        if (f.open(QIODevice::ReadOnly)) {
+            const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+            const QJsonArray crates = doc.isObject() ? doc.object().value(QStringLiteral("crates")).toArray() : doc.array();
+            for (const QJsonValue& v : crates) {
+                const QJsonObject obj = v.toObject();
+                if (obj.value(QStringLiteral("name")).toString() == crateName) {
+                    const QJsonArray tracks = obj.value(QStringLiteral("tracks")).toArray();
+                    int count = 0;
+                    for (const QJsonValue& tv : tracks) {
+                        const QString path = tv.isString() ? tv.toString() : tv.toObject().value(QStringLiteral("path")).toString();
+                        const QFileInfo fi(path);
+                        const QString title = fi.completeBaseName();
+                        if (!trimmed.isEmpty() && !title.contains(trimmed, Qt::CaseInsensitive)) {
+                            continue;
+                        }
+                        arr.append(QJsonObject{
+                                {QStringLiteral("id"), -1},
+                                {QStringLiteral("title"), title},
+                                {QStringLiteral("artist"), crateName},
+                                {QStringLiteral("bpm"), 0.0},
+                                {QStringLiteral("file_name"), fi.fileName()},
+                                {QStringLiteral("file_size"), fi.exists() ? fi.size() : 0},
+                                {QStringLiteral("path_b64"), QString::fromLatin1(path.toUtf8().toBase64(QByteArray::Base64UrlEncoding))},
+                        });
+                        if (++count >= 80) {
+                            break;
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+        return arr;
+    }
+
+    QSqlDatabase db = openMasterReadOnlyDb();
+    if (!db.isOpen()) {
+        return arr;
+    }
+
+    QSqlQuery q(db);
+    if (playlistId > 0) {
+        q.prepare(QStringLiteral(
+                "SELECT l.id, l.title, l.artist, l.bpm, tl.filename, tl.filesize "
+                "FROM PlaylistTracks pt "
+                "JOIN library l ON pt.track_id = l.id "
+                "JOIN track_locations tl ON l.location = tl.id "
+                "WHERE pt.playlist_id = :pid AND l.mixxx_deleted = 0 "
+                "AND (:q = '' OR l.title LIKE :like OR l.artist LIKE :like) "
+                "ORDER BY pt.position ASC LIMIT 80"));
+        q.bindValue(QStringLiteral(":pid"), playlistId);
+    } else {
+        q.prepare(QStringLiteral(
+                "SELECT l.id, l.title, l.artist, l.bpm, tl.filename, tl.filesize "
+                "FROM library l "
+                "JOIN track_locations tl ON l.location = tl.id "
+                "WHERE l.mixxx_deleted = 0 "
+                "AND (:q = '' OR l.title LIKE :like OR l.artist LIKE :like) "
+                "ORDER BY l.title ASC LIMIT 80"));
+    }
+    const QString like = QStringLiteral("%%1%").arg(trimmed);
+    q.bindValue(QStringLiteral(":q"), trimmed);
+    q.bindValue(QStringLiteral(":like"), like);
+
+    if (q.exec()) {
+        while (q.next()) {
+            arr.append(QJsonObject{
+                    {QStringLiteral("id"), q.value(0).toInt()},
+                    {QStringLiteral("title"), q.value(1).toString()},
+                    {QStringLiteral("artist"), q.value(2).toString()},
+                    {QStringLiteral("bpm"), q.value(3).toDouble()},
+                    {QStringLiteral("file_name"), q.value(4).toString()},
+                    {QStringLiteral("file_size"), q.value(5).toLongLong()},
+            });
+        }
+    }
+    return arr;
+}
+
+QString QmlDualDeckProxy::resolveTrackPathById(int trackId) const {
+    QSqlDatabase db = openMasterReadOnlyDb();
+    if (!db.isOpen()) {
+        return {};
+    }
+    QSqlQuery q(db);
+    q.prepare(QStringLiteral(
+            "SELECT tl.location FROM library l "
+            "JOIN track_locations tl ON l.location = tl.id "
+            "WHERE l.id = :id LIMIT 1"));
+    q.bindValue(QStringLiteral(":id"), trackId);
+    if (q.exec() && q.next()) {
+        return q.value(0).toString();
+    }
+    return {};
+}
+
+// --- Master HTTP File Server (port 9981) ---
+
+void QmlDualDeckProxy::onHttpNewConnection() {
+    while (m_pHttpServer && m_pHttpServer->hasPendingConnections()) {
+        QTcpSocket* sock = m_pHttpServer->nextPendingConnection();
+        m_httpClients.insert(sock, HttpTransfer{});
+        connect(sock, &QTcpSocket::readyRead, this, &QmlDualDeckProxy::onHttpClientReadyRead);
+        connect(sock, &QTcpSocket::bytesWritten, this, &QmlDualDeckProxy::onHttpClientBytesWritten);
+        connect(sock, &QTcpSocket::disconnected, this, &QmlDualDeckProxy::onHttpClientDisconnected);
+    }
+}
+
+void QmlDualDeckProxy::onHttpClientReadyRead() {
+    auto* sock = qobject_cast<QTcpSocket*>(sender());
+    if (!sock || !m_httpClients.contains(sock)) {
+        return;
+    }
+    HttpTransfer& tx = m_httpClients[sock];
+    if (tx.headersSent) {
+        return;
+    }
+    tx.rxBuffer.append(sock->readAll());
+    const int headerEnd = tx.rxBuffer.indexOf("\r\n\r\n");
+    if (headerEnd < 0) {
+        return;
+    }
+
+    const QByteArray firstLine = tx.rxBuffer.left(tx.rxBuffer.indexOf("\r\n"));
+    const QList<QByteArray> parts = firstLine.split(' ');
+    if (parts.size() < 2) {
+        sock->write("HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n");
+        sock->disconnectFromHost();
+        return;
+    }
+
+    const QUrl url(QString::fromUtf8(parts[1]));
+    const QUrlQuery uq(url);
+    QString filePath;
+
+    if (url.path() == QLatin1String("/track")) {
+        const int id = uq.queryItemValue(QStringLiteral("id")).toInt();
+        if (id > 0) {
+            filePath = resolveTrackPathById(id);
+        }
+    } else if (url.path() == QLatin1String("/crate_track")) {
+        const QByteArray b64 = uq.queryItemValue(QStringLiteral("path")).toLatin1();
+        const QString decoded = QString::fromUtf8(QByteArray::fromBase64(b64, QByteArray::Base64UrlEncoding));
+        if (isAudioFileExtension(decoded)) {
+            filePath = decoded;
+        }
+    }
+
+    if (filePath.isEmpty() || !QFile::exists(filePath)) {
+        sock->write("HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n");
+        sock->disconnectFromHost();
+        return;
+    }
+
+    auto* f = new QFile(filePath, this);
+    if (!f->open(QIODevice::ReadOnly)) {
+        delete f;
+        sock->write("HTTP/1.1 500 Internal Server Error\r\nConnection: close\r\n\r\n");
+        sock->disconnectFromHost();
+        return;
+    }
+
+    tx.file = f;
+    tx.headersSent = true;
+    const QByteArray respHeaders =
+            "HTTP/1.1 200 OK\r\n"
+            "Content-Type: application/octet-stream\r\n"
+            "Content-Length: " + QByteArray::number(f->size()) + "\r\n"
+            "Connection: close\r\n\r\n";
+    sock->write(respHeaders);
+
+    const QByteArray chunk = f->read(kHttpChunkSize);
+    if (!chunk.isEmpty()) {
+        sock->write(chunk);
+    } else {
+        sock->disconnectFromHost();
+    }
+}
+
+void QmlDualDeckProxy::onHttpClientBytesWritten([[maybe_unused]] qint64 bytes) {
+    auto* sock = qobject_cast<QTcpSocket*>(sender());
+    if (!sock || !m_httpClients.contains(sock)) {
+        return;
+    }
+    HttpTransfer& tx = m_httpClients[sock];
+    if (!tx.file || sock->bytesToWrite() > kHttpChunkSize * 2) {
+        return;
+    }
+    if (tx.file->atEnd()) {
+        tx.file->close();
+        delete tx.file;
+        tx.file = nullptr;
+        sock->disconnectFromHost();
+        return;
+    }
+    const QByteArray chunk = tx.file->read(kHttpChunkSize);
+    if (!chunk.isEmpty()) {
+        sock->write(chunk);
+    }
+}
+
+void QmlDualDeckProxy::onHttpClientDisconnected() {
+    auto* sock = qobject_cast<QTcpSocket*>(sender());
+    if (!sock) {
+        return;
+    }
+    if (m_httpClients.contains(sock)) {
+        HttpTransfer tx = m_httpClients.take(sock);
+        if (tx.file) {
+            tx.file->close();
+            delete tx.file;
+        }
+    }
+    sock->deleteLater();
+}
+
+// --- Slave Browser & HTTP Extraction ---
+
+void QmlDualDeckProxy::requestMasterPlaylists() {
+    if (!isSlave() || !m_pSlaveSocket || !m_slaveWsHandshaked) {
+        return;
+    }
+    QJsonObject req{{QStringLiteral("type"), QStringLiteral("browser_playlists")}};
+    m_pSlaveSocket->write(encodeWsTextFrame(QJsonDocument(req).toJson(QJsonDocument::Compact)));
+}
+
+void QmlDualDeckProxy::searchMasterLibrary(const QString& query, int playlistId, const QString& crateName) {
+    if (!isSlave() || !m_pSlaveSocket || !m_slaveWsHandshaked) {
+        return;
+    }
+    QJsonObject req{
+            {QStringLiteral("type"), QStringLiteral("browser_query")},
+            {QStringLiteral("query"), query},
+            {QStringLiteral("playlist_id"), playlistId},
+            {QStringLiteral("crate_name"), crateName},
+    };
+    m_pSlaveSocket->write(encodeWsTextFrame(QJsonDocument(req).toJson(QJsonDocument::Compact)));
+}
+
+void QmlDualDeckProxy::extractAndLoadTrack(const QVariantMap& trackItem, int targetDeck) {
+    if (!isSlave()) {
+        return;
+    }
+    const int id = trackItem.value(QStringLiteral("id"), -1).toInt();
+    const QString pathB64 = trackItem.value(QStringLiteral("path_b64")).toString();
+    QString fileName = trackItem.value(QStringLiteral("file_name")).toString();
+    if (fileName.isEmpty()) {
+        fileName = QStringLiteral("track_%1.mp3").arg(id > 0 ? id : 0);
+    }
+    fileName.replace(QLatin1Char('/'), QLatin1Char('_'));
+    fileName.replace(QLatin1Char('\\'), QLatin1Char('_'));
+
+    const qint64 expectedSize = trackItem.value(QStringLiteral("file_size")).toLongLong();
+    const QString destPath = cacheDirectory() + QLatin1Char('/') + fileName;
+
+    // Instant load if already cached with matching size
+    if (QFile::exists(destPath)) {
+        const QFileInfo fi(destPath);
+        if (expectedSize <= 0 || fi.size() == expectedSize) {
+            setStatus(tr("Cached: %1 -> Deck %2").arg(fileName).arg(targetDeck));
+            emit trackReadyForLocalDeck(QUrl::fromLocalFile(destPath).toString(), targetDeck);
+            return;
+        }
+    }
+
+    if (m_pDownloadSocket) {
+        m_pDownloadSocket->abort();
+        m_pDownloadSocket->deleteLater();
+        m_pDownloadSocket = nullptr;
+    }
+    if (m_pDownloadFile) {
+        m_pDownloadFile->close();
+        delete m_pDownloadFile;
+        m_pDownloadFile = nullptr;
+    }
+
+    m_downloadDestPath = destPath;
+    m_downloadTargetDeck = qBound(1, targetDeck, 4);
+    m_downloadHeadersParsed = false;
+    m_downloadRxBuffer.clear();
+    m_downloadTotalBytes = expectedSize;
+    m_downloadReceivedBytes = 0;
+
+    m_pDownloadFile = new QFile(destPath + QStringLiteral(".part"), this);
+    if (!m_pDownloadFile->open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        delete m_pDownloadFile;
+        m_pDownloadFile = nullptr;
+        setStatus(tr("Cannot write cache file: %1").arg(fileName));
+        return;
+    }
+
+    m_downloading = true;
+    m_downloadProgress = 0.0;
+    m_downloadFileName = fileName;
+    emit downloadStateChanged();
+
+    const QString endpoint = (id > 0)
+            ? QStringLiteral("/track?id=%1").arg(id)
+            : QStringLiteral("/crate_track?path=%1").arg(pathB64);
+
+    m_pDownloadSocket = new QTcpSocket(this);
+    connect(m_pDownloadSocket, &QTcpSocket::connected, this, [this, endpoint]() {
+        const QByteArray req =
+                "GET " + endpoint.toUtf8() + " HTTP/1.1\r\n"
+                "Host: " + m_masterHost.toUtf8() + ":" + QByteArray::number(kDualDeckHttpPort) + "\r\n"
+                "Connection: close\r\n\r\n";
+        m_pDownloadSocket->write(req);
+    });
+    connect(m_pDownloadSocket, &QTcpSocket::readyRead, this, &QmlDualDeckProxy::onDownloadReadyRead);
+    connect(m_pDownloadSocket, &QTcpSocket::disconnected, this, &QmlDualDeckProxy::onDownloadDisconnected);
+    m_pDownloadSocket->connectToHost(m_masterHost, kDualDeckHttpPort);
+    setStatus(tr("Extracting %1...").arg(fileName));
+}
+
+void QmlDualDeckProxy::onDownloadReadyRead() {
+    if (!m_pDownloadSocket || !m_pDownloadFile) {
+        return;
+    }
+    if (!m_downloadHeadersParsed) {
+        m_downloadRxBuffer.append(m_pDownloadSocket->readAll());
+        const int headerEnd = m_downloadRxBuffer.indexOf("\r\n\r\n");
+        if (headerEnd < 0) {
+            return;
+        }
+        const QByteArray headers = m_downloadRxBuffer.left(headerEnd);
+        m_downloadRxBuffer.remove(0, headerEnd + 4);
+        m_downloadHeadersParsed = true;
+
+        if (!headers.startsWith("HTTP/1.1 200") && !headers.startsWith("HTTP/1.0 200")) {
+            setStatus(tr("Master returned error for %1").arg(m_downloadFileName));
+            m_pDownloadSocket->abort();
+            return;
+        }
+        for (const QByteArray& line : headers.split('\n')) {
+            if (line.toLower().startsWith("content-length:")) {
+                const qint64 len = line.mid(15).trimmed().toLongLong();
+                if (len > 0) {
+                    m_downloadTotalBytes = len;
+                }
+            }
+        }
+        if (!m_downloadRxBuffer.isEmpty()) {
+            m_pDownloadFile->write(m_downloadRxBuffer);
+            m_downloadReceivedBytes += m_downloadRxBuffer.size();
+            m_downloadRxBuffer.clear();
+        }
+    } else {
+        const QByteArray data = m_pDownloadSocket->readAll();
+        if (!data.isEmpty()) {
+            m_pDownloadFile->write(data);
+            m_downloadReceivedBytes += data.size();
+        }
+    }
+
+    if (m_downloadTotalBytes > 0) {
+        m_downloadProgress = qBound(0.0, static_cast<double>(m_downloadReceivedBytes) / m_downloadTotalBytes, 1.0);
+        emit downloadStateChanged();
+    }
+}
+
+void QmlDualDeckProxy::onDownloadDisconnected() {
+    const bool ok = m_pDownloadFile && m_downloadHeadersParsed && m_downloadReceivedBytes > 0 &&
+            (m_downloadTotalBytes <= 0 || m_downloadReceivedBytes >= m_downloadTotalBytes);
+
+    if (m_pDownloadFile) {
+        const QString partPath = m_pDownloadFile->fileName();
+        m_pDownloadFile->close();
+        delete m_pDownloadFile;
+        m_pDownloadFile = nullptr;
+        if (ok) {
+            if (QFile::exists(m_downloadDestPath)) {
+                QFile::remove(m_downloadDestPath);
+            }
+            QFile::rename(partPath, m_downloadDestPath);
+        } else {
+            QFile::remove(partPath);
+        }
+    }
+
+    if (m_pDownloadSocket) {
+        m_pDownloadSocket->deleteLater();
+        m_pDownloadSocket = nullptr;
+    }
+
+    m_downloading = false;
+    m_downloadProgress = ok ? 1.0 : 0.0;
+    emit downloadStateChanged();
+
+    if (ok) {
+        setStatus(tr("Extracted: %1 -> Deck %2").arg(m_downloadFileName).arg(m_downloadTargetDeck));
+        emit trackReadyForLocalDeck(QUrl::fromLocalFile(m_downloadDestPath).toString(), m_downloadTargetDeck);
+    } else {
+        setStatus(tr("Extraction failed: %1").arg(m_downloadFileName));
     }
 }
 
@@ -315,6 +892,7 @@ void QmlDualDeckProxy::onSlaveReadyRead() {
         m_pSlaveSocket->write(encodeWsTextFrame(QJsonDocument(reg).toJson(QJsonDocument::Compact)));
         setStatus(tr("Connected to Master as Deck %1").arg(m_assignedDeck));
         emit stateChanged();
+        requestMasterPlaylists();
     }
 
     for (const QByteArray& msg : decodeWsFrames(m_slaveRxBuffer)) {
@@ -343,6 +921,12 @@ void QmlDualDeckProxy::handleMasterJson(const QJsonObject& obj) {
         m_slaveDurationMs = obj.value(QStringLiteral("duration_ms")).toDouble();
         m_slavePitch = obj.value(QStringLiteral("pitch")).toDouble();
         emit telemetryChanged();
+    } else if (type == QLatin1String("browser_playlists_result")) {
+        m_masterPlaylists = obj.value(QStringLiteral("playlists")).toArray().toVariantList();
+        emit browserUpdated();
+    } else if (type == QLatin1String("browser_results")) {
+        m_masterSearchResults = obj.value(QStringLiteral("items")).toArray().toVariantList();
+        emit browserUpdated();
     }
 }
 
@@ -365,13 +949,18 @@ void QmlDualDeckProxy::sendDeckCommand(const QString& action, const QVariant& va
 QByteArray QmlDualDeckProxy::encodeWsTextFrame(const QByteArray& payload) {
     QByteArray frame;
     frame.append(static_cast<char>(0x81)); // FIN + text frame
-    const int len = payload.size();
+    const qint64 len = payload.size();
     if (len < 126) {
         frame.append(static_cast<char>(len));
     } else if (len < 65536) {
         frame.append(static_cast<char>(126));
         frame.append(static_cast<char>((len >> 8) & 0xFF));
         frame.append(static_cast<char>(len & 0xFF));
+    } else {
+        frame.append(static_cast<char>(127));
+        for (int shift = 56; shift >= 0; shift -= 8) {
+            frame.append(static_cast<char>((len >> shift) & 0xFF));
+        }
     }
     frame.append(payload);
     return frame;
@@ -389,9 +978,16 @@ QList<QByteArray> QmlDualDeckProxy::decodeWsFrames(QByteArray& buffer) {
             if (buffer.size() < 4) break;
             len = (static_cast<quint8>(buffer[2]) << 8) | static_cast<quint8>(buffer[3]);
             offset = 4;
+        } else if (len == 127) {
+            if (buffer.size() < 10) break;
+            len = 0;
+            for (int i = 0; i < 8; ++i) {
+                len = (len << 8) | static_cast<quint8>(buffer[2 + i]);
+            }
+            offset = 10;
         }
         const int maskBytes = masked ? 4 : 0;
-        if (buffer.size() < offset + maskBytes + static_cast<int>(len)) {
+        if (static_cast<quint64>(buffer.size()) < static_cast<quint64>(offset + maskBytes) + len) {
             break;
         }
         QByteArray payload = buffer.mid(offset + maskBytes, static_cast<int>(len));

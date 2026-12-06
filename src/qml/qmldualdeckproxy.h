@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QByteArray>
+#include <QFile>
 #include <QHash>
 #include <QObject>
 #include <QQmlEngine>
@@ -8,6 +9,8 @@
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTimer>
+#include <QVariantList>
+#include <QVariantMap>
 
 namespace mixxx {
 namespace qml {
@@ -36,6 +39,13 @@ class QmlDualDeckProxy : public QObject {
     Q_PROPERTY(double slaveDurationMs READ slaveDurationMs NOTIFY telemetryChanged)
     Q_PROPERTY(double slavePitch READ slavePitch NOTIFY telemetryChanged)
 
+    // Master library browsing & track extraction (for slaves)
+    Q_PROPERTY(QVariantList masterPlaylists READ masterPlaylists NOTIFY browserUpdated)
+    Q_PROPERTY(QVariantList masterSearchResults READ masterSearchResults NOTIFY browserUpdated)
+    Q_PROPERTY(bool downloading READ downloading NOTIFY downloadStateChanged)
+    Q_PROPERTY(double downloadProgress READ downloadProgress NOTIFY downloadStateChanged)
+    Q_PROPERTY(QString downloadFileName READ downloadFileName NOTIFY downloadStateChanged)
+
   public:
     explicit QmlDualDeckProxy(QObject* parent = nullptr);
     ~QmlDualDeckProxy() override;
@@ -60,6 +70,12 @@ class QmlDualDeckProxy : public QObject {
     double slaveDurationMs() const { return m_slaveDurationMs; }
     double slavePitch() const { return m_slavePitch; }
 
+    QVariantList masterPlaylists() const { return m_masterPlaylists; }
+    QVariantList masterSearchResults() const { return m_masterSearchResults; }
+    bool downloading() const { return m_downloading; }
+    double downloadProgress() const { return m_downloadProgress; }
+    QString downloadFileName() const { return m_downloadFileName; }
+
     void setAssignedDeck(int deck);
     void setMasterHost(const QString& host);
 
@@ -68,11 +84,19 @@ class QmlDualDeckProxy : public QObject {
     Q_INVOKABLE void stopDualDeck();
     Q_INVOKABLE void sendDeckCommand(const QString& action, const QVariant& value = QVariant());
 
+    // Slave library browser & HTTP track extraction
+    Q_INVOKABLE void requestMasterPlaylists();
+    Q_INVOKABLE void searchMasterLibrary(const QString& query, int playlistId = -1, const QString& crateName = QString());
+    Q_INVOKABLE void extractAndLoadTrack(const QVariantMap& trackItem, int targetDeck);
+
   signals:
     void stateChanged();
     void slavesChanged();
     void statusChanged();
     void telemetryChanged();
+    void browserUpdated();
+    void downloadStateChanged();
+    void trackReadyForLocalDeck(const QString& localFileUrl, int deck);
 
   private slots:
     void onNewConnection();
@@ -82,11 +106,27 @@ class QmlDualDeckProxy : public QObject {
     void onSlaveDisconnected();
     void onBroadcastTick();
 
+    // Master HTTP file server
+    void onHttpNewConnection();
+    void onHttpClientReadyRead();
+    void onHttpClientBytesWritten(qint64 bytes);
+    void onHttpClientDisconnected();
+
+    // Slave HTTP download client
+    void onDownloadReadyRead();
+    void onDownloadDisconnected();
+
   private:
     void setStatus(const QString& text);
     QString detectLocalIp() const;
+    QString cacheDirectory() const;
     void handleSlaveJson(QTcpSocket* client, const QJsonObject& obj);
     void handleMasterJson(const QJsonObject& obj);
+
+    QJsonArray queryMasterPlaylistsJson() const;
+    QJsonArray queryMasterTracksJson(const QString& query, int playlistId, const QString& crateName) const;
+    QString resolveTrackPathById(int trackId) const;
+
     static QByteArray encodeWsTextFrame(const QByteArray& payload);
     static QList<QByteArray> decodeWsFrames(QByteArray& buffer);
 
@@ -97,7 +137,7 @@ class QmlDualDeckProxy : public QObject {
     QString m_masterHost = QStringLiteral("192.168.0.10");
     QString m_statusText;
 
-    // Master server state
+    // Master WebSocket server state (port 9980)
     QTcpServer* m_pServer = nullptr;
     struct SlaveClient {
         bool wsHandshaked = false;
@@ -107,7 +147,16 @@ class QmlDualDeckProxy : public QObject {
     QHash<QTcpSocket*, SlaveClient> m_clients;
     QTimer m_broadcastTimer;
 
-    // Slave client state
+    // Master HTTP file server state (port 9981)
+    QTcpServer* m_pHttpServer = nullptr;
+    struct HttpTransfer {
+        QByteArray rxBuffer;
+        QFile* file = nullptr;
+        bool headersSent = false;
+    };
+    QHash<QTcpSocket*, HttpTransfer> m_httpClients;
+
+    // Slave WebSocket client state
     QTcpSocket* m_pSlaveSocket = nullptr;
     bool m_slaveWsHandshaked = false;
     QByteArray m_slaveRxBuffer;
@@ -119,6 +168,22 @@ class QmlDualDeckProxy : public QObject {
     double m_slavePositionMs = 0.0;
     double m_slaveDurationMs = 0.0;
     double m_slavePitch = 0.0;
+
+    // Slave browser & HTTP download state
+    QVariantList m_masterPlaylists;
+    QVariantList m_masterSearchResults;
+    bool m_downloading = false;
+    double m_downloadProgress = 0.0;
+    QString m_downloadFileName;
+
+    QTcpSocket* m_pDownloadSocket = nullptr;
+    QFile* m_pDownloadFile = nullptr;
+    QString m_downloadDestPath;
+    int m_downloadTargetDeck = 1;
+    bool m_downloadHeadersParsed = false;
+    QByteArray m_downloadRxBuffer;
+    qint64 m_downloadTotalBytes = 0;
+    qint64 m_downloadReceivedBytes = 0;
 };
 
 } // namespace qml
