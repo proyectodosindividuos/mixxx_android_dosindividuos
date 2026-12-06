@@ -111,23 +111,67 @@ public class UdmxHelper {
         sDevice = null;
     }
 
+    private static final int CMD_SET_SINGLE_CHANNEL = 0x01;
+    private static volatile int sLastTransferBytes = 0;
+
+    public static int lastTransferBytes() {
+        return sLastTransferBytes;
+    }
+
     public static synchronized boolean sendUniverse(byte[] universe) {
         if (sConnection == null || universe == null || universe.length == 0) {
             return false;
         }
-        int len = Math.min(universe.length, 512);
-        int res = sConnection.controlTransfer(
-                USB_REQUEST_TYPE_VENDOR_OUT,
-                CMD_SET_CHANNEL_RANGE,
-                len,
-                0,
-                universe,
-                len,
-                50);
-        if (res < 0) {
-            Log.w(TAG, "uDMX controlTransfer failed: " + res);
-            disconnect();
-            return false;
+        // Find highest non-zero channel; always send at least 32 channels so Blackout clears fixtures
+        int maxLen = 32;
+        int limit = Math.min(universe.length, 512);
+        for (int i = limit - 1; i >= 32; --i) {
+            if (universe[i] != 0) {
+                maxLen = i + 1;
+                break;
+            }
+        }
+        // Align to 32-byte boundary up to 512, max 64 bytes per controlTransfer for V-USB ATmega8 uDMX compatibility
+        final int chunkSize = 64;
+        for (int offset = 0; offset < maxLen; offset += chunkSize) {
+            int len = Math.min(chunkSize, maxLen - offset);
+            byte[] chunk = new byte[len];
+            System.arraycopy(universe, offset, chunk, 0, len);
+            int res = sConnection.controlTransfer(
+                    USB_REQUEST_TYPE_VENDOR_OUT,
+                    CMD_SET_CHANNEL_RANGE,
+                    len,
+                    offset,
+                    chunk,
+                    len,
+                    200);
+            if (res < 0) {
+                // Fallback: some uDMX clones only accept CMD_SET_SINGLE_CHANNEL (0x01)
+                int singleOk = 0;
+                for (int ch = 0; ch < Math.min(len, 17); ++ch) {
+                    int val = chunk[ch] & 0xFF;
+                    int r1 = sConnection.controlTransfer(
+                            USB_REQUEST_TYPE_VENDOR_OUT,
+                            CMD_SET_SINGLE_CHANNEL,
+                            val,
+                            offset + ch,
+                            null,
+                            0,
+                            100);
+                    if (r1 >= 0) {
+                        singleOk++;
+                    }
+                }
+                if (singleOk == 0) {
+                    Log.w(TAG, "uDMX controlTransfer failed at offset " + offset + ": " + res);
+                    sLastTransferBytes = res;
+                    disconnect();
+                    return false;
+                }
+                sLastTransferBytes = singleOk;
+            } else {
+                sLastTransferBytes = res;
+            }
         }
         return true;
     }

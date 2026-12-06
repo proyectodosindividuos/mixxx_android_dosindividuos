@@ -12,6 +12,10 @@
 
 ## Historial
 
+### `1.13.1-m1.9` (`versionCode 29`)
+- **Fix uDMX USB (`UdmxHelper.java`)**: Corregido el envío por `controlTransfer` para usar bloques de **64 bytes** (en lugar de 512 bytes de golpe que muchos firmwares ATmega8/V-USB descartan), timeout de `200 ms` y respaldo automático por canal (`CMD_SET_SINGLE_CHANNEL 0x01`).
+- **Botón `TEST FULL`** en [`DmxLightRack.qml`](res/qml/DmxLightRack.qml) para abrir al instante Dimmer (`CH 6 = 255`) + RGBW (`CH 7–10 = 255`) + Pan/Tilt centrado (`128`).
+
 ### `1.13.0-m1.9` (`versionCode 28`)
 - **Columnas Configurables (`⚙️ Columnas`)**: Selector en [`+android/Library.qml`](res/qml/+android/Library.qml) para mostrar u ocultar cualquiera de las 21 columnas de Mixxx/Serato (Portada, Título, Artista, BPM, Tonalidad, Duración, Género, Calificación `★`, Álbum, Año, Comentario, Agrupación, N° Pista, Artista del álbum, Compositor, Reproducciones, Última vez, Añadida, Tipo, Bitrate, Ubicación) con scroll horizontal automático.
 - **Alcance del Buscador**: Botón en la barra de búsqueda para alternar entre **`📍 En esta lista`** y **`🌐 Toda la biblioteca`**.

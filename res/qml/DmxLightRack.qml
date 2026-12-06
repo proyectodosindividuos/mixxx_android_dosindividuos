@@ -253,6 +253,29 @@ Rectangle {
 
                 Skin.Button {
                     Layout.preferredHeight: 44
+                    Layout.preferredWidth: 74
+                    activeColor: "#ffffff"
+                    backgroundColor: "#2e3b4e"
+                    normalColor: "#ffffff"
+                    text: "TEST\nFULL"
+                    font.bold: true
+                    font.pixelSize: 10
+                    onClicked: {
+                        Mixxx.Dmx.blackout = false;
+                        Mixxx.Dmx.setManualChannel(1, 128);
+                        Mixxx.Dmx.setManualChannel(3, 128);
+                        Mixxx.Dmx.setManualChannel(5, 128);
+                        Mixxx.Dmx.setManualChannel(6, 255);
+                        Mixxx.Dmx.setManualChannel(7, 255);
+                        Mixxx.Dmx.setManualChannel(8, 255);
+                        Mixxx.Dmx.setManualChannel(9, 255);
+                        Mixxx.Dmx.setManualChannel(10, 255);
+                        Mixxx.Dmx.setManualChannel(11, 0);
+                    }
+                }
+
+                Skin.Button {
+                    Layout.preferredHeight: 44
                     Layout.preferredWidth: 86
                     activeColor: "#e0e0e0"
                     backgroundColor: "#263238"
