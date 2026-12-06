@@ -142,6 +142,7 @@ Item {
             }
 
             Skin.Button {
+                visible: false
                 Layout.fillHeight: true
                 Layout.preferredWidth: 120
                 activeColor: Theme.libraryStreamingTabColor
@@ -313,9 +314,9 @@ Item {
                 SplitView {
                     id: sideBarSplitView
                     visible: root.showSidebar
-                    SplitView.maximumWidth: 400
-                    SplitView.minimumWidth: root.showSidebar ? 140 : 0
-                    SplitView.preferredWidth: root.showSidebar ? Math.min(220, root.width * 0.25) : 0
+                    SplitView.maximumWidth: Math.max(420, root.width * 0.65)
+                    SplitView.minimumWidth: root.showSidebar ? 180 : 0
+                    SplitView.preferredWidth: root.showSidebar ? Math.min(300, root.width * 0.36) : 0
                     orientation: Qt.Vertical
 
                     handle: Rectangle {

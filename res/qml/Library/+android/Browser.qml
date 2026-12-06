@@ -120,11 +120,8 @@ Rectangle {
     }
 
     Rectangle {
-        anchors.bottomMargin: 7
         anchors.fill: parent
-        anchors.leftMargin: 7
-        anchors.rightMargin: 15
-        anchors.topMargin: 7
+        anchors.margins: 2
         color: Theme.sunkenBackgroundColor
 
         ColumnLayout {
@@ -150,7 +147,7 @@ Rectangle {
                         required property bool expanded
                         required property int hasChildren
                         required property var icon
-                        readonly property real indentation: 40
+                        readonly property real indentation: 12
                         // modelIndex() changed its signature after Qt 6.4.2, index() is unambiguous
                         // See https://github.com/mixxxdj/mixxx/pull/14514#issuecomment-2770811094 for further details
                         readonly property var index: treeView.index(row, column)
@@ -167,13 +164,13 @@ Rectangle {
                         }
                         required property bool isTreeNode
                         required property string label
-                        readonly property real padding: 5
+                        readonly property real padding: 4
                         required property int row
 
                         // Assigned to by TreeView:
                         required property TreeView treeView
 
-                        implicitHeight: depth == 0 ? 42 : 35
+                        implicitHeight: Math.max(depth == 0 ? 44 : 40, labelItem.implicitHeight + 12)
                         implicitWidth: treeView.width
 
                         TableView.onPooled: indicatorAnimation.complete()
@@ -207,7 +204,7 @@ Rectangle {
                             Rectangle {
                                 anchors.bottom: parent.bottom
                                 anchors.left: parent.left
-                                anchors.leftMargin: 10 + 15 * depth
+                                anchors.leftMargin: 4 + Math.min(depth, 3) * 8
                                 anchors.right: parent.right
                                 anchors.top: parent.top
                                 color: current ? Theme.midGray : 'transparent'
@@ -219,12 +216,12 @@ Rectangle {
 
                                     anchors.left: parent.left
                                     anchors.verticalCenter: parent.verticalCenter
-                                    height: 22
+                                    height: 20
                                     source: depth == 0 && icon ? "qrc:/images/library/ic_library_" + icon + ".svg" : ""
-                                    sourceSize.height: 22
-                                    sourceSize.width: 22
+                                    sourceSize.height: 20
+                                    sourceSize.width: 20
                                     visible: depth == 0 && !!icon
-                                    width: 22
+                                    width: 20
                                 }
                                 Label {
                                     id: indicator
@@ -232,13 +229,13 @@ Rectangle {
                                     color: Theme.textColor
                                     // "▶" is drawn as an emoji on Android
                                     font.bold: true
-                                    font.pixelSize: 22
+                                    font.pixelSize: 20
                                     text: "›"
                                     visible: isTreeNode && hasChildren
 
                                     anchors {
                                         right: parent.right
-                                        rightMargin: 12
+                                        rightMargin: 30
                                         verticalCenter: parent.verticalCenter
                                     }
                                 }
@@ -246,14 +243,14 @@ Rectangle {
                                     id: labelItem
 
                                     anchors.left: parent.left
-                                    anchors.leftMargin: lineIcon.visible ? 32 : 8
+                                    anchors.leftMargin: lineIcon.visible ? 26 : 4
                                     anchors.right: parent.right
-                                    anchors.rightMargin: 30
+                                    anchors.rightMargin: isTreeNode && hasChildren ? 46 : 6
                                     anchors.verticalCenter: parent.verticalCenter
                                     clip: true
-                                    elide: Text.ElideRight
+                                    wrapMode: Text.Wrap
                                     color: Theme.textColor
-                                    font.pixelSize: 14
+                                    font.pixelSize: 13
                                     font.weight: depth == 0 ? Font.Bold : Font.Medium
                                     text: label
                                 }
@@ -261,7 +258,8 @@ Rectangle {
                                     id: newItem
 
                                     height: parent.height
-                                    visible: rowMouseArea.containsMouse && isTreeNode && hasChildren
+                                    width: 28
+                                    visible: isTreeNode && hasChildren
 
                                     anchors {
                                         right: parent.right

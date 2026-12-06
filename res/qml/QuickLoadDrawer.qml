@@ -121,8 +121,9 @@ Popup {
 
                 Item { Layout.fillWidth: true }
 
-                // Source Tabs
+                // Source Tabs (Deezer hidden)
                 Skin.Button {
+                    visible: false
                     Layout.preferredHeight: 30
                     Layout.preferredWidth: 110
                     activeColor: "#00e5ff"
@@ -135,6 +136,7 @@ Popup {
                 }
 
                 Skin.Button {
+                    visible: false
                     Layout.preferredHeight: 30
                     Layout.preferredWidth: 100
                     activeColor: "#00ffff"

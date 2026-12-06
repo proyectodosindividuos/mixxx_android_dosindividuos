@@ -12,6 +12,10 @@
 
 ## Historial
 
+### `1.14.0-m1.9` (`versionCode 31`)
+- **Sin Deezer**: Ocultado Deezer en **Cargar pista** (`QuickLoadDrawer.qml`) y en la barra de la **Biblioteca** ([`+android/Library.qml`](res/qml/+android/Library.qml)).
+- **Panel Lateral Adaptado a Teléfonos ([`Browser.qml`](res/qml/Library/+android/Browser.qml))**: Botón `+` de expansión **siempre visible** en pantallas táctiles (sin depender de hover de ratón), tope de desplazamiento horizontal en submenús (`Math.min(depth, 3) * 8`) y texto con ajuste de línea (`Text.Wrap`) para leer completos los nombres de Crates, Subcrates, Equipo, Dispositivos y rutas.
+
 ### `1.13.2-m1.9` (`versionCode 30`)
 - **Fix Congelamiento de UI (`UdmxHelper.java`)**: Movido el envío USB `controlTransfer` a un hilo dedicado en segundo plano (`uDMX-Worker`) con buffer de último frame, eliminando bloqueos de interfaz mientras suena el audio.
 - **Fix Debounce en Buscador y Timers**: Añadido debounce de `180 ms` en el buscador de [`+android/Library.qml`](res/qml/+android/Library.qml) y detenido `m_flipTimer` cuando no hay ningún Serato Flip activo.
