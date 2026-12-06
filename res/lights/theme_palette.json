@@ -1,0 +1,18 @@
+{
+  "name": "Serato Pro Dark Unified",
+  "tokens": {
+    "BG_RACK": "#0B0C0E",
+    "BG_PANEL": "#121316",
+    "BG_BTN_IDLE": "#1A1C22",
+    "BG_BTN_HOVER": "#242730",
+    "BORDER_IDLE": "#2D313D",
+    "TEXT_PRIMARY": "#D8DDE6",
+    "ACCENT_CYAN": "#00E5FF",
+    "ACCENT_GREEN": "#00FF88",
+    "ACCENT_YELLOW": "#FFD600",
+    "ACCENT_AMBER": "#FF9100",
+    "ACCENT_RED": "#FF3D57",
+    "ACCENT_BLUE": "#2979FF",
+    "ACCENT_LIME_BRAND": "#9BFF00"
+  }
+}

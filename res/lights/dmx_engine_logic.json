@@ -1,0 +1,131 @@
+{
+  "engine_version": "2.5.0",
+  "loop_rate_hz": 25,
+  "motor_presets": [
+    {
+      "id": 0,
+      "name": "BOOMERANG 5°",
+      "mode": "boomerang",
+      "span_deg": 5
+    },
+    {
+      "id": 1,
+      "name": "BOOMERANG 10°",
+      "mode": "boomerang",
+      "span_deg": 10
+    },
+    {
+      "id": 2,
+      "name": "BOOMERANG 15°",
+      "mode": "boomerang",
+      "span_deg": 15
+    },
+    {
+      "id": 3,
+      "name": "BOOMERANG 45°",
+      "mode": "boomerang",
+      "span_deg": 45
+    },
+    {
+      "id": 4,
+      "name": "BOOMERANG 90°",
+      "mode": "boomerang",
+      "span_deg": 90
+    },
+    {
+      "id": 5,
+      "name": "BOOMERANG 180°",
+      "mode": "boomerang",
+      "span_deg": 180
+    },
+    {
+      "id": 6,
+      "name": "BOOMERANG 360°",
+      "mode": "boomerang",
+      "span_deg": 360
+    },
+    {
+      "id": 7,
+      "name": "ROBOT 1°",
+      "mode": "robot",
+      "step_deg": 1
+    },
+    {
+      "id": 8,
+      "name": "ROBOT 3°",
+      "mode": "robot",
+      "step_deg": 3
+    },
+    {
+      "id": 9,
+      "name": "ROBOT 5°",
+      "mode": "robot",
+      "step_deg": 5
+    },
+    {
+      "id": 10,
+      "name": "ROBOT 10°",
+      "mode": "robot",
+      "step_deg": 10
+    },
+    {
+      "id": 11,
+      "name": "GIRO CONTINUO",
+      "mode": "continuous",
+      "span_deg": 540
+    },
+    {
+      "id": 12,
+      "name": "ESTATICO / FIJO",
+      "mode": "static",
+      "span_deg": 0
+    }
+  ],
+  "speed_levels": [
+    "MUY LENTO",
+    "LENTO",
+    "MEDIO",
+    "RAPIDO",
+    "MUY RAPIDO",
+    "ULTRA"
+  ],
+  "tilt_modes": [
+    "Opuesto",
+    "Simétrico",
+    "Solo Tilt",
+    "Tilt Fijo",
+    "Solo Tilt Sim"
+  ],
+  "fade_close_seconds": [
+    0,
+    5,
+    10,
+    15,
+    30
+  ],
+  "hotcue_modes": {
+    "0": "Solo Cabeza Móvil",
+    "1": "Cabeza Móvil + Láser",
+    "2": "Cabeza Móvil + Micro-Movimiento",
+    "3": "Off"
+  },
+  "immutable_rules": {
+    "platinum_ch11": {
+      "channel": 11,
+      "value": 152,
+      "zero_channels": [
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    "lifo_hotcue_coalescing": true,
+    "master_only_dmx": true
+  },
+  "usb_otg_udmx": {
+    "vid": "0x16C0",
+    "pid": "0x05DC",
+    "channels": 17
+  }
+}

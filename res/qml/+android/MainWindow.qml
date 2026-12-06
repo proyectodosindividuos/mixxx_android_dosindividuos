@@ -524,6 +524,21 @@ Item {
                         onClicked: dualDeckLoader.active = !dualDeckLoader.active
                     }
 
+                    // Clean VJ Stage Mode (16:9 / 9:16)
+                    Skin.Button {
+                        Layout.preferredHeight: 30
+                        Layout.preferredWidth: 42
+                        activeColor: "#9BFF00"
+                        backgroundColor: vjStageLoader.active ? "#1c3300" : "#222733"
+                        normalColor: vjStageLoader.active ? "#9BFF00" : "#b0bec5"
+                        checkable: true
+                        checked: vjStageLoader.active
+                        text: "VJ"
+                        font.bold: true
+                        font.pixelSize: 10
+                        onClicked: vjStageLoader.active = !vjStageLoader.active
+                    }
+
                     Skin.Button {
                         id: splitCueButton
                         visible: root.topBarItemShown("split")
@@ -1301,6 +1316,16 @@ Item {
         z: 96
         sourceComponent: Skin.DualDeckView {
             onCloseRequested: dualDeckLoader.active = false
+        }
+    }
+
+    Loader {
+        id: vjStageLoader
+        active: false
+        anchors.fill: parent
+        z: 98
+        sourceComponent: Skin.VjStageView {
+            onCloseRequested: vjStageLoader.active = false
         }
     }
 

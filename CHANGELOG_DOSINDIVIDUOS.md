@@ -12,6 +12,12 @@
 
 ## Historial
 
+### `2.0.0-beta.1-m1.9` (`versionCode 33`)
+- **Submódulo `mixxx-android-bridge` (`8f9a561`, 127 archivos)**: Sincronizado con especificaciones oficiales (`lighting_rack_spec.json`, `dmx_engine_logic.json`, `theme_palette.json`, `branding/`, `vj_stage_spec.md`).
+- **Panel DMX de 6 Módulos (`DmxLightRack.qml` + `QmlDmxProxy` a `25 Hz`)**: `1. EQ COLOR`, `2. DIMMER`, `3. BEAT SYNC`, `4. TRANSPORT` (13 presets Boomerang/Robot/Giro/Fijo), `5. FX LIGHT`, `6. ESCENAS` (Capturar, Renombrar, + Nueva, Fade Close), paleta **Serato Pro Dark**, `SHOW MASTER` (`#00FF88` / `#FF3D57`), Platino inmutable (`CH 11 = 152`, `RGBW = 0`) y **LIFO HotCue Coalescing**.
+- **Transporte Dual**: WebSocket Wi-Fi PC (`ws://<PC_IP>:9999/qlcplusWS` con `sync_state` bidireccional) + USB-OTG uDMX asíncrono (`0x16C0:0x05DC`).
+- **Branding & Modo VJ**: Icono oficial transparente `#9BFF00` (`dosindividuos_icon.svg`), splash oficial `dosindividuos_mixxx_splash.svg` y nuevo **Modo Escénico VJ** (`VjStageView.qml`) limpio 16:9 / 9:16.
+
 ### `1.14.1-m1.9` (`versionCode 32`)
 - **Fix Selector de Columnas en Vivo**: Propagado `hidden` y `hiddenChanged` en `QmlLibraryTrackListModel` (`qmllibrarytracklistmodel.cpp`) + relayout automático en `TrackList.qml` para que activar/desactivar columnas funcione al instante.
 - **27 Columnas Serato/Mixxx**: Añadidas `Etiqueta (Color)`, `Sello / Agrupación (Label)`, `Sample Rate`, `Canales`, `ReplayGain`, `BPM Bloqueado` y `Reproducida`, además de corregir el fondo oscuro del popup `⚙️ Columnas`.

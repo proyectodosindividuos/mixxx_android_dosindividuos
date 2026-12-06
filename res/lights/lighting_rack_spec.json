@@ -1,0 +1,1694 @@
+{
+  "source": "skins/SeratoPro/lighting_rack.xml",
+  "panel_count": 6,
+  "panels": [
+    {
+      "title": "2. COLOR & EQ",
+      "controls": [
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnBandLow",
+          "control_type": "toggle",
+          "config_key": "[Lighting],band_low_active",
+          "midi": {
+            "type": "note",
+            "number": 101
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "LOW: OFF"
+            },
+            {
+              "value": 1,
+              "label": "LOW: ON"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnBandMid",
+          "control_type": "toggle",
+          "config_key": "[Lighting],band_mid_active",
+          "midi": {
+            "type": "note",
+            "number": 102
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "MID: OFF"
+            },
+            {
+              "value": 1,
+              "label": "MID: ON"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnBandHigh",
+          "control_type": "toggle",
+          "config_key": "[Lighting],band_high_active",
+          "midi": {
+            "type": "note",
+            "number": 103
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "HIGH: OFF"
+            },
+            {
+              "value": 1,
+              "label": "HIGH: ON"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingCyclerColLow",
+          "control_type": "cycler",
+          "config_key": "[Lighting],color_low",
+          "midi": {
+            "type": "note",
+            "number": 63
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "L: ROJO"
+            },
+            {
+              "value": 1,
+              "label": "L: VERDE"
+            },
+            {
+              "value": 2,
+              "label": "L: AZUL"
+            },
+            {
+              "value": 3,
+              "label": "L: BLANCO"
+            },
+            {
+              "value": 4,
+              "label": "L: PLATINO"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingCyclerColMid",
+          "control_type": "cycler",
+          "config_key": "[Lighting],color_mid",
+          "midi": {
+            "type": "note",
+            "number": 63
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "M: ROJO"
+            },
+            {
+              "value": 1,
+              "label": "M: VERDE"
+            },
+            {
+              "value": 2,
+              "label": "M: AZUL"
+            },
+            {
+              "value": 3,
+              "label": "M: BLANCO"
+            },
+            {
+              "value": 4,
+              "label": "M: PLATINO"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingCyclerColHigh",
+          "control_type": "cycler",
+          "config_key": "[Lighting],color_high",
+          "midi": {
+            "type": "note",
+            "number": 63
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "H: ROJO"
+            },
+            {
+              "value": 1,
+              "label": "H: VERDE"
+            },
+            {
+              "value": 2,
+              "label": "H: AZUL"
+            },
+            {
+              "value": 3,
+              "label": "H: BLANCO"
+            },
+            {
+              "value": 4,
+              "label": "H: PLATINO"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnEqTricolor",
+          "control_type": "toggle",
+          "config_key": "[Lighting],eq_tricolor_active",
+          "midi": {
+            "type": "note",
+            "number": 104
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "EQ: OFF"
+            },
+            {
+              "value": 1,
+              "label": "EQ: ON"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnDimmerEq",
+          "control_type": "toggle",
+          "config_key": "[Lighting],dimmer_eq_dominant",
+          "midi": {
+            "type": "note",
+            "number": 105
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "DIM EQ: OFF"
+            },
+            {
+              "value": 1,
+              "label": "DIM EQ: ON"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "2B. DIMMER",
+      "controls": [
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnVolDimmer",
+          "control_type": "toggle",
+          "config_key": "[Lighting],vol_dimmer_enabled",
+          "midi": {
+            "type": "note",
+            "number": 89
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "VOL: OFF"
+            },
+            {
+              "value": 1,
+              "label": "VOL: ON"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnBeatTransient",
+          "control_type": "toggle",
+          "config_key": "[Lighting],beat_transient_enabled",
+          "midi": {
+            "type": "note",
+            "number": 107
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "PULSO RITMO: OFF"
+            },
+            {
+              "value": 1,
+              "label": "PULSO RITMO: ON"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnInvertDuck",
+          "control_type": "trigger",
+          "config_key": "[Lighting],invert_duck_active",
+          "midi": {
+            "type": "note",
+            "number": 106
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "DUCK: NORM"
+            },
+            {
+              "value": 1,
+              "label": "DUCK: INV"
+            }
+          ]
+        },
+        {
+          "widget": "KnobComposed",
+          "object_name": "master_dimmer",
+          "control_type": "knob",
+          "config_key": "[Lighting],master_dimmer",
+          "arc_color": "#00e5ff",
+          "unipolar": true,
+          "midi": {
+            "type": "cc",
+            "number": 26
+          }
+        },
+        {
+          "widget": "KnobComposed",
+          "object_name": "pump_depth",
+          "control_type": "knob",
+          "config_key": "[Lighting],pump_depth",
+          "arc_color": "#ff9800",
+          "unipolar": true,
+          "midi": {
+            "type": "cc",
+            "number": 30
+          }
+        },
+        {
+          "widget": "KnobComposed",
+          "object_name": "dimmer_min",
+          "control_type": "knob",
+          "config_key": "[Lighting],dimmer_min",
+          "arc_color": "#00e676",
+          "unipolar": true,
+          "midi": {
+            "type": "cc",
+            "number": 32
+          }
+        },
+        {
+          "widget": "KnobComposed",
+          "object_name": "dimmer_max",
+          "control_type": "knob",
+          "config_key": "[Lighting],dimmer_max",
+          "arc_color": "#00e676",
+          "unipolar": true,
+          "midi": {
+            "type": "cc",
+            "number": 33
+          }
+        }
+      ]
+    },
+    {
+      "title": "3. RITMO (PULSO)",
+      "controls": [
+        {
+          "widget": "PushButton",
+          "object_name": "LightingCyclerRhythmSource",
+          "control_type": "trigger",
+          "config_key": "[Lighting],rhythm_source",
+          "midi": {
+            "type": "note",
+            "number": 108
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "RITMO: GRID"
+            },
+            {
+              "value": 1,
+              "label": "RITMO: AUDIO"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnBeatDivPrev",
+          "control_type": "trigger",
+          "config_key": "[Lighting],beat_divider_prev",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "<"
+            },
+            {
+              "value": 1,
+              "label": "<"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingDisplayBeatDivider",
+          "control_type": "cycler",
+          "config_key": "[Lighting],beat_divider",
+          "midi": {
+            "type": "note",
+            "number": 67
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "1/32 BEAT"
+            },
+            {
+              "value": 1,
+              "label": "1/16 BEAT"
+            },
+            {
+              "value": 2,
+              "label": "1/8 BEAT"
+            },
+            {
+              "value": 3,
+              "label": "1/4 BEAT"
+            },
+            {
+              "value": 4,
+              "label": "1/2 BEAT"
+            },
+            {
+              "value": 5,
+              "label": "1 BEAT"
+            },
+            {
+              "value": 6,
+              "label": "2 BEATS"
+            },
+            {
+              "value": 7,
+              "label": "4 (COMPAS)"
+            },
+            {
+              "value": 8,
+              "label": "8 BEATS"
+            },
+            {
+              "value": 9,
+              "label": "16 (FRASE)"
+            },
+            {
+              "value": 10,
+              "label": "32 BEATS"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnBeatDivNext",
+          "control_type": "trigger",
+          "config_key": "[Lighting],beat_divider_next",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": ">"
+            },
+            {
+              "value": 1,
+              "label": ">"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingCyclerFlashHeadColor",
+          "control_type": "cycler",
+          "config_key": "[Lighting],flash_head_color",
+          "midi": {
+            "type": "note",
+            "number": 121
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "BEAT: ACTUAL"
+            },
+            {
+              "value": 1,
+              "label": "BEAT: ROJO"
+            },
+            {
+              "value": 2,
+              "label": "BEAT: VERDE"
+            },
+            {
+              "value": 3,
+              "label": "BEAT: AZUL"
+            },
+            {
+              "value": 4,
+              "label": "BEAT: BLANCO"
+            },
+            {
+              "value": 5,
+              "label": "BEAT: PLATINO"
+            },
+            {
+              "value": 6,
+              "label": "BEAT: ALTERNA"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnFlashHeads",
+          "control_type": "toggle",
+          "config_key": "[Lighting],flash_heads_enabled",
+          "midi": {
+            "type": "note",
+            "number": 109
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "CABEZA RÍTMICA: OFF"
+            },
+            {
+              "value": 1,
+              "label": "CABEZA RÍTMICA: ON"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnFlashLaserR",
+          "control_type": "toggle",
+          "config_key": "[Lighting],flash_laser_red_enabled",
+          "midi": {
+            "type": "note",
+            "number": 110
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "LÁSER R: OFF"
+            },
+            {
+              "value": 1,
+              "label": "LÁSER R: ON"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnFlashLaserG",
+          "control_type": "toggle",
+          "config_key": "[Lighting],flash_laser_green_enabled",
+          "midi": {
+            "type": "note",
+            "number": 111
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "LÁSER G: OFF"
+            },
+            {
+              "value": 1,
+              "label": "LÁSER G: ON"
+            }
+          ]
+        },
+        {
+          "widget": "KnobComposed",
+          "object_name": "sync_offset",
+          "control_type": "knob",
+          "config_key": "[Lighting],sync_offset",
+          "arc_color": "#00e676",
+          "unipolar": false,
+          "midi": {
+            "type": "cc",
+            "number": 31
+          }
+        }
+      ]
+    },
+    {
+      "title": "4. MOTORES (PAN / TILT)",
+      "controls": [
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],motor_preset_0",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "CORTO"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],motor_preset_1",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "MEDIO"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],motor_preset_2",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "AMPLIO"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],motor_preset_3",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "TOTAL"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],motor_preset_4",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "R30°"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],motor_preset_5",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "R60°"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],motor_preset_6",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "R90°"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],motor_preset_7",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "360°"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],motor_preset_8",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "FIJO"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],pan_speed_0",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "16B"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],pan_speed_1",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "8B"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],pan_speed_2",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "4B"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],pan_speed_3",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "2B"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],pan_speed_4",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "1B"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],pan_speed_5",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "½B"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],pan_speed_0",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "16s"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],pan_speed_1",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "8s"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],pan_speed_2",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "4s"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],pan_speed_3",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "2s"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],pan_speed_4",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "1s"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],pan_speed_5",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": ".5s"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],tilt_speed_0",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "16B"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],tilt_speed_1",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "8B"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],tilt_speed_2",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "4B"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],tilt_speed_3",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "2B"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],tilt_speed_4",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "1B"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],tilt_speed_5",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "½B"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],tilt_speed_0",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "16s"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],tilt_speed_1",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "8s"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],tilt_speed_2",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "4s"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],tilt_speed_3",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "2s"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],tilt_speed_4",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "1s"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],tilt_speed_5",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": ".5s"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],tilt_mode_0",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "⇅"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],tilt_mode_1",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "⇈"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],tilt_mode_2",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "•⇅"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],tilt_mode_3",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "↔"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingMiniPill",
+          "control_type": "cycler",
+          "config_key": "[Lighting],tilt_mode_4",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "•⇈"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingCyclerPanDir",
+          "control_type": "trigger",
+          "config_key": "[Lighting],pan_direction",
+          "midi": {
+            "type": "note",
+            "number": 69
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "↻"
+            },
+            {
+              "value": 1,
+              "label": "↺"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnSpeedMode",
+          "control_type": "trigger",
+          "config_key": "[Lighting],motor_speed_mode",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "BPM"
+            },
+            {
+              "value": 1,
+              "label": "SEG"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnScratchDVS",
+          "control_type": "toggle",
+          "config_key": "[Lighting],scratch_dvs_enabled",
+          "midi": {
+            "type": "note",
+            "number": 91
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "SCRATCH DVS: OFF"
+            },
+            {
+              "value": 1,
+              "label": "SCRATCH DVS: ON"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnScratchFX",
+          "control_type": "trigger",
+          "config_key": "[Lighting],scratch_fx_mode",
+          "midi": {
+            "type": "note",
+            "number": 123
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "SCRATCH FX: FULL"
+            },
+            {
+              "value": 1,
+              "label": "SCRATCH FX: SOLO TILT"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "5A. FX & STROBO",
+      "controls": [
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnFxReact",
+          "control_type": "toggle",
+          "config_key": "[Lighting],fx_reactive_enabled",
+          "midi": {
+            "type": "note",
+            "number": 125
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "FX-LGT: OFF"
+            },
+            {
+              "value": 1,
+              "label": "FX-LGT: ON"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingCyclerFxPalette",
+          "control_type": "cycler",
+          "config_key": "[Lighting],fx_palette",
+          "midi": {
+            "type": "note",
+            "number": 117
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "FX: RGB DINAMICO"
+            },
+            {
+              "value": 1,
+              "label": "FX: CABEZA + LASER"
+            },
+            {
+              "value": 2,
+              "label": "FX: BLANCO + PLATINO"
+            },
+            {
+              "value": 3,
+              "label": "FX: ROJO + LASER R"
+            },
+            {
+              "value": 4,
+              "label": "FX: VERDE + LASER G"
+            },
+            {
+              "value": 5,
+              "label": "FX: FULL STROBE"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnFxFlashSpeed",
+          "control_type": "toggle",
+          "config_key": "[Lighting],fx_flash_speed",
+          "midi": {
+            "type": "note",
+            "number": 115
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "FX FLASH: OFF"
+            },
+            {
+              "value": 1,
+              "label": "FX FLASH: ON"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnFxTiltShake",
+          "control_type": "toggle",
+          "config_key": "[Lighting],fx_tilt_shake",
+          "midi": {
+            "type": "note",
+            "number": 116
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "FX TILT: OFF"
+            },
+            {
+              "value": 1,
+              "label": "FX TILT: ON"
+            }
+          ]
+        },
+        {
+          "widget": "KnobComposed",
+          "object_name": "strobe_rate",
+          "control_type": "knob",
+          "config_key": "[Lighting],strobe_rate",
+          "arc_color": "#ff1744",
+          "unipolar": true,
+          "midi": {
+            "type": "cc",
+            "number": 27
+          }
+        }
+      ]
+    },
+    {
+      "title": "5B. ESCENAS",
+      "controls": [
+        {
+          "widget": "PushButton",
+          "object_name": "LightingPresetBtn",
+          "control_type": "cycler",
+          "config_key": "[Lighting],current_scene",
+          "midi": {
+            "type": "note",
+            "number": 87
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "01 VIEJOTECA GROOVE"
+            },
+            {
+              "value": 1,
+              "label": "02 VIEJOTECA CLIMAX"
+            },
+            {
+              "value": 2,
+              "label": "03 SALSA SWING"
+            },
+            {
+              "value": 3,
+              "label": "04 BOMBA & PACHANGA"
+            },
+            {
+              "value": 4,
+              "label": "05 CROSSOVER FIESTA"
+            },
+            {
+              "value": 5,
+              "label": "06 CROSSOVER HORA LOCA"
+            },
+            {
+              "value": 6,
+              "label": "07 PLANCHA BAILABLE"
+            },
+            {
+              "value": 7,
+              "label": "08 PLANCHA CORO"
+            },
+            {
+              "value": 8,
+              "label": "09 PLANCHA 60S BALADA"
+            },
+            {
+              "value": 9,
+              "label": "10 PLANCHA 60S NOSTALGIA"
+            },
+            {
+              "value": 10,
+              "label": "11 POP 2000S CLUB"
+            },
+            {
+              "value": 11,
+              "label": "12 POP 2000S CLIMAX"
+            },
+            {
+              "value": 12,
+              "label": "13 SYNTHPOP 80S NEON"
+            },
+            {
+              "value": 13,
+              "label": "14 SYNTHPOP ARPEGIO"
+            },
+            {
+              "value": 14,
+              "label": "15 PERREO OSCURO"
+            },
+            {
+              "value": 15,
+              "label": "16 PERREO CLIMAX"
+            },
+            {
+              "value": 16,
+              "label": "17 AFROBEAT GROOVE"
+            },
+            {
+              "value": 17,
+              "label": "18 DANCEHALL FIRE"
+            },
+            {
+              "value": 18,
+              "label": "19 HIP-HOP STREET"
+            },
+            {
+              "value": 19,
+              "label": "20 HIP-HOP DROP"
+            },
+            {
+              "value": 20,
+              "label": "21 RASTAFARI ROOTS"
+            },
+            {
+              "value": 21,
+              "label": "22 RASTAFARI DUB"
+            },
+            {
+              "value": 22,
+              "label": "23 HOUSE CLASICO GROOVE"
+            },
+            {
+              "value": 23,
+              "label": "24 HOUSE EUPHORIA"
+            },
+            {
+              "value": 24,
+              "label": "25 BOOGIE DISCO"
+            },
+            {
+              "value": 25,
+              "label": "26 BOOGIE MIRRORBALL"
+            },
+            {
+              "value": 26,
+              "label": "27 ROOFTOP SUNSET"
+            },
+            {
+              "value": 27,
+              "label": "28 ROOFTOP NIGHT"
+            },
+            {
+              "value": 28,
+              "label": "29 DAFT PUNK ROBOT"
+            },
+            {
+              "value": 29,
+              "label": "30 DAFT PUNK PYRAMID"
+            },
+            {
+              "value": 30,
+              "label": "31 DARK DISCO NOIR"
+            },
+            {
+              "value": 31,
+              "label": "32 DARK DISCO STROBE"
+            },
+            {
+              "value": 32,
+              "label": "33 TECHNO HYPNOTIC"
+            },
+            {
+              "value": 33,
+              "label": "34 TECHNO INDUSTRIAL"
+            },
+            {
+              "value": 34,
+              "label": "35 ELECTRO UNDERGROUND"
+            },
+            {
+              "value": 35,
+              "label": "36 UNDERGROUND RAVE"
+            },
+            {
+              "value": 36,
+              "label": "37 ROCK LIVE"
+            },
+            {
+              "value": 37,
+              "label": "38 ROCK SOLO"
+            },
+            {
+              "value": 38,
+              "label": "39 METAL RIFF"
+            },
+            {
+              "value": 39,
+              "label": "40 METAL BREAKDOWN"
+            },
+            {
+              "value": 40,
+              "label": "41 GOTICO CATEDRAL"
+            },
+            {
+              "value": 41,
+              "label": "42 GOTICO SOMBRAS"
+            },
+            {
+              "value": 42,
+              "label": "43 HALLOWEEN TERROR"
+            },
+            {
+              "value": 43,
+              "label": "44 HALLOWEEN RAYOS"
+            },
+            {
+              "value": 44,
+              "label": "45 PRIDE ARCOIRIS"
+            },
+            {
+              "value": 45,
+              "label": "46 PRIDE CLIMAX"
+            },
+            {
+              "value": 46,
+              "label": "47 POOL PARTY CHILL"
+            },
+            {
+              "value": 47,
+              "label": "48 SAN VALENTIN PASION"
+            },
+            {
+              "value": 48,
+              "label": "49 AMOR & AMISTAD"
+            },
+            {
+              "value": 49,
+              "label": "50 OSCURA MUY TENUE"
+            },
+            {
+              "value": 50,
+              "label": "51 ESCENA PERSONALIZADA"
+            },
+            {
+              "value": 51,
+              "label": "52 ESCENA PERSONALIZADA"
+            },
+            {
+              "value": 52,
+              "label": "53 ESCENA PERSONALIZADA"
+            },
+            {
+              "value": 53,
+              "label": "54 ESCENA PERSONALIZADA"
+            },
+            {
+              "value": 54,
+              "label": "55 ESCENA PERSONALIZADA"
+            },
+            {
+              "value": 55,
+              "label": "56 ESCENA PERSONALIZADA"
+            },
+            {
+              "value": 56,
+              "label": "57 ESCENA PERSONALIZADA"
+            },
+            {
+              "value": 57,
+              "label": "58 ESCENA PERSONALIZADA"
+            },
+            {
+              "value": 58,
+              "label": "59 ESCENA PERSONALIZADA"
+            },
+            {
+              "value": 59,
+              "label": "60 ESCENA PERSONALIZADA"
+            },
+            {
+              "value": 60,
+              "label": "61 ESCENA PERSONALIZADA"
+            },
+            {
+              "value": 61,
+              "label": "62 ESCENA PERSONALIZADA"
+            },
+            {
+              "value": 62,
+              "label": "63 ESCENA PERSONALIZADA"
+            },
+            {
+              "value": 63,
+              "label": "64 ESCENA PERSONALIZADA"
+            },
+            {
+              "value": 64,
+              "label": "65 ESCENA PERSONALIZADA"
+            },
+            {
+              "value": 65,
+              "label": "66 ESCENA PERSONALIZADA"
+            },
+            {
+              "value": 66,
+              "label": "67 ESCENA PERSONALIZADA"
+            },
+            {
+              "value": 67,
+              "label": "68 ESCENA PERSONALIZADA"
+            },
+            {
+              "value": 68,
+              "label": "69 ESCENA PERSONALIZADA"
+            },
+            {
+              "value": 69,
+              "label": "70 ESCENA PERSONALIZADA"
+            },
+            {
+              "value": 70,
+              "label": "00 MODO LIBRE (SIN ESCENA)"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnScenePrev",
+          "control_type": "trigger",
+          "config_key": "[Lighting],scene_prev",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "< PREV"
+            },
+            {
+              "value": 1,
+              "label": "< ..."
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnScenePicker",
+          "control_type": "trigger",
+          "config_key": "[Lighting],scene_picker",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "LISTA"
+            },
+            {
+              "value": 1,
+              "label": "LISTA..."
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnSceneNext",
+          "control_type": "trigger",
+          "config_key": "[Lighting],scene_next",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "NEXT >"
+            },
+            {
+              "value": 1,
+              "label": "... >"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnCapture",
+          "control_type": "trigger",
+          "config_key": "[Lighting],capture_scene",
+          "midi": {
+            "type": "note",
+            "number": 118
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "CAPTURAR"
+            },
+            {
+              "value": 1,
+              "label": "¡GUARDADO!"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnRename",
+          "control_type": "trigger",
+          "config_key": "[Lighting],rename_scene",
+          "midi": {
+            "type": "note",
+            "number": 124
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "RENOMBRAR"
+            },
+            {
+              "value": 1,
+              "label": "EDITANDO..."
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnNewScene",
+          "control_type": "trigger",
+          "config_key": "[Lighting],new_scene",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "+ NUEVA"
+            },
+            {
+              "value": 1,
+              "label": "CREANDO..."
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingBtnShowMaster",
+          "control_type": "trigger",
+          "config_key": "[Lighting],scene_free_mode",
+          "midi": null,
+          "states": [
+            {
+              "value": 0,
+              "label": "SIN ESCENA"
+            },
+            {
+              "value": 1,
+              "label": "MODO LIBRE"
+            }
+          ]
+        },
+        {
+          "widget": "PushButton",
+          "object_name": "LightingCyclerFadeClose",
+          "control_type": "cycler",
+          "config_key": "[Lighting],fade_close_duration",
+          "midi": {
+            "type": "note",
+            "number": 120
+          },
+          "states": [
+            {
+              "value": 0,
+              "label": "FADE: 0s"
+            },
+            {
+              "value": 1,
+              "label": "FADE: 5s"
+            },
+            {
+              "value": 2,
+              "label": "FADE: 10s"
+            },
+            {
+              "value": 3,
+              "label": "FADE: 15s"
+            },
+            {
+              "value": 4,
+              "label": "FADE: 30s"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

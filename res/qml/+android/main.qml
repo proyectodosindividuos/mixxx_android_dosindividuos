@@ -253,7 +253,7 @@ ApplicationWindow {
     Rectangle {
         id: splash
         anchors.fill: parent
-        color: "#0e1117"
+        color: "#0f0f0f"
         z: 99999
         visible: opacity > 0
 
@@ -273,8 +273,6 @@ ApplicationWindow {
             onTriggered: {
                 var isReady = (content.status === Loader.Ready && content.item !== null);
 
-                // Gone as soon as the skin is loaded: it used to stay at
-                // least 1.4 s, plus 0.3 s full and a 0.5 s fade
                 if (!isReady) {
                     if (splash.progress < 0.35) {
                         splash.progress = Math.min(0.35, splash.progress + 0.045);
@@ -306,14 +304,13 @@ ApplicationWindow {
             spacing: 14
             opacity: 1
 
-            // Mixxx Logo (Icon and MIXXX together)
             Image {
                 id: logo
                 anchors.horizontalCenter: parent.horizontalCenter
-                source: "qrc:/images/mixxx-icon-logo-symbolic.svg"
+                source: "qrc:/images/branding/dosindividuos_mixxx_splash.svg"
                 fillMode: Image.PreserveAspectFit
-                width: 280
-                height: 60
+                width: 320
+                height: 84
                 smooth: true
                 antialiasing: true
             }
