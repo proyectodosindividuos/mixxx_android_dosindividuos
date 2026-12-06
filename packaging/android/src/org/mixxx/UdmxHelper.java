@@ -113,16 +113,64 @@ public class UdmxHelper {
 
     private static final int CMD_SET_SINGLE_CHANNEL = 0x01;
     private static volatile int sLastTransferBytes = 0;
+    private static volatile boolean sLastTransferOk = true;
+    private static final Object sQueueLock = new Object();
+    private static byte[] sPendingUniverse = null;
+    private static boolean sWorkerStarted = false;
 
     public static int lastTransferBytes() {
         return sLastTransferBytes;
     }
 
-    public static synchronized boolean sendUniverse(byte[] universe) {
+    private static void ensureWorkerStarted() {
+        synchronized (sQueueLock) {
+            if (sWorkerStarted) {
+                return;
+            }
+            sWorkerStarted = true;
+            Thread worker = new Thread(() -> {
+                while (true) {
+                    byte[] frame;
+                    synchronized (sQueueLock) {
+                        while (sPendingUniverse == null) {
+                            try {
+                                sQueueLock.wait();
+                            } catch (InterruptedException ignored) {
+                            }
+                        }
+                        frame = sPendingUniverse;
+                        sPendingUniverse = null;
+                    }
+                    sLastTransferOk = sendUniverseBlocking(frame);
+                }
+            }, "uDMX-Worker");
+            worker.setDaemon(true);
+            worker.start();
+        }
+    }
+
+    public static boolean sendUniverse(byte[] universe) {
         if (sConnection == null || universe == null || universe.length == 0) {
             return false;
         }
-        // Find highest non-zero channel; always send at least 32 channels so Blackout clears fixtures
+        if (!sLastTransferOk) {
+            sLastTransferOk = true;
+            return false;
+        }
+        ensureWorkerStarted();
+        byte[] copy = new byte[Math.min(universe.length, 512)];
+        System.arraycopy(universe, 0, copy, 0, copy.length);
+        synchronized (sQueueLock) {
+            sPendingUniverse = copy;
+            sQueueLock.notifyAll();
+        }
+        return true;
+    }
+
+    private static synchronized boolean sendUniverseBlocking(byte[] universe) {
+        if (sConnection == null || universe == null || universe.length == 0) {
+            return false;
+        }
         int maxLen = 32;
         int limit = Math.min(universe.length, 512);
         for (int i = limit - 1; i >= 32; --i) {
@@ -131,7 +179,6 @@ public class UdmxHelper {
                 break;
             }
         }
-        // Align to 32-byte boundary up to 512, max 64 bytes per controlTransfer for V-USB ATmega8 uDMX compatibility
         final int chunkSize = 64;
         for (int offset = 0; offset < maxLen; offset += chunkSize) {
             int len = Math.min(chunkSize, maxLen - offset);
@@ -146,7 +193,6 @@ public class UdmxHelper {
                     len,
                     200);
             if (res < 0) {
-                // Fallback: some uDMX clones only accept CMD_SET_SINGLE_CHANNEL (0x01)
                 int singleOk = 0;
                 for (int ch = 0; ch < Math.min(len, 17); ++ch) {
                     int val = chunk[ch] & 0xFF;

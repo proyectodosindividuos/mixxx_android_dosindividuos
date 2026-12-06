@@ -233,7 +233,14 @@ Item {
                     placeholderText: root.searchAllLibrary
                                      ? qsTr("Buscar en TODA la biblioteca (ej: daddy gasoli)...")
                                      : qsTr("Buscar en esta playlist/carpeta (ej: daddy gasoli)...")
-                    onTextChanged: root.applySearch()
+                    onTextChanged: searchDebounceTimer.restart()
+                }
+
+                Timer {
+                    id: searchDebounceTimer
+                    interval: 180
+                    repeat: false
+                    onTriggered: root.applySearch()
                 }
 
                 Skin.Button {

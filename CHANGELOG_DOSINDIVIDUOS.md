@@ -12,6 +12,10 @@
 
 ## Historial
 
+### `1.13.2-m1.9` (`versionCode 30`)
+- **Fix Congelamiento de UI (`UdmxHelper.java`)**: Movido el envío USB `controlTransfer` a un hilo dedicado en segundo plano (`uDMX-Worker`) con buffer de último frame, eliminando bloqueos de interfaz mientras suena el audio.
+- **Fix Debounce en Buscador y Timers**: Añadido debounce de `180 ms` en el buscador de [`+android/Library.qml`](res/qml/+android/Library.qml) y detenido `m_flipTimer` cuando no hay ningún Serato Flip activo.
+
 ### `1.13.1-m1.9` (`versionCode 29`)
 - **Fix uDMX USB (`UdmxHelper.java`)**: Corregido el envío por `controlTransfer` para usar bloques de **64 bytes** (en lugar de 512 bytes de golpe que muchos firmwares ATmega8/V-USB descartan), timeout de `200 ms` y respaldo automático por canal (`CMD_SET_SINGLE_CHANNEL 0x01`).
 - **Botón `TEST FULL`** en [`DmxLightRack.qml`](res/qml/DmxLightRack.qml) para abrir al instante Dimmer (`CH 6 = 255`) + RGBW (`CH 7–10 = 255`) + Pan/Tilt centrado (`128`).

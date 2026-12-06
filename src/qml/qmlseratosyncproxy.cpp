@@ -21,7 +21,6 @@ QmlSeratoSyncProxy::QmlSeratoSyncProxy(QObject* parent)
     scanCrates();
 
     connect(&m_flipTimer, &QTimer::timeout, this, &QmlSeratoSyncProxy::onFlipTick);
-    m_flipTimer.start(33);
 }
 
 QmlSeratoSyncProxy* QmlSeratoSyncProxy::create(QQmlEngine* pQmlEngine, [[maybe_unused]] QJSEngine* pJsEngine) {
@@ -274,6 +273,9 @@ void QmlSeratoSyncProxy::triggerFlip(int deck, int slot, const QString& titleOrF
             af.entry = entry;
             af.lastPosSec = -1.0;
             m_activeFlips.insert(deck, af);
+            if (!m_flipTimer.isActive()) {
+                m_flipTimer.start(33);
+            }
             emit flipStateChanged();
             return;
         }
@@ -282,6 +284,9 @@ void QmlSeratoSyncProxy::triggerFlip(int deck, int slot, const QString& titleOrF
 
 void QmlSeratoSyncProxy::stopFlip(int deck) {
     if (m_activeFlips.remove(deck) > 0) {
+        if (m_activeFlips.isEmpty()) {
+            m_flipTimer.stop();
+        }
         emit flipStateChanged();
     }
 }
