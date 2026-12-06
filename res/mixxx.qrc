@@ -33,6 +33,9 @@
       <!-- logo and icons for 'About' dialog -->
         <file>images/mixxx_logo.svg</file>
         <file>images/icons/scalable/apps/mixxx.svg</file>
+        <file>images/branding/dosindividuos_icon.svg</file>
+        <file>images/branding/dosindividuos_logo_small.svg</file>
+        <file>images/branding/dosindividuos_mixxx_splash.svg</file>
         <file>images/heart_icon_light.svg</file>
         <file>images/heart_icon_dark.svg</file>
         <file>images/heart_icon_rainbow.svg</file>
