@@ -190,7 +190,7 @@ class QmlLibraryProxy : public QObject {
     Q_INVOKABLE void createPlaylist();
     Q_INVOKABLE void exportLibrary();
     Q_INVOKABLE void rescanLibrary();
-    Q_INVOKABLE int purgeMissingTracksAndRescan();
+    Q_INVOKABLE void purgeMissingTracksAndRescan();
     Q_INVOKABLE bool getColumnVisible(const QString& key, bool defaultVisible = true) const;
     Q_INVOKABLE void setColumnVisible(const QString& key, bool visible);
     Q_INVOKABLE void searchInCurrentView();
@@ -219,6 +219,7 @@ class QmlLibraryProxy : public QObject {
   signals:
     void libraryScanActiveChanged();
     void waveformCacheDiskUsageChanged();
+    void purgeAndRescanStarted(int purgedCount);
     void libraryScanSummaryAvailable(
             const QString& title,
             const QString& text,
@@ -229,6 +230,7 @@ class QmlLibraryProxy : public QObject {
     static inline std::shared_ptr<Library> s_pLibrary;
 
     QString m_waveformCacheDiskUsage;
+    bool m_purgeInProgress = false;
 
     /// This needs to be a plain pointer because it's used as a `Q_PROPERTY` member variable.
     QmlLibraryTrackListModel* m_pModelProperty;

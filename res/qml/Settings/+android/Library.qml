@@ -11,9 +11,7 @@ Category {
 
     property bool dirty: false
     property var sourcesList: []
-    property bool showFolderBrowser: false
-    property string currentBrowserPath: "/storage/emulated/0/Music"
-    property var subDirectoriesList: []
+    property bool hasStorageAccess: true
     property var backupList: []
     property string backupMessage: ""
     property bool backupError: false
@@ -28,68 +26,27 @@ Category {
     }
     readonly property bool isScanning: Mixxx.Library ? (Mixxx.Library.libraryScanActive || (Mixxx.Library.scanner && Mixxx.Library.scanner.running)) : false
 
+    function totalIndexedTracks() {
+        var total = 0;
+        if (!root.sourcesList) return 0;
+        for (var i = 0; i < root.sourcesList.length; i++) {
+            total += (root.sourcesList[i].trackCount || 0);
+        }
+        return total;
+    }
+
     function refreshSources() {
+        if (Mixxx.MobileLibrary && Mixxx.MobileLibrary.hasFullStorageAccess) {
+            root.hasStorageAccess = Mixxx.MobileLibrary.hasFullStorageAccess();
+        }
         if (Mixxx.MobileLibrary && Mixxx.MobileLibrary.getSourcesList) {
             root.sourcesList = Mixxx.MobileLibrary.getSourcesList();
         }
     }
 
-    function updateSubDirs() {
-        if (Mixxx.MobileLibrary && Mixxx.MobileLibrary.getSubDirectories) {
-            root.subDirectoriesList = Mixxx.MobileLibrary.getSubDirectories(root.currentBrowserPath);
-        }
-    }
-
-    function goUpDir() {
-        var p = root.currentBrowserPath;
-        var lastSlash = p.lastIndexOf("/");
-        if (lastSlash > 0) {
-            root.currentBrowserPath = p.substring(0, lastSlash);
-        } else {
-            root.currentBrowserPath = "/storage/emulated/0";
-        }
-        root.updateSubDirs();
-    }
-
-    function selectSubDir(dirName) {
-        var base = root.currentBrowserPath;
-        if (!base.endsWith("/")) {
-            base += "/";
-        }
-        root.currentBrowserPath = base + dirName;
-        root.updateSubDirs();
-    }
-
-    function addQuickFolder(path) {
-        if (Mixxx.MobileLibrary && Mixxx.MobileLibrary.addSourcePath) {
-            Mixxx.MobileLibrary.addSourcePath(path);
-            Mixxx.Library.rescanLibrary();
-            root.refreshSources();
-        }
-    }
-
-    function removeFolder(path) {
-        if (Mixxx.MobileLibrary && Mixxx.MobileLibrary.removeSourcePath) {
-            Mixxx.MobileLibrary.removeSourcePath(path);
-            Mixxx.Library.rescanLibrary();
-            root.refreshSources();
-        }
-    }
-
-    function isFolderAdded(path) {
-        if (!root.sourcesList) return false;
-        for (var i = 0; i < root.sourcesList.length; i++) {
-            if (root.sourcesList[i].path === path) return true;
-        }
-        return false;
-    }
-
     function load() {
         root.refreshSources();
         root.refreshBackups();
-        if (Mixxx.MobileLibrary && Mixxx.MobileLibrary.defaultMusicDirectory) {
-            root.currentBrowserPath = Mixxx.MobileLibrary.defaultMusicDirectory();
-        }
         if (Mixxx.StreamingManager) {
             Mixxx.StreamingManager.refreshCacheSize();
         }
@@ -190,366 +147,53 @@ Category {
                         Layout.fillWidth: true
                     }
 
-                    // --- LISTA DE CARPETAS MONITORIZADAS ---
-                    Text {
-                        text: qsTr("Folders currently added:")
-                        font.bold: true
-                        font.pixelSize: 12
-                        color: "#b0bec5"
-                    }
-
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 6
-
-                        Repeater {
-                            model: root.sourcesList
-
-                            Rectangle {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 48
-                                color: "#161b24"
-                                radius: 6
-                                border.color: "#283344"
-                                border.width: 1
-
-                                RowLayout {
-                                    anchors.fill: parent
-                                    anchors.leftMargin: 10
-                                    anchors.rightMargin: 10
-                                    spacing: 8
-
-                                    Text {
-                                        text: "📁"
-                                        font.pixelSize: 16
-                                    }
-
-                                    ColumnLayout {
-                                        Layout.fillWidth: true
-                                        spacing: 2
-
-                                        Text {
-                                            text: modelData.path
-                                            font.bold: true
-                                            font.pixelSize: 12
-                                            color: "#ffffff"
-                                            elide: Text.ElideMiddle
-                                            Layout.fillWidth: true
-                                        }
-
-                                        Text {
-                                            text: qsTr("%1 tracks indexed").arg(modelData.trackCount || 0) +
-                                                  (modelData.totalSecond > 0 ? " • " + qsTr("%1 min").arg(Math.round(modelData.totalSecond / 60)) : "")
-                                            font.pixelSize: 10
-                                            color: "#00e5ff"
-                                        }
-                                    }
-
-                                    Skin.Button {
-                                        Layout.preferredHeight: 30
-                                        Layout.preferredWidth: 80
-                                        activeColor: "#ff5252"
-                                        backgroundColor: "#421e24"
-                                        normalColor: "#ff8a80"
-                                        font.bold: true
-                                        font.pixelSize: 10
-                                        text: qsTr("🗑 Remove")
-                                        onClicked: {
-                                            root.removeFolder(modelData.path);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        // Empty State if no folder configured
-                        Rectangle {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 42
-                            color: "#1c212c"
-                            radius: 6
-                            visible: !root.sourcesList || root.sourcesList.length === 0
-
-                            RowLayout {
-                                anchors.centerIn: parent
-                                spacing: 8
-                                Text {
-                                    text: qsTr("⚠️ No folders added yet. Use the buttons below to add one.")
-                                    font.pixelSize: 11
-                                    color: "#ffb74d"
-                                }
-                            }
-                        }
-                    }
-
-                    // --- ACCESOS RÁPIDOS ANDROID ---
-                    Text {
-                        text: qsTr("Shortcuts (standard Android locations):")
-                        font.bold: true
-                        font.pixelSize: 12
-                        color: "#b0bec5"
-                    }
-
-                    Flow {
-                        Layout.fillWidth: true
-                        spacing: 8
-
-                        Skin.Button {
-                            height: 32
-                            width: 170
-                            activeColor: "#00e5ff"
-                            backgroundColor: root.isFolderAdded("/storage/emulated/0/Music") ? "#004d40" : "#1a2533"
-                            normalColor: root.isFolderAdded("/storage/emulated/0/Music") ? "#00e676" : "#ffffff"
-                            font.bold: true
-                            font.pixelSize: 11
-                            text: (root.isFolderAdded("/storage/emulated/0/Music") ? "✔ " : "➕ ") + qsTr("🎵 Music (/sdcard)")
-                            onClicked: {
-                                root.addQuickFolder("/storage/emulated/0/Music");
-                            }
-                        }
-
-                        Skin.Button {
-                            height: 32
-                            width: 180
-                            activeColor: "#00e5ff"
-                            backgroundColor: root.isFolderAdded("/storage/emulated/0/Download") ? "#004d40" : "#1a2533"
-                            normalColor: root.isFolderAdded("/storage/emulated/0/Download") ? "#00e676" : "#ffffff"
-                            font.bold: true
-                            font.pixelSize: 11
-                            text: (root.isFolderAdded("/storage/emulated/0/Download") ? "✔ " : "➕ ") + qsTr("📥 Downloads (/Download)")
-                            onClicked: {
-                                root.addQuickFolder("/storage/emulated/0/Download");
-                            }
-                        }
-
-                        Skin.Button {
-                            height: 32
-                            width: 160
-                            activeColor: "#00e5ff"
-                            backgroundColor: root.isFolderAdded("/storage/emulated/0/Mixxx") ? "#004d40" : "#1a2533"
-                            normalColor: root.isFolderAdded("/storage/emulated/0/Mixxx") ? "#00e676" : "#ffffff"
-                            font.bold: true
-                            font.pixelSize: 11
-                            text: (root.isFolderAdded("/storage/emulated/0/Mixxx") ? "✔ " : "➕ ") + "💽 Mixxx DJ (/Mixxx)"
-                            onClicked: {
-                                root.addQuickFolder("/storage/emulated/0/Mixxx");
-                            }
-                        }
-
-                        // The SD cards and USB drives Android has mounted,
-                        // read again whenever the settings are shown
-                        Repeater {
-                            model: root.visible ? Mixxx.MobileLibrary.removableVolumes() : []
-
-                            Skin.Button {
-                                required property var modelData
-
-                                height: 32
-                                width: Math.max(170, implicitWidth + 24)
-                                activeColor: "#00e5ff"
-                                backgroundColor: root.isFolderAdded(modelData.path) ? "#004d40" : "#1a2533"
-                                normalColor: root.isFolderAdded(modelData.path) ? "#00e676" : "#ffffff"
-                                font.bold: true
-                                font.pixelSize: 11
-                                text: (root.isFolderAdded(modelData.path) ? "✔ " : "➕ ") + (modelData.kind === "sd" ? "💾 " : "🔌 ") + modelData.name
-                                onClicked: {
-                                    // Without access to all files Android
-                                    // may list the card as empty
-                                    if (!Mixxx.MobileLibrary.hasFullStorageAccess()) {
-                                        Mixxx.MobileLibrary.requestFullStorageAccess();
-                                    }
-                                    root.addQuickFolder(modelData.path);
-                                }
-                            }
-                        }
-                    }
-
-                    // --- BOTÓN EXPLORAR / AÑADIR OTRA CARPETA ---
+                    // Compact summary + single button to open the unified LibraryManagerPopup
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 10
 
-                        Skin.Button {
-                            Layout.preferredHeight: 36
-                            Layout.preferredWidth: 220
-                            activeColor: "#00ffff"
-                            backgroundColor: root.showFolderBrowser ? "#00363a" : "#263238"
-                            normalColor: "#00e5ff"
-                            font.bold: true
-                            font.pixelSize: 11
-                            text: root.showFolderBrowser ? qsTr("▲ Hide browser") : qsTr("📂 Browse / other folder...")
-                            onClicked: {
-                                root.showFolderBrowser = !root.showFolderBrowser;
-                                if (root.showFolderBrowser) {
-                                    root.updateSubDirs();
-                                }
-                            }
-                        }
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 44
+                            color: "#161b24"
+                            radius: 6
+                            border.color: root.hasStorageAccess ? "#283344" : "#ff9100"
+                            border.width: 1
 
-                        Skin.Button {
-                            Layout.preferredHeight: 36
-                            Layout.preferredWidth: 190
-                            activeColor: "#00e5ff"
-                            backgroundColor: "#1565c0"
-                            normalColor: "#ffffff"
-                            font.bold: true
-                            font.pixelSize: 11
-                            text: qsTr("🔄 Rescan music")
-                            enabled: !root.isScanning
-                            onClicked: {
-                                if (Mixxx.Library && Mixxx.Library.rescanLibrary) {
-                                    Mixxx.Library.rescanLibrary();
-                                }
-                            }
-                        }
-                    }
-
-                    // --- PANEL EXPANDIBLE DE EXPLORADOR DE CARPETAS ---
-                    Rectangle {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: browserCol.implicitHeight + 20
-                        color: "#111620"
-                        radius: 6
-                        border.color: "#00e5ff44"
-                        border.width: 1
-                        visible: root.showFolderBrowser
-
-                        ColumnLayout {
-                            id: browserCol
-                            anchors.fill: parent
-                            anchors.margins: 10
-                            spacing: 8
-
-                            Text {
-                                text: qsTr("🔍 Device folder browser:")
-                                font.bold: true
-                                font.pixelSize: 12
-                                color: "#00e5ff"
-                            }
-
-                            // Current path display with Back/Up button
                             RowLayout {
-                                Layout.fillWidth: true
-                                spacing: 6
+                                anchors.fill: parent
+                                anchors.leftMargin: 10
+                                anchors.rightMargin: 10
+                                spacing: 8
 
-                                Skin.Button {
-                                    Layout.preferredHeight: 32
-                                    Layout.preferredWidth: 80
-                                    activeColor: "#00ffff"
-                                    backgroundColor: "#1c2a38"
-                                    normalColor: "#ffffff"
-                                    font.bold: true
-                                    font.pixelSize: 11
-                                    text: qsTr("⬆ Up")
-                                    onClicked: {
-                                        root.goUpDir();
-                                    }
-                                }
-
-                                TextField {
-                                    id: pathInputField
-                                    Layout.fillWidth: true
-                                    Layout.preferredHeight: 32
-                                    text: root.currentBrowserPath
-                                    color: "#ffffff"
-                                    font.pixelSize: 11
-                                    background: Rectangle {
-                                        color: "#18222d"
-                                        radius: 4
-                                        border.color: pathInputField.activeFocus ? "#00ffff" : "#37474f"
-                                        border.width: 1
-                                    }
-                                    onAccepted: {
-                                        root.currentBrowserPath = text.trim();
-                                        root.updateSubDirs();
-                                    }
-                                }
-                            }
-
-                            // Subdirectories flow
-                            Text {
-                                text: qsTr("Subfolders in this location (tap to open):")
-                                font.pixelSize: 10
-                                color: "#90a4ae"
-                            }
-
-                            Flow {
-                                Layout.fillWidth: true
-                                spacing: 6
-
-                                Repeater {
-                                    model: root.subDirectoriesList
-
-                                    Rectangle {
-                                        height: 28
-                                        width: dirLabel.implicitWidth + 20
-                                        radius: 4
-                                        color: "#1e293b"
-                                        border.color: "#334155"
-                                        border.width: 1
-
-                                        RowLayout {
-                                            anchors.centerIn: parent
-                                            spacing: 4
-                                            Text { text: "📁"; font.pixelSize: 11 }
-                                            Text {
-                                                id: dirLabel
-                                                text: modelData
-                                                color: "#e2e8f0"
-                                                font.pixelSize: 11
-                                            }
-                                        }
-
-                                        MouseArea {
-                                            anchors.fill: parent
-                                            onClicked: {
-                                                root.selectSubDir(modelData);
-                                            }
-                                        }
-                                    }
+                                Text {
+                                    text: root.hasStorageAccess ? "✔" : "⚠️"
+                                    font.pixelSize: 13
+                                    color: root.hasStorageAccess ? "#00e676" : "#ff9100"
                                 }
 
                                 Text {
-                                    visible: !root.subDirectoriesList || root.subDirectoriesList.length === 0
-                                    text: qsTr("(No more subfolders)")
-                                    font.pixelSize: 10
-                                    color: "#64748b"
-                                }
-                            }
-
-                            // Confirm Add Button
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: 10
-
-                                Skin.Button {
-                                    Layout.preferredHeight: 34
                                     Layout.fillWidth: true
-                                    activeColor: "#00e676"
-                                    backgroundColor: "#004d40"
-                                    normalColor: "#ffffff"
-                                    font.bold: true
                                     font.pixelSize: 11
-                                    text: qsTr("✔ Add '%1' to the library").arg(root.currentBrowserPath)
-                                    onClicked: {
-                                        root.addQuickFolder(root.currentBrowserPath);
-                                        root.showFolderBrowser = false;
-                                    }
-                                }
-
-                                Skin.Button {
-                                    Layout.preferredHeight: 34
-                                    Layout.preferredWidth: 90
-                                    activeColor: "#ff5252"
-                                    backgroundColor: "#2c3440"
-                                    normalColor: "#b0bec5"
-                                    font.pixelSize: 11
-                                    text: qsTr("Close")
-                                    onClicked: {
-                                        root.showFolderBrowser = false;
-                                    }
+                                    color: "#e2e8f0"
+                                    elide: Text.ElideRight
+                                    text: root.hasStorageAccess
+                                          ? qsTr("%1 carpetas activas • %2 pistas indexadas").arg(root.sourcesList ? root.sourcesList.length : 0).arg(root.totalIndexedTracks())
+                                          : qsTr("Falta permiso 'Acceso a todos los archivos' • %1 carpetas").arg(root.sourcesList ? root.sourcesList.length : 0)
                                 }
                             }
+                        }
+
+                        Skin.Button {
+                            Layout.preferredHeight: 44
+                            Layout.preferredWidth: 195
+                            activeColor: "#00e676"
+                            backgroundColor: "#103522"
+                            normalColor: "#69f0ae"
+                            font.bold: true
+                            font.pixelSize: 11
+                            text: qsTr("📁 Gestionar carpetas")
+                            onClicked: libraryManagerPopup.open()
                         }
                     }
                 }
@@ -1225,41 +869,6 @@ Category {
 
             Item { Layout.fillWidth: true }
 
-            // Botón Re-escanear Pistas
-            Rectangle {
-                Layout.preferredHeight: 38
-                Layout.preferredWidth: 160
-                radius: 6
-                color: rescanMouse.pressed ? "#1565c0" : (rescanMouse.containsMouse ? "#1e88e5" : "#0d47a1")
-                border.color: "#64b5f6"
-                border.width: 1
-
-                RowLayout {
-                    anchors.centerIn: parent
-                    spacing: 6
-                    Text { text: "🔄"; font.pixelSize: 12 }
-                    Text {
-                        text: root.isScanning ? qsTr("Scanning...") : qsTr("Scan tracks")
-                        font.bold: true
-                        font.pixelSize: 12
-                        color: "#ffffff"
-                    }
-                }
-
-                MouseArea {
-                    id: rescanMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    enabled: !root.isScanning
-                    onClicked: {
-                        if (Mixxx.Library && Mixxx.Library.rescanLibrary) {
-                            Mixxx.Library.rescanLibrary();
-                        }
-                    }
-                }
-            }
-
             // Botón Descartar (visible si hay cambios)
             Rectangle {
                 Layout.preferredHeight: 38
@@ -1422,6 +1031,10 @@ Category {
                 }
             }
         }
+    }
+
+    Skin.LibraryManagerPopup {
+        id: libraryManagerPopup
     }
 
     Popup {

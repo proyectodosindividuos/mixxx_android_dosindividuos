@@ -159,24 +159,6 @@ Item {
             Skin.Button {
                 visible: root.librarySourceMode === 0
                 Layout.fillHeight: true
-                Layout.preferredWidth: 115
-                activeColor: "#00e5ff"
-                backgroundColor: "#123444"
-                normalColor: "#80deea"
-                font.bold: true
-                font.pixelSize: 10
-                enabled: !(Mixxx.Library && Mixxx.Library.libraryScanActive)
-                text: (Mixxx.Library && Mixxx.Library.libraryScanActive) ? qsTr("⏳...") : qsTr("🔄 Actualizar")
-                onClicked: {
-                    if (Mixxx.Library && Mixxx.Library.rescanLibrary) {
-                        Mixxx.Library.rescanLibrary();
-                    }
-                }
-            }
-
-            Skin.Button {
-                visible: root.librarySourceMode === 0
-                Layout.fillHeight: true
                 Layout.preferredWidth: 136
                 activeColor: (Mixxx.Library && Mixxx.Library.libraryScanActive) ? "#ff9100" : "#00e676"
                 backgroundColor: (Mixxx.Library && Mixxx.Library.libraryScanActive) ? "#2b1d12" : "#103522"
@@ -464,18 +446,13 @@ Item {
             purgeBannerTimer.restart();
         }
         function onLibraryScanActiveChanged() {
-            if (!Mixxx.Library.libraryScanActive) {
-                root.applySearch();
-            }
-        }
-
-        function onLibraryScanActiveChanged() {
             if (Mixxx.Library && !Mixxx.Library.libraryScanActive) {
                 if (browser && browser.currentRow() >= 0) {
                     browser.activateCurrent();
                 } else if (browser && root.sidebar) {
                     browser.activate(root.sidebar.index(0, 0));
                 }
+                root.applySearch();
             }
         }
     }

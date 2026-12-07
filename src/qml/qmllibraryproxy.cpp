@@ -3,11 +3,15 @@
 #include <QAbstractItemModel>
 #include <QFileInfo>
 #include <QLocale>
+#include <QMetaObject>
+#include <QPair>
+#include <QPointer>
 #include <QQmlEngine>
 #include <QSettings>
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QStringList>
+#include <QThread>
 #include <cmath>
 
 #include "control/controlobject.h"
@@ -354,40 +358,68 @@ void QmlLibraryProxy::rescanLibrary() {
     pTrackCollectionManager->startLibraryScan();
 }
 
-int QmlLibraryProxy::purgeMissingTracksAndRescan() {
+void QmlLibraryProxy::purgeMissingTracksAndRescan() {
     VERIFY_OR_DEBUG_ASSERT(s_pLibrary) {
-        return 0;
+        return;
+    }
+    if (m_purgeInProgress) {
+        return;
     }
     TrackCollectionManager* pTrackCollectionManager =
             s_pLibrary->trackCollectionManager();
     VERIFY_OR_DEBUG_ASSERT(pTrackCollectionManager && pTrackCollectionManager->internalCollection()) {
-        return 0;
+        return;
     }
 
     const QSqlDatabase db = pTrackCollectionManager->internalCollection()->database();
-    QList<TrackRef> missingRefs;
+    QList<QPair<TrackId, QString>> rows;
     if (db.isOpen()) {
         QSqlQuery q(db);
         if (q.exec(QStringLiteral(
                     "SELECT l.id, tl.location FROM library l "
                     "JOIN track_locations tl ON l.location = tl.id"))) {
             while (q.next()) {
-                const QString location = q.value(1).toString();
-                if (location.isEmpty() || !QFileInfo::exists(location)) {
-                    missingRefs.append(TrackRef::fromFilePath(location, TrackId(q.value(0))));
-                }
+                rows.append(qMakePair(TrackId(q.value(0)), q.value(1).toString()));
             }
         }
     }
 
-    const int purgedCount = missingRefs.size();
-    if (!missingRefs.isEmpty()) {
-        pTrackCollectionManager->purgeTracks(missingRefs);
-    }
-    if (!libraryScanActive()) {
-        pTrackCollectionManager->startLibraryScan();
-    }
-    return purgedCount;
+    m_purgeInProgress = true;
+    QPointer<QmlLibraryProxy> self(this);
+    QThread* pThread = QThread::create([self, rows = std::move(rows)]() {
+        QList<TrackRef> missingRefs;
+        for (const auto& row : rows) {
+            if (row.second.isEmpty() || !QFileInfo::exists(row.second)) {
+                missingRefs.append(TrackRef::fromFilePath(row.second, row.first));
+            }
+        }
+        QMetaObject::invokeMethod(
+                self,
+                [self, missingRefs = std::move(missingRefs)]() {
+                    if (!self) {
+                        return;
+                    }
+                    self->m_purgeInProgress = false;
+                    if (!s_pLibrary) {
+                        return;
+                    }
+                    TrackCollectionManager* pManager = s_pLibrary->trackCollectionManager();
+                    if (!pManager) {
+                        return;
+                    }
+                    const int purgedCount = missingRefs.size();
+                    if (!missingRefs.isEmpty()) {
+                        pManager->purgeTracks(missingRefs);
+                    }
+                    if (!self->libraryScanActive()) {
+                        pManager->startLibraryScan();
+                    }
+                    emit self->purgeAndRescanStarted(purgedCount);
+                },
+                Qt::QueuedConnection);
+    });
+    connect(pThread, &QThread::finished, pThread, &QObject::deleteLater);
+    pThread->start();
 }
 
 bool QmlLibraryProxy::getColumnVisible(const QString& key, bool defaultVisible) const {
