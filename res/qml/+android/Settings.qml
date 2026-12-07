@@ -400,6 +400,21 @@ Popup {
                                 }
                             }
                         }
+
+                        Skin.Button {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 36
+                            activeColor: "#ff9100"
+                            backgroundColor: "#242834"
+                            normalColor: "#ffd180"
+                            font.bold: true
+                            font.pixelSize: 11
+                            text: qsTr("⚙ Ajustes Avanzados")
+                            onClicked: {
+                                root.close();
+                                Mixxx.PreferencesDialog.show();
+                            }
+                        }
                     }
                 }
 

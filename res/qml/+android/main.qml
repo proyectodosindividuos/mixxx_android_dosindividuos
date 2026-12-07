@@ -176,8 +176,17 @@ ApplicationWindow {
         anchors.topMargin: 84
         z: 1000
         active: Mixxx.Core.ready
-        sourceComponent: Skin.AppUpdateBanner {
-            onInstallRequested: updateInstallPopup.open()
+        sourceComponent: Column {
+            spacing: 6
+
+            Skin.AppUpdateBanner {
+                anchors.horizontalCenter: parent.horizontalCenter
+                onInstallRequested: updateInstallPopup.open()
+            }
+
+            Skin.UpstreamUpdateBanner {
+                anchors.horizontalCenter: parent.horizontalCenter
+            }
         }
     }
 

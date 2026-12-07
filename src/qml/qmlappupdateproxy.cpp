@@ -24,6 +24,9 @@ namespace {
 
 const QString kReleasesUrl = QStringLiteral(
         "https://raw.githubusercontent.com/proyectodosindividuos/mixxx_android_dosindividuos/custom/dj-setup/update_manifest.json");
+const QString kUpstreamReleasesUrl = QStringLiteral(
+        "https://api.github.com/repos/JaviLabarumDJ/mixxx-android/releases?per_page=5");
+const QString kUpstreamBaseVersion = QStringLiteral("1.9.0");
 const QRegularExpression kReleaseTag(QStringLiteral("^v(\\d+\\.\\d+\\.\\d+)-android$"));
 const QRegularExpression kApkVersion(QStringLiteral("v(\\d+\\.\\d+\\.\\d+)\\.apk$"));
 const char* const kJavaClass = "org/mixxx/AppUpdater";
@@ -34,6 +37,7 @@ std::function<void()> s_releaseHardwareCallback;
 const ConfigKey kAutoCheckKey(QStringLiteral("[Updates]"), QStringLiteral("AutoCheck"));
 const ConfigKey kLastCheckKey(QStringLiteral("[Updates]"), QStringLiteral("LastCheck"));
 const ConfigKey kSkippedVersionKey(QStringLiteral("[Updates]"), QStringLiteral("SkippedVersion"));
+const ConfigKey kSkippedUpstreamVersionKey(QStringLiteral("[Updates]"), QStringLiteral("SkippedUpstreamVersion"));
 
 constexpr int kAutoCheckDelayMillis = 5000;
 constexpr qint64 kAutoCheckIntervalSecs = 300;
@@ -105,7 +109,8 @@ QmlAppUpdateProxy::QmlAppUpdateProxy(QObject* pParent)
           m_progress(0),
           m_error(Error::None),
           m_automaticCheck(false),
-          m_downloadId(-1) {
+          m_downloadId(-1),
+          m_upstreamUpdateAvailable(false) {
     m_pollTimer.setInterval(kPollIntervalMillis);
     connect(&m_pollTimer, &QTimer::timeout, this, &QmlAppUpdateProxy::slotPollDownload);
     QTimer::singleShot(kAutoCheckDelayMillis, this, &QmlAppUpdateProxy::slotAutoCheck);
@@ -121,6 +126,12 @@ bool QmlAppUpdateProxy::latestSkipped() const {
     const UserSettingsPointer pConfig = QmlConfigProxy::get();
     return pConfig && !m_latestVersion.isEmpty() &&
             pConfig->getValueString(kSkippedVersionKey) == m_latestVersion;
+}
+
+bool QmlAppUpdateProxy::upstreamSkipped() const {
+    const UserSettingsPointer pConfig = QmlConfigProxy::get();
+    return pConfig && !m_upstreamVersion.isEmpty() &&
+            pConfig->getValueString(kSkippedUpstreamVersionKey) == m_upstreamVersion;
 }
 
 bool QmlAppUpdateProxy::autoCheck() const {
@@ -176,6 +187,64 @@ void QmlAppUpdateProxy::startCheck(bool automatic) {
                 QJniObject::fromString(userAgent).object<jstring>())
                 .toString();
     }));
+    checkUpstreamReleases(userAgent);
+}
+
+void QmlAppUpdateProxy::checkUpstreamReleases(const QString& userAgent) {
+    auto* pWatcher = new QFutureWatcher<QString>(this);
+    connect(pWatcher, &QFutureWatcher<QString>::finished, this, [this, pWatcher]() {
+        onUpstreamReleasesFetched(pWatcher->result());
+        pWatcher->deleteLater();
+    });
+    pWatcher->setFuture(QtConcurrent::run([userAgent]() {
+        return QJniObject::callStaticMethod<jstring>(kJavaClass,
+                "fetch",
+                "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
+                QJniObject::fromString(kUpstreamReleasesUrl).object<jstring>(),
+                QJniObject::fromString(userAgent).object<jstring>())
+                .toString();
+    }));
+}
+
+void QmlAppUpdateProxy::onUpstreamReleasesFetched(const QString& json) {
+    const QJsonDocument document = QJsonDocument::fromJson(json.toUtf8());
+    if (!document.isArray()) {
+        return;
+    }
+
+    QVersionNumber latest;
+    QUrl htmlUrl;
+    for (const QJsonValue& value : document.array()) {
+        const QJsonObject release = value.toObject();
+        if (release.value(QStringLiteral("draft")).toBool() ||
+                release.value(QStringLiteral("prerelease")).toBool()) {
+            continue;
+        }
+        const QRegularExpressionMatch match =
+                kReleaseTag.match(release.value(QStringLiteral("tag_name")).toString());
+        if (!match.hasMatch()) {
+            continue;
+        }
+        const QVersionNumber version = QVersionNumber::fromString(match.captured(1));
+        if (version > latest) {
+            latest = version;
+            htmlUrl = QUrl(release.value(QStringLiteral("html_url")).toString());
+        }
+    }
+
+    const QVersionNumber base = QVersionNumber::fromString(kUpstreamBaseVersion);
+    if (!latest.isNull() && latest > base) {
+        m_upstreamVersion = latest.toString();
+        m_upstreamReleaseUrl = htmlUrl.isValid()
+                ? htmlUrl
+                : QUrl(QStringLiteral("https://github.com/JaviLabarumDJ/mixxx-android/releases"));
+        m_upstreamUpdateAvailable = true;
+    } else {
+        m_upstreamUpdateAvailable = false;
+        m_upstreamVersion.clear();
+        m_upstreamReleaseUrl.clear();
+    }
+    emit upstreamChanged();
 }
 
 void QmlAppUpdateProxy::onReleasesFetched(const QString& json) {
@@ -415,6 +484,16 @@ void QmlAppUpdateProxy::skipLatest() {
     pConfig->setValue(kSkippedVersionKey, m_latestVersion);
     pConfig->save();
     emit stateChanged();
+}
+
+void QmlAppUpdateProxy::skipUpstream() {
+    const UserSettingsPointer pConfig = QmlConfigProxy::get();
+    if (!pConfig || m_upstreamVersion.isEmpty()) {
+        return;
+    }
+    pConfig->setValue(kSkippedUpstreamVersionKey, m_upstreamVersion);
+    pConfig->save();
+    emit upstreamChanged();
 }
 
 void QmlAppUpdateProxy::setState(State state, Error error) {

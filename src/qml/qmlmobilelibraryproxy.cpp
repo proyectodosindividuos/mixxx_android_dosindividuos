@@ -220,13 +220,34 @@ QVariantList QmlMobileLibraryProxy::getSourcesList() const {
     if (!trackCollectionManager()) {
         return list;
     }
+    const QSqlDatabase db = trackCollectionManager()->internalCollection()->database();
     const auto roots = trackCollectionManager()
                                ->internalCollection()
                                ->getRootDirectories();
     for (const auto& r : roots) {
         QVariantMap item;
         item[QStringLiteral("path")] = r.path;
-        item[QStringLiteral("trackCount")] = r.trackCount;
+        int recursiveCount = r.trackCount;
+        if (db.isOpen()) {
+            QString exact = r.path;
+            while (exact.endsWith(QLatin1Char('/'))) {
+                exact.chop(1);
+            }
+            const QString prefixSlash = exact + QLatin1Char('/');
+            QSqlQuery query(db);
+            query.prepare(QStringLiteral(
+                    "SELECT COUNT(DISTINCT l.id) FROM library l "
+                    "JOIN track_locations tl ON l.location = tl.id "
+                    "WHERE l.mixxx_deleted = 0 AND tl.fs_deleted = 0 "
+                    "AND (tl.directory = :exact OR SUBSTR(tl.directory, 1, :prefixLen) = :prefixSlash)"));
+            query.bindValue(QStringLiteral(":exact"), exact);
+            query.bindValue(QStringLiteral(":prefixLen"), prefixSlash.length());
+            query.bindValue(QStringLiteral(":prefixSlash"), prefixSlash);
+            if (query.exec() && query.next()) {
+                recursiveCount = query.value(0).toInt();
+            }
+        }
+        item[QStringLiteral("trackCount")] = recursiveCount;
         item[QStringLiteral("totalSecond")] = r.totalSecond;
         list.append(item);
     }
