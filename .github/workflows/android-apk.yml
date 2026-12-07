@@ -1,0 +1,139 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - "custom/dj-setup"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-apk:
+    name: Android 15 arm64 APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Setup Android signing key
+        run: |
+          if [ -z "${ANDROID_SIGNING_KEYSTORE_BASE64}" ]; then
+            echo "No ANDROID_SIGNING_KEYSTORE_BASE64 secret found; generating temporary keystore..."
+            keytool -genkey -v \
+              -keystore "${{ github.workspace }}/mixxx.keystore" \
+              -alias mixxx \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 365 \
+              -keypass mixxxandroid \
+              -storepass mixxxandroid \
+              -dname "CN=${{ github.actor }}"
+            echo "QT_ANDROID_KEYSTORE_ALIAS=mixxx" >> "$GITHUB_ENV"
+            echo "QT_ANDROID_KEYSTORE_KEY_PASS=mixxxandroid" >> "$GITHUB_ENV"
+            echo "QT_ANDROID_KEYSTORE_STORE_PASS=mixxxandroid" >> "$GITHUB_ENV"
+            echo "QT_ANDROID_KEYSTORE_PATH=${{ github.workspace }}/mixxx.keystore" >> "$GITHUB_ENV"
+          else
+            echo "${ANDROID_SIGNING_KEYSTORE_BASE64}" | base64 -d > "${{ github.workspace }}/mixxx.keystore"
+            ALIAS="${ANDROID_SIGNING_ALIAS:-mixxxcustom}"
+            echo "QT_ANDROID_KEYSTORE_ALIAS=${ALIAS}" >> "$GITHUB_ENV"
+            echo "QT_ANDROID_KEYSTORE_KEY_PASS=${ANDROID_SIGNING_PASSWORD}" >> "$GITHUB_ENV"
+            echo "QT_ANDROID_KEYSTORE_STORE_PASS=${ANDROID_SIGNING_PASSWORD}" >> "$GITHUB_ENV"
+            echo "QT_ANDROID_KEYSTORE_PATH=${{ github.workspace }}/mixxx.keystore" >> "$GITHUB_ENV"
+          fi
+        env:
+          ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
+          ANDROID_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
+          ANDROID_SIGNING_ALIAS: ${{ secrets.ANDROID_SIGNING_ALIAS }}
+
+      - name: Free up disk space
+        run: |
+          sudo apt-get autoremove -y && sudo apt-get clean
+          sudo rm -rf /home/packer
+          sudo rm -rf /opt/az
+          sudo rm -rf /opt/google
+          sudo rm -rf /opt/hostedtoolcache/CodeQL
+          sudo rm -rf /opt/hostedtoolcache/go
+          sudo rm -rf /opt/hostedtoolcache/node
+          sudo rm -rf /opt/hostedtoolcache/PyPy
+          sudo rm -rf /opt/hostedtoolcache/Python
+          sudo rm -rf /opt/microsoft
+          sudo rm -rf /opt/pipx
+          sudo rm -rf /usr/lib/google-cloud-sdk
+          sudo rm -rf /usr/local/julia1.11.7
+          sudo rm -rf /usr/local/share/powershell
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/share/swift
+          sudo rm -rf /usr/local/share/vcpkg
+          df -h
+
+      - name: Set up Android build environment
+        run: tools/android_buildenv.sh setup
+        env:
+          BUILDENV_BASEPATH: /home/runner/buildenv
+
+      - name: Restore ccache
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.cache/ccache
+          key: android-15-ccache-${{ github.ref_name }}-${{ hashFiles('src/**', 'CMakeLists.txt', 'cmake/**') }}
+          restore-keys: |
+            android-15-ccache-${{ github.ref_name }}-
+            android-15-ccache-
+
+      - name: Configure ccache
+        run: |
+          ccache --zero-stats
+          ccache --max-size=2G
+
+      - name: Configure CMake
+        working-directory: ${{ github.workspace }}
+        run: |
+          mkdir -p build
+          cd build
+          cmake \
+            -DBULK=ON \
+            -DQT6=ON \
+            -DQML=ON \
+            -DHID=ON \
+            -DVCPKG_TARGET_TRIPLET=arm64-android \
+            -DVCPKG_DEFAULT_HOST_TRIPLET=x64-linux-release \
+            -DCMAKE_SYSTEM_NAME=Android \
+            -DBUILD_TESTING=OFF \
+            -DBUILD_BENCH=OFF \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DWARNINGS_FATAL=OFF \
+            -DDEBUG_ASSERTIONS_FATAL=OFF \
+            -DBATTERY=ON \
+            -DBROADCAST=ON \
+            -DDOWNLOAD_MANUAL=ON \
+            -DKEYFINDER=ON \
+            -DLILV=ON \
+            -DOPUS=ON \
+            -DQTKEYCHAIN=ON \
+            -DVINYLCONTROL=ON \
+            -DCMAKE_VERBOSE_MAKEFILE=OFF \
+            -L \
+            ..
+
+      - name: Build Mixxx and APK
+        working-directory: ${{ github.workspace }}/build
+        run: |
+          cmake --build . --config RelWithDebInfo --parallel "$(nproc)"
+          cmake --build . --target apk --parallel "$(nproc)"
+
+      - name: Print ccache stats
+        if: always()
+        run: ccache --show-stats
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mixxx-android-arm64-apk
+          path: build/android-build/build/outputs/apk/release/*.apk
+          if-no-files-found: error
