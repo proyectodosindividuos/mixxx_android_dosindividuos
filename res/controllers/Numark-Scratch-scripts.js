@@ -152,13 +152,9 @@ NumarkScratch.init = function() {
 
 
     // Send Serato SysEx messages to request initial state and unlock pads
-
-    // Delay by 10sec for Mixxx to fully initialise (to accommodate channelInput)
-
-    engine.beginTimer(10000, function() {
-
+    midi.sendSysexMsg([0xF0, 0x00, 0x20, 0x7F, 0x00, 0xF7], 6);
+    engine.beginTimer(2000, function() {
         midi.sendSysexMsg([0xF0, 0x00, 0x20, 0x7F, 0x00, 0xF7], 6);
-
     }, true);
 
 
