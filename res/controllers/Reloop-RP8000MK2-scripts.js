@@ -543,6 +543,12 @@ ReloopRP8000MK2.padInput = function(channel, control, value, status, _group) {
 // -----------------------------------------------------------------------------
 
 ReloopRP8000MK2.modeButtonInput = function(channel, control, value, status, _group) {
+    var ch = channel & 0x0F;
+    // Standard Channels 1..4 (0..3) carry turntable transport buttons (Play/Reverse), not pad modes
+    if (ch < 4) {
+        return;
+    }
+
     var isPress = (value > 0) && ((status & 0xF0) === 0x90);
     if (!isPress) return;
 

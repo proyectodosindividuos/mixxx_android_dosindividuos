@@ -18,6 +18,7 @@ Popup {
     property int activeCategoryIndex: 0
     property int subTabIndex: 0
     property bool advancedMode: false
+    property var mainWindow: null
     property var manager: null
     property var searchField: null
     property bool contentRequested: false
@@ -428,6 +429,26 @@ Popup {
                                         }
                                         searchSetting.active = false;
                                     }
+                                }
+                            }
+                        }
+
+                        Skin.Button {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 34
+                            visible: root.advancedMode && root.mainWindow !== null
+                            activeColor: "#ff9100"
+                            backgroundColor: (root.mainWindow && root.mainWindow.hideMixerForHardware) ? "#3a2208" : "#1e222d"
+                            normalColor: (root.mainWindow && root.mainWindow.hideMixerForHardware) ? "#ffcc80" : "#cfd8dc"
+                            checked: root.mainWindow ? root.mainWindow.hideMixerForHardware : false
+                            font.bold: true
+                            font.pixelSize: 10
+                            text: (root.mainWindow && root.mainWindow.hideMixerForHardware)
+                                  ? qsTr("🎚️ Mixer oculto (HW)")
+                                  : qsTr("🎚️ Ocultar Mixer/Faders")
+                            onClicked: {
+                                if (root.mainWindow) {
+                                    root.mainWindow.hideMixerForHardware = !root.mainWindow.hideMixerForHardware;
                                 }
                             }
                         }

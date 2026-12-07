@@ -104,25 +104,6 @@
       <!-- ============================================================= -->
       <!-- MODE BUTTONS (0x01..0x08: Cue, Loop, Sampler, Slicer, etc.)   -->
       <!-- ============================================================= -->
-      <!-- Standard Channels 1 & 2 -->
-      <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x90</status><midino>0x01</midino><options><script-binding/></options></control>
-      <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x90</status><midino>0x02</midino><options><script-binding/></options></control>
-      <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x90</status><midino>0x03</midino><options><script-binding/></options></control>
-      <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x90</status><midino>0x04</midino><options><script-binding/></options></control>
-      <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x90</status><midino>0x05</midino><options><script-binding/></options></control>
-      <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x90</status><midino>0x06</midino><options><script-binding/></options></control>
-      <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x90</status><midino>0x07</midino><options><script-binding/></options></control>
-      <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x90</status><midino>0x08</midino><options><script-binding/></options></control>
-
-      <control><group>[Channel2]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x91</status><midino>0x01</midino><options><script-binding/></options></control>
-      <control><group>[Channel2]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x91</status><midino>0x02</midino><options><script-binding/></options></control>
-      <control><group>[Channel2]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x91</status><midino>0x03</midino><options><script-binding/></options></control>
-      <control><group>[Channel2]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x91</status><midino>0x04</midino><options><script-binding/></options></control>
-      <control><group>[Channel2]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x91</status><midino>0x05</midino><options><script-binding/></options></control>
-      <control><group>[Channel2]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x91</status><midino>0x06</midino><options><script-binding/></options></control>
-      <control><group>[Channel2]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x91</status><midino>0x07</midino><options><script-binding/></options></control>
-      <control><group>[Channel2]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x91</status><midino>0x08</midino><options><script-binding/></options></control>
-
       <!-- Native Serato Channel 12 (Deck 1) -->
       <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9B</status><midino>0x01</midino><options><script-binding/></options></control>
       <control><group>[Channel1]</group><key>ReloopRP8000MK2.modeButtonInput</key><status>0x9B</status><midino>0x02</midino><options><script-binding/></options></control>

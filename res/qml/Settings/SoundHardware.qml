@@ -357,6 +357,31 @@ Category {
                                     Layout.fillWidth: true
                                     color: Theme.white
                                     font.pixelSize: 14
+                                    text: "Mixxx USB"
+                                }
+                                RatioChoice {
+                                    id: mixxxUsbMode
+
+                                    readonly property var modeLabels: ["Off", "Always", "Ask"]
+
+                                    maxWidth: tabSection.width * 0.4
+                                    options: modeLabels
+                                    selected: modeLabels[Math.max(0, Math.min(2, Mixxx.MobileAudio.getAndroidUsbDirectMode()))]
+
+                                    onSelectedChanged: {
+                                        const idx = modeLabels.indexOf(mixxxUsbMode.selected);
+                                        if (idx >= 0 && idx !== Mixxx.MobileAudio.getAndroidUsbDirectMode()) {
+                                            Mixxx.MobileAudio.setAndroidUsbDirectMode(idx);
+                                        }
+                                    }
+                                }
+                            }
+
+                            RowLayout {
+                                Text {
+                                    Layout.fillWidth: true
+                                    color: Theme.white
+                                    font.pixelSize: 14
                                     text: "Sound API"
                                 }
                                 RatioChoice {

@@ -3,10 +3,14 @@ import Mixxx 1.0 as Mixxx
 import Qt.labs.qmlmodels
 import QtQml
 import QtQuick
+import QtQuick.Window
 import QtQml.Models
-import QtQuick.Layouts
-import QtQuick.Controls 2.15
-import QtQuick.Shapes 1.6
+import QtQuick
+import QtQuick.Window.Layouts
+import QtQuick
+import QtQuick.Window.Controls 2.15
+import QtQuick
+import QtQuick.Window.Shapes 1.6
 import "Theme"
 import "Library" as LibraryComponent
 import "Library/Streaming" as StreamingComponent
@@ -155,6 +159,23 @@ Item {
             }
 
             Item { Layout.fillWidth: true }
+
+            Skin.Button {
+                visible: root.librarySourceMode === 0
+                Layout.fillHeight: true
+                Layout.preferredWidth: 96
+                activeColor: "#ff9100"
+                backgroundColor: "#2b1d12"
+                normalColor: "#ffcc80"
+                font.bold: true
+                font.pixelSize: 10
+                text: qsTr("📦 CRATES")
+                onClicked: {
+                    if (Window.window && Window.window.skinItem && typeof Window.window.skinItem.toggleSeratoCrates === "function") {
+                        Window.window.skinItem.toggleSeratoCrates();
+                    }
+                }
+            }
 
             Skin.Button {
                 visible: root.librarySourceMode === 0
