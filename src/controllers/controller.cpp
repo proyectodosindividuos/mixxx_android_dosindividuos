@@ -183,3 +183,28 @@ void Controller::slotBeforeEngineShutdown() {
     /* Override this to get called before the JS engine shuts down */
     qCDebug(m_logInput) << "Engine shutdown";
 }
+
+namespace {
+QMutex s_deckPairMutex;
+QHash<QString, int> s_deckPairByController;
+} // namespace
+
+int Controller::deckPairForController(const QString& controllerName) {
+    QMutexLocker locker(&s_deckPairMutex);
+    return s_deckPairByController.value(controllerName, 0);
+}
+
+void Controller::setDeckPairForController(const QString& controllerName, int pair) {
+    QMutexLocker locker(&s_deckPairMutex);
+    s_deckPairByController.insert(controllerName, pair == 1 ? 1 : 0);
+}
+
+QString Controller::remapGroupForDeckPair(const QString& group, int deckPair) {
+    if (deckPair != 1) {
+        return group;
+    }
+    QString remapped = group;
+    remapped.replace(QStringLiteral("[Channel1]"), QStringLiteral("[Channel3]"));
+    remapped.replace(QStringLiteral("[Channel2]"), QStringLiteral("[Channel4]"));
+    return remapped;
+}

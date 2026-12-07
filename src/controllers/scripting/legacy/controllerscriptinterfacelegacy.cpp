@@ -98,7 +98,13 @@ ControllerScriptInterfaceLegacy::~ControllerScriptInterfaceLegacy() {
 
 ControlObjectScript* ControllerScriptInterfaceLegacy::getControlObjectScript(
         const QString& group, const QString& name) {
-    ConfigKey key = ConfigKey(group, name);
+    QString effectiveGroup = group;
+    if (m_pScriptEngineLegacy && m_pScriptEngineLegacy->m_pController) {
+        const int pair = Controller::deckPairForController(
+                m_pScriptEngineLegacy->m_pController->getName());
+        effectiveGroup = Controller::remapGroupForDeckPair(group, pair);
+    }
+    ConfigKey key = ConfigKey(effectiveGroup, name);
     ControlObjectScript* coScript = m_controlCache.value(key, nullptr);
     if (coScript == nullptr) {
         // create COT

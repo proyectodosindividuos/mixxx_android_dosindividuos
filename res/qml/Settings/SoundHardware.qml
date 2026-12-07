@@ -362,7 +362,7 @@ Category {
                                 RatioChoice {
                                     id: mixxxUsbMode
 
-                                    readonly property var modeLabels: ["Off", "Always", "Ask"]
+                                    readonly property var modeLabels: ["Auto", "Always", "Off"]
 
                                     maxWidth: tabSection.width * 0.4
                                     options: modeLabels

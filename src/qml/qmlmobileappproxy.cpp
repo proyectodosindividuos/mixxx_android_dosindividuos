@@ -18,6 +18,12 @@ const ConfigKey kSkinConfigKey(QStringLiteral("[Config]"), QStringLiteral("Andro
 const QString kClassicSkin = QStringLiteral("Classic");
 const ConfigKey kHiddenTopBarItemsKey(
         QStringLiteral("[Skin]"), QStringLiteral("AndroidHiddenTopBarItems"));
+const ConfigKey kHideMixerForHardwareKey(
+        QStringLiteral("[MobileUI]"), QStringLiteral("HideMixerForHardware"));
+const ConfigKey kMobileViewModeKey(
+        QStringLiteral("[MobileUI]"), QStringLiteral("ViewMode"));
+const ConfigKey kSettingsAdvancedModeKey(
+        QStringLiteral("[MobileUI]"), QStringLiteral("SettingsAdvancedMode"));
 
 } // namespace
 
@@ -113,6 +119,51 @@ void QmlMobileAppProxy::setHiddenTopBarItems(const QStringList& items) {
     // Android may close the app without the usual shutdown
     pConfig->save();
     emit hiddenTopBarItemsChanged();
+}
+
+bool QmlMobileAppProxy::hideMixerForHardware() const {
+    const UserSettingsPointer pConfig = QmlConfigProxy::get();
+    return pConfig ? pConfig->getValue(kHideMixerForHardwareKey, false) : false;
+}
+
+void QmlMobileAppProxy::setHideMixerForHardware(bool hide) {
+    const UserSettingsPointer pConfig = QmlConfigProxy::get();
+    if (!pConfig || hide == hideMixerForHardware()) {
+        return;
+    }
+    pConfig->setValue(kHideMixerForHardwareKey, hide);
+    pConfig->save();
+    emit hideMixerForHardwareChanged();
+}
+
+int QmlMobileAppProxy::mobileViewMode() const {
+    const UserSettingsPointer pConfig = QmlConfigProxy::get();
+    return pConfig ? pConfig->getValue(kMobileViewModeKey, 1) : 1;
+}
+
+void QmlMobileAppProxy::setMobileViewMode(int mode) {
+    const UserSettingsPointer pConfig = QmlConfigProxy::get();
+    if (!pConfig || mode == mobileViewMode()) {
+        return;
+    }
+    pConfig->setValue(kMobileViewModeKey, mode);
+    pConfig->save();
+    emit mobileViewModeChanged();
+}
+
+bool QmlMobileAppProxy::settingsAdvancedMode() const {
+    const UserSettingsPointer pConfig = QmlConfigProxy::get();
+    return pConfig ? pConfig->getValue(kSettingsAdvancedModeKey, false) : false;
+}
+
+void QmlMobileAppProxy::setSettingsAdvancedMode(bool advanced) {
+    const UserSettingsPointer pConfig = QmlConfigProxy::get();
+    if (!pConfig || advanced == settingsAdvancedMode()) {
+        return;
+    }
+    pConfig->setValue(kSettingsAdvancedModeKey, advanced);
+    pConfig->save();
+    emit settingsAdvancedModeChanged();
 }
 
 } // namespace qml

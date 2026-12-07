@@ -181,6 +181,56 @@ Category {
                 }
             }
 
+            // ================= LIVE DVS DIAGNOSTIC =================
+            Card {
+                property var diag: ({})
+
+                Timer {
+                    interval: 500
+                    running: root.visible
+                    repeat: true
+                    triggeredOnStart: true
+                    onTriggered: {
+                        const d = Mixxx.MobileAudio.dvsDiagnostics();
+                        d.api = Mixxx.SoundManager.getAPI();
+                        d.rate = Mixxx.SoundManager.getSampleRate();
+                        parent.diag = d;
+                    }
+                }
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 12
+                    spacing: 6
+
+                    Text {
+                        text: qsTr("🔍 DIAGNÓSTICO DVS EN VIVO")
+                        font.bold: true
+                        font.pixelSize: 12
+                        color: "#80deea"
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        font.pixelSize: 11
+                        color: "#cfd8dc"
+                        text: {
+                            const d = parent.parent.diag || {};
+                            const api = d.api || "?";
+                            const rate = d.rate || d.appSampleRate || 0;
+                            const dev = d.deviceName || "Ningún dispositivo USB directo abierto";
+                            const pkts = d.packets !== undefined ? d.packets : 0;
+                            const p12 = Math.round((d.peakCh12 || 0) * 100);
+                            const p34 = Math.round((d.peakCh34 || 0) * 100);
+                            const st = d.status || (d.captureActive ? "Captura activa" : "Sin captura USB directa");
+                            return qsTr("API: %1 (%2 Hz) | USB: %3\nPaquetes IN: %4 | Señal Ch 1-2: %5% | Ch 3-4: %6%\nEstado: %7")
+                                .arg(api).arg(rate).arg(dev).arg(pkts).arg(p12).arg(p34).arg(st);
+                        }
+                    }
+                }
+            }
+
             // ================= WHAT IT IS =================
             Card {
                 ColumnLayout {

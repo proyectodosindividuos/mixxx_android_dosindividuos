@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QVariantMap>
 #include <atomic>
 #include <memory>
 #include <vector>
@@ -39,6 +40,8 @@ class SoundDeviceAndroidUsb : public SoundDevice {
     const std::shared_ptr<mixxx::androidusb::AndroidUsbAudioDevice>& usbDevice() const {
         return m_pDevice;
     }
+
+    static QVariantMap getLastUsbCaptureDiagnostics();
 
   private:
     void render(uint8_t* pDestination, int frames);

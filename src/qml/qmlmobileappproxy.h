@@ -25,6 +25,12 @@ class QmlMobileAppProxy : public QObject {
     /// "xy" (see res/qml/+android/MainWindow.qml)
     Q_PROPERTY(QStringList hiddenTopBarItems READ hiddenTopBarItems WRITE
                     setHiddenTopBarItems NOTIFY hiddenTopBarItemsChanged)
+    Q_PROPERTY(bool hideMixerForHardware READ hideMixerForHardware WRITE
+                    setHideMixerForHardware NOTIFY hideMixerForHardwareChanged)
+    Q_PROPERTY(int mobileViewMode READ mobileViewMode WRITE
+                    setMobileViewMode NOTIFY mobileViewModeChanged)
+    Q_PROPERTY(bool settingsAdvancedMode READ settingsAdvancedMode WRITE
+                    setSettingsAdvancedMode NOTIFY settingsAdvancedModeChanged)
     QML_NAMED_ELEMENT(MobileApp)
     QML_SINGLETON
 
@@ -49,9 +55,21 @@ class QmlMobileAppProxy : public QObject {
     QStringList hiddenTopBarItems() const;
     void setHiddenTopBarItems(const QStringList& items);
 
+    bool hideMixerForHardware() const;
+    void setHideMixerForHardware(bool hide);
+
+    int mobileViewMode() const;
+    void setMobileViewMode(int mode);
+
+    bool settingsAdvancedMode() const;
+    void setSettingsAdvancedMode(bool advanced);
+
   signals:
     void skinChanged();
     void hiddenTopBarItemsChanged();
+    void hideMixerForHardwareChanged();
+    void mobileViewModeChanged();
+    void settingsAdvancedModeChanged();
 };
 
 } // namespace qml

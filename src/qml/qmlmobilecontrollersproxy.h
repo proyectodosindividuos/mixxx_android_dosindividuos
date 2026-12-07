@@ -33,6 +33,10 @@ class QmlMobileControllersProxy : public QObject {
     Q_INVOKABLE mixxx::qml::QmlControllerMappingProxy* suggestedMapping(
             mixxx::qml::QmlControllerDeviceProxy* pDevice,
             const mixxx::qml::QmlControllerMappingProxyList& mappings) const;
+
+    /// Persistent deck pair selector per controller (0 = Decks 1-2, 1 = Decks 3-4)
+    Q_INVOKABLE int getDeckPair(const QString& deviceName, const QStringList& allDeviceNames = {}) const;
+    Q_INVOKABLE void setDeckPair(const QString& deviceName, int pair);
 };
 
 } // namespace qml

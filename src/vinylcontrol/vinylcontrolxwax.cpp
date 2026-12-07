@@ -612,6 +612,16 @@ double VinylControlXwax::calcDeltaRelativeDriftAmount(double deltaFilePos) {
 }
 
 void VinylControlXwax::enableRecordEndMode() {
+    if (playButton && playButton->get() > 0) {
+        qDebug() << "record end while playing, switching to internal mode";
+        enableConstantMode();
+        if (enabled) {
+            enabled->set(0.0);
+        }
+        togglePlayButton(true);
+        m_bAtRecordEnd = false;
+        return;
+    }
     qDebug() << "record end, setting constant mode";
     vinylStatus->set(VINYL_STATUS_WARNING);
     enableConstantMode();

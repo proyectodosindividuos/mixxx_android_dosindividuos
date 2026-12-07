@@ -423,6 +423,32 @@ Item {
             }
         }
         Skin.Button {
+            id: deckPairButton
+
+            property int deckPair: Mixxx.MobileControllers.getDeckPair(
+                    modelData.name,
+                    (Mixxx.ControllerManager.devices || []).map(d => d.name))
+
+            activeColor: "#00e5ff"
+            backgroundColor: deckPair === 1 ? "#0d3640" : "#222733"
+            normalColor: deckPair === 1 ? "#80deea" : "#cfd8dc"
+            anchors.bottom: content.bottom
+            anchors.bottomMargin: root.focused ? 5 : 16
+            anchors.right: controllerSettings.visible ? controllerSettings.left : mappingsCombobox.left
+            anchors.rightMargin: 4
+            font.bold: true
+            font.pixelSize: 10
+            implicitHeight: 32
+            implicitWidth: 74
+            text: deckPair === 1 ? qsTr("Decks 3-4") : qsTr("Decks 1-2")
+
+            onClicked: {
+                const nextPair = deckPair === 1 ? 0 : 1;
+                Mixxx.MobileControllers.setDeckPair(modelData.name, nextPair);
+                deckPair = nextPair;
+            }
+        }
+        Skin.Button {
             id: controllerSettings
 
             activeColor: Theme.white

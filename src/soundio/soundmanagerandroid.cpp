@@ -104,16 +104,90 @@ void SoundManagerAndroid::autoRouteToController() {
         return;
     }
     SoundManagerConfig& config = m_pSoundManager->m_config;
-    // The Android enumerator suffixes USB devices with ": USB"
+    const auto devices = m_pSoundManager->m_pEnumerator->queryDevices();
+
+    auto isUsbCandidate = [](const SoundDevicePointer& pDevice) {
+        const QString name = pDevice->getDisplayName();
+        return name.endsWith(QStringLiteral(": USB")) ||
+                name.contains(QStringLiteral("Direct USB"), Qt::CaseInsensitive) ||
+#ifdef __ANDROID_USB_AUDIO__
+                dynamic_cast<const SoundDeviceAndroidUsb*>(pDevice.data()) != nullptr;
+#else
+                false;
+#endif
+    };
+
+    SoundDevicePointer pScratch;
     SoundDevicePointer pController;
-    for (const auto& pDevice : m_pSoundManager->m_pEnumerator->queryDevices()) {
+    for (const auto& pDevice : devices) {
+        if (!isUsbCandidate(pDevice)) {
+            continue;
+        }
+        const QString name = pDevice->getDisplayName();
+        if (name.contains(QStringLiteral("numark"), Qt::CaseInsensitive) &&
+                name.contains(QStringLiteral("scratch"), Qt::CaseInsensitive)) {
+            if (!pScratch || pDevice->getNumInputChannels() > pScratch->getNumInputChannels()) {
+                pScratch = pDevice;
+            }
+        }
         if (pDevice->getNumOutputChannels() >= 4 &&
-                pDevice->getDisplayName().endsWith(QStringLiteral(": USB")) &&
                 (!pController ||
                         pDevice->getNumOutputChannels() > pController->getNumOutputChannels())) {
             pController = pDevice;
         }
     }
+
+    // Prioritize Numark Scratch: auto-configure outputs + DVS REL inputs (48 kHz)
+    if (pScratch) {
+        const bool alreadyOut = isConfiguredOutput(config, pScratch);
+        const bool hasVinylIn = !config.getInputs().isEmpty();
+        if (!alreadyOut || !hasVinylIn) {
+            qInfo() << "Numark Scratch detected, auto-configuring audio & DVS (REL, 48 kHz) on"
+                    << pScratch->getDisplayName();
+            config.clearOutputs();
+            config.addOutput(pScratch->getDeviceId(),
+                    AudioOutput(AudioPathType::Main, 0, mixxx::audio::ChannelCount::stereo(), 0));
+            if (pScratch->getNumOutputChannels() >= 4) {
+                config.addOutput(pScratch->getDeviceId(),
+                        AudioOutput(AudioPathType::Headphones, 2, mixxx::audio::ChannelCount::stereo(), 0));
+            }
+            if (pScratch->getNumInputChannels() >= 2) {
+                config.clearInputs();
+                config.addInput(pScratch->getDeviceId(),
+                        AudioInput(AudioPathType::VinylControl, 0, mixxx::audio::ChannelCount::stereo(), 0));
+                if (pScratch->getNumInputChannels() >= 4) {
+                    config.addInput(pScratch->getDeviceId(),
+                            AudioInput(AudioPathType::VinylControl, 2, mixxx::audio::ChannelCount::stereo(), 1));
+                }
+            }
+            config.setSampleRate(mixxx::audio::SampleRate(48000));
+            ControlObject::set(ConfigKey(QStringLiteral("[Master]"), QStringLiteral("headSplit")), 0.0);
+            for (int d = 1; d <= 2; ++d) {
+                const QString group = QStringLiteral("[Channel%1]").arg(d);
+                m_pSoundManager->m_pConfig->set(
+                        ConfigKey(group, QStringLiteral("vinylcontrol_vinyl_type")),
+                        ConfigValue(QStringLiteral("Serato CV02 Vinyl, Side A")));
+                m_pSoundManager->m_pConfig->set(
+                        ConfigKey(group, QStringLiteral("vinylcontrol_speed_type")),
+                        ConfigValue(QStringLiteral("33.3")));
+                ControlObject::set(ConfigKey(group, QStringLiteral("vinylcontrol_mode")), 1.0); // REL
+                ControlObject::set(ConfigKey(group, QStringLiteral("vinylcontrol_enabled")), 1.0);
+            }
+            config.writeToDisk();
+        }
+        return;
+    }
+
+    // If Numark Scratch is already configured, keep audio on it (e.g. when Reloop Ready is added for Decks 3-4)
+    for (const auto& pDevice : devices) {
+        const QString name = pDevice->getDisplayName();
+        if (name.contains(QStringLiteral("numark"), Qt::CaseInsensitive) &&
+                name.contains(QStringLiteral("scratch"), Qt::CaseInsensitive) &&
+                isConfiguredOutput(config, pDevice)) {
+            return;
+        }
+    }
+
     if (!pController || isConfiguredOutput(config, pController)) {
         return;
     }

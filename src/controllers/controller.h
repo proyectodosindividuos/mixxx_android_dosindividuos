@@ -97,6 +97,10 @@ class Controller : public QObject {
 
     virtual bool matchMapping(const MappingInfo& mapping) = 0;
 
+    static int deckPairForController(const QString& controllerName);
+    static void setDeckPairForController(const QString& controllerName, int pair);
+    static QString remapGroupForDeckPair(const QString& group, int deckPair);
+
   signals:
     /// Emitted when the controller is opened or closed.
     void openChanged(bool bOpen);

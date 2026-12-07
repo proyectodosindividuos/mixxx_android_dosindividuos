@@ -1,5 +1,7 @@
 #include "soundio/sounddeviceandroidusb.h"
 
+#include <QMutex>
+#include <QMutexLocker>
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
@@ -26,6 +28,17 @@ constexpr double kMaxRateDeviation = 0.005;
 constexpr double kProportionalGain = 0.002;
 constexpr double kIntegralGain = 0.000004;
 constexpr double kFillSmoothing = 0.01;
+
+std::atomic<bool> s_usbCaptureActive{false};
+std::atomic<quint64> s_usbCapturePackets{0};
+std::atomic<int> s_usbCaptureChannels{0};
+std::atomic<int> s_usbCaptureRate{0};
+std::atomic<int> s_usbEngineRate{0};
+std::atomic<float> s_usbPeakCh12{0.0f};
+std::atomic<float> s_usbPeakCh34{0.0f};
+QMutex s_usbDiagMutex;
+QString s_usbDiagDeviceName;
+QString s_usbDiagStatus;
 
 int nextPowerOfTwo(int value) {
     int result = 1;
@@ -181,21 +194,51 @@ SoundDeviceStatus SoundDeviceAndroidUsb::open(bool isClkRefDevice, int syncBuffe
     }
 
     m_open = true;
+    const bool willCapture = captureInput && m_deviceRate == sampleRate;
+    s_usbCaptureActive.store(willCapture, std::memory_order_relaxed);
+    s_usbCapturePackets.store(0, std::memory_order_relaxed);
+    s_usbCaptureChannels.store(inputChannels, std::memory_order_relaxed);
+    s_usbCaptureRate.store(m_deviceRate, std::memory_order_relaxed);
+    s_usbEngineRate.store(sampleRate, std::memory_order_relaxed);
+    s_usbPeakCh12.store(0.0f, std::memory_order_relaxed);
+    s_usbPeakCh34.store(0.0f, std::memory_order_relaxed);
+    {
+        QMutexLocker locker(&s_usbDiagMutex);
+        s_usbDiagDeviceName = m_strDisplayName;
+        if (!m_pDevice->hasInput()) {
+            s_usbDiagStatus = QStringLiteral("El dispositivo USB no reporta canales de entrada.");
+        } else if (m_audioInputs.isEmpty()) {
+            s_usbDiagStatus = QStringLiteral("No hay rutas de entrada asignadas (Vinyl Control).");
+        } else if (m_deviceRate != sampleRate) {
+            s_usbDiagStatus = QStringLiteral("Frecuencia distinta: dispositivo %1 Hz vs motor %2 Hz.")
+                                      .arg(m_deviceRate)
+                                      .arg(sampleRate);
+        } else {
+            s_usbDiagStatus = QStringLiteral("Captura USB iniciada (%1 ch @ %2 Hz).")
+                                      .arg(inputChannels)
+                                      .arg(m_deviceRate);
+        }
+    }
     if (!m_pDevice->startOutput(m_deviceRate,
                 kTransferMillis,
                 numTransfers,
                 [this](uint8_t* pDestination, int frames) {
                     render(pDestination, frames);
                 },
-                captureInput && m_deviceRate == sampleRate
+                willCapture
                         ? mixxx::androidusb::AndroidUsbAudioDevice::CaptureCallback(
                                   [this](const uint8_t* pSource, int frames) {
                                       capture(pSource, frames);
                                   })
                         : mixxx::androidusb::AndroidUsbAudioDevice::CaptureCallback())) {
         m_open = false;
+        s_usbCaptureActive.store(false, std::memory_order_relaxed);
         m_lastError = QObject::tr("Unable to start the USB audio stream of %1")
                               .arg(m_pDevice->productName());
+        {
+            QMutexLocker locker(&s_usbDiagMutex);
+            s_usbDiagStatus = m_lastError;
+        }
         qWarning() << m_lastError;
         return SoundDeviceStatus::Error;
     }
@@ -213,6 +256,7 @@ SoundDeviceStatus SoundDeviceAndroidUsb::close() {
         return SoundDeviceStatus::Ok;
     }
     m_open = false;
+    s_usbCaptureActive.store(false, std::memory_order_relaxed);
     m_pDevice->stopOutput();
     m_pDevice->flushLogs();
     return SoundDeviceStatus::Ok;
@@ -292,6 +336,46 @@ void SoundDeviceAndroidUsb::capture(const uint8_t* pSource, int frames) {
     }
     // When the engine doesn't read, the rest is dropped
     m_pInputFifo->write(m_captureBuffer.data(), samples);
+
+    float peak12 = 0.0f;
+    float peak34 = 0.0f;
+    for (int f = 0; f < frames; ++f) {
+        const int base = f * channels;
+        if (channels >= 1) {
+            peak12 = std::max(peak12, std::abs(m_captureBuffer[base]));
+        }
+        if (channels >= 2) {
+            peak12 = std::max(peak12, std::abs(m_captureBuffer[base + 1]));
+        }
+        if (channels >= 3) {
+            peak34 = std::max(peak34, std::abs(m_captureBuffer[base + 2]));
+        }
+        if (channels >= 4) {
+            peak34 = std::max(peak34, std::abs(m_captureBuffer[base + 3]));
+        }
+    }
+    s_usbCapturePackets.fetch_add(1, std::memory_order_relaxed);
+    const float prev12 = s_usbPeakCh12.load(std::memory_order_relaxed) * 0.85f;
+    const float prev34 = s_usbPeakCh34.load(std::memory_order_relaxed) * 0.85f;
+    s_usbPeakCh12.store(std::max(peak12, prev12), std::memory_order_relaxed);
+    s_usbPeakCh34.store(std::max(peak34, prev34), std::memory_order_relaxed);
+}
+
+QVariantMap SoundDeviceAndroidUsb::getLastUsbCaptureDiagnostics() {
+    QVariantMap map;
+    map[QStringLiteral("captureActive")] = s_usbCaptureActive.load(std::memory_order_relaxed);
+    map[QStringLiteral("packets")] = static_cast<qulonglong>(s_usbCapturePackets.load(std::memory_order_relaxed));
+    map[QStringLiteral("inputChannels")] = s_usbCaptureChannels.load(std::memory_order_relaxed);
+    map[QStringLiteral("deviceRate")] = s_usbCaptureRate.load(std::memory_order_relaxed);
+    map[QStringLiteral("engineRate")] = s_usbCaptureRate.load(std::memory_order_relaxed) > 0
+            ? s_usbEngineRate.load(std::memory_order_relaxed)
+            : 0;
+    map[QStringLiteral("peakCh12")] = static_cast<double>(s_usbPeakCh12.load(std::memory_order_relaxed));
+    map[QStringLiteral("peakCh34")] = static_cast<double>(s_usbPeakCh34.load(std::memory_order_relaxed));
+    QMutexLocker locker(&s_usbDiagMutex);
+    map[QStringLiteral("deviceName")] = s_usbDiagDeviceName;
+    map[QStringLiteral("status")] = s_usbDiagStatus;
+    return map;
 }
 // [AI-GENERATED DISCLAIMER END: Autonomously generated by an AI agent]
 

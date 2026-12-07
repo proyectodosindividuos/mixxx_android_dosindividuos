@@ -17,7 +17,7 @@ Popup {
     // the window is opened before. These are set by the content.
     property int activeCategoryIndex: 0
     property int subTabIndex: 0
-    property bool advancedMode: false
+    property bool advancedMode: Mixxx.MobileApp.settingsAdvancedMode
     property var mainWindow: null
     property var manager: null
     property var searchField: null
@@ -46,6 +46,7 @@ Popup {
     }
 
     onAdvancedModeChanged: {
+        Mixxx.MobileApp.settingsAdvancedMode = root.advancedMode;
         if (!root.advancedMode && root.categoryListRef && root.categoryListRef.currentIndex >= 4) {
             root.categoryListRef.currentIndex = 0;
         }

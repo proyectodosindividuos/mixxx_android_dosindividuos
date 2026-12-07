@@ -339,6 +339,9 @@ void MidiController::processInputMapping(const MidiInputMapping& mapping,
                 MidiUtils::overloaded{
                         [pEngine, this, channel, status, control, value](
                                 const ConfigKey& target) {
+                            const QString remappedGroup = Controller::remapGroupForDeckPair(
+                                    target.group,
+                                    Controller::deckPairForController(getName()));
                             QJSValue function = pEngine->wrapFunctionCode(
                                     target.item, 5);
                             const auto args = QJSValueList{
@@ -346,7 +349,7 @@ void MidiController::processInputMapping(const MidiInputMapping& mapping,
                                     control,
                                     value,
                                     status,
-                                    target.group,
+                                    remappedGroup,
                             };
 
                             if (!pEngine->executeFunction(&function, args)) {
@@ -380,6 +383,9 @@ void MidiController::processInputMapping(const MidiInputMapping& mapping,
 
     // Only pass values on to valid ControlObjects.
     auto configKey = std::get<ConfigKey>(mapping.control);
+    configKey.group = Controller::remapGroupForDeckPair(
+            configKey.group,
+            Controller::deckPairForController(getName()));
     ControlObject* pCO = ControlObject::getControl(configKey);
     if (pCO == nullptr) {
         return;
