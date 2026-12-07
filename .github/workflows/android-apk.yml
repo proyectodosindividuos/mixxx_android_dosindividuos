@@ -28,12 +28,17 @@ jobs:
           if [ -n "${ANDROID_SIGNING_KEYSTORE_BASE64}" ]; then
             if printf '%s' "${ANDROID_SIGNING_KEYSTORE_BASE64}" | tr -d '[:space:]' | base64 -d > "${{ github.workspace }}/mixxx.keystore" 2>/dev/null && [ -s "${{ github.workspace }}/mixxx.keystore" ]; then
               ALIAS="${ANDROID_SIGNING_ALIAS:-mixxxcustom}"
-              echo "QT_ANDROID_KEYSTORE_ALIAS=${ALIAS}" >> "$GITHUB_ENV"
-              echo "QT_ANDROID_KEYSTORE_KEY_PASS=${ANDROID_SIGNING_PASSWORD}" >> "$GITHUB_ENV"
-              echo "QT_ANDROID_KEYSTORE_STORE_PASS=${ANDROID_SIGNING_PASSWORD}" >> "$GITHUB_ENV"
-              echo "QT_ANDROID_KEYSTORE_PATH=${{ github.workspace }}/mixxx.keystore" >> "$GITHUB_ENV"
-              USE_TEMP=0
-              echo "Using ANDROID_SIGNING_KEYSTORE_BASE64 secret."
+              if keytool -list -keystore "${{ github.workspace }}/mixxx.keystore" -alias "${ALIAS}" -storepass "${ANDROID_SIGNING_PASSWORD}" >/dev/null 2>&1; then
+                echo "QT_ANDROID_KEYSTORE_ALIAS=${ALIAS}" >> "$GITHUB_ENV"
+                echo "QT_ANDROID_KEYSTORE_KEY_PASS=${ANDROID_SIGNING_PASSWORD}" >> "$GITHUB_ENV"
+                echo "QT_ANDROID_KEYSTORE_STORE_PASS=${ANDROID_SIGNING_PASSWORD}" >> "$GITHUB_ENV"
+                echo "QT_ANDROID_KEYSTORE_PATH=${{ github.workspace }}/mixxx.keystore" >> "$GITHUB_ENV"
+                USE_TEMP=0
+                echo "✓ Verified official keystore (alias: ${ALIAS})."
+              else
+                echo "::warning::ANDROID_SIGNING_KEYSTORE_BASE64 decoded, but alias '${ALIAS}' or password verification failed; falling back to temporary keystore."
+                rm -f "${{ github.workspace }}/mixxx.keystore"
+              fi
             else
               echo "::warning::ANDROID_SIGNING_KEYSTORE_BASE64 is invalid base64; falling back to temporary keystore."
               rm -f "${{ github.workspace }}/mixxx.keystore"
