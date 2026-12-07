@@ -1,10 +1,10 @@
 {
-  "version_code": 43,
-  "version_name": "2.0.0-beta.11-m1.9",
-  "apk_name": "mixxx-android-v2.0.0-beta.11-m1.9-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.0.0-beta.11-m1.9/mixxx-android-v2.0.0-beta.11-m1.9-signed.apk",
+  "version_code": 44,
+  "version_name": "2.0.0-beta.12-m1.9",
+  "apk_name": "mixxx-android-v2.0.0-beta.12-m1.9-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.0.0-beta.12-m1.9/mixxx-android-v2.0.0-beta.12-m1.9-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
-  "size": 317466031,
-  "sha256": "5fa2f54bef17a30da82237912fba2e47535994104abe9f8f90258c78a770f918",
-  "notes": "- Actualización v2.0.0-beta.11-m1.9 (versionCode 43)"
+  "size": 317466112,
+  "sha256": "20b5ab18469adf849d3a9390f206846c793d8dcf7fe58ec517652deb8037d65e",
+  "notes": "- Actualización v2.0.0-beta.12-m1.9 (versionCode 44)"
 }
