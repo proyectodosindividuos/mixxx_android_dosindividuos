@@ -39,7 +39,7 @@ jobs:
             echo "QT_ANDROID_KEYSTORE_STORE_PASS=mixxxandroid" >> "$GITHUB_ENV"
             echo "QT_ANDROID_KEYSTORE_PATH=${{ github.workspace }}/mixxx.keystore" >> "$GITHUB_ENV"
           else
-            echo "${ANDROID_SIGNING_KEYSTORE_BASE64}" | base64 -d > "${{ github.workspace }}/mixxx.keystore"
+            printf '%s' "${ANDROID_SIGNING_KEYSTORE_BASE64}" | tr -d '[:space:]' | base64 -d > "${{ github.workspace }}/mixxx.keystore"
             ALIAS="${ANDROID_SIGNING_ALIAS:-mixxxcustom}"
             echo "QT_ANDROID_KEYSTORE_ALIAS=${ALIAS}" >> "$GITHUB_ENV"
             echo "QT_ANDROID_KEYSTORE_KEY_PASS=${ANDROID_SIGNING_PASSWORD}" >> "$GITHUB_ENV"
@@ -137,7 +137,7 @@ jobs:
 
       - name: Print ccache stats
         if: always()
-        run: ccache --show-stats
+        run: command -v ccache >/dev/null 2>&1 && ccache --show-stats || true
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
