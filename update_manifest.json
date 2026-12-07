@@ -1,10 +1,10 @@
 {
-  "version_code": 37,
-  "version_name": "2.0.0-beta.5-m1.9",
-  "apk_name": "mixxx-android-v2.0.0-beta.5-m1.9-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx-android-bridge/releases/download/v2.0.0-beta.5-m1.9/mixxx-android-v2.0.0-beta.5-m1.9-signed.apk",
-  "release_url": "https://github.com/proyectodosindividuos/mixxx-android-bridge/releases",
-  "size": 279115804,
-  "sha256": "297154a2e3ef8e06d95ae77356d2dcb5eebfea729b1889fa03f8aa6cd5ab7c3e",
-  "notes": "- Mapeo libre universal (MIDI Learn) para cualquier dispositivo\n- Liberacion del Launchpad sin scripts automaticos intrusivos\n- Parada automatica de motores DMX en STOP + boton PARAR MOTORES\n- Logo Dosindividuos en pantalla de carga"
+  "version_code": 39,
+  "version_name": "2.0.0-beta.7-m1.9",
+  "apk_name": "mixxx-android-v2.0.0-beta.7-m1.9-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.0.0-beta.7-m1.9/mixxx-android-v2.0.0-beta.7-m1.9-signed.apk",
+  "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
+  "size": 317465945,
+  "sha256": "b4c54da2557af58b9628e78223c1eb25b88665828a7499232cc9541b59205842",
+  "notes": "- Actualización v2.0.0-beta.7-m1.9 (versionCode 39)"
 }
