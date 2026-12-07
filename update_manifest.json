@@ -1,10 +1,10 @@
 {
-  "version_code": 39,
-  "version_name": "2.0.0-beta.7-m1.9",
-  "apk_name": "mixxx-android-v2.0.0-beta.7-m1.9-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.0.0-beta.7-m1.9/mixxx-android-v2.0.0-beta.7-m1.9-signed.apk",
+  "version_code": 40,
+  "version_name": "2.0.0-beta.8-m1.9",
+  "apk_name": "mixxx-android-v2.0.0-beta.8-m1.9-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.0.0-beta.8-m1.9/mixxx-android-v2.0.0-beta.8-m1.9-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
-  "size": 317465945,
-  "sha256": "b4c54da2557af58b9628e78223c1eb25b88665828a7499232cc9541b59205842",
-  "notes": "- Actualización v2.0.0-beta.7-m1.9 (versionCode 39)"
+  "size": 317466025,
+  "sha256": "89308ad04c64be25555c01fab7226cb60af0813366b80e9f7bf5b5b91b9028ae",
+  "notes": "- Actualización v2.0.0-beta.8-m1.9 (versionCode 40)"
 }
