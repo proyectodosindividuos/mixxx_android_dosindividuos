@@ -15,6 +15,46 @@ Category {
 
     readonly property var vinylTypes: Mixxx.MobileAudio.vinylTypes()
     property int gainDb: Mixxx.MobileAudio.vinylGainDb()
+    property string quickSetupStatus: ""
+
+    function configureNumarkScratchDvs() {
+        const manager = Mixxx.SoundManager;
+        const api = manager.getAPI();
+        const inputs = manager.availableInputDevices(api) || [];
+        const outputs = manager.availableOutputDevices(api) || [];
+
+        let inDev = inputs.find(d => /numark|scratch/i.test(d.displayName) && d.channelCount >= 4) ||
+                    inputs.find(d => /numark|scratch/i.test(d.displayName) && d.channelCount >= 2) ||
+                    inputs.find(d => d.channelCount >= 4);
+        let outDev = outputs.find(d => /numark|scratch/i.test(d.displayName)) ||
+                     outputs.find(d => d.channelCount >= 2);
+
+        if (!inDev) {
+            root.quickSetupStatus = qsTr("⚠ No se detectó tarjeta USB con entradas (conecta Numark Scratch por USB-OTG y pon Mixxx USB en Always).");
+            Mixxx.MobileAudio.setAndroidUsbDirectMode(1);
+            return;
+        }
+
+        Mixxx.MobileAudio.setAndroidUsbDirectMode(1); // 1 = always
+        manager.setSampleRate(48000);
+        manager.clearInputs();
+        // AudioPathType::VinylControl = 5
+        manager.addInput(inDev, 5, 0, 0, 2);
+        if (inDev.channelCount >= 4) {
+            manager.addInput(inDev, 5, 2, 1, 2);
+        }
+        if (outDev) {
+            manager.clearOutputs();
+            // AudioPathType::Main = 0
+            manager.addOutput(outDev, 0, 0, 0, 2);
+        }
+        manager.commit();
+
+        const defaultType = "Serato CV02 Vinyl, Side A";
+        Mixxx.MobileAudio.setVinylDeckSettings(0, {"type": defaultType, "speed": 33, "mode": 1});
+        Mixxx.MobileAudio.setVinylDeckSettings(1, {"type": defaultType, "speed": 33, "mode": 1});
+        root.quickSetupStatus = qsTr("✓ DVS configurado en %1 (48 kHz, REL). Enciende DVS en cada Deck.").arg(inDev.displayName);
+    }
 
     Mixxx.ControlProxy {
         id: numDecks
@@ -36,6 +76,49 @@ Category {
             anchors.right: parent.right
             anchors.margins: 12
             spacing: 12
+
+            // ================= QUICK 1-TAP DVS SETUP =================
+            Card {
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 12
+                    spacing: 8
+
+                    Text {
+                        text: qsTr("⚡ CONFIGURACIÓN RÁPIDA DVS (1 TOQUE)")
+                        font.bold: true
+                        font.pixelSize: 13
+                        color: "#00e676"
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        color: "#cfd8dc"
+                        font.pixelSize: 11
+                        text: qsTr("Configura automáticamente Numark Scratch (USB Always, 48 kHz, Entradas 1-2 y 3-4, Serato CV02 33 RPM).")
+                    }
+                    Skin.Button {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 36
+                        activeColor: "#00e676"
+                        backgroundColor: "#103522"
+                        normalColor: "#ffffff"
+                        text: qsTr("⚡ Configurar Numark Scratch DVS ahora")
+                        font.bold: true
+                        font.pixelSize: 12
+                        onClicked: root.configureNumarkScratchDvs()
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        visible: root.quickSetupStatus.length > 0
+                        color: root.quickSetupStatus.startsWith("✓") ? "#69f0ae" : "#ffb74d"
+                        font.bold: true
+                        font.pixelSize: 11
+                        text: root.quickSetupStatus
+                    }
+                }
+            }
 
             // ================= WHAT IT IS =================
             Card {

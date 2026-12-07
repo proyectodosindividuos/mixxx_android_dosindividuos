@@ -7,11 +7,12 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android-apk:
     name: Android 15 arm64 APK
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip ci]')
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -153,3 +154,51 @@ jobs:
           name: mixxx-android-v${{ env.APP_VERSION }}-arm64-apk
           path: build/mixxx-android-v${{ env.APP_VERSION }}-signed.apk
           if-no-files-found: error
+
+      - name: Publish GitHub Release & update_manifest.json
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK_NAME="mixxx-android-v${APP_VERSION}-signed.apk"
+          APK_PATH="build/${APK_NAME}"
+          TAG="v${APP_VERSION}"
+          VERSION_CODE=$(grep -oP 'android:versionCode="\K[^"]+' packaging/android/AndroidManifest.xml | head -n 1)
+          SIZE_BYTES=$(stat -c%s "$APK_PATH")
+          SHA256_HEX=$(sha256sum "$APK_PATH" | awk '{print $1}')
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_PATH" --clobber
+          else
+            gh release create "$TAG" "$APK_PATH" \
+              --title "Mixxx Android ${TAG}" \
+              --notes "Build automático ${TAG} (versionCode ${VERSION_CODE})"
+          fi
+
+          jq -n \
+            --argjson version_code "$VERSION_CODE" \
+            --arg version_name "$APP_VERSION" \
+            --arg apk_name "$APK_NAME" \
+            --arg apk_url "https://github.com/${{ github.repository }}/releases/download/${TAG}/${APK_NAME}" \
+            --arg release_url "https://github.com/${{ github.repository }}/releases" \
+            --argjson size "$SIZE_BYTES" \
+            --arg sha256 "$SHA256_HEX" \
+            --arg notes "- Actualización ${TAG} (versionCode ${VERSION_CODE})" \
+            '{
+              version_code: $version_code,
+              version_name: $version_name,
+              apk_name: $apk_name,
+              apk_url: $apk_url,
+              release_url: $release_url,
+              size: $size,
+              sha256: $sha256,
+              notes: $notes
+            }' > update_manifest.json
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add update_manifest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(release): update_manifest.json for ${TAG} [skip ci]"
+            git pull --rebase origin custom/dj-setup || true
+            git push origin HEAD:custom/dj-setup
+          fi

@@ -573,9 +573,6 @@ ReloopRP8000MK2.traxRotate = function(channel, control, value, status, group) {
     }
     ReloopRP8000MK2.lastMidiChannel = channel & 0x0F;
 
-    // Send auto-refocus trigger so Mixxx library keeps focus
-    midi.sendShortMsg(0x90, 122, 127);
-
     // Calculate step:
     // Handles 2's complement (1 = +1, 127 = -1), binary offset (65 = +1, 63 = -1), and delta
     var step = 0;
@@ -602,7 +599,7 @@ ReloopRP8000MK2.traxRotate = function(channel, control, value, status, group) {
         engine.setValue("[Library]", "MoveVertical", step);
     } else {
         // Normal Rotate: Scroll Songs / Tracks table (Serato style)
-        if (focus === 0 || focus === 2) {
+        if (focus !== 3) {
             engine.setValue("[Library]", "focused_widget", 3); // 3 = Tracks Table
         }
         engine.setValue("[Library]", "MoveVertical", step);
@@ -614,19 +611,16 @@ ReloopRP8000MK2.traxPush = function(channel, control, value, status, group) {
     if (!isPress) return;
 
     var incomingDeck = ReloopRP8000MK2.getDeckFromChannel(channel);
-    var deck = ReloopRP8000MK2.activeDeck || incomingDeck || 1;
+    var deck = incomingDeck || ReloopRP8000MK2.activeDeck || 1;
     if (incomingDeck && ReloopRP8000MK2.activeDeck !== incomingDeck) {
         ReloopRP8000MK2.selectDeck(incomingDeck);
     }
     ReloopRP8000MK2.lastMidiChannel = channel & 0x0F;
 
-    // Send auto-refocus trigger
-    midi.sendShortMsg(0x90, 122, 127);
-
     var focus = engine.getValue("[Library]", "focused_widget");
 
     // Note 0x0C is the physical Back / Crate button next to Trax knob on RP-8000 MK2
-    if (control === 0x0C || control === 0x07) {
+    if (control === 0x0C) {
         if (focus === 3) {
             engine.setValue("[Library]", "focused_widget", 2); // Go back to Crates sidebar
         } else {
@@ -638,9 +632,9 @@ ReloopRP8000MK2.traxPush = function(channel, control, value, status, group) {
     if (ReloopRP8000MK2.isShifted) {
         // Shift + Push: Toggle focus between Crates tree (2) and Songs table (3)
         if (focus === 3) {
-            engine.setValue("[Library]", "MoveFocusBackward", 1);
+            engine.setValue("[Library]", "focused_widget", 2);
         } else {
-            engine.setValue("[Library]", "MoveFocusForward", 1);
+            engine.setValue("[Library]", "focused_widget", 3);
         }
     } else {
         if (focus === 2) {
@@ -648,7 +642,7 @@ ReloopRP8000MK2.traxPush = function(channel, control, value, status, group) {
             engine.setValue("[Library]", "GoToSelectedItem", 1);
             engine.setValue("[Library]", "focused_widget", 3);
         } else {
-            // Inside Songs Table: Load selected track into active deck (Serato standard)
+            // Inside Songs Table: Load selected track into deck (Serato standard)
             print("Reloop RP-8000 MK2 Trax Push -> Loading track into Deck " + deck);
             engine.setValue("[Channel" + deck + "]", "LoadSelectedTrack", 1);
         }

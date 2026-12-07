@@ -71,10 +71,12 @@ NumarkScratch.init = function() {
     // Initialize component containers
 
     NumarkScratch.deck = new components.ComponentContainer();
+    NumarkScratch.effect = new components.ComponentContainer();
 
     for (let i = 0; i < 2; i++) {
 
         NumarkScratch.deck[i] = new NumarkScratch.Deck(i + 1);
+        NumarkScratch.effect[i] = new NumarkScratch.EffectUnit(i + 1);
 
     }
 
@@ -95,9 +97,7 @@ NumarkScratch.init = function() {
     // Trigger is needed to initialize lights
 
     NumarkScratch.deck.forEachComponent(component => component.trigger());
-
-    // Initialize Serato-style FX manager, routing, and LEDs
-    NumarkScratch.initFX();
+    NumarkScratch.effect.forEachComponent(component => component.trigger());
 
 
 
@@ -167,15 +167,11 @@ NumarkScratch.shutdown = function() {
 
     engine.setValue("[Skin]", "numark_scratch_active", 0);
 
-    // Turn off FX LEDs
-    if (NumarkScratch.fxDefinitions) {
-        for (var i = 0; i < NumarkScratch.fxDefinitions.length; i++) {
-            var fx = NumarkScratch.fxDefinitions[i];
-            midi.sendShortMsg(fx.status, fx.control, 0x00);
-        }
-    }
+    NumarkScratch.deck.shutdown();
+    NumarkScratch.effect.shutdown();
+    NumarkScratch.shiftButton.shutdown();
 
-    midi.sendSysexMsg([0xF0, 0x00, 0x20, 0x7F, 0x04, 0xF7]);
+    midi.sendSysexMsg([0xF0, 0x00, 0x20, 0x7F, 0x04, 0xF7], 6);
 
 };
 
@@ -186,6 +182,7 @@ NumarkScratch.shift = function() {
     NumarkScratch.isShifted = true;
 
     NumarkScratch.deck.shift();
+    NumarkScratch.effect.shift();
 
 };
 
@@ -196,154 +193,70 @@ NumarkScratch.unshift = function() {
     NumarkScratch.isShifted = false;
 
     NumarkScratch.deck.unshift();
+    NumarkScratch.effect.unshift();
 
 };
 
 
 
 /*
- * NUMARK SCRATCH FX MANAGER & PADDLE ROUTING (Serato-style)
+ * NUMARK SCRATCH FX UNIT (Standard Mixxx / Serato behavior)
  */
 
-NumarkScratch.selectedFX = 0;
-NumarkScratch.isShifted = false;
-
-// 6 Official Mixxx visible effects corresponding to Numark Scratch faceplate
-NumarkScratch.fxDefinitions = [
-    { name: "Echo", status: 0x98, control: 0x00, effectIndex: 14, meta: 0.65 },
-    { name: "Delay", status: 0x98, control: 0x01, effectIndex: 14, meta: 0.40 },
-    { name: "Flanger", status: 0x98, control: 0x02, effectIndex: 8, meta: 0.65 },
-    { name: "Reverb", status: 0x99, control: 0x03, effectIndex: 3, meta: 0.65 },
-    { name: "VEcho", status: 0x99, control: 0x04, effectIndex: 14, meta: 0.85 },
-    { name: "Phaser", status: 0x99, control: 0x05, effectIndex: 11, meta: 0.65 }
-];
-
-NumarkScratch.updateFXLeds = function() {
-    var dimVal = engine.getSetting("inactiveLightsAlwaysBacklit") ? NumarkScratch.dimLight : NumarkScratch.noLight;
-    for (var i = 0; i < NumarkScratch.fxDefinitions.length; i++) {
-        var fx = NumarkScratch.fxDefinitions[i];
-        var val = (i === NumarkScratch.selectedFX) ? 0x7F : dimVal;
-        midi.sendShortMsg(fx.status, fx.control, val);
-    }
-};
-
-NumarkScratch.selectEffect = function(fxIndex) {
-    if (fxIndex < 0 || fxIndex >= NumarkScratch.fxDefinitions.length) {
-        return;
-    }
-    NumarkScratch.selectedFX = fxIndex;
-    var fx = NumarkScratch.fxDefinitions[fxIndex];
-
-    for (var u = 1; u <= 2; u++) {
-        var slotGroup = "[EffectRack1_EffectUnit" + u + "_Effect1]";
-
-        // Cargar efecto en Slot 1 de ambos bancos
-        engine.setValue(slotGroup, "loaded_effect", fx.effectIndex);
-        engine.setValue(slotGroup, "enabled", 1);
-        if (fx.meta !== undefined) {
-            engine.setParameter(slotGroup, "meta", fx.meta);
+NumarkScratch.EffectUnit = function(deckNumber) {
+    const inputUnshifted = function(channel, control, value, _status, _group) {
+        if (!this.isPress(channel, control, value)) {
+            return;
         }
+        engine.setValue(this.group, this.inKey, true);
+
+        NumarkScratch.effect[deckNumber - 1].effectButtons.forEach((effectButton) => {
+            if (effectButton !== this) {
+                engine.setValue(effectButton.group, effectButton.inKey, false);
+            }
+        });
+        NumarkScratch.effect[1 - (deckNumber - 1)].effectButtons.forEach((effectButton) => {
+            engine.setValue(effectButton.group, effectButton.inKey, false);
+        });
+    };
+
+    this.effectButtons = [];
+    for (let i = 0; i < 3; i++) {
+        this.effectButtons[i] = new components.Button({
+            group: `[EffectRack1_EffectUnit${deckNumber}_Effect${i + 1}]`,
+            midi: [0x98 + deckNumber - 1, (deckNumber - 1) * 3 + i],
+            inKey: "enabled",
+            outKey: "enabled",
+            shift: function() {
+                this.input = components.Button.prototype.input;
+                this.type = components.Button.prototype.types.toggle;
+            },
+            unshift: function() {
+                this.input = inputUnshifted;
+            },
+        });
     }
 
-    NumarkScratch.updateFXLeds();
+    this.paddle = new components.Button({
+        group: `[EffectRack1_EffectUnit${deckNumber}]`,
+        inKey: `group_[Channel${deckNumber}]_enable`,
+        inSetValue: function(value) {
+            engine.setValue("[EffectRack1_EffectUnit1]", this.inKey, value);
+            engine.setValue("[EffectRack1_EffectUnit2]", this.inKey, value);
+        },
+    });
+
+    this.dryWetKnob = new components.Pot({
+        group: `[EffectRack1_EffectUnit${deckNumber}]`,
+        shift: function() {
+            this.inKey = "super1";
+        },
+        unshift: function() {
+            this.inKey = "mix";
+        },
+    });
 };
-
-NumarkScratch.initFX = function() {
-    // Inicializar ruteo: Unit 1 para canal izquierdo (CH 1 y 3), Unit 2 para canal derecho (CH 2 y 4)
-    engine.setValue("[EffectRack1_EffectUnit1]", "group_[Channel1]_enable", 0);
-    engine.setValue("[EffectRack1_EffectUnit1]", "group_[Channel2]_enable", 0);
-    engine.setValue("[EffectRack1_EffectUnit1]", "group_[Channel3]_enable", 0);
-    engine.setValue("[EffectRack1_EffectUnit1]", "group_[Channel4]_enable", 0);
-
-    engine.setValue("[EffectRack1_EffectUnit2]", "group_[Channel1]_enable", 0);
-    engine.setValue("[EffectRack1_EffectUnit2]", "group_[Channel2]_enable", 0);
-    engine.setValue("[EffectRack1_EffectUnit2]", "group_[Channel3]_enable", 0);
-    engine.setValue("[EffectRack1_EffectUnit2]", "group_[Channel4]_enable", 0);
-
-    // Inicializar mix, super1 y meta en valores musicales listos para actuar
-    for (var u = 1; u <= 2; u++) {
-        var uGroup = "[EffectRack1_EffectUnit" + u + "]";
-        var sGroup = uGroup + "_Effect1";
-        engine.setParameter(uGroup, "mix", 0.65);
-        engine.setParameter(uGroup, "super1", 0.65);
-        engine.setParameter(sGroup, "meta", 0.65);
-        engine.setValue(sGroup, "enabled", 1);
-    }
-
-    // Seleccionar Echo por defecto
-    NumarkScratch.selectEffect(0);
-};
-
-NumarkScratch.fxButtonInput = function(channel, control, value, status, _group) {
-    // Solo disparar en Note On (value > 0)
-    var isNoteOn = ((status & 0xF0) === 0x90) && (value > 0);
-    if (!isNoteOn) {
-        return;
-    }
-
-    var fxIndex = -1;
-    if (channel === 0x08) { // Channel 9 (status 0x98)
-        if (control === 0x00) fxIndex = 0;      // Echo
-        else if (control === 0x01) fxIndex = 1; // Delay
-        else if (control === 0x02) fxIndex = 2; // Flanger
-    } else if (channel === 0x09) { // Channel 10 (status 0x99)
-        if (control === 0x03) fxIndex = 3;      // Reverb
-        else if (control === 0x04) fxIndex = 4; // V.Echo
-        else if (control === 0x05) fxIndex = 5; // Phaser
-    }
-
-    if (fxIndex !== -1) {
-        NumarkScratch.selectEffect(fxIndex);
-    }
-};
-
-NumarkScratch.paddleDeck1 = function(_channel, _control, value, _status, _group) {
-    var active = (value > 0);
-    var u1 = "[EffectRack1_EffectUnit1]";
-    // Activa EffectUnit1 para los decks del lado izquierdo (Deck 1 y Deck 3) y el master enable de la unidad
-    engine.setValue(u1, "enabled", active ? 1 : 0);
-    engine.setValue(u1, "group_[Channel1]_enable", active ? 1 : 0);
-    engine.setValue(u1, "group_[Channel3]_enable", active ? 1 : 0);
-    engine.setValue(u1 + "_Effect1", "enabled", active ? 1 : 0);
-};
-
-NumarkScratch.paddleDeck2 = function(_channel, _control, value, _status, _group) {
-    var active = (value > 0);
-    var u2 = "[EffectRack1_EffectUnit2]";
-    // Activa EffectUnit2 para los decks del lado derecho (Deck 2 y Deck 4) y el master enable de la unidad
-    engine.setValue(u2, "enabled", active ? 1 : 0);
-    engine.setValue(u2, "group_[Channel2]_enable", active ? 1 : 0);
-    engine.setValue(u2, "group_[Channel4]_enable", active ? 1 : 0);
-    engine.setValue(u2 + "_Effect1", "enabled", active ? 1 : 0);
-};
-
-NumarkScratch.fxDryWetInput = function(channel, _control, value, _status, group) {
-    var normalized = value / 127.0;
-    var units = [];
-    if (group && group.indexOf("EffectRack1_EffectUnit") !== -1) {
-        units.push(group);
-    } else if (channel === 0x08) {
-        units.push("[EffectRack1_EffectUnit1]");
-    } else if (channel === 0x09) {
-        units.push("[EffectRack1_EffectUnit2]");
-    } else {
-        units.push("[EffectRack1_EffectUnit1]", "[EffectRack1_EffectUnit2]");
-    }
-
-    for (var i = 0; i < units.length; i++) {
-        var uGroup = units[i];
-        var sGroup = uGroup + "_Effect1";
-
-        if (NumarkScratch.isShifted) {
-            // Shift + Perilla: Control fino de tiempo de delay / velocidad de LFO
-            engine.setParameter(sGroup, "parameter1", normalized);
-        } else {
-            // Perilla FX de Numark Scratch: Dry/Wet Mix y SuperKnob (sin pisar preset fx.meta)
-            engine.setParameter(uGroup, "mix", normalized);
-            engine.setParameter(uGroup, "super1", normalized);
-        }
-    }
-};
+NumarkScratch.EffectUnit.prototype = new components.ComponentContainer();
 
 
 

@@ -93,69 +93,7 @@
       <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x93</status><midino>0x0C</midino><options><script-binding/></options></control>
       <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x83</status><midino>0x0C</midino><options><script-binding/></options></control>
 
-      <!-- Pad Bus Channels 6 to 9 Push & Back (0x95..0x98 / 0x85..0x88) -->
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x95</status><midino>0x41</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x85</status><midino>0x41</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x95</status><midino>0x0B</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x85</status><midino>0x0B</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x95</status><midino>0x0C</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x85</status><midino>0x0C</midino><options><script-binding/></options></control>
-
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x96</status><midino>0x41</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x86</status><midino>0x41</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x96</status><midino>0x0B</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x86</status><midino>0x0B</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x96</status><midino>0x0C</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x86</status><midino>0x0C</midino><options><script-binding/></options></control>
-
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x97</status><midino>0x41</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x87</status><midino>0x41</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x97</status><midino>0x0B</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x87</status><midino>0x0B</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x97</status><midino>0x0C</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x87</status><midino>0x0C</midino><options><script-binding/></options></control>
-
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x98</status><midino>0x41</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x88</status><midino>0x41</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x98</status><midino>0x0B</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x88</status><midino>0x0B</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x98</status><midino>0x0C</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x88</status><midino>0x0C</midino><options><script-binding/></options></control>
-
-      <!-- Native Serato Channels 12 to 15 Push & Back (0x9B..0x9E / 0x8B..0x8E) -->
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9B</status><midino>0x41</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8B</status><midino>0x41</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9B</status><midino>0x0B</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8B</status><midino>0x0B</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9B</status><midino>0x0C</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8B</status><midino>0x0C</midino><options><script-binding/></options></control>
-
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9C</status><midino>0x41</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8C</status><midino>0x41</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9C</status><midino>0x0B</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8C</status><midino>0x0B</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9C</status><midino>0x0C</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8C</status><midino>0x0C</midino><options><script-binding/></options></control>
-
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9D</status><midino>0x41</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8D</status><midino>0x41</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9D</status><midino>0x0B</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8D</status><midino>0x0B</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9D</status><midino>0x0C</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8D</status><midino>0x0C</midino><options><script-binding/></options></control>
-
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9E</status><midino>0x41</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8E</status><midino>0x41</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9E</status><midino>0x0B</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8E</status><midino>0x0B</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9E</status><midino>0x0C</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8E</status><midino>0x0C</midino><options><script-binding/></options></control>
-
-      <!-- Global Channel 16 Trax Push (0x03) & Back (0x07) -->
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9F</status><midino>0x03</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8F</status><midino>0x03</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9F</status><midino>0x07</midino><options><script-binding/></options></control>
-      <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8F</status><midino>0x07</midino><options><script-binding/></options></control>
+      <!-- Global Channel 16 Trax Push (0x41, 0x0B) & Back (0x0C) -->
       <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9F</status><midino>0x41</midino><options><script-binding/></options></control>
       <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x8F</status><midino>0x41</midino><options><script-binding/></options></control>
       <control><group>[Library]</group><key>ReloopRP8000MK2.traxPush</key><status>0x9F</status><midino>0x0B</midino><options><script-binding/></options></control>

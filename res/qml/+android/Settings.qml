@@ -16,6 +16,8 @@ Popup {
     // seconds after the start instead of while Mixxx starts, and at once if
     // the window is opened before. These are set by the content.
     property int activeCategoryIndex: 0
+    property int subTabIndex: 0
+    property bool advancedMode: false
     property var manager: null
     property var searchField: null
     property bool contentRequested: false
@@ -147,6 +149,18 @@ Popup {
                         font.pixelSize: 15
                         horizontalAlignment: Text.AlignHCenter
                         text: root.title
+                    }
+
+                    Skin.Button {
+                        id: advancedModeBtn
+                        Layout.preferredHeight: 32
+                        Layout.preferredWidth: 122
+                        activeColor: "#00e5ff"
+                        checked: root.advancedMode
+                        font.bold: true
+                        font.pixelSize: 11
+                        text: root.advancedMode ? qsTr("⚙ Avanzado: ON") : qsTr("⚙ Modo Simple")
+                        onClicked: root.advancedMode = !root.advancedMode
                     }
 
                     Skin.Button {
@@ -395,6 +409,35 @@ Popup {
                     Layout.fillWidth: true
                     spacing: 4
 
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 6
+                        visible: categoryList.currentIndex === 0 || categoryList.currentIndex === 2 || categoryList.currentIndex === 3
+
+                        Repeater {
+                            model: categoryList.currentIndex === 0
+                                   ? [qsTr("💿 Timecode / DVS"), qsTr("🎧 Audio y Salidas")]
+                                   : (categoryList.currentIndex === 2
+                                      ? [qsTr("📁 Biblioteca"), qsTr("🎚️ Stems")]
+                                      : (root.advancedMode
+                                         ? [qsTr("📱 Interfaz"), qsTr("〰️ Waveforms"), qsTr("✨ Info")]
+                                         : [qsTr("📱 Interfaz"), qsTr("✨ Info")]))
+
+                            Skin.Button {
+                                required property int index
+                                required property string modelData
+                                Layout.preferredHeight: 30
+                                Layout.preferredWidth: Math.max(110, implicitContentWidth + 20)
+                                activeColor: Theme.accentColor
+                                checked: root.subTabIndex === index
+                                text: modelData
+                                font.bold: true
+                                font.pixelSize: 11
+                                onClicked: root.subTabIndex = index
+                            }
+                        }
+                    }
+
                     Rectangle {
                         id: tabBar
 
@@ -405,7 +448,7 @@ Popup {
                         Layout.preferredHeight: 34
                         color: Theme.darkGray3
                         radius: 4
-                        visible: tabs && tabs.length > 0
+                        visible: root.advancedMode && tabs && tabs.length > 0
 
                         RowLayout {
                             anchors.fill: parent
@@ -443,10 +486,17 @@ Popup {
                         Layout.fillWidth: true
                         Layout.leftMargin: 6
 
+                        Settings.Vinyl {
+                            id: vinylSection
+                            anchors.fill: parent
+                            visible: categoryList.currentIndex === 0 && root.subTabIndex === 0
+                            enabled: visible
+                        }
+
                         Settings.SoundHardware {
                             id: soundHardwareSection
                             anchors.fill: parent
-                            visible: categoryList.currentIndex === 0
+                            visible: categoryList.currentIndex === 0 && root.subTabIndex === 1
                             enabled: visible
                         }
 
@@ -460,42 +510,35 @@ Popup {
                         Settings.Library {
                             id: librarySection
                             anchors.fill: parent
-                            visible: categoryList.currentIndex === 2
-                            enabled: visible
-                        }
-
-                        Settings.Waveform {
-                            id: waveformSection
-                            anchors.fill: parent
-                            visible: categoryList.currentIndex === 3
-                            enabled: visible
-                        }
-
-                        Settings.Interface {
-                            id: interfaceSection
-                            anchors.fill: parent
-                            visible: categoryList.currentIndex === 4
+                            visible: categoryList.currentIndex === 2 && root.subTabIndex === 0
                             enabled: visible
                         }
 
                         Settings.Stems {
                             id: stemsSection
                             anchors.fill: parent
-                            visible: categoryList.currentIndex === 5
+                            visible: categoryList.currentIndex === 2 && root.subTabIndex === 1
                             enabled: visible
                         }
 
-                        Settings.Vinyl {
-                            id: vinylSection
+                        Settings.Interface {
+                            id: interfaceSection
                             anchors.fill: parent
-                            visible: categoryList.currentIndex === 6
+                            visible: categoryList.currentIndex === 3 && root.subTabIndex === 0
+                            enabled: visible
+                        }
+
+                        Settings.Waveform {
+                            id: waveformSection
+                            anchors.fill: parent
+                            visible: categoryList.currentIndex === 3 && root.advancedMode && root.subTabIndex === 1
                             enabled: visible
                         }
 
                         Settings.About {
                             id: aboutSection
                             anchors.fill: parent
-                            visible: categoryList.currentIndex === 7
+                            visible: categoryList.currentIndex === 3 && (root.advancedMode ? root.subTabIndex === 2 : root.subTabIndex === 1)
                             enabled: visible
                         }
 
@@ -505,24 +548,20 @@ Popup {
                             root.searchField = searchSetting;
                             // [AI-GENERATED DISCLAIMER END: Autonomously generated by an AI agent]
                             root.categoryItems = [
-                                soundHardwareSection,
+                                vinylSection,
                                 controllerSection,
                                 librarySection,
-                                waveformSection,
-                                interfaceSection,
-                                stemsSection,
-                                vinylSection,
-                                aboutSection
+                                interfaceSection
                             ];
-                            soundHardwareSection.activated.connect(function() { categoryList.currentIndex = 0; });
-                            controllerSection.activated.connect(function() { categoryList.currentIndex = 1; });
-                            controllerSection.requestNavigateToAudio.connect(function() { categoryList.currentIndex = 0; });
-                            librarySection.activated.connect(function() { categoryList.currentIndex = 2; });
-                            waveformSection.activated.connect(function() { categoryList.currentIndex = 3; });
-                            interfaceSection.activated.connect(function() { categoryList.currentIndex = 4; });
-                            stemsSection.activated.connect(function() { categoryList.currentIndex = 5; });
-                            vinylSection.activated.connect(function() { categoryList.currentIndex = 6; });
-                            aboutSection.activated.connect(function() { categoryList.currentIndex = 7; });
+                            vinylSection.activated.connect(function() { categoryList.currentIndex = 0; root.subTabIndex = 0; });
+                            soundHardwareSection.activated.connect(function() { categoryList.currentIndex = 0; root.subTabIndex = 1; });
+                            controllerSection.activated.connect(function() { categoryList.currentIndex = 1; root.subTabIndex = 0; });
+                            controllerSection.requestNavigateToAudio.connect(function() { categoryList.currentIndex = 0; root.subTabIndex = 1; });
+                            librarySection.activated.connect(function() { categoryList.currentIndex = 2; root.subTabIndex = 0; });
+                            stemsSection.activated.connect(function() { categoryList.currentIndex = 2; root.subTabIndex = 1; });
+                            interfaceSection.activated.connect(function() { categoryList.currentIndex = 3; root.subTabIndex = 0; });
+                            waveformSection.activated.connect(function() { root.advancedMode = true; categoryList.currentIndex = 3; root.subTabIndex = 1; });
+                            aboutSection.activated.connect(function() { categoryList.currentIndex = 3; root.subTabIndex = root.advancedMode ? 2 : 1; });
                             root.updateActiveCategory();
                         }
                     }
@@ -534,15 +573,18 @@ Popup {
     }
     // [AI-GENERATED DISCLAIMER END: Autonomously generated by an AI agent]
 
-    onActiveCategoryIndexChanged: updateActiveCategory()
+    onActiveCategoryIndexChanged: {
+        root.subTabIndex = 0;
+        updateActiveCategory();
+    }
 
     ListModel {
         id: sectionProperties
 
         ListElement {
-            label: QT_TR_NOOP("Audio & Outputs")
+            label: QT_TR_NOOP("Audio & DVS")
             iconGlyph: "🎧"
-            subtext: QT_TR_NOOP("Main, Headphones, Latency")
+            subtext: QT_TR_NOOP("DVS 1-toque, USB, Salidas")
         }
         ListElement {
             label: QT_TR_NOOP("DJ Controllers")
@@ -550,34 +592,14 @@ Popup {
             subtext: "MIDI / HID USB"
         }
         ListElement {
-            label: QT_TR_NOOP("Music Library")
+            label: QT_TR_NOOP("Library & Stems")
             iconGlyph: "📁"
-            subtext: QT_TR_NOOP("Folders, Track scanning")
+            subtext: QT_TR_NOOP("Carpetas, Rescan, Stems")
         }
         ListElement {
-            label: QT_TR_NOOP("Waveforms")
-            iconGlyph: "〰️"
-            subtext: QT_TR_NOOP("FPS, RGB/HSV colors, Zoom")
-        }
-        ListElement {
-            label: QT_TR_NOOP("Interface")
+            label: QT_TR_NOOP("Appearance & Info")
             iconGlyph: "📱"
-            subtext: QT_TR_NOOP("Theme, Decks, Display")
-        }
-        ListElement {
-            label: QT_TR_NOOP("Stems")
-            iconGlyph: "🎚️"
-            subtext: QT_TR_NOOP("Drums, bass, vocals with AI")
-        }
-        ListElement {
-            label: QT_TR_NOOP("Timecode / DVS")
-            iconGlyph: "💿"
-            subtext: QT_TR_NOOP("Turntables and CDJs with timecode")
-        }
-        ListElement {
-            label: QT_TR_NOOP("About")
-            iconGlyph: "✨"
-            subtext: qsTr("JaviLabarum, Socials & Info")
+            subtext: QT_TR_NOOP("Interfaz, Waveforms, Info")
         }
     }
 }

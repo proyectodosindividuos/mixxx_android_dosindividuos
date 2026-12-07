@@ -23,7 +23,7 @@
 namespace {
 
 const QString kReleasesUrl = QStringLiteral(
-        "https://raw.githubusercontent.com/proyectodosindividuos/mixxx-android-bridge/main/update_manifest.json");
+        "https://raw.githubusercontent.com/proyectodosindividuos/mixxx_android_dosindividuos/custom/dj-setup/update_manifest.json");
 const QRegularExpression kReleaseTag(QStringLiteral("^v(\\d+\\.\\d+\\.\\d+)-android$"));
 const QRegularExpression kApkVersion(QStringLiteral("v(\\d+\\.\\d+\\.\\d+)\\.apk$"));
 const char* const kJavaClass = "org/mixxx/AppUpdater";
