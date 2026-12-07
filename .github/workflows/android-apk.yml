@@ -23,8 +23,23 @@ jobs:
 
       - name: Setup Android signing key
         run: |
-          if [ -z "${ANDROID_SIGNING_KEYSTORE_BASE64}" ]; then
-            echo "No ANDROID_SIGNING_KEYSTORE_BASE64 secret found; generating temporary keystore..."
+          USE_TEMP=1
+          if [ -n "${ANDROID_SIGNING_KEYSTORE_BASE64}" ]; then
+            if printf '%s' "${ANDROID_SIGNING_KEYSTORE_BASE64}" | tr -d '[:space:]' | base64 -d > "${{ github.workspace }}/mixxx.keystore" 2>/dev/null && [ -s "${{ github.workspace }}/mixxx.keystore" ]; then
+              ALIAS="${ANDROID_SIGNING_ALIAS:-mixxxcustom}"
+              echo "QT_ANDROID_KEYSTORE_ALIAS=${ALIAS}" >> "$GITHUB_ENV"
+              echo "QT_ANDROID_KEYSTORE_KEY_PASS=${ANDROID_SIGNING_PASSWORD}" >> "$GITHUB_ENV"
+              echo "QT_ANDROID_KEYSTORE_STORE_PASS=${ANDROID_SIGNING_PASSWORD}" >> "$GITHUB_ENV"
+              echo "QT_ANDROID_KEYSTORE_PATH=${{ github.workspace }}/mixxx.keystore" >> "$GITHUB_ENV"
+              USE_TEMP=0
+              echo "Using ANDROID_SIGNING_KEYSTORE_BASE64 secret."
+            else
+              echo "::warning::ANDROID_SIGNING_KEYSTORE_BASE64 is invalid base64; falling back to temporary keystore."
+              rm -f "${{ github.workspace }}/mixxx.keystore"
+            fi
+          fi
+          if [ "$USE_TEMP" -eq 1 ]; then
+            echo "Generating temporary keystore..."
             keytool -genkey -v \
               -keystore "${{ github.workspace }}/mixxx.keystore" \
               -alias mixxx \
@@ -37,13 +52,6 @@ jobs:
             echo "QT_ANDROID_KEYSTORE_ALIAS=mixxx" >> "$GITHUB_ENV"
             echo "QT_ANDROID_KEYSTORE_KEY_PASS=mixxxandroid" >> "$GITHUB_ENV"
             echo "QT_ANDROID_KEYSTORE_STORE_PASS=mixxxandroid" >> "$GITHUB_ENV"
-            echo "QT_ANDROID_KEYSTORE_PATH=${{ github.workspace }}/mixxx.keystore" >> "$GITHUB_ENV"
-          else
-            printf '%s' "${ANDROID_SIGNING_KEYSTORE_BASE64}" | tr -d '[:space:]' | base64 -d > "${{ github.workspace }}/mixxx.keystore"
-            ALIAS="${ANDROID_SIGNING_ALIAS:-mixxxcustom}"
-            echo "QT_ANDROID_KEYSTORE_ALIAS=${ALIAS}" >> "$GITHUB_ENV"
-            echo "QT_ANDROID_KEYSTORE_KEY_PASS=${ANDROID_SIGNING_PASSWORD}" >> "$GITHUB_ENV"
-            echo "QT_ANDROID_KEYSTORE_STORE_PASS=${ANDROID_SIGNING_PASSWORD}" >> "$GITHUB_ENV"
             echo "QT_ANDROID_KEYSTORE_PATH=${{ github.workspace }}/mixxx.keystore" >> "$GITHUB_ENV"
           fi
         env:
