@@ -1,9 +1,11 @@
 #include "qml/qmldualdeckproxy.h"
 
 #include <QCryptographicHash>
+#include <QDateTime>
 #include <QDir>
 #include <QFileInfo>
 #include <QHostAddress>
+#include <QHostInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -15,8 +17,10 @@
 #include <QUrlQuery>
 
 #include "control/controlobject.h"
+#include "mixer/playerinfo.h"
 #include "moc_qmldualdeckproxy.cpp"
 #include "qml/qmlconfigproxy.h"
+#include "track/track.h"
 
 namespace mixxx {
 namespace qml {
@@ -24,9 +28,52 @@ namespace qml {
 namespace {
 constexpr quint16 kDualDeckPort = 9980;
 constexpr quint16 kDualDeckHttpPort = 9981;
+constexpr quint16 kDualDeckDiscoveryPort = 9982;
 constexpr int kMaxSlaves = 4;
 constexpr qint64 kHttpChunkSize = 65536;
+constexpr qint64 kDiscoveryStaleMs = 4500;
 constexpr char kWsGuid[] = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
+
+bool isPrivateLanIpv4(const QHostAddress& ip) {
+    if (ip.protocol() != QAbstractSocket::IPv4Protocol) {
+        return false;
+    }
+    const quint32 addr = ip.toIPv4Address();
+    // 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12
+    return (addr & 0xFFFF0000U) == 0xC0A80000U ||
+            (addr & 0xFF000000U) == 0x0A000000U ||
+            (addr & 0xFFF00000U) == 0xAC100000U;
+}
+
+int interfaceLanPriority(const QNetworkInterface& iface, const QHostAddress& ip) {
+    const QString name = iface.name().toLower();
+    if (name.contains(QLatin1String("rmnet")) ||
+            name.contains(QLatin1String("ccmni")) ||
+            name.contains(QLatin1String("tun")) ||
+            name.contains(QLatin1String("ppp")) ||
+            name.contains(QLatin1String("dummy"))) {
+        return -1;
+    }
+    int score = 0;
+    if (name.startsWith(QLatin1String("wlan")) ||
+            name.startsWith(QLatin1String("ap")) ||
+            name.startsWith(QLatin1String("swlan")) ||
+            name.contains(QLatin1String("wifi"))) {
+        score += 100;
+    } else if (name.startsWith(QLatin1String("eth")) ||
+            name.startsWith(QLatin1String("en"))) {
+        score += 80;
+    }
+    const quint32 addr = ip.toIPv4Address();
+    if ((addr & 0xFFFF0000U) == 0xC0A80000U) {
+        score += 50; // 192.168.x.x (standard Wi-Fi / Android Hotspot)
+    } else if ((addr & 0xFFF00000U) == 0xAC100000U) {
+        score += 30;
+    } else if ((addr & 0xFF000000U) == 0x0A000000U) {
+        score += 20;
+    }
+    return score;
+}
 
 QSqlDatabase openMasterReadOnlyDb() {
     const QString connName = QStringLiteral("DualDeckReadOnlyDb");
@@ -71,6 +118,29 @@ QmlDualDeckProxy::QmlDualDeckProxy(QObject* parent)
     m_localAddress = detectLocalIp();
 
     connect(&m_broadcastTimer, &QTimer::timeout, this, &QmlDualDeckProxy::onBroadcastTick);
+
+    m_connectTimeoutTimer.setSingleShot(true);
+    m_connectTimeoutTimer.setInterval(5000);
+    connect(&m_connectTimeoutTimer, &QTimer::timeout, this, [this]() {
+        if (m_pSlaveSocket && !m_slaveWsHandshaked) {
+            m_pSlaveSocket->abort();
+            m_connected = false;
+            setStatus(tr("Timeout connecting to %1:%2").arg(m_masterHost).arg(kDualDeckPort));
+            emit stateChanged();
+        }
+    });
+
+    m_pDiscoverySocket = new QUdpSocket(this);
+    if (m_pDiscoverySocket->bind(QHostAddress::AnyIPv4,
+                kDualDeckDiscoveryPort,
+                QUdpSocket::ShareAddress | QUdpSocket::ReuseAddressHint)) {
+        connect(m_pDiscoverySocket,
+                &QUdpSocket::readyRead,
+                this,
+                &QmlDualDeckProxy::onDiscoveryReadyRead);
+    }
+    connect(&m_discoveryTimer, &QTimer::timeout, this, &QmlDualDeckProxy::onDiscoveryTick);
+    m_discoveryTimer.start(1000);
 }
 
 QmlDualDeckProxy::~QmlDualDeckProxy() {
@@ -100,6 +170,8 @@ QString QmlDualDeckProxy::cacheDirectory() const {
 }
 
 QString QmlDualDeckProxy::detectLocalIp() const {
+    QString bestIp;
+    int bestScore = -1;
     for (const QNetworkInterface& iface : QNetworkInterface::allInterfaces()) {
         if (!(iface.flags() & QNetworkInterface::IsUp) ||
                 (iface.flags() & QNetworkInterface::IsLoopBack)) {
@@ -107,12 +179,134 @@ QString QmlDualDeckProxy::detectLocalIp() const {
         }
         for (const QNetworkAddressEntry& entry : iface.addressEntries()) {
             const QHostAddress ip = entry.ip();
-            if (ip.protocol() == QAbstractSocket::IPv4Protocol) {
-                return ip.toString();
+            if (ip.protocol() != QAbstractSocket::IPv4Protocol) {
+                continue;
+            }
+            const int score = interfaceLanPriority(iface, ip);
+            if (score > bestScore) {
+                bestScore = score;
+                bestIp = ip.toString();
+            } else if (bestIp.isEmpty() && score >= 0) {
+                bestIp = ip.toString();
             }
         }
     }
-    return QStringLiteral("127.0.0.1");
+    return bestIp.isEmpty() ? QStringLiteral("127.0.0.1") : bestIp;
+}
+
+QVariantList QmlDualDeckProxy::discoveredMasters() const {
+    QVariantList list;
+    list.reserve(m_discoveredMasters.size());
+    for (const auto& m : m_discoveredMasters) {
+        list.append(QVariantMap{
+                {QStringLiteral("host"), m.host},
+                {QStringLiteral("wsPort"), m.wsPort},
+                {QStringLiteral("httpPort"), m.httpPort},
+                {QStringLiteral("name"), m.name},
+        });
+    }
+    return list;
+}
+
+void QmlDualDeckProxy::onDiscoveryTick() {
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    if (isMaster() && m_pDiscoverySocket) {
+        m_localAddress = detectLocalIp();
+        QJsonObject beacon{
+                {QStringLiteral("type"), QStringLiteral("mixxx_dualdeck_beacon")},
+                {QStringLiteral("host"), m_localAddress},
+                {QStringLiteral("ws_port"), kDualDeckPort},
+                {QStringLiteral("http_port"), kDualDeckHttpPort},
+                {QStringLiteral("name"), QHostInfo::localHostName()},
+        };
+        const QByteArray payload = QJsonDocument(beacon).toJson(QJsonDocument::Compact);
+        m_pDiscoverySocket->writeDatagram(payload, QHostAddress::Broadcast, kDualDeckDiscoveryPort);
+        for (const QNetworkInterface& iface : QNetworkInterface::allInterfaces()) {
+            if (!(iface.flags() & QNetworkInterface::IsUp) ||
+                    (iface.flags() & QNetworkInterface::IsLoopBack) ||
+                    !(iface.flags() & QNetworkInterface::CanBroadcast)) {
+                continue;
+            }
+            for (const QNetworkAddressEntry& entry : iface.addressEntries()) {
+                if (isPrivateLanIpv4(entry.ip()) && !entry.broadcast().isNull()) {
+                    m_pDiscoverySocket->writeDatagram(payload, entry.broadcast(), kDualDeckDiscoveryPort);
+                }
+            }
+        }
+        return;
+    }
+
+    bool changed = false;
+    for (int i = m_discoveredMasters.size() - 1; i >= 0; --i) {
+        if (now - m_discoveredMasters[i].lastSeenMs > kDiscoveryStaleMs) {
+            m_discoveredMasters.removeAt(i);
+            changed = true;
+        }
+    }
+    if (changed) {
+        emit discoveryUpdated();
+    }
+}
+
+void QmlDualDeckProxy::onDiscoveryReadyRead() {
+    if (!m_pDiscoverySocket || isMaster()) {
+        while (m_pDiscoverySocket && m_pDiscoverySocket->hasPendingDatagrams()) {
+            m_pDiscoverySocket->readDatagram(nullptr, 0);
+        }
+        return;
+    }
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    bool changed = false;
+    while (m_pDiscoverySocket->hasPendingDatagrams()) {
+        QByteArray datagram;
+        datagram.resize(static_cast<int>(m_pDiscoverySocket->pendingDatagramSize()));
+        QHostAddress senderIp;
+        m_pDiscoverySocket->readDatagram(datagram.data(), datagram.size(), &senderIp);
+
+        const QJsonDocument doc = QJsonDocument::fromJson(datagram);
+        if (!doc.isObject()) {
+            continue;
+        }
+        const QJsonObject obj = doc.object();
+        if (obj.value(QStringLiteral("type")).toString() != QLatin1String("mixxx_dualdeck_beacon")) {
+            continue;
+        }
+        QString host = senderIp.toString();
+        if (host.startsWith(QLatin1String("::ffff:"))) {
+            host = host.mid(7);
+        }
+        if (host.isEmpty() || host == QLatin1String("127.0.0.1")) {
+            host = obj.value(QStringLiteral("host")).toString();
+        }
+        if (host.isEmpty() || host == m_localAddress) {
+            continue;
+        }
+        const int wsPort = obj.value(QStringLiteral("ws_port")).toInt(kDualDeckPort);
+        const int httpPort = obj.value(QStringLiteral("http_port")).toInt(kDualDeckHttpPort);
+        QString name = obj.value(QStringLiteral("name")).toString();
+        if (name.isEmpty()) {
+            name = host;
+        }
+
+        bool found = false;
+        for (auto& m : m_discoveredMasters) {
+            if (m.host == host) {
+                m.wsPort = wsPort;
+                m.httpPort = httpPort;
+                m.name = name;
+                m.lastSeenMs = now;
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            m_discoveredMasters.append(DiscoveredMaster{host, wsPort, httpPort, name, now});
+            changed = true;
+        }
+    }
+    if (changed) {
+        emit discoveryUpdated();
+    }
 }
 
 int QmlDualDeckProxy::connectedSlavesCount() const {
@@ -173,8 +367,13 @@ void QmlDualDeckProxy::startMaster() {
 
 void QmlDualDeckProxy::connectSlave(const QString& host, int deck) {
     stopDualDeck();
+    const QString cleanHost = host.trimmed();
+    if (cleanHost.isEmpty()) {
+        setStatus(tr("Enter Master IP or tap a discovered device"));
+        return;
+    }
     setAssignedDeck(deck);
-    setMasterHost(host);
+    setMasterHost(cleanHost);
 
     m_role = QStringLiteral("slave");
     m_connected = false;
@@ -195,12 +394,25 @@ void QmlDualDeckProxy::connectSlave(const QString& host, int deck) {
     });
     connect(m_pSlaveSocket, &QTcpSocket::readyRead, this, &QmlDualDeckProxy::onSlaveReadyRead);
     connect(m_pSlaveSocket, &QTcpSocket::disconnected, this, &QmlDualDeckProxy::onSlaveDisconnected);
+    connect(m_pSlaveSocket,
+            &QAbstractSocket::errorOccurred,
+            this,
+            [this](QAbstractSocket::SocketError) {
+                m_connectTimeoutTimer.stop();
+                m_connected = false;
+                m_slaveWsHandshaked = false;
+                const QString err = m_pSlaveSocket ? m_pSlaveSocket->errorString() : tr("Socket error");
+                setStatus(tr("Connection error (%1): %2").arg(m_masterHost, err));
+                emit stateChanged();
+            });
+    m_connectTimeoutTimer.start();
     m_pSlaveSocket->connectToHost(m_masterHost, kDualDeckPort);
     setStatus(tr("Connecting to %1:%2 (Deck %3)...").arg(m_masterHost).arg(kDualDeckPort).arg(m_assignedDeck));
     emit stateChanged();
 }
 
 void QmlDualDeckProxy::stopDualDeck() {
+    m_connectTimeoutTimer.stop();
     m_broadcastTimer.stop();
     for (auto it = m_clients.begin(); it != m_clients.end(); ++it) {
         it.key()->deleteLater();
@@ -385,6 +597,29 @@ void QmlDualDeckProxy::handleSlaveJson(QTcpSocket* client, const QJsonObject& ob
         } else if (action == QLatin1String("loop_toggle")) {
             const int beats = qMax(1, obj.value(QStringLiteral("value")).toInt(4));
             ControlObject::set(ConfigKey(group, QStringLiteral("beatloop_%1_toggle").arg(beats)), 1.0);
+        }
+        return;
+    }
+
+    if (type == QLatin1String("load_track")) {
+        const int deck = qBound(1, obj.value(QStringLiteral("deck")).toInt(1), 4);
+        const int id = obj.value(QStringLiteral("id")).toInt(-1);
+        const QString pathB64 = obj.value(QStringLiteral("path_b64")).toString();
+        QString filePath;
+        if (id > 0) {
+            filePath = resolveTrackPathById(id);
+        } else if (!pathB64.isEmpty()) {
+            const QString decoded = QString::fromUtf8(
+                    QByteArray::fromBase64(pathB64.toLatin1(), QByteArray::Base64UrlEncoding));
+            if (isAudioFileExtension(decoded)) {
+                filePath = decoded;
+            }
+        }
+        if (!filePath.isEmpty() && QFile::exists(filePath)) {
+            setStatus(tr("Loading on Master Deck %1: %2").arg(deck).arg(QFileInfo(filePath).fileName()));
+            emit trackReadyForLocalDeck(QUrl::fromLocalFile(filePath).toString(), deck);
+        } else {
+            setStatus(tr("Track not found on Master (Deck %1)").arg(deck));
         }
     }
 }
@@ -703,6 +938,26 @@ void QmlDualDeckProxy::searchMasterLibrary(const QString& query, int playlistId,
     m_pSlaveSocket->write(encodeWsTextFrame(QJsonDocument(req).toJson(QJsonDocument::Compact)));
 }
 
+void QmlDualDeckProxy::loadTrackOnMaster(const QVariantMap& trackItem, int targetDeck) {
+    if (!isSlave() || !m_pSlaveSocket || !m_slaveWsHandshaked) {
+        setStatus(tr("Connect to Master first"));
+        return;
+    }
+    const int deck = qBound(1, targetDeck, 4);
+    const int id = trackItem.value(QStringLiteral("id"), -1).toInt();
+    const QString pathB64 = trackItem.value(QStringLiteral("path_b64")).toString();
+    const QString fileName = trackItem.value(QStringLiteral("file_name")).toString();
+    QJsonObject req{
+            {QStringLiteral("type"), QStringLiteral("load_track")},
+            {QStringLiteral("deck"), deck},
+            {QStringLiteral("id"), id},
+            {QStringLiteral("path_b64"), pathB64},
+            {QStringLiteral("file_name"), fileName},
+    };
+    m_pSlaveSocket->write(encodeWsTextFrame(QJsonDocument(req).toJson(QJsonDocument::Compact)));
+    setStatus(tr("Sent load to Master Deck %1: %2").arg(deck).arg(fileName));
+}
+
 void QmlDualDeckProxy::extractAndLoadTrack(const QVariantMap& trackItem, int targetDeck) {
     if (!isSlave()) {
         return;
@@ -872,11 +1127,19 @@ void QmlDualDeckProxy::onBroadcastTick() {
         const QString group = QStringLiteral("[Channel%1]").arg(d);
         const double duration = ControlObject::get(ConfigKey(group, QStringLiteral("duration")));
         const double normPos = ControlObject::get(ConfigKey(group, QStringLiteral("playposition")));
+        QString title;
+        QString artist;
+        if (TrackPointer pTrack = PlayerInfo::instance().getTrackInfo(group)) {
+            title = pTrack->getTitle();
+            artist = pTrack->getArtist();
+        }
         QJsonObject state{
                 {QStringLiteral("type"), QStringLiteral("deck_state")},
                 {QStringLiteral("deck"), d},
                 {QStringLiteral("playing"), ControlObject::get(ConfigKey(group, QStringLiteral("play"))) > 0.0},
                 {QStringLiteral("bpm"), ControlObject::get(ConfigKey(group, QStringLiteral("bpm")))},
+                {QStringLiteral("title"), title},
+                {QStringLiteral("artist"), artist},
                 {QStringLiteral("duration_ms"), duration * 1000.0},
                 {QStringLiteral("position_ms"), normPos * duration * 1000.0},
                 {QStringLiteral("pitch"), ControlObject::get(ConfigKey(group, QStringLiteral("rate")))},
@@ -895,7 +1158,15 @@ void QmlDualDeckProxy::onSlaveReadyRead() {
         if (idx < 0) {
             return;
         }
+        const QByteArray respHeaders = m_slaveRxBuffer.left(idx);
         m_slaveRxBuffer.remove(0, idx + 4);
+        if (!respHeaders.contains("101")) {
+            m_connectTimeoutTimer.stop();
+            setStatus(tr("WebSocket handshake rejected by %1").arg(m_masterHost));
+            m_pSlaveSocket->abort();
+            return;
+        }
+        m_connectTimeoutTimer.stop();
         m_slaveWsHandshaked = true;
         m_connected = true;
         QJsonObject reg{

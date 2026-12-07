@@ -9,6 +9,7 @@
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTimer>
+#include <QUdpSocket>
 #include <QVariantList>
 #include <QVariantMap>
 
@@ -42,6 +43,7 @@ class QmlDualDeckProxy : public QObject {
     // Master library browsing & track extraction (for slaves)
     Q_PROPERTY(QVariantList masterPlaylists READ masterPlaylists NOTIFY browserUpdated)
     Q_PROPERTY(QVariantList masterSearchResults READ masterSearchResults NOTIFY browserUpdated)
+    Q_PROPERTY(QVariantList discoveredMasters READ discoveredMasters NOTIFY discoveryUpdated)
     Q_PROPERTY(bool downloading READ downloading NOTIFY downloadStateChanged)
     Q_PROPERTY(double downloadProgress READ downloadProgress NOTIFY downloadStateChanged)
     Q_PROPERTY(QString downloadFileName READ downloadFileName NOTIFY downloadStateChanged)
@@ -72,6 +74,7 @@ class QmlDualDeckProxy : public QObject {
 
     QVariantList masterPlaylists() const { return m_masterPlaylists; }
     QVariantList masterSearchResults() const { return m_masterSearchResults; }
+    QVariantList discoveredMasters() const;
     bool downloading() const { return m_downloading; }
     double downloadProgress() const { return m_downloadProgress; }
     QString downloadFileName() const { return m_downloadFileName; }
@@ -84,9 +87,10 @@ class QmlDualDeckProxy : public QObject {
     Q_INVOKABLE void stopDualDeck();
     Q_INVOKABLE void sendDeckCommand(const QString& action, const QVariant& value = QVariant());
 
-    // Slave library browser & HTTP track extraction
+    // Slave library browser & track loading / HTTP extraction
     Q_INVOKABLE void requestMasterPlaylists();
     Q_INVOKABLE void searchMasterLibrary(const QString& query, int playlistId = -1, const QString& crateName = QString());
+    Q_INVOKABLE void loadTrackOnMaster(const QVariantMap& trackItem, int targetDeck);
     Q_INVOKABLE void extractAndLoadTrack(const QVariantMap& trackItem, int targetDeck);
 
   signals:
@@ -95,6 +99,7 @@ class QmlDualDeckProxy : public QObject {
     void statusChanged();
     void telemetryChanged();
     void browserUpdated();
+    void discoveryUpdated();
     void downloadStateChanged();
     void trackReadyForLocalDeck(const QString& localFileUrl, int deck);
 
@@ -105,6 +110,8 @@ class QmlDualDeckProxy : public QObject {
     void onSlaveReadyRead();
     void onSlaveDisconnected();
     void onBroadcastTick();
+    void onDiscoveryTick();
+    void onDiscoveryReadyRead();
 
     // Master HTTP file server
     void onHttpNewConnection();
@@ -160,6 +167,19 @@ class QmlDualDeckProxy : public QObject {
     QTcpSocket* m_pSlaveSocket = nullptr;
     bool m_slaveWsHandshaked = false;
     QByteArray m_slaveRxBuffer;
+    QTimer m_connectTimeoutTimer;
+
+    // UDP LAN discovery (port 9982)
+    struct DiscoveredMaster {
+        QString host;
+        int wsPort = 9980;
+        int httpPort = 9981;
+        QString name;
+        qint64 lastSeenMs = 0;
+    };
+    QUdpSocket* m_pDiscoverySocket = nullptr;
+    QTimer m_discoveryTimer;
+    QList<DiscoveredMaster> m_discoveredMasters;
 
     bool m_slavePlaying = false;
     double m_slaveBpm = 0.0;

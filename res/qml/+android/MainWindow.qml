@@ -1337,6 +1337,12 @@ Item {
                 dmxRackLoader.active = false;
             }
         }
+        function onTrackReadyForLocalDeck(localFileUrl, deckNum) {
+            const player = Mixxx.PlayerManager.getPlayer("[Channel" + deckNum + "]");
+            if (player) {
+                player.loadTrackFromLocationUrl(localFileUrl, false);
+            }
+        }
     }
 
     Skin.XYPad {

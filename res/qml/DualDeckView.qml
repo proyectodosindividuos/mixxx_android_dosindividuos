@@ -8,21 +8,11 @@ Rectangle {
     id: root
 
     signal closeRequested
-    property string activeTab: "library" // "control" | "library"
+    property string activeTab: "control" // "control" | "library"
     property int selectedPlaylistId: -1
     property string selectedCrateName: ""
 
     color: "#0b0e14"
-
-    Connections {
-        target: Mixxx.DualDeck
-        function onTrackReadyForLocalDeck(localFileUrl, deckNum) {
-            const player = Mixxx.PlayerManager.getPlayer("[Channel" + deckNum + "]");
-            if (player) {
-                player.loadTrackFromLocationUrl(localFileUrl, false);
-            }
-        }
-    }
 
     ColumnLayout {
         anchors.fill: parent
@@ -130,7 +120,7 @@ Rectangle {
                 // Master Card
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 110
+                    Layout.preferredHeight: 148
                     color: "#121722"
                     border.color: Mixxx.DualDeck.isMaster ? "#00e676" : "#222a38"
                     border.width: 1
@@ -151,9 +141,13 @@ Rectangle {
                         Text {
                             color: "#cfd8dc"
                             font.pixelSize: 11
-                            text: qsTr("IP Local: %1:9980 (HTTP :9981)  |  Esclavos: %2 / 4")
+                            text: qsTr("IP Local: %1:9980 (HTTP :9981)  |  UDP 9982  |  Esclavos: %2 / 4")
                                   .arg(Mixxx.DualDeck.localAddress)
                                   .arg(Mixxx.DualDeck.connectedSlavesCount)
+                        }
+
+                        Item {
+                            Layout.fillHeight: true
                         }
 
                         Skin.Button {
@@ -179,7 +173,7 @@ Rectangle {
                 // Slave Card
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 110
+                    Layout.preferredHeight: 148
                     color: "#121722"
                     border.color: Mixxx.DualDeck.isSlave ? "#448aff" : "#222a38"
                     border.width: 1
@@ -194,7 +188,40 @@ Rectangle {
                             color: "#82b1ff"
                             font.bold: true
                             font.pixelSize: 13
-                            text: qsTr("📱 Teléfono Esclavo (Deck Local + Extractor, Sin DMX)")
+                            text: qsTr("📱 Teléfono Esclavo (Control Remoto + Extractor, Sin DMX)")
+                        }
+
+                        // Auto-discovered Masters on Wi-Fi / Hotspot
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 6
+
+                            Text {
+                                color: "#90a4ae"
+                                font.pixelSize: 10
+                                text: (Mixxx.DualDeck.discoveredMasters || []).length > 0
+                                      ? qsTr("Detectados:")
+                                      : qsTr("Buscando Maestro en Wi-Fi/Hotspot...")
+                            }
+
+                            Repeater {
+                                model: Mixxx.DualDeck.discoveredMasters || []
+                                Skin.Button {
+                                    required property var modelData
+                                    Layout.preferredHeight: 26
+                                    Layout.preferredWidth: Math.max(120, implicitWidth + 16)
+                                    activeColor: "#00e676"
+                                    backgroundColor: "#103522"
+                                    normalColor: "#ffffff"
+                                    text: qsTr("⚡ %1").arg(modelData.host)
+                                    font.bold: true
+                                    font.pixelSize: 10
+                                    onClicked: {
+                                        masterIpField.text = modelData.host;
+                                        Mixxx.DualDeck.connectSlave(modelData.host, Mixxx.DualDeck.assignedDeck);
+                                    }
+                                }
+                            }
                         }
 
                         RowLayout {
@@ -651,21 +678,28 @@ Rectangle {
                                         }
                                     }
 
-                                    Repeater {
-                                        model: [1, 2]
-                                        Skin.Button {
-                                            required property int modelData
-                                            readonly property int deckIdx: modelData
-                                            Layout.preferredHeight: 32
-                                            Layout.preferredWidth: 88
-                                            activeColor: "#00e676"
-                                            backgroundColor: "#103522"
-                                            normalColor: "#ffffff"
-                                            text: qsTr("Extraer → D%1").arg(deckIdx)
-                                            font.bold: true
-                                            font.pixelSize: 10
-                                            onClicked: Mixxx.DualDeck.extractAndLoadTrack(trackItem, deckIdx)
-                                        }
+                                    Skin.Button {
+                                        Layout.preferredHeight: 32
+                                        Layout.preferredWidth: 104
+                                        activeColor: "#00e676"
+                                        backgroundColor: "#103522"
+                                        normalColor: "#ffffff"
+                                        text: qsTr("Cargar → D%1").arg(Mixxx.DualDeck.assignedDeck)
+                                        font.bold: true
+                                        font.pixelSize: 10
+                                        onClicked: Mixxx.DualDeck.loadTrackOnMaster(trackItem, Mixxx.DualDeck.assignedDeck)
+                                    }
+
+                                    Skin.Button {
+                                        Layout.preferredHeight: 32
+                                        Layout.preferredWidth: 74
+                                        activeColor: "#448aff"
+                                        backgroundColor: "#1a237e"
+                                        normalColor: "#ffffff"
+                                        text: qsTr("⬇ Copia")
+                                        font.bold: true
+                                        font.pixelSize: 10
+                                        onClicked: Mixxx.DualDeck.extractAndLoadTrack(trackItem, Mixxx.DualDeck.assignedDeck)
                                     }
                                 }
                             }
