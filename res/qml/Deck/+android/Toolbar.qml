@@ -30,7 +30,7 @@ Item {
 
         readonly property bool active: quantizeControl.value > 0
 
-        anchors.left: vinylButton.visible ? vinylButton.right : reverseButton.right
+        anchors.left: vinylControlsRow.visible ? vinylControlsRow.right : reverseButton.right
         anchors.leftMargin: 4
         anchors.verticalCenter: parent.verticalCenter
         width: 24
@@ -106,7 +106,7 @@ Item {
         anchors.leftMargin: 5
         anchors.verticalCenter: parent.verticalCenter
         spacing: 3
-        visible: root.width > 180
+        visible: true
 
         Rectangle {
             id: vinylButton

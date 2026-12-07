@@ -1,6 +1,7 @@
 #include "controllers/hid/hidcontroller.h"
 
 #ifdef __ANDROID__
+#include <QCoreApplication>
 #include <hidapi_libusb.h>
 #include <libusb.h>
 

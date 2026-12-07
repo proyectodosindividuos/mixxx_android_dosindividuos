@@ -23,6 +23,8 @@ namespace {
 
 // TODO(rryan) make configurable
 constexpr int kScannerThreadPoolSize = 1;
+constexpr int kScanBatchSize = 50;
+constexpr qint64 kProgressEmitIntervalMs = 200;
 
 mixxx::Logger kLogger("LibraryScanner");
 
@@ -107,7 +109,8 @@ LibraryScanner::LibraryScanner(
           m_numRelocatedTracks(0),
           m_pProgressDlg(std::make_unique<LibraryScannerDlg>()),
           m_canceled(false),
-          m_manualScan(true) {
+          m_manualScan(true),
+          m_pendingBatchCount(0) {
     // Move LibraryScanner to its own thread so that our signals/slots will
     // queue to our event loop.
     moveToThread(this);
@@ -117,6 +120,7 @@ LibraryScanner::LibraryScanner(
     setObjectName(QString("LibraryScanner %1").arg(instanceId));
 
     m_pool.setMaxThreadCount(kScannerThreadPoolSize);
+    m_pool.setThreadPriority(QThread::LowPriority);
 
     // Listen to signals from our public methods (invoked by other threads) and
     // connect them to our slots to run the command on the scanner thread.
@@ -200,6 +204,8 @@ void LibraryScanner::slotStartScan() {
     DEBUG_ASSERT(m_state == STARTING);
 
     m_canceled = false;
+    m_pendingBatchCount = 0;
+    m_progressEmitTimer.start();
     cleanUpDatabase(m_libraryHashDao.database());
 
     // Recursively scan each directory in the directories table.
@@ -649,7 +655,10 @@ void LibraryScanner::slotDirectoryHashedAndScanned(const QString& directoryPath,
     } else {
         m_libraryHashDao.updateDirectoryHash(directoryPath, hash, 0);
     }
-    emit progressHashing(directoryPath);
+    if (!m_progressEmitTimer.isValid() || m_progressEmitTimer.elapsed() >= kProgressEmitIntervalMs) {
+        m_progressEmitTimer.restart();
+        emit progressHashing(directoryPath);
+    }
 }
 
 void LibraryScanner::slotDirectoryUnchanged(const QString& directoryPath,
@@ -668,7 +677,10 @@ void LibraryScanner::slotDirectoryUnchanged(const QString& directoryPath,
             m_scannerGlobal->addVerifiedTrack(location);
         }
     }
-    emit progressHashing(directoryPath);
+    if (!m_progressEmitTimer.isValid() || m_progressEmitTimer.elapsed() >= kProgressEmitIntervalMs) {
+        m_progressEmitTimer.restart();
+        emit progressHashing(directoryPath);
+    }
 }
 
 void LibraryScanner::slotTrackExists(const QString& trackPath) {
@@ -715,7 +727,20 @@ void LibraryScanner::slotAddNewTrack(const QString& trackPath) {
     // Signal the main instance of TrackDAO, that there is
     // a new track in the database.
     emit trackAdded(pTrack);
-    emit progressLoading(trackLocation);
+    if (!m_progressEmitTimer.isValid() || m_progressEmitTimer.elapsed() >= kProgressEmitIntervalMs) {
+        m_progressEmitTimer.restart();
+        emit progressLoading(trackLocation);
+    }
+
+    // Yield between tracks so GUI/load operations can acquire GlobalTrackCache promptly,
+    // and commit SQLite in small batches so readers/writers are never blocked for minutes.
+    QThread::yieldCurrentThread();
+    if (++m_pendingBatchCount >= kScanBatchSize) {
+        m_trackDao.addTracksFinish(false);
+        m_trackDao.addTracksPrepare();
+        m_pendingBatchCount = 0;
+        QThread::msleep(2);
+    }
 }
 
 bool LibraryScanner::changeScannerState(ScannerState newState) {

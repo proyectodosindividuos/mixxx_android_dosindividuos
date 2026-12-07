@@ -156,7 +156,7 @@ TrackCollectionManager::TrackCollectionManager(
                 &TrackDAO::slotDatabaseTracksRelocated);
 
         kLogger.info() << "Starting library scanner thread";
-        m_pScanner->start();
+        m_pScanner->start(QThread::LowPriority);
     }
 }
 

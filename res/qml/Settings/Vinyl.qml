@@ -16,26 +16,63 @@ Category {
     readonly property var vinylTypes: Mixxx.MobileAudio.vinylTypes()
     property int gainDb: Mixxx.MobileAudio.vinylGainDb()
     property string quickSetupStatus: ""
+    property bool dvsCommitPending: false
+    property string pendingDeviceName: ""
+    property int pendingChannels: 0
+
+    function findBestDvsDevices(manager) {
+        const currentApi = manager.getAPI();
+        const apis = [currentApi];
+        const allApis = manager.getHostAPIList() || [];
+        for (let i = 0; i < allApis.length; i++) {
+            if (apis.indexOf(allApis[i]) === -1) {
+                apis.push(allApis[i]);
+            }
+        }
+
+        let best = null;
+        for (let a = 0; a < apis.length; a++) {
+            const api = apis[a];
+            const inputs = manager.availableInputDevices(api) || [];
+            const outputs = manager.availableOutputDevices(api) || [];
+            const in4 = inputs.find(d => /numark|scratch/i.test(d.displayName) && d.channelCount >= 4) ||
+                        inputs.find(d => d.channelCount >= 4);
+            const in2 = inputs.find(d => /numark|scratch/i.test(d.displayName) && d.channelCount >= 2);
+            const inDev = in4 || in2;
+            if (!inDev) {
+                continue;
+            }
+            const outDev = outputs.find(d => /numark|scratch/i.test(d.displayName)) ||
+                           outputs.find(d => d.channelCount >= 2) ||
+                           null;
+            if (in4) {
+                return { api: api, inDev: inDev, outDev: outDev };
+            }
+            if (!best) {
+                best = { api: api, inDev: inDev, outDev: outDev };
+            }
+        }
+        return best;
+    }
 
     function configureNumarkScratchDvs() {
         const manager = Mixxx.SoundManager;
-        const api = manager.getAPI();
-        const inputs = manager.availableInputDevices(api) || [];
-        const outputs = manager.availableOutputDevices(api) || [];
+        manager.reload();
+        Mixxx.MobileAudio.setAndroidUsbDirectMode(1); // 1 = always
 
-        let inDev = inputs.find(d => /numark|scratch/i.test(d.displayName) && d.channelCount >= 4) ||
-                    inputs.find(d => /numark|scratch/i.test(d.displayName) && d.channelCount >= 2) ||
-                    inputs.find(d => d.channelCount >= 4);
-        let outDev = outputs.find(d => /numark|scratch/i.test(d.displayName)) ||
-                     outputs.find(d => d.channelCount >= 2);
-
-        if (!inDev) {
+        const match = root.findBestDvsDevices(manager);
+        if (!match || !match.inDev) {
+            root.dvsCommitPending = false;
             root.quickSetupStatus = qsTr("⚠ No se detectó tarjeta USB con entradas (conecta Numark Scratch por USB-OTG y pon Mixxx USB en Always).");
-            Mixxx.MobileAudio.setAndroidUsbDirectMode(1);
             return;
         }
 
-        Mixxx.MobileAudio.setAndroidUsbDirectMode(1); // 1 = always
+        if (match.api && match.api !== manager.getAPI()) {
+            manager.setAPI(match.api);
+        }
+
+        const inDev = match.inDev;
+        const outDev = match.outDev;
         manager.setSampleRate(48000);
         manager.clearInputs();
         // AudioPathType::VinylControl = 5
@@ -48,12 +85,36 @@ Category {
             // AudioPathType::Main = 0
             manager.addOutput(outDev, 0, 0, 0, 2);
         }
-        manager.commit();
 
-        const defaultType = "Serato CV02 Vinyl, Side A";
-        Mixxx.MobileAudio.setVinylDeckSettings(0, {"type": defaultType, "speed": 33, "mode": 1});
-        Mixxx.MobileAudio.setVinylDeckSettings(1, {"type": defaultType, "speed": 33, "mode": 1});
-        root.quickSetupStatus = qsTr("✓ DVS configurado en %1 (48 kHz, REL). Enciende DVS en cada Deck.").arg(inDev.displayName);
+        root.pendingDeviceName = inDev.displayName;
+        root.pendingChannels = inDev.channelCount;
+        root.dvsCommitPending = true;
+        root.quickSetupStatus = qsTr("⏳ Aplicando audio DVS en %1 (%2 ch, 48 kHz)...").arg(inDev.displayName).arg(inDev.channelCount);
+        manager.commit();
+    }
+
+    Connections {
+        target: Mixxx.SoundManager
+
+        function onCommitted(error) {
+            if (!root.dvsCommitPending) {
+                return;
+            }
+            root.dvsCommitPending = false;
+            if (error && error.length > 0) {
+                root.quickSetupStatus = qsTr("⚠ Error al aplicar audio DVS: %1").arg(error);
+                return;
+            }
+
+            const defaultType = "Serato CV02 Vinyl, Side A";
+            Mixxx.MobileAudio.setVinylDeckSettings(0, {"type": defaultType, "speed": 33, "mode": 1});
+            Mixxx.MobileAudio.setVinylDeckSettings(1, {"type": defaultType, "speed": 33, "mode": 1});
+            if (root.pendingChannels < 4) {
+                root.quickSetupStatus = qsTr("⚠ DVS configurado solo para Deck 1 en %1 (%2 ch). Se requieren 4 canales para ambos Decks.").arg(root.pendingDeviceName).arg(root.pendingChannels);
+            } else {
+                root.quickSetupStatus = qsTr("✓ DVS configurado en %1 (4 ch, 48 kHz, REL). Enciende DVS en cada Deck.").arg(root.pendingDeviceName);
+            }
+        }
     }
 
     Mixxx.ControlProxy {

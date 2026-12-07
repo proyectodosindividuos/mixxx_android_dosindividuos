@@ -2,6 +2,7 @@
 
 #include <gtest/gtest_prod.h>
 
+#include <QElapsedTimer>
 #include <QList>
 #include <QScopedPointer>
 #include <QSemaphore>
@@ -132,4 +133,6 @@ class LibraryScanner : public QThread {
 
     bool m_canceled;
     bool m_manualScan;
+    QElapsedTimer m_progressEmitTimer;
+    int m_pendingBatchCount;
 };

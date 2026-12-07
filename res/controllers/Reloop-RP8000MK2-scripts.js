@@ -191,9 +191,7 @@ ReloopRP8000MK2.selectDeck = function(deckNum) {
     var connRate = engine.makeConnection(group, "rate", ReloopRP8000MK2.onRateChange);
     var connTrack = engine.makeConnection(group, "track_loaded", function() {
         ReloopRP8000MK2.updateLcdDisplay();
-        if (ReloopRP8000MK2.padMode === "cue") {
-            ReloopRP8000MK2.paintCuePads();
-        }
+        ReloopRP8000MK2.repaintPads();
     });
 
     ReloopRP8000MK2.connections.push(connBpm);
@@ -259,12 +257,28 @@ ReloopRP8000MK2.setPadModeInternal = function(newMode) {
     ReloopRP8000MK2.repaintPads();
 };
 
+ReloopRP8000MK2.isDeckTrackLoaded = function() {
+    if (!ReloopRP8000MK2.activeDeck) return false;
+    var group = "[Channel" + ReloopRP8000MK2.activeDeck + "]";
+    return engine.getValue(group, "track_loaded") > 0;
+};
+
 ReloopRP8000MK2.repaintPads = function() {
     switch (ReloopRP8000MK2.padMode) {
+        case "sampler":
+            ReloopRP8000MK2.paintSamplerPads();
+            return;
+        case "user":
+            return;
+    }
+
+    if (!ReloopRP8000MK2.isDeckTrackLoaded()) {
+        ReloopRP8000MK2.allPadsOff();
+        return;
+    }
+
+    switch (ReloopRP8000MK2.padMode) {
         case "deck_select":
-        case "cue":
-            ReloopRP8000MK2.paintCuePads();
-            break;
         case "cue":
             ReloopRP8000MK2.paintCuePads();
             break;
@@ -273,9 +287,6 @@ ReloopRP8000MK2.repaintPads = function() {
             break;
         case "pitch_play":
             ReloopRP8000MK2.paintPitchPlayPads();
-            break;
-        case "sampler":
-            ReloopRP8000MK2.paintSamplerPads();
             break;
         case "loop":
             ReloopRP8000MK2.paintLoopPads();
@@ -300,6 +311,11 @@ ReloopRP8000MK2.paintCuePads = function() {
     if (!ReloopRP8000MK2.activeDeck) return;
     var group = "[Channel" + ReloopRP8000MK2.activeDeck + "]";
 
+    if (!engine.getValue(group, "track_loaded")) {
+        ReloopRP8000MK2.allPadsOff();
+        return;
+    }
+
     for (var i = 1; i <= 8; i++) {
         var enabled = engine.getValue(group, "hotcue_" + i + "_enabled");
         var padIndex = i - 1;
@@ -308,8 +324,8 @@ ReloopRP8000MK2.paintCuePads = function() {
             var val = ReloopRP8000MK2.convertMixxxColor(rawColor);
             ReloopRP8000MK2.sendPadLed(padIndex, val);
         } else {
-            // Soft white dim feedback for empty cues so the user clearly sees active pads
-            ReloopRP8000MK2.sendPadLed(padIndex, ReloopRP8000MK2.COLORS.WHITE_DIM);
+            // Keep empty hotcue pads off so only saved hotcues illuminate
+            ReloopRP8000MK2.sendPadLed(padIndex, ReloopRP8000MK2.COLORS.OFF);
         }
     }
 };
@@ -436,6 +452,14 @@ ReloopRP8000MK2.padInput = function(channel, control, value, status, _group) {
     }
 
     var group = "[Channel" + ReloopRP8000MK2.activeDeck + "]";
+
+    // Deck-dependent modes stay off and ignore presses when no track is loaded
+    if (ReloopRP8000MK2.padMode !== "sampler" &&
+        ReloopRP8000MK2.padMode !== "user" &&
+        !engine.getValue(group, "track_loaded")) {
+        ReloopRP8000MK2.allPadsOff();
+        return;
+    }
 
     // 2. HOT CUES MODE
     if (ReloopRP8000MK2.padMode === "cue") {
