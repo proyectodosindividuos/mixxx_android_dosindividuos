@@ -159,30 +159,32 @@ Item {
             Skin.Button {
                 visible: root.librarySourceMode === 0
                 Layout.fillHeight: true
-                Layout.preferredWidth: 118
-                activeColor: "#00e676"
-                backgroundColor: "#103522"
-                normalColor: "#69f0ae"
+                Layout.preferredWidth: 115
+                activeColor: "#00e5ff"
+                backgroundColor: "#123444"
+                normalColor: "#80deea"
                 font.bold: true
                 font.pixelSize: 10
-                text: qsTr("📁 + Carpeta")
+                enabled: !(Mixxx.Library && Mixxx.Library.libraryScanActive)
+                text: (Mixxx.Library && Mixxx.Library.libraryScanActive) ? qsTr("⏳...") : qsTr("🔄 Actualizar")
                 onClicked: {
-                    quickFolderPopup.refreshAll();
-                    quickFolderPopup.open();
+                    if (Mixxx.Library && Mixxx.Library.rescanLibrary) {
+                        Mixxx.Library.rescanLibrary();
+                    }
                 }
             }
 
             Skin.Button {
                 visible: root.librarySourceMode === 0
                 Layout.fillHeight: true
-                Layout.preferredWidth: 165
-                activeColor: "#ff9100"
-                backgroundColor: "#2b1d12"
-                normalColor: "#ffcc80"
+                Layout.preferredWidth: 136
+                activeColor: (Mixxx.Library && Mixxx.Library.libraryScanActive) ? "#ff9100" : "#00e676"
+                backgroundColor: (Mixxx.Library && Mixxx.Library.libraryScanActive) ? "#2b1d12" : "#103522"
+                normalColor: (Mixxx.Library && Mixxx.Library.libraryScanActive) ? "#ffcc80" : "#69f0ae"
                 font.bold: true
                 font.pixelSize: 10
-                text: qsTr("🔄 Reescanear y Limpiar")
-                onClicked: purgeConfirmPopup.open()
+                text: (Mixxx.Library && Mixxx.Library.libraryScanActive) ? qsTr("⏳ Escaneando...") : qsTr("📁 + Música")
+                onClicked: libraryManagerPopup.open()
             }
 
             // Shows or hides the sidebar (playlists, crates, history...),
@@ -453,69 +455,37 @@ Item {
         }
     }
 
-    Popup {
-        id: purgeConfirmPopup
-        modal: true
-        anchors.centerIn: Overlay.overlay
-        width: Math.min(440, (Overlay.overlay ? Overlay.overlay.width : root.width) - 32)
-        padding: 18
-        background: Rectangle {
-            color: "#121722"
-            border.color: "#ff9100"
-            border.width: 2
-            radius: 10
+    Connections {
+        target: Mixxx.Library
+
+        function onPurgeAndRescanStarted(purgedCount) {
+            purgeResultText.text = qsTr("✅ Se eliminaron %1 enlaces rotos y se inició el reescaneo completo.").arg(purgedCount);
+            purgeResultBanner.visible = true;
+            purgeBannerTimer.restart();
+        }
+        function onLibraryScanActiveChanged() {
+            if (!Mixxx.Library.libraryScanActive) {
+                root.applySearch();
+            }
         }
 
-        ColumnLayout {
-            width: parent.width
-            spacing: 14
-
-            Text {
-                color: "#ffcc80"
-                font.bold: true
-                font.pixelSize: 16
-                text: qsTr("🔄 Reescanear y Limpiar Biblioteca")
-            }
-
-            Text {
-                Layout.fillWidth: true
-                color: Theme.textColor
-                font.pixelSize: 13
-                wrapMode: Text.WordWrap
-                text: qsTr("Se eliminarán de la base de datos todos los enlaces rotos (archivos que ya no existen en el teléfono) y se volverán a escanear todas tus carpetas de música.")
-            }
-
-            RowLayout {
-                Layout.alignment: Qt.AlignRight
-                spacing: 10
-
-                Skin.Button {
-                    Layout.preferredHeight: 40
-                    Layout.preferredWidth: 110
-                    text: qsTr("Cancelar")
-                    onClicked: purgeConfirmPopup.close()
-                }
-
-                Skin.Button {
-                    Layout.preferredHeight: 40
-                    Layout.preferredWidth: 170
-                    activeColor: "#ff9100"
-                    backgroundColor: "#e65100"
-                    normalColor: "#ffffff"
-                    font.bold: true
-                    text: qsTr("Limpiar y Reescanear")
-                    onClicked: {
-                        purgeConfirmPopup.close();
-                        const purged = Mixxx.Library.purgeMissingTracksAndRescan();
-                        if (Mixxx.MobileLibrary && Mixxx.MobileLibrary.refresh) {
-                            Mixxx.MobileLibrary.refresh();
-                        }
-                        purgeResultText.text = qsTr("✅ Se eliminaron %1 enlaces rotos y se inició el reescaneo completo.").arg(purged);
-                        purgeResultBanner.visible = true;
-                        purgeBannerTimer.restart();
-                    }
+        function onLibraryScanActiveChanged() {
+            if (Mixxx.Library && !Mixxx.Library.libraryScanActive) {
+                if (browser && browser.currentRow() >= 0) {
+                    browser.activateCurrent();
+                } else if (browser && root.sidebar) {
+                    browser.activate(root.sidebar.index(0, 0));
                 }
             }
+        }
+    }
+
+    LibraryManagerPopup {
+        id: libraryManagerPopup
+        onStatusMessage: message => {
+            purgeResultText.text = message;
+            purgeResultBanner.visible = true;
+            purgeBannerTimer.restart();
         }
     }
 
@@ -545,233 +515,6 @@ Item {
             id: purgeBannerTimer
             interval: 6000
             onTriggered: purgeResultBanner.visible = false
-        }
-    }
-
-    Popup {
-        id: quickFolderPopup
-        modal: true
-        anchors.centerIn: Overlay.overlay
-        width: Math.min(580, (Overlay.overlay ? Overlay.overlay.width : root.width) - 24)
-        height: Math.min(440, (Overlay.overlay ? Overlay.overlay.height : root.height) - 32)
-        padding: 14
-
-        property var sourcesList: []
-        property string currentPath: "/storage/emulated/0/Music"
-        property var subDirs: []
-
-        function refreshAll() {
-            if (Mixxx.MobileLibrary && Mixxx.MobileLibrary.getSourcesList) {
-                sourcesList = Mixxx.MobileLibrary.getSourcesList();
-            }
-            if (Mixxx.MobileLibrary && Mixxx.MobileLibrary.getSubDirectories) {
-                subDirs = Mixxx.MobileLibrary.getSubDirectories(currentPath);
-            }
-        }
-
-        function isAdded(path) {
-            for (var i = 0; i < sourcesList.length; i++) {
-                if (sourcesList[i].path === path) return true;
-            }
-            return false;
-        }
-
-        function addAndScan(path) {
-            if (Mixxx.MobileLibrary && !Mixxx.MobileLibrary.hasFullStorageAccess()) {
-                Mixxx.MobileLibrary.requestFullStorageAccess();
-            }
-            if (Mixxx.MobileLibrary && Mixxx.MobileLibrary.addSourcePath) {
-                Mixxx.MobileLibrary.addSourcePath(path);
-                if (Mixxx.Library && Mixxx.Library.rescanLibrary) {
-                    Mixxx.Library.rescanLibrary();
-                }
-                refreshAll();
-                purgeResultText.text = qsTr("✅ Carpeta agregada y escaneando: %1").arg(path);
-                purgeResultBanner.visible = true;
-                purgeBannerTimer.restart();
-            }
-        }
-
-        background: Rectangle {
-            color: "#121722"
-            border.color: "#00e676"
-            border.width: 2
-            radius: 10
-        }
-
-        ColumnLayout {
-            anchors.fill: parent
-            spacing: 10
-
-            RowLayout {
-                Layout.fillWidth: true
-
-                Text {
-                    Layout.fillWidth: true
-                    color: "#69f0ae"
-                    font.bold: true
-                    font.pixelSize: 15
-                    text: qsTr("📁 Agregar Carpetas de Música")
-                }
-
-                Skin.Button {
-                    Layout.preferredHeight: 30
-                    Layout.preferredWidth: 74
-                    activeColor: "#ff5252"
-                    backgroundColor: "#222733"
-                    normalColor: "#ffffff"
-                    text: qsTr("Cerrar")
-                    font.bold: true
-                    font.pixelSize: 11
-                    onClicked: quickFolderPopup.close()
-                }
-            }
-
-            // 1-tap standard Android folders + SD/USB
-            Flow {
-                Layout.fillWidth: true
-                spacing: 6
-
-                Skin.Button {
-                    height: 30
-                    width: 145
-                    activeColor: "#00e676"
-                    backgroundColor: quickFolderPopup.isAdded("/storage/emulated/0/Music") ? "#004d40" : "#1a2533"
-                    normalColor: "#ffffff"
-                    font.bold: true
-                    font.pixelSize: 10
-                    text: (quickFolderPopup.isAdded("/storage/emulated/0/Music") ? "✔ " : "+ ") + "🎵 Music"
-                    onClicked: quickFolderPopup.addAndScan("/storage/emulated/0/Music")
-                }
-
-                Skin.Button {
-                    height: 30
-                    width: 155
-                    activeColor: "#00e676"
-                    backgroundColor: quickFolderPopup.isAdded("/storage/emulated/0/Download") ? "#004d40" : "#1a2533"
-                    normalColor: "#ffffff"
-                    font.bold: true
-                    font.pixelSize: 10
-                    text: (quickFolderPopup.isAdded("/storage/emulated/0/Download") ? "✔ " : "+ ") + "📥 Downloads"
-                    onClicked: quickFolderPopup.addAndScan("/storage/emulated/0/Download")
-                }
-
-                Skin.Button {
-                    height: 30
-                    width: 135
-                    activeColor: "#00e676"
-                    backgroundColor: quickFolderPopup.isAdded("/storage/emulated/0/Mixxx") ? "#004d40" : "#1a2533"
-                    normalColor: "#ffffff"
-                    font.bold: true
-                    font.pixelSize: 10
-                    text: (quickFolderPopup.isAdded("/storage/emulated/0/Mixxx") ? "✔ " : "+ ") + "💽 Mixxx"
-                    onClicked: quickFolderPopup.addAndScan("/storage/emulated/0/Mixxx")
-                }
-
-                Repeater {
-                    model: quickFolderPopup.visible && Mixxx.MobileLibrary ? Mixxx.MobileLibrary.removableVolumes() : []
-                    Skin.Button {
-                        required property var modelData
-                        height: 30
-                        width: Math.max(150, implicitWidth + 20)
-                        activeColor: "#00e676"
-                        backgroundColor: quickFolderPopup.isAdded(modelData.path) ? "#004d40" : "#1a2533"
-                        normalColor: "#ffffff"
-                        font.bold: true
-                        font.pixelSize: 10
-                        text: (quickFolderPopup.isAdded(modelData.path) ? "✔ " : "+ ") + (modelData.kind === "sd" ? "💾 " : "🔌 ") + modelData.name
-                        onClicked: quickFolderPopup.addAndScan(modelData.path)
-                    }
-                }
-            }
-
-            // Current browser path + Add this folder button
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 6
-
-                Skin.Button {
-                    Layout.preferredHeight: 32
-                    Layout.preferredWidth: 52
-                    text: "⬆"
-                    font.bold: true
-                    onClicked: {
-                        const p = quickFolderPopup.currentPath;
-                        const idx = p.lastIndexOf("/");
-                        quickFolderPopup.currentPath = idx > 0 ? p.substring(0, idx) : "/storage/emulated/0";
-                        quickFolderPopup.refreshAll();
-                    }
-                }
-
-                Text {
-                    Layout.fillWidth: true
-                    color: "#80d8ff"
-                    elide: Text.ElideMiddle
-                    font.bold: true
-                    font.pixelSize: 11
-                    text: quickFolderPopup.currentPath
-                }
-
-                Skin.Button {
-                    Layout.preferredHeight: 32
-                    Layout.preferredWidth: 165
-                    activeColor: "#00e676"
-                    backgroundColor: "#103522"
-                    normalColor: "#69f0ae"
-                    font.bold: true
-                    font.pixelSize: 10
-                    text: qsTr("+ Agregar esta carpeta")
-                    onClicked: quickFolderPopup.addAndScan(quickFolderPopup.currentPath)
-                }
-            }
-
-            // Subdirectories list
-            ListView {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                clip: true
-                spacing: 4
-                model: quickFolderPopup.subDirs
-
-                delegate: Rectangle {
-                    required property string modelData
-                    width: ListView.view.width
-                    height: 36
-                    radius: 6
-                    color: "#161b24"
-                    border.color: "#283344"
-                    border.width: 1
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.margins: 8
-                        spacing: 8
-
-                        Text {
-                            text: "📁"
-                            font.pixelSize: 14
-                        }
-
-                        Text {
-                            Layout.fillWidth: true
-                            color: "#ffffff"
-                            elide: Text.ElideRight
-                            font.pixelSize: 12
-                            text: modelData
-                        }
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: {
-                            var base = quickFolderPopup.currentPath;
-                            if (!base.endsWith("/")) base += "/";
-                            quickFolderPopup.currentPath = base + modelData;
-                            quickFolderPopup.refreshAll();
-                        }
-                    }
-                }
-            }
         }
     }
 
