@@ -51,6 +51,11 @@ Item {
         quickLoadDrawer.open();
     }
 
+    function openAudioSettings() {
+        settingsPopup.openCategory(0, 0, false);
+        settingsPopup.open();
+    }
+
     Loader {
         id: nativeApplicationMenuLoader
 

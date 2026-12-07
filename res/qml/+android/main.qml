@@ -1,5 +1,6 @@
 import "." as Skin
 import Mixxx 1.0 as Mixxx
+import Qt5Compat.GraphicalEffects
 import QtQuick 2.12
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -52,6 +53,12 @@ ApplicationWindow {
     function openQuickLoad(group) {
         if (content.item && typeof content.item.openQuickLoad === "function") {
             content.item.openQuickLoad(group);
+        }
+    }
+
+    function openAudioSettings() {
+        if (content.item && typeof content.item.openAudioSettings === "function") {
+            content.item.openAudioSettings();
         }
     }
 
@@ -262,7 +269,7 @@ ApplicationWindow {
     Rectangle {
         id: splash
         anchors.fill: parent
-        color: "#0f0f0f"
+        color: "#0a0a0c"
         z: 99999
         visible: opacity > 0
 
@@ -307,56 +314,127 @@ ApplicationWindow {
             }
         }
 
-        Column {
+        // Subtle ambient monochrome top glow
+        Rectangle {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: -20
+            width: Math.min(parent.width * 0.85, 560)
+            height: 220
+            radius: 110
+            color: "#08ffffff"
+        }
+
+        ColumnLayout {
             id: splashContent
             anchors.centerIn: parent
-            spacing: 14
-            opacity: 1
+            width: Math.min(parent.width - 48, 500)
+            spacing: 22
 
-            Image {
-                id: logo
-                anchors.horizontalCenter: parent.horizontalCenter
-                source: "qrc:/images/branding/dosindividuos_mixxx_splash.svg"
-                fillMode: Image.PreserveAspectFit
-                width: 320
-                height: 84
-                smooth: true
-                antialiasing: true
+            // Translucent monochrome hero card (heart + Mixxx logo in the same row, no overlap)
+            Rectangle {
+                id: heroCard
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: Math.min(parent.width, heroRow.implicitWidth + 44)
+                Layout.preferredHeight: heroRow.implicitHeight + 32
+                radius: 14
+                color: "#cc12141a"
+                border.color: "#282b36"
+                border.width: 1
+                opacity: 0
+
+                property real slideOffset: 10
+                transform: Translate { y: heroCard.slideOffset }
+
+                ParallelAnimation {
+                    running: true
+                    NumberAnimation { target: heroCard; property: "opacity"; from: 0; to: 1; duration: 420; easing.type: Easing.OutCubic }
+                    NumberAnimation { target: heroCard; property: "slideOffset"; from: 10; to: 0; duration: 420; easing.type: Easing.OutCubic }
+                }
+
+                RowLayout {
+                    id: heroRow
+                    anchors.centerIn: parent
+                    spacing: 18
+
+                    Item {
+                        Layout.alignment: Qt.AlignVCenter
+                        implicitWidth: Math.min(130, splashContent.width * 0.34)
+                        implicitHeight: 72
+
+                        Image {
+                            id: heartLogoRaw
+                            anchors.fill: parent
+                            source: "qrc:/images/branding/Logo_Session_VinylSet_ByDosIndividuos.svg"
+                            fillMode: Image.PreserveAspectFit
+                            smooth: true
+                            antialiasing: true
+                            visible: false
+                        }
+
+                        Desaturate {
+                            anchors.fill: heartLogoRaw
+                            source: heartLogoRaw
+                            desaturation: 1.0
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.alignment: Qt.AlignVCenter
+                        Layout.preferredWidth: 1
+                        Layout.preferredHeight: 46
+                        color: "#2d313d"
+                    }
+
+                    Item {
+                        Layout.alignment: Qt.AlignVCenter
+                        implicitWidth: Math.min(195, splashContent.width * 0.44)
+                        implicitHeight: 54
+
+                        Image {
+                            id: mixxxLogoRaw
+                            anchors.fill: parent
+                            source: "qrc:/images/branding/Mixxx-logo.svg"
+                            fillMode: Image.PreserveAspectFit
+                            smooth: true
+                            antialiasing: true
+                            visible: false
+                        }
+
+                        ColorOverlay {
+                            anchors.fill: mixxxLogoRaw
+                            source: mixxxLogoRaw
+                            color: "#ffffff"
+                        }
+                    }
+                }
             }
 
-            // Subtitle
-            Text {
-                id: subtitleText
-                anchors.horizontalCenter: parent.horizontalCenter
-                color: "#ff9100"
-                font.pixelSize: 15
-                font.bold: true
-                font.letterSpacing: 0.8
-                text: "by Dosindividuos • v" + Mixxx.MobileApp.packageVersion
-            }
+            // Minimalist monochrome progress bar + aligned status label
+            ColumnLayout {
+                id: progressSection
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: Math.min(280, parent.width)
+                spacing: 8
+                opacity: 0
 
-            Item {
-                // Spacer
-                height: 8
-                width: 1
-            }
-
-            // Progress bar
-            Item {
-                id: progressBarContainer
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 260
-                height: 32
+                NumberAnimation {
+                    target: progressSection
+                    property: "opacity"
+                    from: 0
+                    to: 1
+                    duration: 450
+                    easing.type: Easing.OutCubic
+                    running: true
+                }
 
                 Rectangle {
                     id: progressTrack
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.top: parent.top
-                    width: parent.width
-                    height: 6
-                    radius: 3
-                    color: "#161b24"
-                    border.color: "#283444"
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 4
+                    radius: 2
+                    color: "#16181f"
+                    border.color: "#282c36"
                     border.width: 1
                     clip: true
 
@@ -365,9 +443,9 @@ ApplicationWindow {
                         anchors.left: parent.left
                         anchors.top: parent.top
                         anchors.bottom: parent.bottom
-                        width: Math.max(6, parent.width * splash.progress)
-                        radius: 3
-                        color: "#00e5ff"
+                        width: Math.max(4, parent.width * splash.progress)
+                        radius: 2
+                        color: "#ffffff"
 
                         Behavior on width {
                             NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
@@ -376,14 +454,38 @@ ApplicationWindow {
                 }
 
                 Text {
-                    anchors.top: progressTrack.bottom
-                    anchors.topMargin: 7
-                    anchors.horizontalCenter: parent.horizontalCenter
+                    Layout.alignment: Qt.AlignHCenter
+                    horizontalAlignment: Text.AlignHCenter
                     text: splash.progress >= 1.0 ? qsTr("Ready to mix!") : (splash.progress > 0.7 ? qsTr("Optimizing DJ controls...") : (splash.progress > 0.35 ? qsTr("Loading library and decks...") : qsTr("Starting audio engine...")))
                     font.pixelSize: 11
                     font.weight: Font.DemiBold
-                    color: "#8fa1b8"
+                    color: "#9aa0ac"
                 }
+            }
+        }
+
+        // Bottom-right signature + build version
+        ColumnLayout {
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.margins: 24
+            spacing: 2
+
+            Text {
+                Layout.alignment: Qt.AlignRight
+                text: "by Dosindividuos"
+                color: "#e6e9f0"
+                font.pixelSize: 13
+                font.bold: true
+                font.letterSpacing: 0.6
+            }
+
+            Text {
+                Layout.alignment: Qt.AlignRight
+                text: "v" + Mixxx.MobileApp.packageVersion
+                color: "#8c93a0"
+                font.pixelSize: 11
+                font.weight: Font.Medium
             }
         }
     }

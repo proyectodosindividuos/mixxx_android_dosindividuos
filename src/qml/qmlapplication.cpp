@@ -443,7 +443,7 @@ QmlApplication::QmlApplication(
 
     auto inputWarningVisible = std::make_shared<bool>(false);
     auto showNoInputConfiguredWarning =
-            [pDlgPreferences, inputWarningVisible](const QString& message) {
+            [this, pDlgPreferences, inputWarningVisible](const QString& message) {
                 if (*inputWarningVisible) {
                     return;
                 }
@@ -463,14 +463,23 @@ QmlApplication::QmlApplication(
                 const bool accepted = msgBox.clickedButton() == msgBox.button(QMessageBox::Ok);
                 *inputWarningVisible = false;
                 if (accepted) {
-                    pDlgPreferences->show();
-                    if (!QMetaObject::invokeMethod(pDlgPreferences.get(),
-                                "showSoundHardwareInputPage",
-                                Qt::DirectConnection)) {
-                        qWarning() << "QML input warning could not open Sound Hardware preferences";
+                    bool openedQml = false;
+                    if (m_pAppEngine && !m_pAppEngine->rootObjects().isEmpty()) {
+                        openedQml = QMetaObject::invokeMethod(
+                                m_pAppEngine->rootObjects().constFirst(),
+                                "openAudioSettings",
+                                Qt::DirectConnection);
                     }
-                    pDlgPreferences->raise();
-                    pDlgPreferences->activateWindow();
+                    if (!openedQml) {
+                        pDlgPreferences->show();
+                        if (!QMetaObject::invokeMethod(pDlgPreferences.get(),
+                                    "showSoundHardwareInputPage",
+                                    Qt::DirectConnection)) {
+                            qWarning() << "QML input warning could not open Sound Hardware preferences";
+                        }
+                        pDlgPreferences->raise();
+                        pDlgPreferences->activateWindow();
+                    }
                 }
             };
 
