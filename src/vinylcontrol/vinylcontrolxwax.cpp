@@ -306,6 +306,7 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
     // Check if vinyl control is enabled...
     m_bIsEnabled = enabled && checkEnabled(m_bIsEnabled, enabled->toBool());
 
+    double dVinylPitch = 0.0;
     if (bHaveSignal) {
         // Always analyze the input samples
         m_iPosition = timecoder_get_position(&timecoder, nullptr);
@@ -317,7 +318,7 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
                 m_iPosition = altPos;
             }
         }
-        double dVinylPitch = timecoder_get_pitch(&timecoder);
+        dVinylPitch = timecoder_get_pitch(&timecoder);
         //Notify the UI if the timecode quality is good
         establishQuality(dVinylPitch);
     }

@@ -75,6 +75,10 @@ Item {
     Mixxx.ControlProxy { id: beatsSlowerControl; group: root.group; key: "beats_adjust_slower" }
     Mixxx.ControlProxy { id: beatsFasterControl; group: root.group; key: "beats_adjust_faster" }
     Mixxx.ControlProxy { id: beatsLockControl; group: root.group; key: "bpmlock" }
+    Mixxx.ControlProxy { id: keylockControl; group: root.group; key: "keylock" }
+    Mixxx.ControlProxy { id: slipControl; group: root.group; key: "slip_enabled" }
+    Mixxx.ControlProxy { id: reverserollControl; group: root.group; key: "reverseroll" }
+    Mixxx.ControlProxy { id: pflControl; group: root.group; key: "pfl" }
 
     Skin.VinylDeckState { id: vinyl; group: root.group }
 
@@ -268,17 +272,25 @@ Item {
                     }
                 }
 
-                // 4x2 PADS BANK (HOTCUE / STEMS / SAVED LOOPS / BEATGRID) - SQUARE PADS
-                Item {
-                    id: padBankContainer
+                // 4x2 PADS BANK + LATERAL QUICK CONTROLS COLUMN
+                RowLayout {
+                    id: padRowContainer
                     Layout.fillHeight: true
                     Layout.fillWidth: true
-                    LayoutMirroring.enabled: false
+                    LayoutMirroring.enabled: root.mirrored
                     LayoutMirroring.childrenInherit: false
-                    clip: true
+                    spacing: 3
 
-                    readonly property real padSide4x2: Math.max(16, Math.min((width - 9) / 4, (height - 3) / 2))
-                    readonly property real padSide2x2: Math.max(22, Math.min((width - 4) / 2, (height - 4) / 2))
+                    Item {
+                        id: padBankContainer
+                        Layout.fillHeight: true
+                        Layout.fillWidth: true
+                        LayoutMirroring.enabled: false
+                        LayoutMirroring.childrenInherit: false
+                        clip: true
+
+                        readonly property real padSide4x2: Math.max(16, Math.min((width - 9) / 4, (height - 3) / 2))
+                        readonly property real padSide2x2: Math.max(22, Math.min((width - 4) / 2, (height - 4) / 2))
 
                 // MODE 0: HOTCUES 1-8
                 GridLayout {
@@ -456,11 +468,9 @@ Item {
                     }
                 }
 
-                // MODE 3: BEATGRID QUICK EDIT (MOVER / ESTIRAR / PUNTO FIJO / LOCK)
+                // MODE 3: BEATGRID (EQUAL WIDTH COLUMNS SO TEXT NEVER CLIPS)
                 GridLayout {
-                    anchors.centerIn: parent
-                    width: padBankContainer.padSide2x2 * 2 + 3
-                    height: padBankContainer.padSide2x2 * 2 + 3
+                    anchors.fill: parent
                     visible: root.padMode === 3
                     columns: 2
                     rows: 2
@@ -469,6 +479,7 @@ Item {
 
                     Rectangle {
                         Layout.fillWidth: true
+                        Layout.preferredWidth: 1
                         Layout.fillHeight: true
                         radius: 3
                         color: "#1b2029"
@@ -481,6 +492,7 @@ Item {
 
                     Rectangle {
                         Layout.fillWidth: true
+                        Layout.preferredWidth: 1
                         Layout.fillHeight: true
                         radius: 3
                         color: "#1b2029"
@@ -493,6 +505,7 @@ Item {
 
                     Rectangle {
                         Layout.fillWidth: true
+                        Layout.preferredWidth: 1
                         Layout.fillHeight: true
                         radius: 3
                         color: "#263238"
@@ -505,6 +518,7 @@ Item {
 
                     RowLayout {
                         Layout.fillWidth: true
+                        Layout.preferredWidth: 1
                         Layout.fillHeight: true
                         spacing: 2
 
@@ -545,8 +559,106 @@ Item {
                         }
                     }
                 }
-            }
-            }
+                    } // end padBankContainer
+
+                    // LATERAL QUICK-CONTROLS COLUMN NEXT TO PADS (RVR / DVS / PFL)
+                    ColumnLayout {
+                        Layout.preferredWidth: 34
+                        Layout.minimumWidth: 32
+                        Layout.maximumWidth: 36
+                        Layout.fillHeight: true
+                        LayoutMirroring.enabled: false
+                        spacing: 3
+
+                        // RVR (CENSOR / REVERSE ROLL)
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            radius: 3
+                            color: reverserollControl.value > 0 ? "#c62828" : "#171a21"
+                            border.color: reverserollControl.value > 0 ? "#ff8a80" : "#2b3240"
+                            border.width: 1
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "RVR"
+                                color: reverserollControl.value > 0 ? "#ffffff" : "#b0bec5"
+                                font.bold: true
+                                font.pixelSize: 8
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onPressed: {
+                                    if (Mixxx.ControllerLearning.active) {
+                                        Mixxx.ControllerLearning.tapUiControl(root.group, "reverseroll");
+                                        return;
+                                    }
+                                    reverserollControl.value = 1;
+                                }
+                                onReleased: { if (!Mixxx.ControllerLearning.active) reverserollControl.value = 0; }
+                                onCanceled: { if (!Mixxx.ControllerLearning.active) reverserollControl.value = 0; }
+                            }
+                        }
+
+                        // DVS MODE QUICK CYCLE (OFF / REL / ABS / CON)
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            radius: 3
+                            color: vinyl.enabled ? "#1b5e20" : "#171a21"
+                            border.color: vinyl.enabled ? "#69f0ae" : "#2b3240"
+                            border.width: 1
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: !vinyl.enabled ? "DVS" : (vinyl.mode === 0 ? "ABS" : (vinyl.mode === 1 ? "REL" : "CON"))
+                                color: vinyl.enabled ? "#ffffff" : "#90a4ae"
+                                font.bold: true
+                                font.pixelSize: 8
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: {
+                                    if (!vinyl.enabled) {
+                                        vinyl.toggleEnabled();
+                                    } else {
+                                        vinyl.cycleMode();
+                                    }
+                                }
+                                onPressAndHold: vinyl.toggleEnabled()
+                            }
+                        }
+
+                        // PFL (HEADPHONE CUE)
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            radius: 3
+                            color: pflControl.value > 0 ? "#00838f" : "#171a21"
+                            border.color: pflControl.value > 0 ? "#80deea" : "#2b3240"
+                            border.width: 1
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "PFL"
+                                color: pflControl.value > 0 ? "#ffffff" : "#b0bec5"
+                                font.bold: true
+                                font.pixelSize: 8
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: {
+                                    if (Mixxx.ControllerLearning.active) {
+                                        Mixxx.ControllerLearning.tapUiControl(root.group, "pfl");
+                                        return;
+                                    }
+                                    pflControl.value = pflControl.value > 0 ? 0 : 1;
+                                }
+                            }
+                        }
+                    }
+                } // end padRowContainer
+            } // end Zone 1 ColumnLayout
 
             // 3. MIDDLE COLUMN (~33%): CUE / PLAY + AUTO-LOOP + BEATJUMP
             ColumnLayout {
@@ -920,12 +1032,13 @@ Item {
                     }
                 }
 
-                // COMPACT SYNC PILL AT TOP CORNER (STYLE SERATO)
+                // 4 ESQUINAS ALREDEDOR DEL PLATO: SYNC, KEY, SLIP, EJECT (^)
+                // 1. TOP-INNER CORNER: SYNC
                 Rectangle {
                     anchors.top: parent.top
                     anchors.left: root.mirrored ? undefined : parent.left
                     anchors.right: root.mirrored ? parent.right : undefined
-                    width: 44
+                    width: 38
                     height: 16
                     radius: 3
                     color: syncEnabledControl.value > 0 ? "#0088cc" : "#171a21"
@@ -934,7 +1047,7 @@ Item {
 
                     Text {
                         anchors.centerIn: parent
-                        text: syncEnabledControl.value > 0 ? "SYNC" : "SYNC"
+                        text: "SYNC"
                         color: syncEnabledControl.value > 0 ? "#ffffff" : "#90a4ae"
                         font.bold: true
                         font.pixelSize: 8
@@ -951,12 +1064,74 @@ Item {
                     }
                 }
 
-                // SMALL EJECT BUTTON AT BOTTOM CORNER
+                // 2. TOP-OUTER CORNER: KEYLOCK
+                Rectangle {
+                    anchors.top: parent.top
+                    anchors.right: root.mirrored ? undefined : parent.right
+                    anchors.left: root.mirrored ? parent.left : undefined
+                    width: 34
+                    height: 16
+                    radius: 3
+                    color: keylockControl.value > 0 ? "#7c3aed" : "#171a21"
+                    border.color: keylockControl.value > 0 ? "#c4b5fd" : "#323946"
+                    border.width: 1
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "KEY"
+                        color: keylockControl.value > 0 ? "#ffffff" : "#90a4ae"
+                        font.bold: true
+                        font.pixelSize: 8
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            if (Mixxx.ControllerLearning.active) {
+                                Mixxx.ControllerLearning.tapUiControl(root.group, "keylock");
+                                return;
+                            }
+                            keylockControl.value = keylockControl.value > 0 ? 0 : 1;
+                        }
+                    }
+                }
+
+                // 3. BOTTOM-INNER CORNER: SLIP
+                Rectangle {
+                    anchors.bottom: parent.bottom
+                    anchors.left: root.mirrored ? undefined : parent.left
+                    anchors.right: root.mirrored ? parent.right : undefined
+                    width: 34
+                    height: 16
+                    radius: 3
+                    color: slipControl.value > 0 ? "#d97706" : "#171a21"
+                    border.color: slipControl.value > 0 ? "#fde68a" : "#323946"
+                    border.width: 1
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "SLIP"
+                        color: slipControl.value > 0 ? "#ffffff" : "#90a4ae"
+                        font.bold: true
+                        font.pixelSize: 8
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            if (Mixxx.ControllerLearning.active) {
+                                Mixxx.ControllerLearning.tapUiControl(root.group, "slip_enabled");
+                                return;
+                            }
+                            slipControl.value = slipControl.value > 0 ? 0 : 1;
+                        }
+                    }
+                }
+
+                // 4. BOTTOM-OUTER CORNER: EJECT (^)
                 Rectangle {
                     anchors.bottom: parent.bottom
                     anchors.right: root.mirrored ? undefined : parent.right
                     anchors.left: root.mirrored ? parent.left : undefined
-                    width: 18
+                    width: 20
                     height: 18
                     radius: 9
                     color: "#1c2029"
