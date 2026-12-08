@@ -60,7 +60,7 @@ ApplicationWindow {
     Rectangle {
         id: splash
         visible: opacity > 0
-        color: Theme.backgroundColor
+        color: "#0a0d14"
         anchors.fill: parent
 
         property bool ready: false
@@ -69,14 +69,26 @@ ApplicationWindow {
             ready = true
         }
 
+        // Brillo radial sutil azul/cyan detrás del logo
+        Rectangle {
+            anchors.centerIn: logo
+            width: Math.min(parent.width * 0.65, 420)
+            height: width * 0.55
+            radius: width / 2
+            opacity: logo.opacity * 0.22
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#00e5ff" }
+                GradientStop { position: 0.6; color: "#1d4ed8" }
+                GradientStop { position: 1.0; color: "transparent" }
+            }
+        }
+
         states: [
             State {
                 when: splash.ready && content.status != Loader.Ready
 
                 PropertyChanges {
-                    text.opacity: 1
                     logo.opacity: 1
-                    logo.y: root.height / 2 - logo.height / 2
                 }
             },
             State {
@@ -89,39 +101,34 @@ ApplicationWindow {
         ]
         Image {
             id: logo
-            anchors.horizontalCenter: parent.horizontalCenter
-            source: "qrc:/images/mixxx-icon-logo-symbolic.svg"
-            // height: 64
+            anchors.centerIn: parent
+            width: Math.min(parent.width * 0.62, 420)
+            height: width * (226.21 / 603.06)
+            fillMode: Image.PreserveAspectFit
+            smooth: true
+            source: "qrc:/images/branding/splash_logo_dosindividuos.svg"
             opacity: 0
-            y: root.height / 2
 
             Behavior on opacity {
-                NumberAnimation { duration: 1500; easing.type: Easing.InOutQuad }
-            }
-
-            Behavior on y {
-                NumberAnimation { duration: 1500; easing.type: Easing.InOutQuad }
+                NumberAnimation { duration: 450; easing.type: Easing.InOutQuad }
             }
         }
+
         Text {
-            id: text
-            opacity: 0
-            y: logo.y + logo.height*2
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.topMargin: 20
-            font.pixelSize: 12
-            color: Theme.lightGray3
-            text: "DJ your way"
-            Behavior on opacity {
-                SequentialAnimation {
-                    PauseAnimation { duration: 1000 }
-                    NumberAnimation { duration: 500; easing.type: Easing.InOutQuad }
-                }
-            }
+            id: versionText
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.rightMargin: 14
+            anchors.bottomMargin: 10
+            font.pixelSize: 11
+            font.bold: true
+            color: "#64748b"
+            opacity: logo.opacity
+            text: Qt.application.version && Qt.application.version.length > 0 ? ("v" + Qt.application.version) : ""
         }
 
         Behavior on opacity {
-            NumberAnimation { duration: 500; easing.type: Easing.InOutQuad }
+            NumberAnimation { duration: 400; easing.type: Easing.InOutQuad }
         }
     }
 }

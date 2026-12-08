@@ -254,6 +254,38 @@ void SoundManagerAndroid::prepareSetup() {
                     << "Hz, using" << pClockDevice->getDefaultSampleRate();
             config.setSampleRate(pClockDevice->getDefaultSampleRate());
         }
+    } else {
+        int usbFound = 0;
+        QString firstUsbName;
+        bool idMatched = false;
+        for (const auto& pDevice : m_pSoundManager->m_pEnumerator->queryDevices()) {
+            if (const auto* pUsb = dynamic_cast<const SoundDeviceAndroidUsb*>(pDevice.data())) {
+                ++usbFound;
+                if (firstUsbName.isEmpty()) {
+                    firstUsbName = pUsb->getDisplayName();
+                }
+                if (config.getInputs().contains(pUsb->getDeviceId()) ||
+                        config.getOutputs().contains(pUsb->getDeviceId())) {
+                    idMatched = true;
+                }
+            }
+        }
+        const int directMode = m_pSoundManager->m_pConfig->getValue(kUsbDirectModeKey, 0);
+        if (usbFound == 0) {
+            SoundDeviceAndroidUsb::recordDiagnosticError(
+                    QStringLiteral("USB Directo (0 encontrados)"),
+                    QStringLiteral("scan() sin dispositivos USB directos (DirectMode=%1, reg=%2, inCfg=%3, outCfg=%4)")
+                            .arg(directMode)
+                            .arg(mixxx::androidusb::AndroidUsbAudioDevice::devices().size())
+                            .arg(config.getInputs().size())
+                            .arg(config.getOutputs().size()));
+        } else if (!idMatched) {
+            SoundDeviceAndroidUsb::recordDiagnosticError(
+                    firstUsbName,
+                    QStringLiteral("DeviceId no coincide con config (inCfg=%1, outCfg=%2)")
+                            .arg(config.getInputs().size())
+                            .arg(config.getOutputs().size()));
+        }
     }
 #endif
 }
@@ -278,6 +310,28 @@ void SoundManagerAndroid::finishSetup(const std::vector<SoundDevicePointer>& dev
         SoundDevicePointer* pMainClockRef,
         int* pOutputDevicesOpened,
         QSet<SoundDeviceId>* pDevicesNotFound) {
+#ifdef __ANDROID_USB_AUDIO__
+    const SoundManagerConfig& cfgCheck = m_pSoundManager->m_config;
+    for (const auto& pDevice : devices) {
+        if (const auto* pUsb = dynamic_cast<const SoundDeviceAndroidUsb*>(pDevice.data())) {
+            if (!pUsb->isOpen()) {
+                const bool inCfg = cfgCheck.getInputs().contains(pUsb->getDeviceId());
+                const bool outCfg = cfgCheck.getOutputs().contains(pUsb->getDeviceId());
+                const QString notFoundTag = (pDevicesNotFound && pDevicesNotFound->contains(pUsb->getDeviceId()))
+                        ? QStringLiteral("notFound")
+                        : QStringLiteral("ok");
+                SoundDeviceAndroidUsb::recordDiagnosticError(
+                        pUsb->getDisplayName(),
+                        QStringLiteral("No se abrió en setupDevices (inCfg=%1, outCfg=%2, list=%3, err=%4)")
+                                .arg(inCfg)
+                                .arg(outCfg)
+                                .arg(notFoundTag)
+                                .arg(pUsb->getError()));
+            }
+            break;
+        }
+    }
+#endif
     openFallbackOutput(devices, pMainClockRef, pOutputDevicesOpened, pDevicesNotFound);
 
     // Android attenuates USB sound cards with the media volume. DJ

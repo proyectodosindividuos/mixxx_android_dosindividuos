@@ -46,7 +46,7 @@ Item {
     readonly property bool show4decks: false
     property bool showEffects: false
     property bool showSamplers: false
-    property var dvsDiagState: ({usbDeviceOpen: false, ch12Signal: 0, ch34Signal: 0, deck1Dvs: false, deck2Dvs: false})
+    property var dvsDiagState: ({captureActive: false, deviceName: "", peakCh12: 0, peakCh34: 0, deck1Enabled: false, deck2Enabled: false})
     property string currentClockText: Qt.formatTime(new Date(), "HH:mm")
 
     function openQuickLoad(group) {
@@ -257,23 +257,23 @@ Item {
                     Layout.alignment: Qt.AlignVCenter
                     spacing: 4
 
-                    // Slot reservado para el nuevo logo (tocar abre Audio/Info)
+                    // Ícono de vinilo del nuevo logo (tocar abre Audio/DVS)
                     Rectangle {
                         id: logoSlot
-                        Layout.preferredWidth: 32
+                        Layout.preferredWidth: 30
                         Layout.preferredHeight: 28
                         radius: 6
-                        color: Theme.dayMode ? "#cbd5e1" : "#111622"
+                        color: Theme.dayMode ? "#0f172a" : "#111622"
                         border.color: Theme.accentColor
                         border.width: 1
 
-                        Text {
+                        Image {
                             anchors.centerIn: parent
-                            text: "DI"
-                            color: Theme.accentColor
-                            font.bold: true
-                            font.pixelSize: 12
-                            font.letterSpacing: 1
+                            width: 22
+                            height: 22
+                            fillMode: Image.PreserveAspectFit
+                            smooth: true
+                            source: "qrc:/images/branding/topbar_vinyl_icon.svg"
                         }
 
                         MouseArea {
@@ -736,9 +736,12 @@ Item {
                                     height: 7
                                     radius: 3.5
                                     color: {
-                                        if (root.dvsDiagState.usbDeviceOpen) {
-                                            const sig = (root.dvsDiagState.ch12Signal || 0) + (root.dvsDiagState.ch34Signal || 0);
-                                            return sig > 0 ? "#22c55e" : "#f59e0b";
+                                        if (root.dvsDiagState.captureActive) {
+                                            const sig = (root.dvsDiagState.peakCh12 || 0) + (root.dvsDiagState.peakCh34 || 0);
+                                            return sig > 0.005 ? "#22c55e" : "#f59e0b";
+                                        }
+                                        if (root.dvsDiagState.deviceName && root.dvsDiagState.deviceName.length > 0) {
+                                            return "#f59e0b";
                                         }
                                         return "#64748b";
                                     }
@@ -748,7 +751,7 @@ Item {
                                     text: "USB"
                                     font.bold: true
                                     font.pixelSize: 9
-                                    color: root.dvsDiagState.usbDeviceOpen ? (Theme.dayMode ? "#0f172a" : "#e2e8f0") : "#64748b"
+                                    color: (root.dvsDiagState.captureActive || (root.dvsDiagState.deviceName && root.dvsDiagState.deviceName.length > 0)) ? (Theme.dayMode ? "#0f172a" : "#e2e8f0") : "#64748b"
                                 }
                                 MouseArea {
                                     anchors.fill: parent
