@@ -526,7 +526,8 @@ Item {
                 readonly property real waveDeckBarHeight: root.viewMode === 3 ? Math.min(115, Math.max(86, Math.round(parent.height * 0.38))) : 0
                 readonly property real scrollingHeight: Math.max(0, height - waveDeckBarHeight)
 
-                SplitView.fillHeight: root.viewMode === 3
+                SplitView.fillHeight: root.viewMode === 3 || (root.viewMode === 1 && !library.visible)
+                SplitView.minimumHeight: (root.viewMode === 1 && !root.maximizeLibrary) ? 80 : 0
                 SplitView.preferredHeight: {
                     if (root.viewMode === 3) return splitView.height;
                     if (root.viewMode === 0) return Math.round(splitView.height * 0.42);
@@ -613,8 +614,11 @@ Item {
             Item {
                 id: lowerSection
 
-                SplitView.fillHeight: root.viewMode !== 3
-                SplitView.minimumHeight: (root.viewMode === 1 && !root.maximizeLibrary) ? mixer.height : 60
+                readonly property real targetDeckHeight: (root.viewMode === 2 || root.maximizeLibrary) ? 70 : (root.hideMixerForHardware ? Math.max(150, Math.round(mixer.height * 0.82)) : mixer.height)
+
+                SplitView.fillHeight: root.viewMode === 0 || root.viewMode === 2 || root.maximizeLibrary || (root.viewMode === 1 && library.visible)
+                SplitView.minimumHeight: (root.viewMode === 1 && !root.maximizeLibrary) ? targetDeckHeight : 60
+                SplitView.preferredHeight: (root.viewMode === 1 && !library.visible) ? targetDeckHeight : Math.round(splitView.height * 0.68)
                 visible: root.viewMode !== 3
 
                 Deck {
