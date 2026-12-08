@@ -364,31 +364,51 @@ Item {
 
                         RowLayout {
                             Layout.fillWidth: true
-                            Layout.preferredHeight: 28
+                            Layout.preferredHeight: 26
+                            Layout.minimumHeight: 26
+                            Layout.maximumHeight: 26
                             spacing: 4
 
-                            Skin.Button {
+                            Rectangle {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
-                                activeColor: "#ff9100"
-                                backgroundColor: "#2b1d12"
-                                normalColor: "#ffcc80"
-                                font.bold: true
-                                font.pixelSize: 10
-                                text: qsTr("+ Crate")
-                                onClicked: Mixxx.Library.createCrate()
+                                radius: 3
+                                color: "#2b1d12"
+                                border.color: "#ff9100"
+                                border.width: 1
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: qsTr("+ Crate")
+                                    color: "#ffcc80"
+                                    font.bold: true
+                                    font.pixelSize: 9
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: Mixxx.Library.createCrate()
+                                }
                             }
 
-                            Skin.Button {
+                            Rectangle {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
-                                activeColor: "#00b0ff"
-                                backgroundColor: "#0d2938"
-                                normalColor: "#80deea"
-                                font.bold: true
-                                font.pixelSize: 10
-                                text: qsTr("+ Smart")
-                                onClicked: smartPlaylistDialog.open()
+                                radius: 3
+                                color: "#0d2938"
+                                border.color: "#00b0ff"
+                                border.width: 1
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: qsTr("+ Smart")
+                                    color: "#80deea"
+                                    font.bold: true
+                                    font.pixelSize: 9
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: smartPlaylistDialog.open()
+                                }
                             }
                         }
 
