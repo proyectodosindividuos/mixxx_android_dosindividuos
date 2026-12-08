@@ -42,6 +42,7 @@ class SoundDeviceAndroidUsb : public SoundDevice {
     }
 
     static QVariantMap getLastUsbCaptureDiagnostics();
+    static void recordDiagnosticError(const QString& deviceName, const QString& status);
 
   private:
     void render(uint8_t* pDestination, int frames);

@@ -41,6 +41,9 @@ class QmlControllerLearningProxy : public QObject {
     Q_PROPERTY(QStringList learned READ learned NOTIFY learnedChanged)
     /// The buttons learned as SHIFT 1 and 2, described ("" when none)
     Q_PROPERTY(QStringList shifts READ shifts NOTIFY shiftsChanged)
+    Q_PROPERTY(QString uiButtonMode READ uiButtonMode WRITE setUiButtonMode NOTIFY uiOptionsChanged)
+    Q_PROPERTY(QString uiKnobMode READ uiKnobMode WRITE setUiKnobMode NOTIFY uiOptionsChanged)
+    Q_PROPERTY(QString uiListeningLabel READ uiListeningLabel NOTIFY listeningChanged)
     QML_NAMED_ELEMENT(ControllerLearning)
     QML_SINGLETON
 
@@ -86,8 +89,19 @@ class QmlControllerLearningProxy : public QObject {
     Q_INVOKABLE QString save(const QString& name);
     /// Stops learning, forgetting what wasn't saved
     Q_INVOKABLE void cancel();
+    /// Called when tapping any live UI control while MIDI Learn is active
+    Q_INVOKABLE void tapUiControl(const QString& group, const QString& key);
+    /// Removes saved custom mappings for the active controller and cancels learning
+    Q_INVOKABLE bool resetToDefault();
+
+    QString uiButtonMode() const { return m_uiButtonMode; }
+    void setUiButtonMode(const QString& mode);
+    QString uiKnobMode() const { return m_uiKnobMode; }
+    void setUiKnobMode(const QString& mode);
+    QString uiListeningLabel() const;
 
   signals:
+    void uiOptionsChanged();
     void controllersChanged();
     void activeChanged();
     void listeningChanged();
@@ -149,6 +163,8 @@ class QmlControllerLearningProxy : public QObject {
     int m_listenShift;
     QList<Entry> m_entries;
     std::array<std::optional<MidiKey>, 2> m_shifts;
+    QString m_uiButtonMode{QStringLiteral("auto")};
+    QString m_uiKnobMode{QStringLiteral("normal")};
 };
 
 } // namespace qml

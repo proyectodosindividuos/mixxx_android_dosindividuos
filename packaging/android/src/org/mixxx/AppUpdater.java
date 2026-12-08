@@ -134,6 +134,11 @@ public class AppUpdater {
     /// INSTALL_NEEDS_PERMISSION.
     public static int install(Context context, String path) {
         try {
+            File apkFile = new File(path);
+            if (!apkFile.exists() || apkFile.length() <= 0) {
+                Log.w(TAG, "APK missing for install: " + path);
+                return INSTALL_FAILED;
+            }
             if (!context.getPackageManager().canRequestPackageInstalls()) {
                 Intent settings = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                         Uri.parse("package:" + context.getPackageName()));
@@ -142,13 +147,19 @@ public class AppUpdater {
                 return INSTALL_NEEDS_PERMISSION;
             }
             Uri uri = FileProvider.getUriForFile(
-                    context, context.getPackageName() + ".qtprovider", new File(path));
-            Intent intent = new Intent(Intent.ACTION_VIEW);
+                    context, context.getPackageName() + ".updateprovider", apkFile);
+            Intent intent = new Intent(Intent.ACTION_INSTALL_PACKAGE);
             intent.setDataAndType(uri, APK_MIME_TYPE);
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            intent.putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true);
+            if (intent.resolveActivity(context.getPackageManager()) == null) {
+                intent = new Intent(Intent.ACTION_VIEW);
+                intent.setDataAndType(uri, APK_MIME_TYPE);
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            }
             context.startActivity(intent);
             return INSTALL_STARTED;
-        } catch (RuntimeException e) {
+        } catch (Throwable e) {
             Log.w(TAG, "Unable to open the installer for " + path, e);
             return INSTALL_FAILED;
         }

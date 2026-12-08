@@ -1174,13 +1174,17 @@ Item {
     Loader {
         id: seratoMidiLearnLoader
 
-        anchors.fill: parent
-        anchors.margins: 10
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.topMargin: 42
+        height: active ? 34 : 0
         active: false
+        visible: active
         z: 95
 
         sourceComponent: Component {
-            SeratoMidiLearnOverlay {
+            SeratoMidiHudBar {
                 onCloseRequested: seratoMidiLearnLoader.active = false
             }
         }

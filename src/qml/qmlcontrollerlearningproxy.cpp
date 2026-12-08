@@ -799,5 +799,68 @@ void QmlControllerLearningProxy::cancel() {
     }
 }
 
+void QmlControllerLearningProxy::setUiButtonMode(const QString& mode) {
+    if (m_uiButtonMode == mode) {
+        return;
+    }
+    m_uiButtonMode = mode;
+    emit uiOptionsChanged();
+}
+
+void QmlControllerLearningProxy::setUiKnobMode(const QString& mode) {
+    if (m_uiKnobMode == mode) {
+        return;
+    }
+    m_uiKnobMode = mode;
+    emit uiOptionsChanged();
+}
+
+QString QmlControllerLearningProxy::uiListeningLabel() const {
+    if (!m_listening) {
+        return QString();
+    }
+    return m_listenKey.group + QStringLiteral(" ") + m_listenKey.item;
+}
+
+void QmlControllerLearningProxy::tapUiControl(const QString& group, const QString& key) {
+    if (!m_pController || group.isEmpty() || key.isEmpty()) {
+        return;
+    }
+    QVariantMap opts;
+    opts[QStringLiteral("trigger")] = QStringLiteral("press");
+    opts[QStringLiteral("buttonMode")] = m_uiButtonMode;
+    opts[QStringLiteral("knobMode")] = m_uiKnobMode;
+    listenWith(group, key, opts);
+}
+
+bool QmlControllerLearningProxy::resetToDefault() {
+    if (!m_pController) {
+        return false;
+    }
+    QString cleanName = m_pController->getName().trimmed();
+    cleanName.replace(QRegularExpression(QStringLiteral("[^A-Za-z0-9 _.-]")), QStringLiteral("_"));
+    const QString dirPath = QStringLiteral("/storage/emulated/0/Mixxx/controllers/");
+    QDir dir(dirPath);
+    if (dir.exists() && !cleanName.isEmpty()) {
+        const QStringList files = dir.entryList(
+                {cleanName + QStringLiteral("*")}, QDir::Files);
+        for (const QString& f : files) {
+            dir.remove(f);
+        }
+    }
+    if (const auto pManager = QmlControllerManagerProxy::manager()) {
+        MidiController* pController = m_pController;
+        auto pEmpty = std::make_shared<LegacyMidiControllerMapping>();
+        QMetaObject::invokeMethod(
+                pManager.get(),
+                [pManager, pController, pEmpty]() {
+                    pManager->slotApplyMapping(pController, pEmpty, true);
+                },
+                Qt::QueuedConnection);
+    }
+    cancel();
+    return true;
+}
+
 } // namespace qml
 } // namespace mixxx

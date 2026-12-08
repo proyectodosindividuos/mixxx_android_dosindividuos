@@ -248,7 +248,8 @@ void SoundManagerAndroid::prepareSetup() {
     if (pClockDevice) {
         const auto* pUsbDevice = static_cast<const SoundDeviceAndroidUsb*>(pClockDevice.data());
         const int sampleRate = static_cast<int>(config.getSampleRate().value());
-        if (!pUsbDevice->usbDevice()->sampleRates().contains(sampleRate)) {
+        if (!pUsbDevice->usbDevice()->outputFormat().supportsRate(sampleRate) ||
+                !pUsbDevice->usbDevice()->sampleRates().contains(sampleRate)) {
             qInfo() << pClockDevice->getDisplayName() << "doesn't support" << sampleRate
                     << "Hz, using" << pClockDevice->getDefaultSampleRate();
             config.setSampleRate(pClockDevice->getDefaultSampleRate());
@@ -262,6 +263,11 @@ bool SoundManagerAndroid::skipFailedDevice(
     // Never end up without any sound: skip the device and let
     // openFallbackOutput() open another one
     qWarning() << "Unable to open" << pDevice->getDisplayName() << ":" << pDevice->getError();
+#ifdef __ANDROID_USB_AUDIO__
+    SoundDeviceAndroidUsb::recordDiagnosticError(
+            pDevice->getDisplayName(),
+            QStringLiteral("Error al abrir: %1").arg(pDevice->getError()));
+#endif
     if (*pMainClockRef == pDevice) {
         pMainClockRef->clear();
     }

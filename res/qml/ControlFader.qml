@@ -11,6 +11,9 @@ Skin.Fader {
     value: control.parameter
 
     onMoved: function (value) {
+        if (Mixxx.ControllerLearning.active) {
+            return;
+        }
         control.parameter = value;
     }
 
@@ -21,6 +24,11 @@ Skin.Fader {
         key: root.key
     }
     TapHandler {
+        enabled: Mixxx.ControllerLearning.active
+        onTapped: Mixxx.ControllerLearning.tapUiControl(root.group, root.key)
+    }
+    TapHandler {
+        enabled: !Mixxx.ControllerLearning.active
         onDoubleTapped: control.reset()
     }
     TapHandler {

@@ -195,6 +195,10 @@ Item {
                     MouseArea {
                         anchors.fill: parent
                         onClicked: {
+                            if (Mixxx.ControllerLearning.active) {
+                                Mixxx.ControllerLearning.tapUiControl(root.group, "LoadSelectedTrack");
+                                return;
+                            }
                             if (Window.window && Window.window.skinItem && typeof Window.window.skinItem.openQuickLoad === "function") {
                                 Window.window.skinItem.openQuickLoad(root.group);
                             }
@@ -209,7 +213,7 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             LayoutMirroring.enabled: root.mirrored
-            LayoutMirroring.childrenInherit: true
+            LayoutMirroring.childrenInherit: false
             spacing: 4
 
             // 1. LEFT PAD SECTION (~42%): HORIZONTAL MODE SELECTOR + SQUARE PADS BANK
@@ -220,6 +224,7 @@ Item {
                 Layout.minimumWidth: 112
                 Layout.maximumWidth: zone1W + 8
                 LayoutMirroring.enabled: false
+                LayoutMirroring.childrenInherit: false
                 clip: true
                 spacing: 3
 
@@ -268,6 +273,8 @@ Item {
                     id: padBankContainer
                     Layout.fillHeight: true
                     Layout.fillWidth: true
+                    LayoutMirroring.enabled: false
+                    LayoutMirroring.childrenInherit: false
                     clip: true
 
                     readonly property real padSide4x2: Math.max(16, Math.min((width - 9) / 4, (height - 3) / 2))
@@ -294,7 +301,7 @@ Item {
 
                             Skin.Hotcue {
                                 id: hotcue
-                                activate: padMouse.pressedButtons === Qt.LeftButton && !padPopup.opened
+                                activate: !Mixxx.ControllerLearning.active && padMouse.pressedButtons === Qt.LeftButton && !padPopup.opened
                                 group: root.group
                                 hotcueNumber: index + 1
                                 onIsSetChanged: { if (!isSet) padPopup.close(); }
@@ -321,6 +328,10 @@ Item {
                                     anchors.fill: parent
                                     pressAndHoldInterval: 450
                                     onClicked: mouse => {
+                                        if (Mixxx.ControllerLearning.active) {
+                                            Mixxx.ControllerLearning.tapUiControl(root.group, "hotcue_" + (index + 1) + "_activate");
+                                            return;
+                                        }
                                         if (mouse.button === Qt.RightButton && hotcue.isSet) padPopup.open();
                                     }
                                     onPressAndHold: { if (hotcue.isSet) padPopup.open(); }
@@ -376,8 +387,14 @@ Item {
                             }
                             MouseArea {
                                 anchors.fill: parent
-                                enabled: stemCountControl.value >= modelData.idx
-                                onClicked: stemMute.value = stemMute.value > 0 ? 0 : 1
+                                enabled: Mixxx.ControllerLearning.active || stemCountControl.value >= modelData.idx
+                                onClicked: {
+                                    if (Mixxx.ControllerLearning.active) {
+                                        Mixxx.ControllerLearning.tapUiControl(root.group.replace("]", "_Stem" + modelData.idx + "]"), "mute");
+                                        return;
+                                    }
+                                    stemMute.value = stemMute.value > 0 ? 0 : 1;
+                                }
                             }
                         }
                     }
@@ -568,9 +585,15 @@ Item {
                         MouseArea {
                             id: cueMouse
                             anchors.fill: parent
-                            onPressed: cueControl.value = 1
-                            onReleased: cueControl.value = 0
-                            onCanceled: cueControl.value = 0
+                            onPressed: {
+                                if (Mixxx.ControllerLearning.active) {
+                                    Mixxx.ControllerLearning.tapUiControl(root.group, "cue_default");
+                                    return;
+                                }
+                                cueControl.value = 1;
+                            }
+                            onReleased: { if (!Mixxx.ControllerLearning.active) cueControl.value = 0; }
+                            onCanceled: { if (!Mixxx.ControllerLearning.active) cueControl.value = 0; }
                         }
                     }
 
@@ -591,7 +614,13 @@ Item {
                         }
                         MouseArea {
                             anchors.fill: parent
-                            onClicked: playControl.value = playControl.value > 0 ? 0 : 1
+                            onClicked: {
+                                if (Mixxx.ControllerLearning.active) {
+                                    Mixxx.ControllerLearning.tapUiControl(root.group, "play");
+                                    return;
+                                }
+                                playControl.value = playControl.value > 0 ? 0 : 1;
+                            }
                         }
                     }
                 }
@@ -741,7 +770,16 @@ Item {
                         border.width: 1
 
                         Text { anchors.centerIn: parent; text: "<<"; color: "#cfd8dc"; font.bold: true; font.pixelSize: 9 }
-                        MouseArea { anchors.fill: parent; onClicked: beatjumpBackwardControl.trigger() }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                if (Mixxx.ControllerLearning.active) {
+                                    Mixxx.ControllerLearning.tapUiControl(root.group, "beatjump_backward");
+                                    return;
+                                }
+                                beatjumpBackwardControl.trigger();
+                            }
+                        }
                     }
 
                     Rectangle {
@@ -753,7 +791,16 @@ Item {
                         border.width: 1
 
                         Text { anchors.centerIn: parent; text: ">>"; color: "#cfd8dc"; font.bold: true; font.pixelSize: 9 }
-                        MouseArea { anchors.fill: parent; onClicked: beatjumpForwardControl.trigger() }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                if (Mixxx.ControllerLearning.active) {
+                                    Mixxx.ControllerLearning.tapUiControl(root.group, "beatjump_forward");
+                                    return;
+                                }
+                                beatjumpForwardControl.trigger();
+                            }
+                        }
                     }
                 }
             }
@@ -894,7 +941,13 @@ Item {
                     }
                     MouseArea {
                         anchors.fill: parent
-                        onClicked: syncEnabledControl.value = syncEnabledControl.value > 0 ? 0 : 1
+                        onClicked: {
+                            if (Mixxx.ControllerLearning.active) {
+                                Mixxx.ControllerLearning.tapUiControl(root.group, "sync_enabled");
+                                return;
+                            }
+                            syncEnabledControl.value = syncEnabledControl.value > 0 ? 0 : 1;
+                        }
                     }
                 }
 
@@ -919,7 +972,13 @@ Item {
                     }
                     MouseArea {
                         anchors.fill: parent
-                        onClicked: ejectControl.trigger()
+                        onClicked: {
+                            if (Mixxx.ControllerLearning.active) {
+                                Mixxx.ControllerLearning.tapUiControl(root.group, "eject");
+                                return;
+                            }
+                            ejectControl.trigger();
+                        }
                     }
                 }
             }

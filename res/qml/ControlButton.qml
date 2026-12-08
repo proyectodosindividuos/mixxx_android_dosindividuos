@@ -1,4 +1,5 @@
 import "." as Skin
+import Mixxx 1.0 as Mixxx
 
 Skin.Button {
     id: root
@@ -13,9 +14,16 @@ Skin.Button {
 
     highlight: controlBehavior.isActive
     onPressed: {
+        if (Mixxx.ControllerLearning.active) {
+            Mixxx.ControllerLearning.tapUiControl(root.group, root.key);
+            return;
+        }
         controlBehavior.pressPrimary();
     }
     onReleased: {
+        if (Mixxx.ControllerLearning.active) {
+            return;
+        }
         controlBehavior.releasePrimary();
     }
 

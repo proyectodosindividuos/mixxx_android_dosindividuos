@@ -10,12 +10,22 @@ Skin.Knob {
 
     value: control.parameter
 
-    onTurned: control.parameter = value
+    onTurned: {
+        if (Mixxx.ControllerLearning.active) {
+            return;
+        }
+        control.parameter = value;
+    }
 
     Mixxx.ControlProxy {
         id: control
     }
     TapHandler {
+        enabled: Mixxx.ControllerLearning.active
+        onTapped: Mixxx.ControllerLearning.tapUiControl(root.group, root.key)
+    }
+    TapHandler {
+        enabled: !Mixxx.ControllerLearning.active
         onDoubleTapped: control.reset()
     }
     TapHandler {

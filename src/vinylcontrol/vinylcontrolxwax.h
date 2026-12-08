@@ -79,6 +79,8 @@ class VinylControlXwax : public VinylControl {
 
     // Records whether we reached the end of the record.
     bool m_bAtRecordEnd;
+    bool m_bAutoSeratoSide{false};
+    struct timecoder m_altTimecoder{};
 
     // Whether to force a resync on the next analysis loop.
     bool m_bForceResync;

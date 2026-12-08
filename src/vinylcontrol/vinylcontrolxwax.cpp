@@ -79,8 +79,10 @@ VinylControlXwax::VinylControlXwax(UserSettingsPointer pConfig, const QString& g
     // don't have to deal with freeing the strings later
     const char* timecode = nullptr;
 
-    if (strVinylType == MIXXX_VINYL_SERATOCV02VINYLSIDEA) {
+    if (strVinylType == QStringLiteral("Serato CV02 (Auto A/B)") ||
+            strVinylType == MIXXX_VINYL_SERATOCV02VINYLSIDEA) {
         timecode = MIXXX_VINYL_SERATOCV02VINYLSIDEA_XWAX_NAME;
+        m_bAutoSeratoSide = true;
     } else if (strVinylType == MIXXX_VINYL_SERATOCV02VINYLSIDEB) {
         timecode = MIXXX_VINYL_SERATOCV02VINYLSIDEB_XWAX_NAME;
     } else if (strVinylType == MIXXX_VINYL_SERATOCD) {
@@ -180,6 +182,21 @@ VinylControlXwax::VinylControlXwax(UserSettingsPointer pConfig, const QString& g
             /* phono */ false,
             use_legacy_pitch_filter);
     timecoder_monitor_init(&timecoder, MIXXX_VINYL_SCOPE_SIZE);
+    if (m_bAutoSeratoSide) {
+        timecode_def* alt_def = timecoder_find_definition(
+                MIXXX_VINYL_SERATOCV02VINYLSIDEB_XWAX_NAME, lut_dir_path);
+        if (alt_def != nullptr) {
+            timecoder_init(&m_altTimecoder,
+                    alt_def,
+                    speed,
+                    sampleRate,
+                    /* phono */ false,
+                    use_legacy_pitch_filter);
+            timecoder_monitor_init(&m_altTimecoder, MIXXX_VINYL_SCOPE_SIZE);
+        } else {
+            m_bAutoSeratoSide = false;
+        }
+    }
     //Note that timecoder_init will not double-malloc the LUTs, and after this we are guaranteed
     //that the LUT has been generated unless we ran out of memory.
     s_bLUTInitialized = true;
@@ -197,6 +214,10 @@ VinylControlXwax::~VinylControlXwax() {
     // Cleanup xwax nicely
     timecoder_monitor_clear(&timecoder);
     timecoder_clear(&timecoder);
+    if (m_bAutoSeratoSide) {
+        timecoder_monitor_clear(&m_altTimecoder);
+        timecoder_clear(&m_altTimecoder);
+    }
 
     // TODO(rryan): This looks wrong. freeLUTs is called later by
     // VinylControlProcessor so we are probably leaking the LUTs.
@@ -271,6 +292,9 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
     // Submit the samples to the xwax timecode processor. The size argument is
     // in stereo frames.
     timecoder_submit(&timecoder, m_pWorkBuffer.data(), nFrames);
+    if (m_bAutoSeratoSide) {
+        timecoder_submit(&m_altTimecoder, m_pWorkBuffer.data(), nFrames);
+    }
 
     bool bHaveSignal = fabs(pSamples[0]) + fabs(pSamples[1]) > kMinSignal;
     //qDebug() << "signal?" << bHaveSignal;
@@ -282,11 +306,18 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
     // Check if vinyl control is enabled...
     m_bIsEnabled = enabled && checkEnabled(m_bIsEnabled, enabled->toBool());
 
-    double dVinylPitch = timecoder_get_pitch(&timecoder);
-
-    if(bHaveSignal) {
+    if (bHaveSignal) {
         // Always analyze the input samples
         m_iPosition = timecoder_get_position(&timecoder, nullptr);
+        if (m_bAutoSeratoSide && m_iPosition == -1) {
+            const int altPos = timecoder_get_position(&m_altTimecoder, nullptr);
+            if (altPos != -1) {
+                std::swap(timecoder, m_altTimecoder);
+                m_uiSafeZone = timecoder_get_safe(&timecoder);
+                m_iPosition = altPos;
+            }
+        }
+        double dVinylPitch = timecoder_get_pitch(&timecoder);
         //Notify the UI if the timecode quality is good
         establishQuality(dVinylPitch);
     }

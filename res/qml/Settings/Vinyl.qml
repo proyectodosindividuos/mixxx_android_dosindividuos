@@ -74,7 +74,9 @@ Category {
 
         const inDev = match.inDev;
         const outDev = match.outDev;
-        manager.setSampleRate(48000);
+        const rates = manager.getSampleRates(targetApi) || [];
+        const targetRate = rates.indexOf(48000) !== -1 ? 48000 : (rates.indexOf(44100) !== -1 ? 44100 : (rates.length > 0 ? rates[0] : 48000));
+        manager.setSampleRate(targetRate);
         manager.clearInputs();
         // AudioPathType::VinylControl = 5
         manager.addInput(inDev, 5, 0, 0, 2);
@@ -107,7 +109,7 @@ Category {
                 return;
             }
 
-            const defaultType = "Serato CV02 Vinyl, Side A";
+            const defaultType = "Serato CV02 (Auto A/B)";
             Mixxx.MobileAudio.setVinylDeckSettings(0, {"type": defaultType, "speed": 33, "mode": 1});
             Mixxx.MobileAudio.setVinylDeckSettings(1, {"type": defaultType, "speed": 33, "mode": 1});
             if (root.pendingChannels < 4) {
