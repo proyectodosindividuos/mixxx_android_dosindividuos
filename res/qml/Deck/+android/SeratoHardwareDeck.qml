@@ -80,10 +80,10 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: "#0b0d11"
-        border.color: "#1e232e"
+        color: "#0a0d14"
+        border.color: trackLoadedControl.value > 0 ? Qt.rgba(root.deckAccent.r, root.deckAccent.g, root.deckAccent.b, 0.45) : "#222b38"
         border.width: 1
-        radius: 4
+        radius: 6
     }
 
     ColumnLayout {
@@ -96,9 +96,9 @@ Item {
             Layout.fillWidth: true
             Layout.preferredHeight: 36
             Layout.maximumHeight: 36
-            color: "#12151c"
-            radius: 4
-            border.color: trackLoadedControl.value > 0 ? root.deckAccent : "#262b36"
+            color: "#111620"
+            radius: 5
+            border.color: trackLoadedControl.value > 0 ? Qt.rgba(root.deckAccent.r, root.deckAccent.g, root.deckAccent.b, 0.65) : "#283444"
             border.width: 1
             clip: true
 
@@ -212,11 +212,13 @@ Item {
             LayoutMirroring.childrenInherit: true
             spacing: 4
 
-            // 1. LEFT PAD SECTION: HORIZONTAL MODE SELECTOR + SQUARE PADS BANK
+            // 1. LEFT PAD SECTION (~42%): HORIZONTAL MODE SELECTOR + SQUARE PADS BANK
             ColumnLayout {
+                readonly property real zone1W: Math.max(124, Math.round((parent.width - 8) * 0.42))
                 Layout.fillHeight: true
-                Layout.fillWidth: true
-                Layout.minimumWidth: 120
+                Layout.preferredWidth: zone1W
+                Layout.minimumWidth: 112
+                Layout.maximumWidth: zone1W + 8
                 LayoutMirroring.enabled: false
                 clip: true
                 spacing: 3
@@ -529,13 +531,13 @@ Item {
             }
             }
 
-            // 3. MIDDLE COLUMN: CUE / PLAY + AUTO-LOOP (2/4/8/16) + BEATJUMP (2/4/8/16 + ARROWS)
+            // 3. MIDDLE COLUMN (~33%): CUE / PLAY + AUTO-LOOP + BEATJUMP
             ColumnLayout {
-                readonly property real colW: Math.min(168, Math.max(114, root.width * 0.34))
+                readonly property real colW: Math.max(106, Math.round((parent.width - 8) * 0.33))
                 Layout.fillHeight: true
                 Layout.preferredWidth: colW
-                Layout.minimumWidth: colW
-                Layout.maximumWidth: colW
+                Layout.minimumWidth: 100
+                Layout.maximumWidth: colW + 4
                 LayoutMirroring.enabled: false
                 clip: true
                 spacing: 2
@@ -756,13 +758,13 @@ Item {
                 }
             }
 
-            // 4. INNER PLATTER / RELOJ DE GIRO (SYNC PEQUENO, BPM, PITCH %, RANGO, TIEMPOS, EJECT)
+            // 4. INNER PLATTER / RELOJ DE GIRO (~25%)
             Item {
-                readonly property real platW: Math.min(132, Math.max(90, root.height - 50))
+                readonly property real platW: Math.max(88, Math.min(134, Math.round((parent.width - 8) * 0.25)))
                 Layout.fillHeight: true
                 Layout.preferredWidth: platW
-                Layout.minimumWidth: platW
-                Layout.maximumWidth: platW
+                Layout.minimumWidth: 84
+                Layout.maximumWidth: platW + 4
                 LayoutMirroring.enabled: false
                 clip: true
 

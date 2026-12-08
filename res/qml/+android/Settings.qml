@@ -445,8 +445,8 @@ Popup {
                             font.bold: true
                             font.pixelSize: 10
                             text: (root.mainWindow && root.mainWindow.hideMixerForHardware)
-                                  ? qsTr("🎚️ Mixer oculto (HW)")
-                                  : qsTr("🎚️ Ocultar Mixer/Faders")
+                                  ? qsTr("MIXER OCULTO (HW)")
+                                  : qsTr("OCULTAR MIXER / FADERS")
                             onClicked: {
                                 if (root.mainWindow) {
                                     root.mainWindow.hideMixerForHardware = !root.mainWindow.hideMixerForHardware;
@@ -458,12 +458,12 @@ Popup {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 36
                             activeColor: "#00e5ff"
-                            backgroundColor: root.advancedMode ? "#0d3640" : "#242834"
+                            backgroundColor: root.advancedMode ? "#0d3640" : "#181d27"
                             normalColor: root.advancedMode ? "#80deea" : "#ffd180"
                             checked: root.advancedMode
                             font.bold: true
-                            font.pixelSize: 11
-                            text: root.advancedMode ? qsTr("⚙ Avanzado: ON") : qsTr("⚙ Ajustes Avanzados")
+                            font.pixelSize: 10
+                            text: root.advancedMode ? qsTr("AVANZADO: ON") : qsTr("AJUSTES AVANZADOS")
                             onClicked: {
                                 root.advancedMode = !root.advancedMode;
                             }

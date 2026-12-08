@@ -164,13 +164,13 @@ Item {
             Skin.Button {
                 visible: root.librarySourceMode === 0
                 Layout.fillHeight: true
-                Layout.preferredWidth: 96
+                Layout.preferredWidth: 84
                 activeColor: "#ff9100"
-                backgroundColor: "#2b1d12"
+                backgroundColor: "#241810"
                 normalColor: "#ffcc80"
                 font.bold: true
                 font.pixelSize: 10
-                text: qsTr("📦 CRATES")
+                text: qsTr("CRATES")
                 onClicked: {
                     if (Window.window && Window.window.skinItem && typeof Window.window.skinItem.toggleSeratoCrates === "function") {
                         Window.window.skinItem.toggleSeratoCrates();
@@ -252,13 +252,13 @@ Item {
 
                 Skin.Button {
                     Layout.fillHeight: true
-                    Layout.preferredWidth: 150
+                    Layout.preferredWidth: 112
                     activeColor: "#00e5ff"
-                    backgroundColor: root.searchAllLibrary ? "#004d40" : "#1c222e"
+                    backgroundColor: root.searchAllLibrary ? "#004d40" : "#141923"
                     normalColor: root.searchAllLibrary ? "#69f0ae" : "#b0bec5"
                     font.bold: true
                     font.pixelSize: 10
-                    text: root.searchAllLibrary ? qsTr("🌐 Toda la biblioteca") : qsTr("📍 En esta lista")
+                    text: root.searchAllLibrary ? qsTr("TODA LA LIB") : qsTr("ESTA LISTA")
                     onClicked: {
                         root.searchAllLibrary = !root.searchAllLibrary;
                         if (root.searchAllLibrary && browser) {
@@ -271,13 +271,13 @@ Item {
 
                 Skin.Button {
                     Layout.fillHeight: true
-                    Layout.preferredWidth: 106
+                    Layout.preferredWidth: 94
                     activeColor: "#b388ff"
-                    backgroundColor: "#241b38"
+                    backgroundColor: "#1d162c"
                     normalColor: "#e1bee7"
                     font.bold: true
                     font.pixelSize: 10
-                    text: qsTr("⚙️ Columnas")
+                    text: qsTr("COLUMNAS")
                     onClicked: columnsPopup.open()
                 }
             }

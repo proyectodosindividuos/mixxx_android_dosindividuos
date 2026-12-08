@@ -204,10 +204,10 @@ Category {
                     spacing: 6
 
                     Text {
-                        text: qsTr("🔍 DIAGNÓSTICO DVS EN VIVO")
+                        text: qsTr("DIAGNÓSTICO DVS EN VIVO")
                         font.bold: true
                         font.pixelSize: 12
-                        color: "#80deea"
+                        color: "#00e5ff"
                     }
 
                     Text {
