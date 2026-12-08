@@ -1,10 +1,10 @@
 {
-  "version_code": 48,
-  "version_name": "2.0.0-beta.16-m1.9",
-  "apk_name": "mixxx-android-v2.0.0-beta.16-m1.9-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.0.0-beta.16-m1.9/mixxx-android-v2.0.0-beta.16-m1.9-signed.apk",
+  "version_code": 49,
+  "version_name": "2.0.0-beta.17-m1.9",
+  "apk_name": "mixxx-android-v2.0.0-beta.17-m1.9-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.0.0-beta.17-m1.9/mixxx-android-v2.0.0-beta.17-m1.9-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
-  "size": 317535937,
-  "sha256": "9a0b1fd07d38eaed97459571b5a7120dadf97f1f879a6713f362ee912b438826",
-  "notes": "- Actualización v2.0.0-beta.16-m1.9 (versionCode 48)"
+  "size": 317544301,
+  "sha256": "fc99f8c0bc048988ff28bee497a1254507520a7d8ff82fa3c1faf376cb39d4eb",
+  "notes": "- Actualización v2.0.0-beta.17-m1.9 (versionCode 49)"
 }
