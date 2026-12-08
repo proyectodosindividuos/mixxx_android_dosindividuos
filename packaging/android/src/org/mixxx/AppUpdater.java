@@ -148,14 +148,14 @@ public class AppUpdater {
             }
             Uri uri = FileProvider.getUriForFile(
                     context, context.getPackageName() + ".updateprovider", apkFile);
-            Intent intent = new Intent(Intent.ACTION_INSTALL_PACKAGE);
+            Intent intent = new Intent(Intent.ACTION_VIEW);
             intent.setDataAndType(uri, APK_MIME_TYPE);
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-            intent.putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true);
             if (intent.resolveActivity(context.getPackageManager()) == null) {
-                intent = new Intent(Intent.ACTION_VIEW);
+                intent = new Intent(Intent.ACTION_INSTALL_PACKAGE);
                 intent.setDataAndType(uri, APK_MIME_TYPE);
                 intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                intent.putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true);
             }
             context.startActivity(intent);
             return INSTALL_STARTED;

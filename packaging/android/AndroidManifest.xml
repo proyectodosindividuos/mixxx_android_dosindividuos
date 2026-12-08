@@ -2,8 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.mixxx"
     android:installLocation="internalOnly"
-    android:versionCode="59"
-    android:versionName="2.0.0-beta.27-m1.9">
+    android:versionCode="60"
+    android:versionName="2.0.0-beta.28-m1.9">
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"  />
     <uses-permission android:name="android.permission.INTERNET"  />
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
@@ -77,7 +77,7 @@
 
           <meta-data
                 android:name="android.app.splash_screen_drawable"
-                android:value="@drawable/ic_launcher_fg_custom" />
+                android:value="@drawable/splash_screen_custom" />
 
           <meta-data
                 android:name="android.app.arguments"
