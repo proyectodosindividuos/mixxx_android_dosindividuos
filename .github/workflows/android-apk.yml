@@ -127,6 +127,8 @@ jobs:
           fi
           cd build
           cmake \
+            -S "${{ github.workspace }}" \
+            -B . \
             -DBULK=ON \
             -DQT6=ON \
             -DQML=ON \
@@ -148,8 +150,7 @@ jobs:
             -DQTKEYCHAIN=ON \
             -DVINYLCONTROL=ON \
             -DCMAKE_VERBOSE_MAKEFILE=OFF \
-            -L \
-            ..
+            -L
 
       - name: Read app version from AndroidManifest.xml
         run: |
