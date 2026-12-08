@@ -527,6 +527,7 @@ Item {
                     }
                 }
             }
+            }
 
             // 3. MIDDLE COLUMN: CUE / PLAY + AUTO-LOOP (2/4/8/16) + BEATJUMP (2/4/8/16 + ARROWS)
             ColumnLayout {
