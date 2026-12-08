@@ -5,6 +5,15 @@ on:
     branches:
       - "custom/dj-setup"
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "Runner target"
+        required: false
+        default: "self-hosted"
+        type: choice
+        options:
+          - self-hosted
+          - ubuntu-24.04
 
 permissions:
   contents: write
@@ -13,7 +22,7 @@ jobs:
   android-apk:
     name: Android 15 arm64 APK
     if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip ci]')
-    runs-on: ubuntu-24.04
+    runs-on: ${{ inputs.runner || 'self-hosted' }}
     timeout-minutes: 90
     steps:
       - name: Check out repository
@@ -66,6 +75,7 @@ jobs:
           ANDROID_SIGNING_ALIAS: ${{ secrets.ANDROID_SIGNING_ALIAS }}
 
       - name: Free up disk space
+        if: runner.environment != 'self-hosted'
         run: |
           sudo apt-get autoremove -y && sudo apt-get clean
           sudo rm -rf /home/packer
@@ -89,9 +99,10 @@ jobs:
       - name: Set up Android build environment
         run: tools/android_buildenv.sh setup
         env:
-          BUILDENV_BASEPATH: /home/runner/buildenv
+          BUILDENV_BASEPATH: ${{ runner.environment == 'self-hosted' && '/home/luztenue/buildenv' || '/home/runner/buildenv' }}
 
       - name: Restore ccache
+        if: runner.environment != 'self-hosted'
         uses: actions/cache@v4
         with:
           path: /home/runner/.cache/ccache
@@ -103,12 +114,17 @@ jobs:
       - name: Configure ccache
         run: |
           ccache --zero-stats
-          ccache --max-size=2G
+          ccache --max-size=6G
 
       - name: Configure CMake
         working-directory: ${{ github.workspace }}
         run: |
-          mkdir -p build
+          if [ "${{ runner.environment }}" = "self-hosted" ]; then
+            mkdir -p /home/luztenue/mixxx-android-build
+            ln -sfn /home/luztenue/mixxx-android-build build
+          else
+            mkdir -p build
+          fi
           cd build
           cmake \
             -DBULK=ON \

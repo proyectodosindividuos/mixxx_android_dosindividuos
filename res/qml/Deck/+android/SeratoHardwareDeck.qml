@@ -24,11 +24,9 @@ Item {
         }
     }
 
-    property var loopWindowSizes: [2, 4, 8, 16]
-    property int loopWindowOffset: 0 // shifts [0.25..32]
     readonly property var allBeatSizes: [0.0625, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64]
-    property int loopPageStart: 5 // index of 2 in allBeatSizes -> [2, 4, 8, 16]
-    property int jumpPageStart: 5 // index of 2 in allBeatSizes -> [2, 4, 8, 16]
+    property int loopPageStart: 5 // [2, 4, 8, 16]
+    property int jumpPageStart: 5 // [2, 4, 8, 16]
 
     function formatBeatLabel(val) {
         if (val === 0.0625) return "1/16";
@@ -59,7 +57,6 @@ Item {
     Mixxx.ControlProxy { id: playControl; group: root.group; key: "play" }
     Mixxx.ControlProxy { id: cueControl; group: root.group; key: "cue_default" }
     Mixxx.ControlProxy { id: syncEnabledControl; group: root.group; key: "sync_enabled" }
-    Mixxx.ControlProxy { id: keylockControl; group: root.group; key: "keylock" }
     Mixxx.ControlProxy { id: ejectControl; group: root.group; key: "eject" }
 
     // Loop & Beatjump ControlProxies
@@ -97,7 +94,8 @@ Item {
         // ================= TOP: WAVEFORM OVERVIEW + TRACK INFO OVERLAY =================
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: 46
+            Layout.preferredHeight: 44
+            Layout.maximumHeight: 44
             color: "#12151c"
             radius: 4
             border.color: trackLoadedControl.value > 0 ? root.deckAccent : "#262b36"
@@ -109,12 +107,11 @@ Item {
                 group: root.group
             }
 
-            // Subtle dark gradient scrim for readability over waveform
             Rectangle {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                height: 22
+                height: 20
                 color: "#aa0c0e13"
             }
 
@@ -123,12 +120,12 @@ Item {
                 anchors.right: parent.right
                 anchors.top: parent.top
                 anchors.margins: 2
-                height: 20
+                height: 18
                 spacing: 4
 
                 Rectangle {
-                    Layout.preferredWidth: 18
-                    Layout.preferredHeight: 18
+                    Layout.preferredWidth: 16
+                    Layout.preferredHeight: 16
                     radius: 3
                     color: root.deckAccent
 
@@ -137,7 +134,7 @@ Item {
                         text: root.group.replace("[Channel", "").replace("]", "")
                         color: "#ffffff"
                         font.bold: true
-                        font.pixelSize: 10
+                        font.pixelSize: 9
                     }
                 }
 
@@ -159,7 +156,7 @@ Item {
 
                 Rectangle {
                     Layout.preferredWidth: dvsLabel.implicitWidth + 8
-                    Layout.preferredHeight: 18
+                    Layout.preferredHeight: 16
                     radius: 3
                     color: vinyl.on ? Qt.darker(vinyl.statusColor, 1.5) : "#1a1e24"
                     border.color: vinyl.on ? "#ffffff" : (vinyl.routed ? "#00e5ff" : "#323946")
@@ -180,18 +177,27 @@ Item {
                     }
                 }
 
-                Skin.Button {
-                    Layout.preferredWidth: 44
-                    Layout.preferredHeight: 18
-                    activeColor: root.deckAccent
-                    backgroundColor: Qt.darker(root.deckAccent, 1.8)
-                    normalColor: "#ffffff"
-                    font.bold: true
-                    font.pixelSize: 9
-                    text: "LOAD"
-                    onClicked: {
-                        if (Window.window && Window.window.skinItem && typeof Window.window.skinItem.openQuickLoad === "function") {
-                            Window.window.skinItem.openQuickLoad(root.group);
+                Rectangle {
+                    Layout.preferredWidth: 40
+                    Layout.preferredHeight: 16
+                    radius: 3
+                    color: Qt.darker(root.deckAccent, 1.7)
+                    border.color: root.deckAccent
+                    border.width: 1
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "LOAD"
+                        color: "#ffffff"
+                        font.bold: true
+                        font.pixelSize: 8
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            if (Window.window && Window.window.skinItem && typeof Window.window.skinItem.openQuickLoad === "function") {
+                                Window.window.skinItem.openQuickLoad(root.group);
+                            }
                         }
                     }
                 }
@@ -206,10 +212,13 @@ Item {
             LayoutMirroring.childrenInherit: true
             spacing: 4
 
-            // 1. OUTER MODE SELECTOR (HOTCUE | STEM | SAVED LOOPS | GRID)
+            // 1. OUTER MODE SELECTOR (CUE | STM | LOP | GRD)
             ColumnLayout {
                 Layout.fillHeight: true
-                Layout.preferredWidth: 32
+                Layout.preferredWidth: 30
+                Layout.minimumWidth: 30
+                Layout.maximumWidth: 30
+                clip: true
                 spacing: 3
 
                 Repeater {
@@ -220,17 +229,26 @@ Item {
                         { label: "GRD", mode: 3, color: "#ffa726" }
                     ]
 
-                    Skin.Button {
+                    Rectangle {
                         required property var modelData
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        activeColor: modelData.color
-                        backgroundColor: root.padMode === modelData.mode ? modelData.color : "#171a21"
-                        normalColor: root.padMode === modelData.mode ? "#0b0d11" : "#90a4ae"
-                        font.bold: true
-                        font.pixelSize: 8
-                        text: modelData.label
-                        onClicked: root.padMode = modelData.mode
+                        radius: 3
+                        color: root.padMode === modelData.mode ? modelData.color : "#171a21"
+                        border.color: root.padMode === modelData.mode ? "#ffffff" : "#2b3240"
+                        border.width: 1
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: modelData.label
+                            color: root.padMode === modelData.mode ? "#0b0d11" : "#90a4ae"
+                            font.bold: true
+                            font.pixelSize: 8
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: root.padMode = modelData.mode
+                        }
                     }
                 }
             }
@@ -239,7 +257,9 @@ Item {
             Item {
                 Layout.fillHeight: true
                 Layout.fillWidth: true
+                Layout.minimumWidth: 96
                 LayoutMirroring.enabled: false
+                clip: true
 
                 // MODE 0: HOTCUES 1-8
                 GridLayout {
@@ -407,73 +427,84 @@ Item {
                     visible: root.padMode === 3
                     columns: 2
                     rows: 2
-                    columnSpacing: 4
-                    rowSpacing: 4
+                    columnSpacing: 3
+                    rowSpacing: 3
 
-                    Skin.Button {
+                    Rectangle {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        backgroundColor: "#1b2029"
-                        normalColor: "#ffffff"
-                        font.bold: true
-                        font.pixelSize: 9
-                        text: qsTr("< MOVER")
-                        onClicked: beatsEarlierControl.trigger()
+                        radius: 3
+                        color: "#1b2029"
+                        border.color: "#323946"
+                        border.width: 1
+
+                        Text { anchors.centerIn: parent; text: "< MOVER"; color: "#ffffff"; font.bold: true; font.pixelSize: 9 }
+                        MouseArea { anchors.fill: parent; onClicked: beatsEarlierControl.trigger() }
                     }
-                    Skin.Button {
+
+                    Rectangle {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        backgroundColor: "#1b2029"
-                        normalColor: "#ffffff"
-                        font.bold: true
-                        font.pixelSize: 9
-                        text: qsTr("MOVER >")
-                        onClicked: beatsLaterControl.trigger()
+                        radius: 3
+                        color: "#1b2029"
+                        border.color: "#323946"
+                        border.width: 1
+
+                        Text { anchors.centerIn: parent; text: "MOVER >"; color: "#ffffff"; font.bold: true; font.pixelSize: 9 }
+                        MouseArea { anchors.fill: parent; onClicked: beatsLaterControl.trigger() }
                     }
-                    Skin.Button {
+
+                    Rectangle {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        backgroundColor: "#263238"
-                        normalColor: "#ffcc80"
-                        font.bold: true
-                        font.pixelSize: 9
-                        text: qsTr("FIJAR AQUI")
-                        onClicked: beatsCurPosControl.trigger()
+                        radius: 3
+                        color: "#263238"
+                        border.color: "#ffa726"
+                        border.width: 1
+
+                        Text { anchors.centerIn: parent; text: "FIJAR 1"; color: "#ffcc80"; font.bold: true; font.pixelSize: 9 }
+                        MouseArea { anchors.fill: parent; onClicked: beatsCurPosControl.trigger() }
                     }
+
                     RowLayout {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         spacing: 2
 
-                        Skin.Button {
+                        Rectangle {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            backgroundColor: "#1b2029"
-                            normalColor: "#80deea"
-                            font.bold: true
-                            font.pixelSize: 9
-                            text: "-"
-                            onClicked: beatsSlowerControl.trigger()
+                            radius: 3
+                            color: "#1b2029"
+                            border.color: "#323946"
+                            border.width: 1
+
+                            Text { anchors.centerIn: parent; text: "-"; color: "#80deea"; font.bold: true; font.pixelSize: 11 }
+                            MouseArea { anchors.fill: parent; onClicked: beatsSlowerControl.trigger() }
                         }
-                        Skin.Button {
+
+                        Rectangle {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            backgroundColor: "#1b2029"
-                            normalColor: "#80deea"
-                            font.bold: true
-                            font.pixelSize: 9
-                            text: "+"
-                            onClicked: beatsFasterControl.trigger()
+                            radius: 3
+                            color: "#1b2029"
+                            border.color: "#323946"
+                            border.width: 1
+
+                            Text { anchors.centerIn: parent; text: "+"; color: "#80deea"; font.bold: true; font.pixelSize: 11 }
+                            MouseArea { anchors.fill: parent; onClicked: beatsFasterControl.trigger() }
                         }
-                        Skin.Button {
+
+                        Rectangle {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            backgroundColor: beatsLockControl.value > 0 ? "#e65100" : "#1b2029"
-                            normalColor: "#ffffff"
-                            font.bold: true
-                            font.pixelSize: 8
-                            text: "LCK"
-                            onClicked: beatsLockControl.value = beatsLockControl.value > 0 ? 0 : 1
+                            radius: 3
+                            color: beatsLockControl.value > 0 ? "#e65100" : "#1b2029"
+                            border.color: beatsLockControl.value > 0 ? "#ffffff" : "#323946"
+                            border.width: 1
+
+                            Text { anchors.centerIn: parent; text: "LCK"; color: "#ffffff"; font.bold: true; font.pixelSize: 8 }
+                            MouseArea { anchors.fill: parent; onClicked: beatsLockControl.value = beatsLockControl.value > 0 ? 0 : 1 }
                         }
                     }
                 }
@@ -481,9 +512,13 @@ Item {
 
             // 3. MIDDLE COLUMN: CUE / PLAY + AUTO-LOOP (2/4/8/16) + BEATJUMP (2/4/8/16 + ARROWS)
             ColumnLayout {
+                readonly property real colW: Math.min(168, Math.max(114, root.width * 0.34))
                 Layout.fillHeight: true
-                Layout.preferredWidth: Math.min(176, Math.max(122, root.width * 0.34))
+                Layout.preferredWidth: colW
+                Layout.minimumWidth: colW
+                Layout.maximumWidth: colW
                 LayoutMirroring.enabled: false
+                clip: true
                 spacing: 3
 
                 // CUE & PLAY
@@ -505,7 +540,7 @@ Item {
                             text: "|<"
                             color: "#ffffff"
                             font.bold: true
-                            font.pixelSize: 12
+                            font.pixelSize: 11
                         }
                         MouseArea {
                             id: cueMouse
@@ -529,7 +564,7 @@ Item {
                             text: ">"
                             color: "#ffffff"
                             font.bold: true
-                            font.pixelSize: 14
+                            font.pixelSize: 13
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -541,18 +576,20 @@ Item {
                 // AUTO LOOP: < 2 4 8 16 >
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 24
+                    Layout.preferredHeight: 22
+                    Layout.maximumHeight: 22
                     spacing: 2
 
-                    Skin.Button {
-                        Layout.preferredWidth: 20
+                    Rectangle {
+                        Layout.preferredWidth: 16
                         Layout.fillHeight: true
-                        backgroundColor: "#14171f"
-                        normalColor: "#b0bec5"
-                        font.bold: true
-                        font.pixelSize: 9
-                        text: "<"
-                        onClicked: { if (root.loopPageStart > 0) root.loopPageStart--; }
+                        radius: 2
+                        color: "#14171f"
+                        border.color: "#262b36"
+                        border.width: 1
+
+                        Text { anchors.centerIn: parent; text: "<"; color: "#b0bec5"; font.bold: true; font.pixelSize: 9 }
+                        MouseArea { anchors.fill: parent; onClicked: { if (root.loopPageStart > 0) root.loopPageStart--; } }
                     }
 
                     Repeater {
@@ -592,33 +629,36 @@ Item {
                         }
                     }
 
-                    Skin.Button {
-                        Layout.preferredWidth: 20
+                    Rectangle {
+                        Layout.preferredWidth: 16
                         Layout.fillHeight: true
-                        backgroundColor: "#14171f"
-                        normalColor: "#b0bec5"
-                        font.bold: true
-                        font.pixelSize: 9
-                        text: ">"
-                        onClicked: { if (root.loopPageStart + 4 < root.allBeatSizes.length) root.loopPageStart++; }
+                        radius: 2
+                        color: "#14171f"
+                        border.color: "#262b36"
+                        border.width: 1
+
+                        Text { anchors.centerIn: parent; text: ">"; color: "#b0bec5"; font.bold: true; font.pixelSize: 9 }
+                        MouseArea { anchors.fill: parent; onClicked: { if (root.loopPageStart + 4 < root.allBeatSizes.length) root.loopPageStart++; } }
                     }
                 }
 
                 // BEATJUMP: < 2 4 8 16 >
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 24
+                    Layout.preferredHeight: 22
+                    Layout.maximumHeight: 22
                     spacing: 2
 
-                    Skin.Button {
-                        Layout.preferredWidth: 20
+                    Rectangle {
+                        Layout.preferredWidth: 16
                         Layout.fillHeight: true
-                        backgroundColor: "#14171f"
-                        normalColor: "#b0bec5"
-                        font.bold: true
-                        font.pixelSize: 9
-                        text: "<"
-                        onClicked: { if (root.jumpPageStart > 0) root.jumpPageStart--; }
+                        radius: 2
+                        color: "#14171f"
+                        border.color: "#262b36"
+                        border.width: 1
+
+                        Text { anchors.centerIn: parent; text: "<"; color: "#b0bec5"; font.bold: true; font.pixelSize: 9 }
+                        MouseArea { anchors.fill: parent; onClicked: { if (root.jumpPageStart > 0) root.jumpPageStart--; } }
                     }
 
                     Repeater {
@@ -649,216 +689,214 @@ Item {
                         }
                     }
 
-                    Skin.Button {
-                        Layout.preferredWidth: 20
+                    Rectangle {
+                        Layout.preferredWidth: 16
                         Layout.fillHeight: true
-                        backgroundColor: "#14171f"
-                        normalColor: "#b0bec5"
-                        font.bold: true
-                        font.pixelSize: 9
-                        text: ">"
-                        onClicked: { if (root.jumpPageStart + 4 < root.allBeatSizes.length) root.jumpPageStart++; }
+                        radius: 2
+                        color: "#14171f"
+                        border.color: "#262b36"
+                        border.width: 1
+
+                        Text { anchors.centerIn: parent; text: ">"; color: "#b0bec5"; font.bold: true; font.pixelSize: 9 }
+                        MouseArea { anchors.fill: parent; onClicked: { if (root.jumpPageStart + 4 < root.allBeatSizes.length) root.jumpPageStart++; } }
                     }
                 }
 
-                // BEATJUMP ARROWS: BACK | FORWARD
+                // BEATJUMP ARROWS: << | >>
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 22
+                    Layout.preferredHeight: 20
+                    Layout.maximumHeight: 20
                     spacing: 3
 
-                    Skin.Button {
+                    Rectangle {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        backgroundColor: "#171a21"
-                        normalColor: "#cfd8dc"
-                        font.bold: true
-                        font.pixelSize: 10
-                        text: "<< JUMP"
-                        onClicked: beatjumpBackwardControl.trigger()
+                        radius: 2
+                        color: "#171a21"
+                        border.color: "#2c3340"
+                        border.width: 1
+
+                        Text { anchors.centerIn: parent; text: "<<"; color: "#cfd8dc"; font.bold: true; font.pixelSize: 9 }
+                        MouseArea { anchors.fill: parent; onClicked: beatjumpBackwardControl.trigger() }
                     }
-                    Skin.Button {
+
+                    Rectangle {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        backgroundColor: "#171a21"
-                        normalColor: "#cfd8dc"
-                        font.bold: true
-                        font.pixelSize: 10
-                        text: "JUMP >>"
-                        onClicked: beatjumpForwardControl.trigger()
+                        radius: 2
+                        color: "#171a21"
+                        border.color: "#2c3340"
+                        border.width: 1
+
+                        Text { anchors.centerIn: parent; text: ">>"; color: "#cfd8dc"; font.bold: true; font.pixelSize: 9 }
+                        MouseArea { anchors.fill: parent; onClicked: beatjumpForwardControl.trigger() }
                     }
                 }
             }
 
-            // 4. INNER PLATTER / RELOJ DE GIRO (BPM, PITCH %, RANGO, TIEMPOS, SYNC, EJECT)
-            ColumnLayout {
+            // 4. INNER PLATTER / RELOJ DE GIRO (SYNC PEQUENO, BPM, PITCH %, RANGO, TIEMPOS, EJECT)
+            Item {
+                readonly property real platW: Math.min(132, Math.max(90, root.height - 50))
                 Layout.fillHeight: true
-                Layout.preferredWidth: Math.min(138, Math.max(96, root.height - 54))
+                Layout.preferredWidth: platW
+                Layout.minimumWidth: platW
+                Layout.maximumWidth: platW
                 LayoutMirroring.enabled: false
-                spacing: 2
+                clip: true
 
-                // SYNC / KEYLOCK ROW
-                RowLayout {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 20
-                    spacing: 2
+                // CIRCULAR PLATTER WITH READOUTS INSIDE
+                Rectangle {
+                    id: platterCircle
+                    anchors.centerIn: parent
+                    readonly property real side: Math.max(76, Math.min(parent.width, parent.height) - 2)
+                    width: side
+                    height: side
+                    radius: side / 2
+                    color: "#14171e"
+                    border.color: trackLoadedControl.value > 0 ? root.deckAccent : "#2c3340"
+                    border.width: 2
 
-                    Skin.Button {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        activeColor: "#00b0ff"
-                        backgroundColor: syncEnabledControl.value > 0 ? "#006999" : "#171a21"
-                        normalColor: syncEnabledControl.value > 0 ? "#ffffff" : "#90a4ae"
-                        font.bold: true
-                        font.pixelSize: 8
-                        text: syncEnabledControl.value > 0 ? "SYNC ON" : "SYNC OFF"
-                        onClicked: syncEnabledControl.value = syncEnabledControl.value > 0 ? 0 : 1
+                    DeckComponent.TouchSpinny {
+                        id: platterSpinny
+                        anchors.fill: parent
+                        group: root.group
+                        indicatorVisible: trackLoadedControl.value > 0
+
+                        indicator: Item {
+                            width: platterSpinny.width
+                            height: platterSpinny.height
+
+                            Rectangle {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                anchors.top: parent.top
+                                anchors.topMargin: 3
+                                width: 3
+                                height: 14
+                                radius: 1.5
+                                color: root.deckAccent
+                            }
+                        }
                     }
 
-                    Skin.Button {
-                        Layout.preferredWidth: 32
-                        Layout.fillHeight: true
-                        activeColor: "#ffb300"
-                        backgroundColor: keylockControl.value > 0 ? "#6d4c00" : "#171a21"
-                        normalColor: keylockControl.value > 0 ? "#ffe082" : "#90a4ae"
-                        font.bold: true
-                        font.pixelSize: 8
-                        text: "KEY"
-                        onClicked: keylockControl.value = keylockControl.value > 0 ? 0 : 1
+                    // INNER DATA HUB (BPM, PITCH %, RANGE, ELAPSED, REMAINING)
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: platterCircle.width * 0.72
+                        height: platterCircle.height * 0.72
+                        radius: width / 2
+                        color: "#cc0e1016"
+                        border.color: "#262c38"
+                        border.width: 1
+
+                        ColumnLayout {
+                            anchors.centerIn: parent
+                            width: parent.width - 8
+                            spacing: 0
+
+                            Text {
+                                Layout.alignment: Qt.AlignHCenter
+                                text: trackLoadedControl.value > 0 ? bpmControl.value.toFixed(1) : "--.-"
+                                color: "#ffffff"
+                                font.bold: true
+                                font.pixelSize: Math.max(10, platterCircle.width * 0.13)
+                            }
+
+                            RowLayout {
+                                Layout.alignment: Qt.AlignHCenter
+                                spacing: 4
+
+                                Text {
+                                    readonly property double pct: rateControl.value * rateRangeControl.value * 100
+                                    text: (pct >= 0 ? "+" : "") + pct.toFixed(1) + "%"
+                                    color: "#80deea"
+                                    font.bold: true
+                                    font.pixelSize: 8
+                                }
+                                Text {
+                                    text: "±" + Math.round(rateRangeControl.value * 100) + "%"
+                                    color: "#ffcc80"
+                                    font.bold: true
+                                    font.pixelSize: 8
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        anchors.margins: -3
+                                        onClicked: root.nextPitchRange()
+                                    }
+                                }
+                            }
+
+                            Text {
+                                Layout.alignment: Qt.AlignHCenter
+                                readonly property double elapsedSec: durationControl.value * playPositionControl.value
+                                text: trackLoadedControl.value > 0
+                                      ? Mixxx.DurationFormatter.format(Math.max(0, elapsedSec), DeckComponent.TrackTime.Mode.Traditional)
+                                      : "00:00"
+                                color: "#cfd8dc"
+                                font.pixelSize: 8
+                            }
+
+                            Text {
+                                Layout.alignment: Qt.AlignHCenter
+                                readonly property double remSec: durationControl.value * (1 - playPositionControl.value)
+                                text: trackLoadedControl.value > 0
+                                      ? "-" + Mixxx.DurationFormatter.format(Math.max(0, remSec), DeckComponent.TrackTime.Mode.Traditional)
+                                      : "-00:00"
+                                color: "#ff8a65"
+                                font.bold: true
+                                font.pixelSize: 8
+                            }
+                        }
                     }
                 }
 
-                // CIRCULAR PLATTER WITH READOUTS INSIDE
-                Item {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
+                // COMPACT SYNC PILL AT TOP CORNER (STYLE SERATO)
+                Rectangle {
+                    anchors.top: parent.top
+                    anchors.left: root.mirrored ? undefined : parent.left
+                    anchors.right: root.mirrored ? parent.right : undefined
+                    width: 44
+                    height: 16
+                    radius: 3
+                    color: syncEnabledControl.value > 0 ? "#0088cc" : "#171a21"
+                    border.color: syncEnabledControl.value > 0 ? "#80d8ff" : "#323946"
+                    border.width: 1
 
-                    Rectangle {
-                        id: platterCircle
+                    Text {
                         anchors.centerIn: parent
-                        readonly property real side: Math.max(76, Math.min(parent.width, parent.height) - 2)
-                        width: side
-                        height: side
-                        radius: side / 2
-                        color: "#14171e"
-                        border.color: trackLoadedControl.value > 0 ? root.deckAccent : "#2c3340"
-                        border.width: 2
+                        text: syncEnabledControl.value > 0 ? "SYNC" : "SYNC"
+                        color: syncEnabledControl.value > 0 ? "#ffffff" : "#90a4ae"
+                        font.bold: true
+                        font.pixelSize: 8
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: syncEnabledControl.value = syncEnabledControl.value > 0 ? 0 : 1
+                    }
+                }
 
-                        DeckComponent.TouchSpinny {
-                            id: platterSpinny
-                            anchors.fill: parent
-                            group: root.group
-                            indicatorVisible: trackLoadedControl.value > 0
+                // SMALL EJECT BUTTON AT BOTTOM CORNER
+                Rectangle {
+                    anchors.bottom: parent.bottom
+                    anchors.right: root.mirrored ? undefined : parent.right
+                    anchors.left: root.mirrored ? parent.left : undefined
+                    width: 18
+                    height: 18
+                    radius: 9
+                    color: "#1c2029"
+                    border.color: "#455a64"
+                    border.width: 1
 
-                            indicator: Item {
-                                width: platterSpinny.width
-                                height: platterSpinny.height
-
-                                Rectangle {
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    anchors.top: parent.top
-                                    anchors.topMargin: 3
-                                    width: 3
-                                    height: 14
-                                    radius: 1.5
-                                    color: root.deckAccent
-                                }
-                            }
-                        }
-
-                        // INNER DATA HUB (BPM, PITCH %, RANGE, ELAPSED, REMAINING)
-                        Rectangle {
-                            anchors.centerIn: parent
-                            width: platterCircle.width * 0.72
-                            height: platterCircle.height * 0.72
-                            radius: width / 2
-                            color: "#cc0e1016"
-                            border.color: "#262c38"
-                            border.width: 1
-
-                            ColumnLayout {
-                                anchors.centerIn: parent
-                                width: parent.width - 8
-                                spacing: 0
-
-                                Text {
-                                    Layout.alignment: Qt.AlignHCenter
-                                    text: trackLoadedControl.value > 0 ? bpmControl.value.toFixed(1) : "--.-"
-                                    color: "#ffffff"
-                                    font.bold: true
-                                    font.pixelSize: Math.max(11, platterCircle.width * 0.13)
-                                }
-
-                                RowLayout {
-                                    Layout.alignment: Qt.AlignHCenter
-                                    spacing: 4
-
-                                    Text {
-                                        readonly property double pct: rateControl.value * rateRangeControl.value * 100
-                                        text: (pct >= 0 ? "+" : "") + pct.toFixed(1) + "%"
-                                        color: "#80deea"
-                                        font.bold: true
-                                        font.pixelSize: 8
-                                    }
-                                    Text {
-                                        text: "±" + Math.round(rateRangeControl.value * 100) + "%"
-                                        color: "#ffcc80"
-                                        font.bold: true
-                                        font.pixelSize: 8
-                                        MouseArea {
-                                            anchors.fill: parent
-                                            anchors.margins: -3
-                                            onClicked: root.nextPitchRange()
-                                        }
-                                    }
-                                }
-
-                                Text {
-                                    Layout.alignment: Qt.AlignHCenter
-                                    readonly property double elapsedSec: durationControl.value * playPositionControl.value
-                                    text: trackLoadedControl.value > 0
-                                          ? Mixxx.DurationFormatter.format(Math.max(0, elapsedSec), DeckComponent.TrackTime.Mode.Traditional)
-                                          : "00:00"
-                                    color: "#cfd8dc"
-                                    font.pixelSize: 8
-                                }
-
-                                Text {
-                                    Layout.alignment: Qt.AlignHCenter
-                                    readonly property double remSec: durationControl.value * (1 - playPositionControl.value)
-                                    text: trackLoadedControl.value > 0
-                                          ? "-" + Mixxx.DurationFormatter.format(Math.max(0, remSec), DeckComponent.TrackTime.Mode.Traditional)
-                                          : "-00:00"
-                                    color: "#ff8a65"
-                                    font.bold: true
-                                    font.pixelSize: 8
-                                }
-                            }
-                        }
-
-                        // SMALL EJECT BUTTON AT BOTTOM-OUTER CORNER
-                        Rectangle {
-                            anchors.bottom: parent.bottom
-                            anchors.right: parent.right
-                            width: 20
-                            height: 20
-                            radius: 10
-                            color: "#1c2029"
-                            border.color: "#455a64"
-                            border.width: 1
-
-                            Text {
-                                anchors.centerIn: parent
-                                text: "^"
-                                color: "#cfd8dc"
-                                font.bold: true
-                                font.pixelSize: 10
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                onClicked: ejectControl.trigger()
-                            }
-                        }
+                    Text {
+                        anchors.centerIn: parent
+                        text: "^"
+                        color: "#cfd8dc"
+                        font.bold: true
+                        font.pixelSize: 9
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: ejectControl.trigger()
                     }
                 }
             }
