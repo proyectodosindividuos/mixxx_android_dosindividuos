@@ -115,6 +115,11 @@ class QmlMobileLibraryProxy : public QObject {
     /// Creates a playlist without asking for the name. Returns its id, or -1
     /// if the name is empty or already used.
     Q_INVOKABLE int createNamedPlaylist(const QString& name);
+    /// Creates a Serato-style smart playlist from rule objects {field, op, value}
+    Q_INVOKABLE int createSmartPlaylist(
+            const QString& name,
+            bool matchAll,
+            const QVariantList& rules);
     /// Appends the track, adding it to the library if needed
     Q_INVOKABLE bool addTrackToPlaylist(int playlistId, const QUrl& trackUrl);
     /// Appends all tracks of a track list, in its current order, adding them

@@ -8,6 +8,7 @@
 #include <QFutureWatcher>
 #include <QRegularExpression>
 #include <QSet>
+#include <QSqlError>
 #include <QSqlQuery>
 #include <QStandardPaths>
 #include <QTimer>
@@ -408,6 +409,122 @@ int QmlMobileLibraryProxy::createNamedPlaylist(const QString& name) {
         return -1;
     }
     return playlistDao.createPlaylist(trimmedName);
+}
+
+int QmlMobileLibraryProxy::createSmartPlaylist(
+        const QString& name,
+        bool matchAll,
+        const QVariantList& rules) {
+    VERIFY_OR_DEBUG_ASSERT(trackCollectionManager()) {
+        return -1;
+    }
+    const QString trimmedName = name.trimmed();
+    if (trimmedName.isEmpty() || rules.isEmpty()) {
+        return -1;
+    }
+    TrackCollection* pCollection = trackCollectionManager()->internalCollection();
+    PlaylistDAO& playlistDao = pCollection->getPlaylistDAO();
+    if (playlistDao.getPlaylistIdFromName(trimmedName) != -1) {
+        return -1;
+    }
+
+    static const QHash<QString, QString> kFieldColumns = {
+            {QStringLiteral("artist"), QStringLiteral("artist")},
+            {QStringLiteral("title"), QStringLiteral("title")},
+            {QStringLiteral("album"), QStringLiteral("album")},
+            {QStringLiteral("genre"), QStringLiteral("genre")},
+            {QStringLiteral("bpm"), QStringLiteral("bpm")},
+            {QStringLiteral("key"), QStringLiteral("key")},
+            {QStringLiteral("year"), QStringLiteral("year")},
+            {QStringLiteral("comment"), QStringLiteral("comment")},
+            {QStringLiteral("rating"), QStringLiteral("rating")},
+            {QStringLiteral("timesplayed"), QStringLiteral("timesplayed")},
+    };
+    static const QSet<QString> kNumericFields = {
+            QStringLiteral("bpm"),
+            QStringLiteral("rating"),
+            QStringLiteral("timesplayed"),
+    };
+
+    QStringList clauses;
+    QVariantList boundValues;
+    for (const QVariant& item : rules) {
+        const QVariantMap rule = item.toMap();
+        const QString field = rule.value(QStringLiteral("field")).toString().trimmed().toLower();
+        const QString op = rule.value(QStringLiteral("op")).toString().trimmed().toLower();
+        const QString valStr = rule.value(QStringLiteral("value")).toString().trimmed();
+        const QString col = kFieldColumns.value(field);
+        if (col.isEmpty() || valStr.isEmpty()) {
+            continue;
+        }
+        const bool isNum = kNumericFields.contains(field);
+        const QString placeholder = QStringLiteral(":v%1").arg(boundValues.size());
+        if (op == QStringLiteral("contains")) {
+            clauses << QStringLiteral("LOWER(COALESCE(%1, '')) LIKE LOWER(%2)").arg(col, placeholder);
+            boundValues << (QStringLiteral("%") + valStr + QStringLiteral("%"));
+        } else if (op == QStringLiteral("not_contains")) {
+            clauses << QStringLiteral("LOWER(COALESCE(%1, '')) NOT LIKE LOWER(%2)").arg(col, placeholder);
+            boundValues << (QStringLiteral("%") + valStr + QStringLiteral("%"));
+        } else if (op == QStringLiteral("equals")) {
+            if (isNum) {
+                clauses << QStringLiteral("CAST(%1 AS REAL) = %2").arg(col, placeholder);
+                boundValues << valStr.toDouble();
+            } else {
+                clauses << QStringLiteral("LOWER(COALESCE(%1, '')) = LOWER(%2)").arg(col, placeholder);
+                boundValues << valStr;
+            }
+        } else if (op == QStringLiteral("not_equals")) {
+            if (isNum) {
+                clauses << QStringLiteral("CAST(%1 AS REAL) != %2").arg(col, placeholder);
+                boundValues << valStr.toDouble();
+            } else {
+                clauses << QStringLiteral("LOWER(COALESCE(%1, '')) != LOWER(%2)").arg(col, placeholder);
+                boundValues << valStr;
+            }
+        } else if (op == QStringLiteral("gt")) {
+            clauses << QStringLiteral("CAST(%1 AS REAL) > %2").arg(col, placeholder);
+            boundValues << valStr.toDouble();
+        } else if (op == QStringLiteral("lt")) {
+            clauses << QStringLiteral("CAST(%1 AS REAL) < %2").arg(col, placeholder);
+            boundValues << valStr.toDouble();
+        }
+    }
+    if (clauses.isEmpty()) {
+        return -1;
+    }
+
+    const QString joinOp = matchAll ? QStringLiteral(" AND ") : QStringLiteral(" OR ");
+    const QString sql = QStringLiteral(
+            "SELECT id FROM library WHERE mixxx_deleted = 0 AND (%1) ORDER BY artist, title")
+                                .arg(clauses.join(joinOp));
+    QSqlQuery query(pCollection->database());
+    if (!query.prepare(sql)) {
+        qWarning() << "Smart playlist SQL prepare failed:" << query.lastError().text();
+        return -1;
+    }
+    for (int i = 0; i < boundValues.size(); ++i) {
+        query.bindValue(QStringLiteral(":v%1").arg(i), boundValues.at(i));
+    }
+    if (!query.exec()) {
+        qWarning() << "Smart playlist SQL exec failed:" << query.lastError().text();
+        return -1;
+    }
+
+    const int playlistId = playlistDao.createPlaylist(trimmedName);
+    if (playlistId < 0) {
+        return -1;
+    }
+    QList<TrackId> trackIds;
+    while (query.next()) {
+        const TrackId tid(query.value(0));
+        if (tid.isValid()) {
+            trackIds.append(tid);
+        }
+    }
+    if (!trackIds.isEmpty()) {
+        playlistDao.appendTracksToPlaylist(trackIds, playlistId);
+    }
+    return playlistId;
 }
 
 bool QmlMobileLibraryProxy::addTrackToPlaylist(int playlistId, const QUrl& trackUrl) {

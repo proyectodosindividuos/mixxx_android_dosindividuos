@@ -27,6 +27,7 @@ Item {
     property bool editMode: false
     required property string group
     property bool minimized: false
+    property bool hardwareMode: false
     property int mobilePadView: 0 // 0: Hotcue & Stem, 1: Loop
     clip: true
 
@@ -445,7 +446,7 @@ Item {
 
         anchors.fill: parent
         anchors.margins: 4
-        visible: !root.minimized
+        visible: !root.minimized && !root.hardwareMode
 
         FadeBehavior on visible {
             fadeTarget: grid
@@ -470,6 +471,20 @@ Item {
         Repeater {
             delegate: deckItemDelegate
             model: minimizedItemModel
+        }
+    }
+    Loader {
+        id: seratoHardwareLoader
+
+        anchors.fill: parent
+        active: !root.minimized && root.hardwareMode
+        visible: active
+
+        sourceComponent: Component {
+            DeckComponent.SeratoHardwareDeck {
+                currentTrack: root.currentTrack
+                group: root.group
+            }
         }
     }
     Mixxx.PlayerDropArea {

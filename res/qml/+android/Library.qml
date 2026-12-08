@@ -114,6 +114,10 @@ Item {
         }
     }
 
+    LibraryComponent.SmartPlaylistDialog {
+        id: smartPlaylistDialog
+    }
+
     // ================= SOURCE SELECTOR TAB BAR =================
     Rectangle {
         id: sourceSelectorBar
@@ -352,19 +356,55 @@ Item {
                         }
                     }
 
-                    LibraryComponent.Browser {
-                        id: browser
-
-                        onStorageAccessNeeded: forFolders => {
-                            storageAccessPopup.forFolders = forFolders;
-                            storageAccessPopup.open();
-                        }
-
-                        highlighted: libraryControl.sidebarFocused
+                    ColumnLayout {
                         SplitView.fillHeight: true
                         SplitView.minimumHeight: 100
                         SplitView.preferredHeight: 500
-                        model: root.sidebar
+                        spacing: 4
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 28
+                            spacing: 4
+
+                            Skin.Button {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                activeColor: "#ff9100"
+                                backgroundColor: "#2b1d12"
+                                normalColor: "#ffcc80"
+                                font.bold: true
+                                font.pixelSize: 10
+                                text: qsTr("+ Crate")
+                                onClicked: Mixxx.Library.createCrate()
+                            }
+
+                            Skin.Button {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                activeColor: "#00b0ff"
+                                backgroundColor: "#0d2938"
+                                normalColor: "#80deea"
+                                font.bold: true
+                                font.pixelSize: 10
+                                text: qsTr("+ Smart")
+                                onClicked: smartPlaylistDialog.open()
+                            }
+                        }
+
+                        LibraryComponent.Browser {
+                            id: browser
+
+                            onStorageAccessNeeded: forFolders => {
+                                storageAccessPopup.forFolders = forFolders;
+                                storageAccessPopup.open();
+                            }
+
+                            highlighted: libraryControl.sidebarFocused
+                            Layout.fillHeight: true
+                            Layout.fillWidth: true
+                            model: root.sidebar
+                        }
                     }
                 }
 
