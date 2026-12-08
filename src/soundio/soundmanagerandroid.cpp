@@ -254,6 +254,12 @@ void SoundManagerAndroid::prepareSetup() {
                     << "Hz, using" << pClockDevice->getDefaultSampleRate();
             config.setSampleRate(pClockDevice->getDefaultSampleRate());
         }
+        SoundDeviceAndroidUsb::recordDiagnosticError(
+                pClockDevice->getDisplayName(),
+                QStringLiteral("prepareSetup OK (%1 Hz, inCfg=%2, outCfg=%3) -> abriendo...")
+                        .arg(static_cast<int>(config.getSampleRate().value()))
+                        .arg(config.getInputs().size())
+                        .arg(config.getOutputs().size()));
     } else {
         int usbFound = 0;
         QString firstUsbName;

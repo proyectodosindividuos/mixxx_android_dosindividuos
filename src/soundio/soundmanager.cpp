@@ -6,6 +6,9 @@
 #ifdef Q_OS_ANDROID
 #include "soundio/soundmanagerandroid.h"
 #endif
+#ifdef __ANDROID_USB_AUDIO__
+#include "soundio/sounddeviceandroidusb.h"
+#endif
 #include <QThread>
 #include <QtGlobal>
 #include <cstring> // for memcpy and strcmp
@@ -503,6 +506,15 @@ SoundDeviceStatus SoundManager::setupDevices() {
     return SoundDeviceStatus::ErrorDeviceCount;
 
 closeAndError:
+#ifdef __ANDROID_USB_AUDIO__
+    if (m_pErrorDevice) {
+        SoundDeviceAndroidUsb::recordDiagnosticError(
+                m_pErrorDevice->getDisplayName(),
+                QStringLiteral("setupDevices abortado (status=%1, err=%2)")
+                        .arg(static_cast<int>(status))
+                        .arg(m_pErrorDevice->getError()));
+    }
+#endif
     const bool sleepAfterClosing = false;
     closeDevices(sleepAfterClosing);
     return status;
