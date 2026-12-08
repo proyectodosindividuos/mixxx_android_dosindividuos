@@ -226,6 +226,10 @@ QVariantMap QmlMobileAudioProxy::dvsDiagnostics() const {
             static_cast<int>(ControlObject::get(ConfigKey(QStringLiteral("[Channel1]"), QStringLiteral("vinylcontrol_mode"))));
     diag[QStringLiteral("deck2Mode")] =
             static_cast<int>(ControlObject::get(ConfigKey(QStringLiteral("[Channel2]"), QStringLiteral("vinylcontrol_mode"))));
+    diag[QStringLiteral("deck1Status")] =
+            static_cast<int>(ControlObject::get(ConfigKey(QStringLiteral("[Channel1]"), QStringLiteral("vinylcontrol_status"))));
+    diag[QStringLiteral("deck2Status")] =
+            static_cast<int>(ControlObject::get(ConfigKey(QStringLiteral("[Channel2]"), QStringLiteral("vinylcontrol_status"))));
     return diag;
 }
 

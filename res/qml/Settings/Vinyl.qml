@@ -56,19 +56,20 @@ Category {
     }
 
     function configureNumarkScratchDvs() {
+        Mixxx.MobileAudio.setAndroidUsbDirectMode(1); // 1 = always (before reload!)
         const manager = Mixxx.SoundManager;
         manager.reload();
-        Mixxx.MobileAudio.setAndroidUsbDirectMode(1); // 1 = always
 
         const match = root.findBestDvsDevices(manager);
         if (!match || !match.inDev) {
             root.dvsCommitPending = false;
-            root.quickSetupStatus = qsTr("⚠ No se detectó tarjeta USB con entradas (conecta Numark Scratch por USB-OTG y pon Mixxx USB en Always).");
+            root.quickSetupStatus = qsTr("No se detectó tarjeta USB con entradas (conecta Numark Scratch por USB-OTG y pon Mixxx USB en Always).");
             return;
         }
 
-        if (match.api && match.api !== manager.getAPI()) {
-            manager.setAPI(match.api);
+        const targetApi = match.api || "Android Oboe";
+        if (targetApi !== manager.getAPI()) {
+            manager.setAPI(targetApi);
         }
 
         const inDev = match.inDev;
@@ -183,6 +184,7 @@ Category {
 
             // ================= LIVE DVS DIAGNOSTIC =================
             Card {
+                id: dvsDiagCard
                 property var diag: ({})
 
                 Timer {
@@ -194,7 +196,7 @@ Category {
                         const d = Mixxx.MobileAudio.dvsDiagnostics();
                         d.api = Mixxx.SoundManager.getAPI();
                         d.rate = Mixxx.SoundManager.getSampleRate();
-                        parent.diag = d;
+                        dvsDiagCard.diag = d;
                     }
                 }
 
@@ -216,16 +218,18 @@ Category {
                         font.pixelSize: 11
                         color: "#cfd8dc"
                         text: {
-                            const d = parent.parent.diag || {};
+                            const d = dvsDiagCard.diag || {};
                             const api = d.api || "?";
                             const rate = d.rate || d.appSampleRate || 0;
                             const dev = d.deviceName || "Ningún dispositivo USB directo abierto";
                             const pkts = d.packets !== undefined ? d.packets : 0;
                             const p12 = Math.round((d.peakCh12 || 0) * 100);
                             const p34 = Math.round((d.peakCh34 || 0) * 100);
+                            const d1 = d.deck1Enabled ? ("ON (st=" + (d.deck1Status || 0) + ")") : "OFF";
+                            const d2 = d.deck2Enabled ? ("ON (st=" + (d.deck2Status || 0) + ")") : "OFF";
                             const st = d.status || (d.captureActive ? "Captura activa" : "Sin captura USB directa");
-                            return qsTr("API: %1 (%2 Hz) | USB: %3\nPaquetes IN: %4 | Señal Ch 1-2: %5% | Ch 3-4: %6%\nEstado: %7")
-                                .arg(api).arg(rate).arg(dev).arg(pkts).arg(p12).arg(p34).arg(st);
+                            return qsTr("API: %1 (%2 Hz) | USB: %3\nPaquetes IN: %4 | Señal Ch 1-2: %5% | Ch 3-4: %6%\nDeck 1 DVS: %7 | Deck 2 DVS: %8\nEstado: %9")
+                                .arg(api).arg(rate).arg(dev).arg(pkts).arg(p12).arg(p34).arg(d1).arg(d2).arg(st);
                         }
                     }
                 }

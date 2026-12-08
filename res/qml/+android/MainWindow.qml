@@ -326,6 +326,21 @@ Item {
                     }
 
                     Skin.Button {
+                        id: midiLearnTopButton
+                        Layout.preferredHeight: 28
+                        Layout.preferredWidth: 44
+                        activeColor: "#00e5ff"
+                        backgroundColor: seratoMidiLearnLoader.active ? "#0d3640" : "#181d27"
+                        normalColor: seratoMidiLearnLoader.active ? "#80deea" : "#b0bec5"
+                        checkable: true
+                        checked: seratoMidiLearnLoader.active
+                        text: "MIDI"
+                        font.bold: true
+                        font.pixelSize: 10
+                        onClicked: seratoMidiLearnLoader.active = !seratoMidiLearnLoader.active
+                    }
+
+                    Skin.Button {
                         id: showEffectsButton
                         visible: root.topBarItemShown("fx")
                         Layout.preferredHeight: 28
@@ -1149,6 +1164,21 @@ Item {
         z: 94
         sourceComponent: Skin.DmxLightRack {
             onCloseRequested: dmxRackLoader.active = false
+        }
+    }
+
+    Loader {
+        id: seratoMidiLearnLoader
+
+        anchors.fill: parent
+        anchors.margins: 10
+        active: false
+        z: 95
+
+        sourceComponent: Component {
+            SeratoMidiLearnOverlay {
+                onCloseRequested: seratoMidiLearnLoader.active = false
+            }
         }
     }
 
