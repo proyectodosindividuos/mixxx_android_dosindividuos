@@ -94,8 +94,8 @@ Item {
         // ================= TOP: WAVEFORM OVERVIEW + TRACK INFO OVERLAY =================
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: 44
-            Layout.maximumHeight: 44
+            Layout.preferredHeight: 36
+            Layout.maximumHeight: 36
             color: "#12151c"
             radius: 4
             border.color: trackLoadedControl.value > 0 ? root.deckAccent : "#262b36"
@@ -212,58 +212,70 @@ Item {
             LayoutMirroring.childrenInherit: true
             spacing: 4
 
-            // 1. OUTER MODE SELECTOR (CUE | STM | LOP | GRD)
+            // 1. LEFT PAD SECTION: HORIZONTAL MODE SELECTOR + SQUARE PADS BANK
             ColumnLayout {
                 Layout.fillHeight: true
-                Layout.preferredWidth: 30
-                Layout.minimumWidth: 30
-                Layout.maximumWidth: 30
+                Layout.fillWidth: true
+                Layout.minimumWidth: 120
+                LayoutMirroring.enabled: false
                 clip: true
                 spacing: 3
 
-                Repeater {
-                    model: [
-                        { label: "CUE", mode: 0, color: "#00b0ff" },
-                        { label: "STM", mode: 1, color: "#ab47bc" },
-                        { label: "LOP", mode: 2, color: "#26a69a" },
-                        { label: "GRD", mode: 3, color: "#ffa726" }
-                    ]
+                // HORIZONTAL MODE SELECTOR (CUE | STM | LOP | GRD)
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 20
+                    Layout.minimumHeight: 20
+                    Layout.maximumHeight: 20
+                    spacing: 3
 
-                    Rectangle {
-                        required property var modelData
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        radius: 3
-                        color: root.padMode === modelData.mode ? modelData.color : "#171a21"
-                        border.color: root.padMode === modelData.mode ? "#ffffff" : "#2b3240"
-                        border.width: 1
+                    Repeater {
+                        model: [
+                            { label: "CUE", mode: 0, color: "#00b0ff" },
+                            { label: "STM", mode: 1, color: "#ab47bc" },
+                            { label: "LOP", mode: 2, color: "#26a69a" },
+                            { label: "GRD", mode: 3, color: "#ffa726" }
+                        ]
 
-                        Text {
-                            anchors.centerIn: parent
-                            text: modelData.label
-                            color: root.padMode === modelData.mode ? "#0b0d11" : "#90a4ae"
-                            font.bold: true
-                            font.pixelSize: 8
-                        }
-                        MouseArea {
-                            anchors.fill: parent
-                            onClicked: root.padMode = modelData.mode
+                        Rectangle {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            radius: 3
+                            color: root.padMode === modelData.mode ? modelData.color : "#171a21"
+                            border.color: root.padMode === modelData.mode ? "#ffffff" : "#2b3240"
+                            border.width: 1
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: modelData.label
+                                color: root.padMode === modelData.mode ? "#0b0d11" : "#90a4ae"
+                                font.bold: true
+                                font.pixelSize: 8
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: root.padMode = modelData.mode
+                            }
                         }
                     }
                 }
-            }
 
-            // 2. 4x2 PADS BANK (HOTCUE / STEMS / SAVED LOOPS / BEATGRID)
-            Item {
-                Layout.fillHeight: true
-                Layout.fillWidth: true
-                Layout.minimumWidth: 96
-                LayoutMirroring.enabled: false
-                clip: true
+                // 4x2 PADS BANK (HOTCUE / STEMS / SAVED LOOPS / BEATGRID) - SQUARE PADS
+                Item {
+                    id: padBankContainer
+                    Layout.fillHeight: true
+                    Layout.fillWidth: true
+                    clip: true
+
+                    readonly property real padSide4x2: Math.max(16, Math.min((width - 9) / 4, (height - 3) / 2))
+                    readonly property real padSide2x2: Math.max(22, Math.min((width - 4) / 2, (height - 4) / 2))
 
                 // MODE 0: HOTCUES 1-8
                 GridLayout {
-                    anchors.fill: parent
+                    anchors.centerIn: parent
+                    width: padBankContainer.padSide4x2 * 4 + 9
+                    height: padBankContainer.padSide4x2 * 2 + 3
                     visible: root.padMode === 0
                     columns: 4
                     rows: 2
@@ -318,7 +330,9 @@ Item {
 
                 // MODE 1: STEMS (4 CHANNELS)
                 GridLayout {
-                    anchors.fill: parent
+                    anchors.centerIn: parent
+                    width: padBankContainer.padSide2x2 * 2 + 4
+                    height: padBankContainer.padSide2x2 * 2 + 4
                     visible: root.padMode === 1
                     columns: 2
                     rows: 2
@@ -369,7 +383,9 @@ Item {
 
                 // MODE 2: SAVED LOOPS (hotcue_9..16)
                 GridLayout {
-                    anchors.fill: parent
+                    anchors.centerIn: parent
+                    width: padBankContainer.padSide4x2 * 4 + 9
+                    height: padBankContainer.padSide4x2 * 2 + 3
                     visible: root.padMode === 2
                     columns: 4
                     rows: 2
@@ -423,7 +439,9 @@ Item {
 
                 // MODE 3: BEATGRID QUICK EDIT (MOVER / ESTIRAR / PUNTO FIJO / LOCK)
                 GridLayout {
-                    anchors.fill: parent
+                    anchors.centerIn: parent
+                    width: padBankContainer.padSide2x2 * 2 + 3
+                    height: padBankContainer.padSide2x2 * 2 + 3
                     visible: root.padMode === 3
                     columns: 2
                     rows: 2
