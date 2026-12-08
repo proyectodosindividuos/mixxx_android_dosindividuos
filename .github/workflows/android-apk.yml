@@ -120,15 +120,15 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: |
           if [ "${{ runner.environment }}" = "self-hosted" ]; then
-            mkdir -p /home/luztenue/mixxx-android-build
-            ln -sfn /home/luztenue/mixxx-android-build build
+            BUILD_DIR="/home/luztenue/mixxx-android-build"
           else
-            mkdir -p build
+            BUILD_DIR="${{ github.workspace }}/build"
           fi
-          cd build
+          echo "BUILD_DIR=${BUILD_DIR}" >> "$GITHUB_ENV"
+          mkdir -p "${BUILD_DIR}"
           cmake \
             -S "${{ github.workspace }}" \
-            -B . \
+            -B "${BUILD_DIR}" \
             -DBULK=ON \
             -DQT6=ON \
             -DQML=ON \
@@ -159,12 +159,12 @@ jobs:
           echo "Detected APP_VERSION=${VERSION_NAME}"
 
       - name: Build Mixxx and APK
-        working-directory: ${{ github.workspace }}/build
+        working-directory: ${{ github.workspace }}
         run: |
-          cmake --build . --config RelWithDebInfo --parallel "$(nproc)"
-          cmake --build . --target apk --parallel "$(nproc)"
-          APK_SRC=$(ls android-build/build/outputs/apk/release/*.apk | head -n 1)
-          cp "${APK_SRC}" "mixxx-android-v${APP_VERSION}-signed.apk"
+          cmake --build "${BUILD_DIR}" --config RelWithDebInfo --parallel "$(nproc)"
+          cmake --build "${BUILD_DIR}" --target apk --parallel "$(nproc)"
+          APK_SRC=$(ls "${BUILD_DIR}"/android-build/build/outputs/apk/release/*.apk | head -n 1)
+          cp "${APK_SRC}" "${{ github.workspace }}/mixxx-android-v${APP_VERSION}-signed.apk"
 
       - name: Print ccache stats
         if: always()
@@ -174,7 +174,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mixxx-android-v${{ env.APP_VERSION }}-arm64-apk
-          path: build/mixxx-android-v${{ env.APP_VERSION }}-signed.apk
+          path: mixxx-android-v${{ env.APP_VERSION }}-signed.apk
           if-no-files-found: error
 
       - name: Publish GitHub Release & update_manifest.json
@@ -182,7 +182,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           APK_NAME="mixxx-android-v${APP_VERSION}-signed.apk"
-          APK_PATH="build/${APK_NAME}"
+          APK_PATH="${{ github.workspace }}/${APK_NAME}"
           TAG="v${APP_VERSION}"
           VERSION_CODE=$(grep -oP 'android:versionCode="\K[^"]+' packaging/android/AndroidManifest.xml | head -n 1)
           SIZE_BYTES=$(stat -c%s "$APK_PATH")
