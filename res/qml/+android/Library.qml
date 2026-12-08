@@ -5,12 +5,9 @@ import QtQml
 import QtQuick
 import QtQuick.Window
 import QtQml.Models
-import QtQuick
-import QtQuick.Window.Layouts
-import QtQuick
-import QtQuick.Window.Controls 2.15
-import QtQuick
-import QtQuick.Window.Shapes 1.6
+import QtQuick.Layouts
+import QtQuick.Controls 2.15
+import QtQuick.Shapes 1.6
 import "Theme"
 import "Library" as LibraryComponent
 import "Library/Streaming" as StreamingComponent
