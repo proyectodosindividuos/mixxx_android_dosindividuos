@@ -538,12 +538,14 @@ Item {
                 Layout.maximumWidth: colW
                 LayoutMirroring.enabled: false
                 clip: true
-                spacing: 3
+                spacing: 2
 
                 // CUE & PLAY
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
+                    Layout.minimumHeight: 26
+                    Layout.preferredHeight: 28
                     spacing: 3
 
                     Rectangle {
@@ -556,10 +558,10 @@ Item {
 
                         Text {
                             anchors.centerIn: parent
-                            text: "|<"
+                            text: "CUE"
                             color: "#ffffff"
                             font.bold: true
-                            font.pixelSize: 11
+                            font.pixelSize: 10
                         }
                         MouseArea {
                             id: cueMouse
@@ -580,10 +582,10 @@ Item {
 
                         Text {
                             anchors.centerIn: parent
-                            text: ">"
+                            text: "PLAY"
                             color: "#ffffff"
                             font.bold: true
-                            font.pixelSize: 13
+                            font.pixelSize: 10
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -595,8 +597,8 @@ Item {
                 // AUTO LOOP: < 2 4 8 16 >
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 22
-                    Layout.maximumHeight: 22
+                    Layout.preferredHeight: 18
+                    Layout.maximumHeight: 18
                     spacing: 2
 
                     Rectangle {
@@ -664,8 +666,8 @@ Item {
                 // BEATJUMP: < 2 4 8 16 >
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 22
-                    Layout.maximumHeight: 22
+                    Layout.preferredHeight: 18
+                    Layout.maximumHeight: 18
                     spacing: 2
 
                     Rectangle {
@@ -724,8 +726,8 @@ Item {
                 // BEATJUMP ARROWS: << | >>
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 20
-                    Layout.maximumHeight: 20
+                    Layout.preferredHeight: 17
+                    Layout.maximumHeight: 17
                     spacing: 3
 
                     Rectangle {

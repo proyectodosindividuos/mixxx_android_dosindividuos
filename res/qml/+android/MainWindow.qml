@@ -708,7 +708,7 @@ Item {
                     editMode: root.editDeck
                     group: "[Channel1]"
                     hardwareMode: root.hideMixerForHardware
-                    height: (root.viewMode === 2 || root.maximizeLibrary) ? 70 : root.show4decks ? mixer.height / 2 : (root.hideMixerForHardware ? Math.round(mixer.height * 0.78) : mixer.height)
+                    height: (root.viewMode === 2 || root.maximizeLibrary) ? 70 : root.show4decks ? mixer.height / 2 : (root.hideMixerForHardware ? Math.max(150, Math.round(mixer.height * 0.82)) : mixer.height)
                     minimized: root.viewMode === 2 || root.maximizeLibrary
                     visible: root.viewMode === 1 || root.viewMode === 2
 
@@ -787,7 +787,7 @@ Item {
                     editMode: root.editDeck
                     group: "[Channel2]"
                     hardwareMode: root.hideMixerForHardware
-                    height: (root.viewMode === 2 || root.maximizeLibrary) ? 70 : root.show4decks ? mixer.height / 2 : (root.hideMixerForHardware ? Math.round(mixer.height * 0.78) : mixer.height)
+                    height: (root.viewMode === 2 || root.maximizeLibrary) ? 70 : root.show4decks ? mixer.height / 2 : (root.hideMixerForHardware ? Math.max(150, Math.round(mixer.height * 0.82)) : mixer.height)
                     minimized: root.viewMode === 2 || root.maximizeLibrary
                     visible: root.viewMode === 1 || root.viewMode === 2
 
