@@ -1,10 +1,10 @@
 {
-  "version_code": 57,
-  "version_name": "2.0.0-beta.25-m1.9",
-  "apk_name": "mixxx-android-v2.0.0-beta.25-m1.9-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.0.0-beta.25-m1.9/mixxx-android-v2.0.0-beta.25-m1.9-signed.apk",
+  "version_code": 58,
+  "version_name": "2.0.0-beta.26-m1.9",
+  "apk_name": "mixxx-android-v2.0.0-beta.26-m1.9-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.0.0-beta.26-m1.9/mixxx-android-v2.0.0-beta.26-m1.9-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
-  "size": 317704261,
-  "sha256": "789b6934343466403a03327142cb1b443f34d61e098743e8260e76cf617ef77b",
-  "notes": "- Actualización v2.0.0-beta.25-m1.9 (versionCode 57)"
+  "size": 317724929,
+  "sha256": "5f809156940d191b41e90b6bf6dafd8f7e8de7d33d4d02971efa3975ca25d70a",
+  "notes": "- Actualización v2.0.0-beta.26-m1.9 (versionCode 58)"
 }
