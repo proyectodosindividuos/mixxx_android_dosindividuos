@@ -36,6 +36,7 @@ std::atomic<int> s_usbCaptureRate{0};
 std::atomic<int> s_usbEngineRate{0};
 std::atomic<float> s_usbPeakCh12{0.0f};
 std::atomic<float> s_usbPeakCh34{0.0f};
+std::atomic<float> s_usbPeakCh56{0.0f};
 QMutex s_usbDiagMutex;
 QString s_usbDiagDeviceName;
 QString s_usbDiagStatus;
@@ -203,6 +204,7 @@ SoundDeviceStatus SoundDeviceAndroidUsb::open(bool isClkRefDevice, int syncBuffe
     s_usbEngineRate.store(sampleRate, std::memory_order_relaxed);
     s_usbPeakCh12.store(0.0f, std::memory_order_relaxed);
     s_usbPeakCh34.store(0.0f, std::memory_order_relaxed);
+    s_usbPeakCh56.store(0.0f, std::memory_order_relaxed);
     {
         QMutexLocker locker(&s_usbDiagMutex);
         s_usbDiagDeviceName = m_strDisplayName;
@@ -278,6 +280,7 @@ void SoundDeviceAndroidUsb::readProcess(SINT framesPerBuffer) {
     if (!m_inputPrimed) {
         if (available < 2 * samples) {
             clearInputBuffer(frames, 0);
+            m_pSoundManager->pushInputBuffers(m_audioInputs, frames);
             return;
         }
         m_inputPrimed = true;
@@ -294,6 +297,7 @@ void SoundDeviceAndroidUsb::readProcess(SINT framesPerBuffer) {
         m_inputPrimed = false;
     }
     composeInputBuffer(m_inputBuffer.data(), frames, 0, channels);
+    m_pSoundManager->pushInputBuffers(m_audioInputs, frames);
 }
 
 void SoundDeviceAndroidUsb::capture(const uint8_t* pSource, int frames) {
@@ -340,6 +344,7 @@ void SoundDeviceAndroidUsb::capture(const uint8_t* pSource, int frames) {
 
     float peak12 = 0.0f;
     float peak34 = 0.0f;
+    float peak56 = 0.0f;
     for (int f = 0; f < frames; ++f) {
         const int base = f * channels;
         if (channels >= 1) {
@@ -354,12 +359,20 @@ void SoundDeviceAndroidUsb::capture(const uint8_t* pSource, int frames) {
         if (channels >= 4) {
             peak34 = std::max(peak34, std::abs(m_captureBuffer[base + 3]));
         }
+        if (channels >= 5) {
+            peak56 = std::max(peak56, std::abs(m_captureBuffer[base + 4]));
+        }
+        if (channels >= 6) {
+            peak56 = std::max(peak56, std::abs(m_captureBuffer[base + 5]));
+        }
     }
     s_usbCapturePackets.fetch_add(1, std::memory_order_relaxed);
     const float prev12 = s_usbPeakCh12.load(std::memory_order_relaxed) * 0.85f;
     const float prev34 = s_usbPeakCh34.load(std::memory_order_relaxed) * 0.85f;
+    const float prev56 = s_usbPeakCh56.load(std::memory_order_relaxed) * 0.85f;
     s_usbPeakCh12.store(std::max(peak12, prev12), std::memory_order_relaxed);
     s_usbPeakCh34.store(std::max(peak34, prev34), std::memory_order_relaxed);
+    s_usbPeakCh56.store(std::max(peak56, prev56), std::memory_order_relaxed);
 }
 
 QVariantMap SoundDeviceAndroidUsb::getLastUsbCaptureDiagnostics() {
@@ -373,6 +386,7 @@ QVariantMap SoundDeviceAndroidUsb::getLastUsbCaptureDiagnostics() {
             : 0;
     map[QStringLiteral("peakCh12")] = static_cast<double>(s_usbPeakCh12.load(std::memory_order_relaxed));
     map[QStringLiteral("peakCh34")] = static_cast<double>(s_usbPeakCh34.load(std::memory_order_relaxed));
+    map[QStringLiteral("peakCh56")] = static_cast<double>(s_usbPeakCh56.load(std::memory_order_relaxed));
     QMutexLocker locker(&s_usbDiagMutex);
     map[QStringLiteral("deviceName")] = s_usbDiagDeviceName;
     map[QStringLiteral("status")] = s_usbDiagStatus;

@@ -227,11 +227,13 @@ Category {
                             const pkts = d.packets !== undefined ? d.packets : 0;
                             const p12 = Math.round((d.peakCh12 || 0) * 100);
                             const p34 = Math.round((d.peakCh34 || 0) * 100);
+                            const p56 = Math.round((d.peakCh56 || 0) * 100);
+                            const ch56Text = (d.inputChannels || 0) >= 6 ? (" | Ch 5-6: " + p56 + "%") : "";
                             const d1 = d.deck1Enabled ? ("ON (st=" + (d.deck1Status || 0) + ")") : "OFF";
                             const d2 = d.deck2Enabled ? ("ON (st=" + (d.deck2Status || 0) + ")") : "OFF";
                             const st = d.status || (d.captureActive ? "Captura activa" : "Sin captura USB directa");
-                            return qsTr("API: %1 (%2 Hz) | USB: %3\nPaquetes IN: %4 | Señal Ch 1-2: %5% | Ch 3-4: %6%\nDeck 1 DVS: %7 | Deck 2 DVS: %8\nEstado: %9")
-                                .arg(api).arg(rate).arg(dev).arg(pkts).arg(p12).arg(p34).arg(d1).arg(d2).arg(st);
+                            return qsTr("API: %1 (%2 Hz) | USB: %3\nPaquetes IN: %4 | Señal Ch 1-2: %5% | Ch 3-4: %6%%7\nDeck 1 DVS: %8 | Deck 2 DVS: %9\nEstado: %10")
+                                .arg(api).arg(rate).arg(dev).arg(pkts).arg(p12).arg(p34).arg(ch56Text).arg(d1).arg(d2).arg(st);
                         }
                     }
                 }

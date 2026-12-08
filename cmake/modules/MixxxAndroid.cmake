@@ -121,6 +121,8 @@ if(BULK)
   if(QML)
     # The QML proxies copy the tracks of these drives before loading them
     target_compile_definitions(mixxx-qml-lib PUBLIC __ANDROID_USB_DRIVE__)
+    # Expose live USB audio capture diagnostics to QmlMobileAudioProxy
+    target_compile_definitions(mixxx-qml-lib PUBLIC __ANDROID_USB_AUDIO__)
   endif()
 endif()
 
