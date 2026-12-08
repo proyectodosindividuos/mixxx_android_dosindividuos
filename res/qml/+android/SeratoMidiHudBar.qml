@@ -22,11 +22,8 @@ Rectangle {
             statusText = qsTr("Sin controlador MIDI conectado");
             return false;
         }
-        if (controllerIndex >= list.length) {
-            controllerIndex = 0;
-        }
         if (!Mixxx.ControllerLearning.active) {
-            Mixxx.ControllerLearning.start(controllerIndex);
+            Mixxx.ControllerLearning.startAuto();
         }
         return true;
     }
@@ -43,7 +40,8 @@ Rectangle {
             }
         }
         function onControlLearned(group, key, description) {
-            root.statusText = qsTr("OK %1 -> %2").arg(key).arg(description);
+            const dev = Mixxx.ControllerLearning.activeControllerName || "MIDI";
+            root.statusText = qsTr("OK [%1] %2 -> %3 · Toca otro botón").arg(dev).arg(key).arg(description);
         }
         function onControlNotLearned(group, key) {
             root.statusText = qsTr("Sin señal MIDI válida (%1)").arg(key);
@@ -56,13 +54,13 @@ Rectangle {
         anchors.rightMargin: 6
         spacing: 4
 
-        // CONTROLLER SWITCHER
+        // AUTO-DETECTED CONTROLLER BADGE
         Rectangle {
             Layout.preferredWidth: 112
             Layout.preferredHeight: 24
             radius: 3
             color: "#141923"
-            border.color: "#283444"
+            border.color: Mixxx.ControllerLearning.listening ? "#ffb300" : "#283444"
             border.width: 1
 
             Text {
@@ -75,18 +73,8 @@ Rectangle {
                 font.pixelSize: 9
                 text: {
                     const list = Mixxx.ControllerLearning.controllers || [];
-                    return list.length > 0 ? list[Math.min(root.controllerIndex, list.length - 1)] : qsTr("Sin MIDI");
-                }
-            }
-            MouseArea {
-                anchors.fill: parent
-                onClicked: {
-                    const list = Mixxx.ControllerLearning.controllers || [];
-                    if (list.length > 1) {
-                        Mixxx.ControllerLearning.cancel();
-                        root.controllerIndex = (root.controllerIndex + 1) % list.length;
-                        Mixxx.ControllerLearning.start(root.controllerIndex);
-                    }
+                    if (list.length === 0) return qsTr("Sin MIDI");
+                    return Mixxx.ControllerLearning.activeControllerName || qsTr("Auto (%1 MIDI)").arg(list.length);
                 }
             }
         }
@@ -222,12 +210,8 @@ Rectangle {
             MouseArea {
                 anchors.fill: parent
                 onClicked: {
-                    const list = Mixxx.ControllerLearning.controllers || [];
-                    if (list.length === 0) return;
-                    const name = list[Math.min(root.controllerIndex, list.length - 1)] + " Serato";
-                    const saved = Mixxx.ControllerLearning.save(name);
-                    root.statusText = saved ? qsTr("Guardado: %1").arg(name) : qsTr("Sin cambios para guardar");
-                    if (saved) root.closeRequested();
+                    const saved = Mixxx.ControllerLearning.saveAll();
+                    root.statusText = saved ? qsTr("Guardado: %1 · Sigue mapeando o pulsa X").arg(saved) : qsTr("Sin cambios para guardar");
                 }
             }
         }

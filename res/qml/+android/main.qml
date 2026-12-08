@@ -331,82 +331,42 @@ ApplicationWindow {
             width: Math.min(parent.width - 48, 500)
             spacing: 22
 
-            // Translucent monochrome hero card (heart + Mixxx logo in the same row, no overlap)
-            Rectangle {
+            // Logo limpio centrado (MIXXX BY DOS INDIVIDUOS) sobre fondo oscuro
+            Item {
                 id: heroCard
                 Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: Math.min(parent.width, heroRow.implicitWidth + 44)
-                Layout.preferredHeight: heroRow.implicitHeight + 32
-                radius: 14
-                color: "#cc12141a"
-                border.color: "#282b36"
-                border.width: 1
+                Layout.preferredWidth: Math.min(parent.width * 0.86, 420)
+                Layout.preferredHeight: Layout.preferredWidth * (226.21 / 603.06)
                 opacity: 0
 
-                property real slideOffset: 10
+                property real slideOffset: 8
                 transform: Translate { y: heroCard.slideOffset }
 
                 ParallelAnimation {
                     running: true
                     NumberAnimation { target: heroCard; property: "opacity"; from: 0; to: 1; duration: 420; easing.type: Easing.OutCubic }
-                    NumberAnimation { target: heroCard; property: "slideOffset"; from: 10; to: 0; duration: 420; easing.type: Easing.OutCubic }
+                    NumberAnimation { target: heroCard; property: "slideOffset"; from: 8; to: 0; duration: 420; easing.type: Easing.OutCubic }
                 }
 
-                RowLayout {
-                    id: heroRow
+                Rectangle {
                     anchors.centerIn: parent
-                    spacing: 18
-
-                    Item {
-                        Layout.alignment: Qt.AlignVCenter
-                        implicitWidth: Math.min(130, splashContent.width * 0.34)
-                        implicitHeight: 72
-
-                        Image {
-                            id: heartLogoRaw
-                            anchors.fill: parent
-                            source: "qrc:/images/branding/Logo_Session_VinylSet_ByDosIndividuos.svg"
-                            fillMode: Image.PreserveAspectFit
-                            smooth: true
-                            antialiasing: true
-                            visible: false
-                        }
-
-                        Desaturate {
-                            anchors.fill: heartLogoRaw
-                            source: heartLogoRaw
-                            desaturation: 1.0
-                        }
+                    width: parent.width * 0.9
+                    height: parent.height * 0.9
+                    radius: width / 2
+                    opacity: 0.22
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: "#00e5ff" }
+                        GradientStop { position: 0.6; color: "#1d4ed8" }
+                        GradientStop { position: 1.0; color: "transparent" }
                     }
+                }
 
-                    Rectangle {
-                        Layout.alignment: Qt.AlignVCenter
-                        Layout.preferredWidth: 1
-                        Layout.preferredHeight: 46
-                        color: "#2d313d"
-                    }
-
-                    Item {
-                        Layout.alignment: Qt.AlignVCenter
-                        implicitWidth: Math.min(195, splashContent.width * 0.44)
-                        implicitHeight: 54
-
-                        Image {
-                            id: mixxxLogoRaw
-                            anchors.fill: parent
-                            source: "qrc:/images/branding/Mixxx-logo.svg"
-                            fillMode: Image.PreserveAspectFit
-                            smooth: true
-                            antialiasing: true
-                            visible: false
-                        }
-
-                        ColorOverlay {
-                            anchors.fill: mixxxLogoRaw
-                            source: mixxxLogoRaw
-                            color: "#ffffff"
-                        }
-                    }
+                Image {
+                    anchors.fill: parent
+                    source: "qrc:/images/branding/splash_logo_dosindividuos.svg"
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                    antialiasing: true
                 }
             }
 

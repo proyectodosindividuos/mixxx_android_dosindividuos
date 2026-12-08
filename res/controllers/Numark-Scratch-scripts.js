@@ -2,6 +2,23 @@
 
 var NumarkScratch = {};
 
+NumarkScratch.safeGetSetting = function(key, fallback) {
+    try {
+        const val = engine.getSetting(key);
+        return (val === undefined || val === null || val === "") ? fallback : val;
+    } catch (e) {
+        return fallback;
+    }
+};
+
+NumarkScratch.safeSendSysex = function(bytes) {
+    try {
+        if (typeof midi !== "undefined" && midi && typeof midi.sendSysexMsg === "function") {
+            midi.sendSysexMsg(bytes, bytes.length);
+        }
+    } catch (e) {}
+};
+
 
 
 /*
@@ -22,13 +39,13 @@ var NumarkScratch = {};
 
 NumarkScratch.autoLoopSizes = [
 
-    engine.getSetting("beatLoopRollsSize1") || 0.25,
+    NumarkScratch.safeGetSetting("beatLoopRollsSize1", 0.25),
 
-    engine.getSetting("beatLoopRollsSize2") || 0.5,
+    NumarkScratch.safeGetSetting("beatLoopRollsSize2", 0.5),
 
-    engine.getSetting("beatLoopRollsSize3") || 1,
+    NumarkScratch.safeGetSetting("beatLoopRollsSize3", 1),
 
-    engine.getSetting("beatLoopRollsSize4") || 2,
+    NumarkScratch.safeGetSetting("beatLoopRollsSize4", 2),
 
 ];
 
@@ -42,7 +59,7 @@ NumarkScratch.autoLoopSizes = [
 
 // Default: false
 
-NumarkScratch.invertLoopEncoderFunction = !!engine.getSetting("invertLoopEncoderFunction");
+NumarkScratch.invertLoopEncoderFunction = !!NumarkScratch.safeGetSetting("invertLoopEncoderFunction", false);
 
 
 
@@ -54,7 +71,7 @@ NumarkScratch.noLight = 0x00;
 
 NumarkScratch.dimLight = 0x01;
 
-components.Button.prototype.off = engine.getSetting("inactiveLightsAlwaysBacklit") ? NumarkScratch.dimLight : NumarkScratch.noLight;
+components.Button.prototype.off = NumarkScratch.safeGetSetting("inactiveLightsAlwaysBacklit", true) ? NumarkScratch.dimLight : NumarkScratch.noLight;
 
 
 
@@ -152,9 +169,9 @@ NumarkScratch.init = function() {
 
 
     // Send Serato SysEx messages to request initial state and unlock pads
-    midi.sendSysexMsg([0xF0, 0x00, 0x20, 0x7F, 0x00, 0xF7], 6);
+    NumarkScratch.safeSendSysex([0xF0, 0x00, 0x20, 0x7F, 0x00, 0xF7]);
     engine.beginTimer(2000, function() {
-        midi.sendSysexMsg([0xF0, 0x00, 0x20, 0x7F, 0x00, 0xF7], 6);
+        NumarkScratch.safeSendSysex([0xF0, 0x00, 0x20, 0x7F, 0x00, 0xF7]);
     }, true);
 
 
@@ -165,13 +182,17 @@ NumarkScratch.init = function() {
 
 NumarkScratch.shutdown = function() {
 
-    engine.setValue("[Skin]", "numark_scratch_active", 0);
+    try {
+        engine.setValue("[Skin]", "numark_scratch_active", 0);
+    } catch (e) {}
 
-    NumarkScratch.deck.shutdown();
-    NumarkScratch.effect.shutdown();
-    NumarkScratch.shiftButton.shutdown();
+    try {
+        if (NumarkScratch.deck) NumarkScratch.deck.shutdown();
+        if (NumarkScratch.effect) NumarkScratch.effect.shutdown();
+        if (NumarkScratch.shiftButton) NumarkScratch.shiftButton.shutdown();
+    } catch (e) {}
 
-    midi.sendSysexMsg([0xF0, 0x00, 0x20, 0x7F, 0x04, 0xF7], 6);
+    NumarkScratch.safeSendSysex([0xF0, 0x00, 0x20, 0x7F, 0x04, 0xF7]);
 
 };
 
@@ -330,11 +351,9 @@ NumarkScratch.setChannelInput = function(channel, control, value, _status, _grou
 
     switch (value) {
 
-    case 0x00:  // PC and turn on vinyl control
+    case 0x00:  // PC: disable passthrough, let user enable DVS manually
 
         engine.setValue(channelgroup, "passthrough", 0);
-
-        engine.setValue(channelgroup, "vinylcontrol_enabled", 1);
 
         break;
 
@@ -457,9 +476,11 @@ NumarkScratch.Deck = function(number) {
         },
 
         [encoderInvert("shift")]: function() {
-            if (engine.getValue("[Library]", "focused_widget") === 0) {
-                engine.setValue("[Library]", "focused_widget", 3);
-            }
+            try {
+                if (engine.getValue("[Library]", "focused_widget") === 0) {
+                    engine.setValue("[Library]", "focused_widget", 3);
+                }
+            } catch (e) {}
             this.group = "[Library]";
             this.inKey = "MoveDown";
         }
@@ -481,9 +502,11 @@ NumarkScratch.Deck = function(number) {
         },
 
         [encoderInvert("shift")]: function() {
-            if (engine.getValue("[Library]", "focused_widget") === 0) {
-                engine.setValue("[Library]", "focused_widget", 3);
-            }
+            try {
+                if (engine.getValue("[Library]", "focused_widget") === 0) {
+                    engine.setValue("[Library]", "focused_widget", 3);
+                }
+            } catch (e) {}
             this.group = "[Library]";
             this.inKey = "MoveUp";
         }
@@ -578,9 +601,14 @@ NumarkScratch.PadSection = function(deckNumber) {
 
     this.padPress = function(channel, control, value, status, group) {
 
-        const i = (control - 0x14) % 8;
-
-        this.currentMode.pads[i].input(channel, control, value, status, group);
+        const rawIdx = control - 0x14;
+        if (rawIdx < 0 || !this.currentMode || !this.currentMode.pads) {
+            return;
+        }
+        const i = rawIdx % 4;
+        if (this.currentMode.pads[i]) {
+            this.currentMode.pads[i].input(channel, control, value, status, group);
+        }
 
     };
 
@@ -589,6 +617,9 @@ NumarkScratch.PadSection = function(deckNumber) {
     this.setMode = function(_channel, control) {
 
         const newMode = this.modes[control];
+        if (!newMode || !this.currentMode) {
+            return;
+        }
 
         this.currentMode.forEachComponent(function(component) {
 

@@ -346,12 +346,86 @@ QStringList QmlControllerLearningProxy::learned() const {
     return result;
 }
 
+QString QmlControllerLearningProxy::activeControllerName() const {
+    return m_pController ? m_pController->getName() : QString();
+}
+
+void QmlControllerLearningProxy::ensureControllerOpen(MidiController* pController) {
+    if (!pController || pController->isOpen()) {
+        return;
+    }
+    if (const auto pManager = QmlControllerManagerProxy::manager()) {
+        auto pMapping = std::make_shared<LegacyMidiControllerMapping>();
+        if (const auto pCurrent = pController->getMapping()) {
+            if (const auto* pMidi = dynamic_cast<const LegacyMidiControllerMapping*>(pCurrent.get())) {
+                pMapping = std::make_shared<LegacyMidiControllerMapping>(*pMidi);
+            }
+        }
+        const Qt::ConnectionType connType =
+                (pManager->thread() == QThread::currentThread())
+                ? Qt::DirectConnection
+                : Qt::BlockingQueuedConnection;
+        QMetaObject::invokeMethod(
+                pManager.get(),
+                [pManager, pController, pMapping]() {
+                    pManager->slotApplyMapping(pController, pMapping, true);
+                },
+                connType);
+    }
+}
+
+void QmlControllerLearningProxy::saveCurrentSessionToMap() {
+    if (!m_pController) {
+        return;
+    }
+    SessionData data;
+    data.learnedMappings = m_learnedMappings;
+    data.learnedKeys = m_learnedKeys;
+    data.entries = m_entries;
+    data.shifts = m_shifts;
+    m_sessions[m_pController.data()] = std::move(data);
+}
+
+void QmlControllerLearningProxy::switchActiveController(MidiController* pController) {
+    if (!pController || m_pController == pController) {
+        return;
+    }
+    saveCurrentSessionToMap();
+    if (m_pController) {
+        emit stopLearningRequested();
+        disconnect(m_pController, &MidiController::messageReceived, this, &QmlControllerLearningProxy::slotMessageReceived);
+        disconnect(this, &QmlControllerLearningProxy::startLearningRequested, m_pController, &MidiController::startLearning);
+        disconnect(this, &QmlControllerLearningProxy::stopLearningRequested, m_pController, &MidiController::stopLearning);
+        disconnect(this, &QmlControllerLearningProxy::learnRequested, m_pController, &MidiController::learnTemporaryInputMappings);
+        disconnect(this, &QmlControllerLearningProxy::clearRequested, m_pController, &MidiController::clearTemporaryInputMappings);
+    }
+    const SessionData nextData = m_sessions.value(pController);
+    m_learnedMappings = nextData.learnedMappings;
+    m_learnedKeys = nextData.learnedKeys;
+    m_entries = nextData.entries;
+    m_shifts = nextData.shifts;
+    connectController(pController);
+    emit activeChanged();
+    emit learnedChanged();
+    emit shiftsChanged();
+}
+
+void QmlControllerLearningProxy::clearAutoConnections() {
+    for (const auto& conn : std::as_const(m_autoConnections)) {
+        disconnect(conn);
+    }
+    m_autoConnections.clear();
+    m_autoMode = false;
+}
+
 void QmlControllerLearningProxy::connectController(MidiController* pController) {
     m_pController = pController;
-    connect(pController,
-            &MidiController::messageReceived,
-            this,
-            &QmlControllerLearningProxy::slotMessageReceived);
+    if (!m_autoMode) {
+        connect(pController,
+                &MidiController::messageReceived,
+                this,
+                &QmlControllerLearningProxy::slotMessageReceived);
+    }
     // On the controller thread, like DlgControllerLearning
     connect(this,
             &QmlControllerLearningProxy::startLearningRequested,
@@ -381,6 +455,31 @@ void QmlControllerLearningProxy::disconnectController() {
     disconnect(m_pController, nullptr, this, nullptr);
     disconnect(this, nullptr, m_pController, nullptr);
     m_pController.clear();
+}
+
+bool QmlControllerLearningProxy::startAuto() {
+    const auto ctrls = availableMidiControllers();
+    if (ctrls.isEmpty()) {
+        return false;
+    }
+    cancel();
+    m_autoMode = true;
+    for (MidiController* pCtrl : ctrls) {
+        ensureControllerOpen(pCtrl);
+        auto conn = connect(pCtrl,
+                &MidiController::messageReceived,
+                this,
+                [this, pCtrl](unsigned char status, unsigned char control, unsigned char value) {
+                    if (m_listening && m_pController != pCtrl) {
+                        switchActiveController(pCtrl);
+                    }
+                    slotMessageReceived(status, control, value);
+                });
+        m_autoConnections.append(conn);
+    }
+    connectController(ctrls.first());
+    emit activeChanged();
+    return true;
 }
 
 bool QmlControllerLearningProxy::start(int index) {
@@ -779,13 +878,51 @@ QString QmlControllerLearningProxy::save(const QString& name) {
     m_shifts = {};
     emit learnedChanged();
     emit shiftsChanged();
-    disconnectController();
-    emit activeChanged();
+    if (!m_autoMode) {
+        disconnectController();
+        emit activeChanged();
+    }
     return path;
+}
+
+QString QmlControllerLearningProxy::saveAll() {
+    saveCurrentSessionToMap();
+    QStringList savedNames;
+    QPointer<MidiController> current = m_pController;
+    for (auto it = m_sessions.begin(); it != m_sessions.end(); ++it) {
+        MidiController* pCtrl = it.key();
+        const SessionData& data = it.value();
+        if (!pCtrl || (data.learnedMappings.isEmpty() && data.entries.isEmpty())) {
+            continue;
+        }
+        m_pController = pCtrl;
+        m_learnedMappings = data.learnedMappings;
+        m_learnedKeys = data.learnedKeys;
+        m_entries = data.entries;
+        m_shifts = data.shifts;
+        const QString name = pCtrl->getName() + QStringLiteral(" Serato");
+        if (!save(name).isEmpty()) {
+            savedNames.append(pCtrl->getName());
+        }
+    }
+    m_sessions.clear();
+    m_learnedMappings.clear();
+    m_learnedKeys.clear();
+    m_entries.clear();
+    m_shifts = {};
+    if (current) {
+        m_pController = current;
+    }
+    emit learnedChanged();
+    emit shiftsChanged();
+    emit activeChanged();
+    return savedNames.join(QStringLiteral(", "));
 }
 
 void QmlControllerLearningProxy::cancel() {
     stopListening();
+    clearAutoConnections();
+    m_sessions.clear();
     m_learnedMappings.clear();
     m_learnedKeys.clear();
     m_entries.clear();
@@ -823,7 +960,7 @@ QString QmlControllerLearningProxy::uiListeningLabel() const {
 }
 
 void QmlControllerLearningProxy::tapUiControl(const QString& group, const QString& key) {
-    if (!m_pController || group.isEmpty() || key.isEmpty()) {
+    if (!active() || group.isEmpty() || key.isEmpty()) {
         return;
     }
     QVariantMap opts;

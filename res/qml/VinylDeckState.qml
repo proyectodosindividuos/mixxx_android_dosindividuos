@@ -22,10 +22,20 @@ Item {
     function toggle() {
         enabledControl.value = root.on ? 0 : 1;
     }
-    function nextMode() {
+    function setDvsMode(targetMode) {
+        if (targetMode < 0) {
+            enabledControl.value = 0;
+            return;
+        }
+        // Mixxx blocks switching to Absolute (0) while the deck is playing
+        if (targetMode === 0 && playControl.value > 0) {
+            playControl.value = 0;
+        }
+        modeControl.value = targetMode;
         Mixxx.MobileAudio.setVinylDeckSettings(root.deckIndex, {
-            "mode": (root.mode + 1) % 3
+            "mode": targetMode
         });
+        enabledControl.value = 1;
     }
 
     visible: false
@@ -47,6 +57,12 @@ Item {
 
         group: root.group
         key: "vinylcontrol_status"
+    }
+    Mixxx.ControlProxy {
+        id: playControl
+
+        group: root.group
+        key: "play"
     }
     // The routing is changed in the settings: checked now and then
     Timer {

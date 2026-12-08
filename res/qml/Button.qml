@@ -14,8 +14,17 @@ AbstractButton {
     implicitHeight: 26
     implicitWidth: 52
 
+    onPressedChanged: if (pressed) buttonPulse.trigger(root.activeColor)
+    onCheckedChanged: buttonPulse.trigger(root.activeColor)
+    onHighlightChanged: buttonPulse.trigger(root.activeColor)
+
     background: Item {
         anchors.fill: parent
+
+        ButtonPulse {
+            id: buttonPulse
+            targetScaleItem: root
+        }
 
         Rectangle {
             id: backgroundImage

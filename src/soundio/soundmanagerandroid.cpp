@@ -171,7 +171,7 @@ void SoundManagerAndroid::autoRouteToController() {
                         ConfigKey(group, QStringLiteral("vinylcontrol_speed_type")),
                         ConfigValue(QStringLiteral("33.3")));
                 ControlObject::set(ConfigKey(group, QStringLiteral("vinylcontrol_mode")), 1.0); // REL
-                ControlObject::set(ConfigKey(group, QStringLiteral("vinylcontrol_enabled")), 1.0);
+                ControlObject::set(ConfigKey(group, QStringLiteral("vinylcontrol_enabled")), 0.0); // Manual DVS ON
             }
             config.writeToDisk();
         }

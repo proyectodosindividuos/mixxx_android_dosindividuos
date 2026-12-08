@@ -176,8 +176,8 @@ Item {
                     }
                     MouseArea {
                         anchors.fill: parent
-                        onClicked: vinyl.toggle()
-                        onPressAndHold: vinyl.nextMode()
+                        onClicked: dvsModeMenu.open()
+                        onPressAndHold: vinyl.toggle()
                     }
                 }
 
@@ -318,14 +318,22 @@ Item {
                                 hotcueNumber: index + 1
                                 onIsSetChanged: { if (!isSet) padPopup.close(); }
                             }
+                            Mixxx.ControlProxy {
+                                group: root.group
+                                key: "hotcue_" + (index + 1) + "_activate"
+                                onValueChanged: if (value > 0) hcPulse.trigger(hotcue.isSet ? hotcue.color : root.deckAccent)
+                            }
                             Skin.HotcuePopup { id: padPopup; hotcue: hotcue }
 
                             Rectangle {
+                                id: hcRect
                                 anchors.fill: parent
                                 radius: 3
                                 color: hotcue.isSet ? hotcue.color : (padMouse.pressed ? "#323846" : "#181c24")
                                 border.color: hotcue.isSet ? "#ffffff" : "#2c3340"
                                 border.width: 1
+
+                                Skin.ButtonPulse { id: hcPulse; targetScaleItem: hcRect }
 
                                 Text {
                                     anchors.centerIn: parent
@@ -572,12 +580,19 @@ Item {
 
                         // RVR (CENSOR / REVERSE ROLL)
                         Rectangle {
+                            id: rvrRect
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             radius: 3
                             color: reverserollControl.value > 0 ? "#c62828" : "#171a21"
                             border.color: reverserollControl.value > 0 ? "#ff8a80" : "#2b3240"
                             border.width: 1
+
+                            Skin.ButtonPulse { id: rvrPulse; targetScaleItem: rvrRect; pulseColor: "#ff5252" }
+                            Connections {
+                                target: reverserollControl
+                                function onValueChanged() { rvrPulse.trigger("#ff5252"); }
+                            }
 
                             Text {
                                 anchors.centerIn: parent
@@ -600,43 +615,66 @@ Item {
                             }
                         }
 
-                        // DVS MODE QUICK CYCLE (OFF / REL / ABS / CON)
+                        // DVS MODE QUICK MENU (OFF / ABS / REL / CONST)
                         Rectangle {
+                            id: lateralDvsButton
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             radius: 3
-                            color: vinyl.enabled ? "#1b5e20" : "#171a21"
-                            border.color: vinyl.enabled ? "#69f0ae" : "#2b3240"
+                            color: vinyl.on ? "#1b5e20" : "#171a21"
+                            border.color: vinyl.on ? "#69f0ae" : "#2b3240"
                             border.width: 1
 
                             Text {
                                 anchors.centerIn: parent
-                                text: !vinyl.enabled ? "DVS" : (vinyl.mode === 0 ? "ABS" : (vinyl.mode === 1 ? "REL" : "CON"))
-                                color: vinyl.enabled ? "#ffffff" : "#90a4ae"
+                                text: !vinyl.on ? "DVS" : vinyl.modeName
+                                color: vinyl.on ? "#ffffff" : "#90a4ae"
                                 font.bold: true
                                 font.pixelSize: 8
                             }
                             MouseArea {
                                 anchors.fill: parent
-                                onClicked: {
-                                    if (!vinyl.enabled) {
-                                        vinyl.toggleEnabled();
-                                    } else {
-                                        vinyl.cycleMode();
-                                    }
+                                onClicked: dvsModeMenu.open()
+                                onPressAndHold: vinyl.toggle()
+                            }
+
+                            Menu {
+                                id: dvsModeMenu
+                                y: lateralDvsButton.height + 2
+                                MenuItem {
+                                    text: (!vinyl.on ? "● " : "") + qsTr("OFF (Desactivar DVS)")
+                                    onTriggered: vinyl.setDvsMode(-1)
                                 }
-                                onPressAndHold: vinyl.toggleEnabled()
+                                MenuItem {
+                                    text: (vinyl.on && vinyl.mode === 0 ? "● " : "") + qsTr("ABS (Absolute)")
+                                    onTriggered: vinyl.setDvsMode(0)
+                                }
+                                MenuItem {
+                                    text: (vinyl.on && vinyl.mode === 1 ? "● " : "") + qsTr("REL (Relative)")
+                                    onTriggered: vinyl.setDvsMode(1)
+                                }
+                                MenuItem {
+                                    text: (vinyl.on && vinyl.mode === 2 ? "● " : "") + qsTr("CON (Constant)")
+                                    onTriggered: vinyl.setDvsMode(2)
+                                }
                             }
                         }
 
                         // PFL (HEADPHONE CUE)
                         Rectangle {
+                            id: pflRect
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             radius: 3
                             color: pflControl.value > 0 ? "#00838f" : "#171a21"
                             border.color: pflControl.value > 0 ? "#80deea" : "#2b3240"
                             border.width: 1
+
+                            Skin.ButtonPulse { id: pflPulse; targetScaleItem: pflRect; pulseColor: "#00e5ff" }
+                            Connections {
+                                target: pflControl
+                                function onValueChanged() { pflPulse.trigger("#00e5ff"); }
+                            }
 
                             Text {
                                 anchors.centerIn: parent
@@ -680,12 +718,19 @@ Item {
                     spacing: 3
 
                     Rectangle {
+                        id: cueRect
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: 3
-                        color: cueMouse.pressed ? "#ef6c00" : "#1b2029"
+                        color: (cueMouse.pressed || cueControl.value > 0) ? "#ef6c00" : "#1b2029"
                         border.color: "#ff9800"
                         border.width: 1
+
+                        Skin.ButtonPulse { id: cuePulse; targetScaleItem: cueRect; pulseColor: "#ff9800" }
+                        Connections {
+                            target: cueControl
+                            function onValueChanged() { if (cueControl.value > 0) cuePulse.trigger("#ff9800"); }
+                        }
 
                         Text {
                             anchors.centerIn: parent
@@ -710,12 +755,19 @@ Item {
                     }
 
                     Rectangle {
+                        id: playRect
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: 3
                         color: playControl.value > 0 ? "#2e7d32" : "#1b2029"
                         border.color: playControl.value > 0 ? "#69f0ae" : "#455a64"
                         border.width: 1
+
+                        Skin.ButtonPulse { id: playPulse; targetScaleItem: playRect; pulseColor: "#69f0ae" }
+                        Connections {
+                            target: playControl
+                            function onValueChanged() { playPulse.trigger("#69f0ae"); }
+                        }
 
                         Text {
                             anchors.centerIn: parent
@@ -874,6 +926,7 @@ Item {
                     spacing: 3
 
                     Rectangle {
+                        id: bjBackRect
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: 2
@@ -881,10 +934,17 @@ Item {
                         border.color: "#2c3340"
                         border.width: 1
 
+                        Skin.ButtonPulse { id: bjBackPulse; targetScaleItem: bjBackRect; pulseColor: "#29b6f6" }
+                        Connections {
+                            target: beatjumpBackwardControl
+                            function onValueChanged() { if (beatjumpBackwardControl.value > 0) bjBackPulse.trigger("#29b6f6"); }
+                        }
+
                         Text { anchors.centerIn: parent; text: "<<"; color: "#cfd8dc"; font.bold: true; font.pixelSize: 9 }
                         MouseArea {
                             anchors.fill: parent
                             onClicked: {
+                                bjBackPulse.trigger("#29b6f6");
                                 if (Mixxx.ControllerLearning.active) {
                                     Mixxx.ControllerLearning.tapUiControl(root.group, "beatjump_backward");
                                     return;
@@ -895,6 +955,7 @@ Item {
                     }
 
                     Rectangle {
+                        id: bjFwdRect
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: 2
@@ -902,10 +963,17 @@ Item {
                         border.color: "#2c3340"
                         border.width: 1
 
+                        Skin.ButtonPulse { id: bjFwdPulse; targetScaleItem: bjFwdRect; pulseColor: "#29b6f6" }
+                        Connections {
+                            target: beatjumpForwardControl
+                            function onValueChanged() { if (beatjumpForwardControl.value > 0) bjFwdPulse.trigger("#29b6f6"); }
+                        }
+
                         Text { anchors.centerIn: parent; text: ">>"; color: "#cfd8dc"; font.bold: true; font.pixelSize: 9 }
                         MouseArea {
                             anchors.fill: parent
                             onClicked: {
+                                bjFwdPulse.trigger("#29b6f6");
                                 if (Mixxx.ControllerLearning.active) {
                                     Mixxx.ControllerLearning.tapUiControl(root.group, "beatjump_forward");
                                     return;
@@ -1035,6 +1103,7 @@ Item {
                 // 4 ESQUINAS ALREDEDOR DEL PLATO: SYNC, KEY, SLIP, EJECT (^)
                 // 1. TOP-INNER CORNER: SYNC
                 Rectangle {
+                    id: syncRect
                     anchors.top: parent.top
                     anchors.left: root.mirrored ? undefined : parent.left
                     anchors.right: root.mirrored ? parent.right : undefined
@@ -1044,6 +1113,12 @@ Item {
                     color: syncEnabledControl.value > 0 ? "#0088cc" : "#171a21"
                     border.color: syncEnabledControl.value > 0 ? "#80d8ff" : "#323946"
                     border.width: 1
+
+                    Skin.ButtonPulse { id: syncPulse; targetScaleItem: syncRect; pulseColor: "#80d8ff" }
+                    Connections {
+                        target: syncEnabledControl
+                        function onValueChanged() { syncPulse.trigger("#80d8ff"); }
+                    }
 
                     Text {
                         anchors.centerIn: parent
@@ -1066,6 +1141,7 @@ Item {
 
                 // 2. TOP-OUTER CORNER: KEYLOCK
                 Rectangle {
+                    id: keyRect
                     anchors.top: parent.top
                     anchors.right: root.mirrored ? undefined : parent.right
                     anchors.left: root.mirrored ? parent.left : undefined
@@ -1075,6 +1151,12 @@ Item {
                     color: keylockControl.value > 0 ? "#7c3aed" : "#171a21"
                     border.color: keylockControl.value > 0 ? "#c4b5fd" : "#323946"
                     border.width: 1
+
+                    Skin.ButtonPulse { id: keyPulse; targetScaleItem: keyRect; pulseColor: "#c4b5fd" }
+                    Connections {
+                        target: keylockControl
+                        function onValueChanged() { keyPulse.trigger("#c4b5fd"); }
+                    }
 
                     Text {
                         anchors.centerIn: parent
@@ -1097,6 +1179,7 @@ Item {
 
                 // 3. BOTTOM-INNER CORNER: SLIP
                 Rectangle {
+                    id: slipRect
                     anchors.bottom: parent.bottom
                     anchors.left: root.mirrored ? undefined : parent.left
                     anchors.right: root.mirrored ? parent.right : undefined
@@ -1106,6 +1189,12 @@ Item {
                     color: slipControl.value > 0 ? "#d97706" : "#171a21"
                     border.color: slipControl.value > 0 ? "#fde68a" : "#323946"
                     border.width: 1
+
+                    Skin.ButtonPulse { id: slipPulse; targetScaleItem: slipRect; pulseColor: "#fde68a" }
+                    Connections {
+                        target: slipControl
+                        function onValueChanged() { slipPulse.trigger("#fde68a"); }
+                    }
 
                     Text {
                         anchors.centerIn: parent
@@ -1128,6 +1217,7 @@ Item {
 
                 // 4. BOTTOM-OUTER CORNER: EJECT (^)
                 Rectangle {
+                    id: ejectRect
                     anchors.bottom: parent.bottom
                     anchors.right: root.mirrored ? undefined : parent.right
                     anchors.left: root.mirrored ? parent.left : undefined
@@ -1137,6 +1227,12 @@ Item {
                     color: "#1c2029"
                     border.color: "#455a64"
                     border.width: 1
+
+                    Skin.ButtonPulse { id: ejectPulse; targetScaleItem: ejectRect; pulseColor: "#00e5ff" }
+                    Connections {
+                        target: ejectControl
+                        function onValueChanged() { if (ejectControl.value > 0) ejectPulse.trigger("#00e5ff"); }
+                    }
 
                     Text {
                         anchors.centerIn: parent

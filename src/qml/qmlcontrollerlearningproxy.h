@@ -44,6 +44,7 @@ class QmlControllerLearningProxy : public QObject {
     Q_PROPERTY(QString uiButtonMode READ uiButtonMode WRITE setUiButtonMode NOTIFY uiOptionsChanged)
     Q_PROPERTY(QString uiKnobMode READ uiKnobMode WRITE setUiKnobMode NOTIFY uiOptionsChanged)
     Q_PROPERTY(QString uiListeningLabel READ uiListeningLabel NOTIFY listeningChanged)
+    Q_PROPERTY(QString activeControllerName READ activeControllerName NOTIFY activeChanged)
     QML_NAMED_ELEMENT(ControllerLearning)
     QML_SINGLETON
 
@@ -55,8 +56,9 @@ class QmlControllerLearningProxy : public QObject {
 
     QStringList controllers() const;
     bool active() const {
-        return !m_pController.isNull();
+        return !m_pController.isNull() || m_autoMode;
     }
+    QString activeControllerName() const;
     bool listening() const {
         return m_listening;
     }
@@ -68,6 +70,8 @@ class QmlControllerLearningProxy : public QObject {
 
     /// Starts learning on a controller of `controllers`
     Q_INVOKABLE bool start(int index);
+    /// Starts multi-controller auto-detect learning on all connected MIDI controllers
+    Q_INVOKABLE bool startAuto();
     /// Starts learning on the controller matching `controllerName`
     Q_INVOKABLE bool startByName(const QString& controllerName);
     /// Listens for the control of a function of Mixxx, e.g. "[Channel1]",
@@ -87,6 +91,8 @@ class QmlControllerLearningProxy : public QObject {
     /// Saves the mapping as Mixxx/controllers/<name>.midi.xml and uses it.
     /// Returns the file, or an empty string on error.
     Q_INVOKABLE QString save(const QString& name);
+    /// Saves all controllers mapped in this session and stays active for continuous learning
+    Q_INVOKABLE QString saveAll();
     /// Stops learning, forgetting what wasn't saved
     Q_INVOKABLE void cancel();
     /// Called when tapping any live UI control while MIDI Learn is active
@@ -143,13 +149,27 @@ class QmlControllerLearningProxy : public QObject {
         }
     };
 
+    struct SessionData {
+        MidiInputMappings learnedMappings;
+        QList<ConfigKey> learnedKeys;
+        QList<Entry> entries;
+        std::array<std::optional<MidiKey>, 2> shifts;
+    };
+
     void connectController(MidiController* pController);
     void disconnectController();
+    void ensureControllerOpen(MidiController* pController);
+    void switchActiveController(MidiController* pController);
+    void saveCurrentSessionToMap();
+    void clearAutoConnections();
     /// Writes the script of the entries and SHIFT buttons next to the
     /// mapping; returns its file name, or an empty string on error
     QString writeScript(const QString& path) const;
 
     QPointer<MidiController> m_pController;
+    bool m_autoMode{false};
+    QList<QMetaObject::Connection> m_autoConnections;
+    QHash<MidiController*, SessionData> m_sessions;
     bool m_listening;
     ConfigKey m_listenKey;
     QList<QPair<MidiKey, unsigned char>> m_messages;
