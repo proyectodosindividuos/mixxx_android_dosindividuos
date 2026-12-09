@@ -35,6 +35,7 @@ ReloopRP8000MK2.COLORS = {
     CYAN_DIM: 0x05,       // [0, 1, 1] dim
     YELLOW_BRIGHT: 0x7C,  // [3, 3, 0] bright
     YELLOW_DIM: 0x14,     // [1, 1, 0] dim
+    AMBER_BRIGHT: 0x78,   // [3, 2, 0] bright
     WHITE_BRIGHT: 0x7F,   // [3, 3, 3] bright
     WHITE_DIM: 0x15       // [1, 1, 1] dim
 };
@@ -57,11 +58,13 @@ ReloopRP8000MK2.pitchSemitones = [-4, -3, -2, -1, 1, 2, 3, 4];
 ReloopRP8000MK2.loopSizes = [1.0, 2.0, 4.0, 8.0, 16.0, 32.0];
 
 // State variables per instance
-ReloopRP8000MK2.activeDeck = 2;         // Default to Deck 2 (or auto-detected from channel)
-ReloopRP8000MK2.padMode = "cue";         // Always start in CUE mode (Hot Cues) // "deck_select", "cue", "stems", "pitch_play", "sampler", "loop", "platter"
+ReloopRP8000MK2.activeDeck = 1;         // Auto-detected from instance id / MIDI channel
+ReloopRP8000MK2.padMode = "cue";        // "cue", "pitch_play", "loop", "saved_loop", "sampler", "roll", "stems", "slicer", "platter", "user"
 ReloopRP8000MK2.isShifted = false;
 ReloopRP8000MK2.displayMode = "bpm";    // "bpm" or "pitch"
 ReloopRP8000MK2.lastMidiChannel = 11;   // Default to Ch 12 (0x9B, 0-indexed: 11)
+ReloopRP8000MK2.loopRangeFactor = 1.0;  // 0.125 .. 4.0 for Auto-Loop Shift+Pad 1/2
+ReloopRP8000MK2.pitchPlayCue = 1;       // Base Hotcue 1..8 for Pitch Play (Shift+Pad selects)
 ReloopRP8000MK2.connections = [];
 ReloopRP8000MK2.heartbeatTimer = null;
 
@@ -69,19 +72,26 @@ ReloopRP8000MK2.heartbeatTimer = null;
 // INITIALIZATION & SHUTDOWN
 // -----------------------------------------------------------------------------
 
-ReloopRP8000MK2.init = function(_id, _debugging) {
-    print("Reloop RP-8000 MK2 Custom Controller initializing...");
+ReloopRP8000MK2.init = function(id, _debugging) {
+    print("Reloop RP-8000 MK2 Custom Controller initializing (" + id + ")...");
 
     // Send Serato RP-8000 MK2 Startup SysEx sequence
     ReloopRP8000MK2.sendStartupUnlock();
 
-    // Direct assignment: Default to Deck 2 in CUE mode (Hot Cues)
-    // NO MORE "deck_select" screen! Dynamic auto-detection will seamlessly route to Deck 1 if Ch 12 is used.
     ReloopRP8000MK2.displayMode = "bpm";
 
-    // Lock DVS timecode sample rate to 48000 Hz matching Numark Scratch ASIO
-    engine.setValue("[App]", "samplerate", 48000);
-    ReloopRP8000MK2.selectDeck(2);
+    // Assign Deck 1 to primary unit and Deck 2/3/4 to additional units (#2, #3, #4)
+    var initialDeck = 1;
+    if (typeof id === "string") {
+        var match = id.match(/#(\d+)/);
+        if (match) {
+            var parsed = parseInt(match[1], 10);
+            if (parsed >= 1 && parsed <= 4) {
+                initialDeck = parsed;
+            }
+        }
+    }
+    ReloopRP8000MK2.selectDeck(initialDeck);
 
     // Start keep-alive heartbeat timer (every 1.5 seconds)
     if (ReloopRP8000MK2.heartbeatTimer) {
@@ -89,7 +99,7 @@ ReloopRP8000MK2.init = function(_id, _debugging) {
     }
     ReloopRP8000MK2.heartbeatTimer = engine.beginTimer(1500, ReloopRP8000MK2.heartbeat);
 
-    print("Reloop RP-8000 MK2 ready directly in CUE Mode for Deck 2.");
+    print("Reloop RP-8000 MK2 ready in CUE Mode for Deck " + initialDeck + ".");
 };
 
 ReloopRP8000MK2.shutdown = function() {
@@ -291,6 +301,15 @@ ReloopRP8000MK2.repaintPads = function() {
         case "loop":
             ReloopRP8000MK2.paintLoopPads();
             break;
+        case "saved_loop":
+            ReloopRP8000MK2.paintSavedLoopPads();
+            break;
+        case "roll":
+            ReloopRP8000MK2.paintRollPads();
+            break;
+        case "slicer":
+            ReloopRP8000MK2.paintSlicerPads();
+            break;
         case "platter":
             ReloopRP8000MK2.paintPlatterPlayPads();
             break;
@@ -391,10 +410,11 @@ ReloopRP8000MK2.paintLoopPads = function() {
     var group = "[Channel" + ReloopRP8000MK2.activeDeck + "]";
     var isLoopActive = engine.getValue(group, "loop_enabled");
     var currentSize = engine.getValue(group, "beatloop_size");
-    var loopSizes = [1, 2, 4, 8, 16, 32];
+    var factor = ReloopRP8000MK2.loopRangeFactor || 1.0;
 
     for (var i = 0; i < 6; i++) {
-        var matches = isLoopActive && (Math.abs(currentSize - loopSizes[i]) < 0.05);
+        var size = ReloopRP8000MK2.loopSizes[i] * factor;
+        var matches = isLoopActive && (Math.abs(currentSize - size) < 0.01);
         var col = matches ? ReloopRP8000MK2.COLORS.CYAN_BRIGHT : ReloopRP8000MK2.COLORS.CYAN_DIM;
         ReloopRP8000MK2.sendPadLed(i, col);
     }
@@ -402,6 +422,31 @@ ReloopRP8000MK2.paintLoopPads = function() {
     ReloopRP8000MK2.sendPadLed(6, ReloopRP8000MK2.COLORS.BLUE_DIM);
     // Pad 8: 2X Loop (Dim Blue)
     ReloopRP8000MK2.sendPadLed(7, ReloopRP8000MK2.COLORS.BLUE_DIM);
+};
+
+// SAVED LOOP MODE (Manual §10.1 Capa 2 de LOOP)
+ReloopRP8000MK2.paintSavedLoopPads = function() {
+    if (!ReloopRP8000MK2.activeDeck) return;
+    var group = "[Channel" + ReloopRP8000MK2.activeDeck + "]";
+    for (var i = 1; i <= 8; i++) {
+        var enabled = engine.getValue(group, "hotcue_" + i + "_enabled");
+        var col = enabled ? ReloopRP8000MK2.COLORS.GREEN_BRIGHT : ReloopRP8000MK2.COLORS.GREEN_DIM;
+        ReloopRP8000MK2.sendPadLed(i - 1, col);
+    }
+};
+
+// LOOP ROLL MODE (Manual §10.1 Capa 2 de SAMPLER)
+ReloopRP8000MK2.paintRollPads = function() {
+    for (var i = 0; i < 8; i++) {
+        ReloopRP8000MK2.sendPadLed(i, ReloopRP8000MK2.COLORS.ORANGE_DIM);
+    }
+};
+
+// SLICER MODE (Manual §10.1 Capa 3)
+ReloopRP8000MK2.paintSlicerPads = function() {
+    for (var i = 0; i < 8; i++) {
+        ReloopRP8000MK2.sendPadLed(i, ReloopRP8000MK2.COLORS.RED_DIM);
+    }
 };
 
 // PLATTER PLAY MODE
@@ -485,46 +530,101 @@ ReloopRP8000MK2.padInput = function(channel, control, value, status, _group) {
             ReloopRP8000MK2.paintStemPads();
         }
     }
-    // 4. PITCH PLAY MODE
+    // 4. PITCH PLAY MODE (Manual §10.1: Shift+Pad defines Cue, Pad plays semitone)
     else if (ReloopRP8000MK2.padMode === "pitch_play") {
-        if (isPress) {
+        if (isPadShifted) {
+            if (isPress) {
+                ReloopRP8000MK2.pitchPlayCue = padIndex + 1;
+                ReloopRP8000MK2.sendPadLed(padIndex, ReloopRP8000MK2.COLORS.WHITE_BRIGHT);
+            }
+        } else if (isPress) {
             var semitone = ReloopRP8000MK2.pitchSemitones[padIndex];
+            var baseCue = ReloopRP8000MK2.pitchPlayCue || 1;
             engine.setValue(group, "pitch_adjust", semitone);
-            // Trigger active cue
-            engine.setValue(group, "cue_gotoandplay", 1);
-        } else {
-            engine.setValue(group, "cue_gotoandplay", 0);
-            engine.setValue(group, "pitch_adjust", 0);
+            if (engine.getValue(group, "hotcue_" + baseCue + "_enabled")) {
+                engine.setValue(group, "hotcue_" + baseCue + "_gotoandplay", 1);
+            } else {
+                engine.setValue(group, "cue_gotoandplay", 1);
+            }
         }
     }
-    // 5. SAMPLER MODE
+    // 5. SAMPLER MODE (Manual §10.1: Shift+Pad stops active sample)
     else if (ReloopRP8000MK2.padMode === "sampler") {
         var samplerNum = padIndex + 1;
         var sGroup = "[Sampler" + samplerNum + "]";
-        engine.setValue(sGroup, "cue_gotoandplay", isPress ? 1 : 0);
+        if (isPadShifted) {
+            if (isPress) {
+                engine.setValue(sGroup, "play", 0);
+            }
+        } else {
+            engine.setValue(sGroup, "cue_gotoandplay", isPress ? 1 : 0);
+        }
+        ReloopRP8000MK2.paintSamplerPads();
     }
-    // 6. AUTO LOOP MODE
+    // 6. AUTO LOOP MODE (Manual §10.1: Shift+Pad 1/2 shifts loop range)
     else if (ReloopRP8000MK2.padMode === "loop") {
-        var loopSizes = [1, 2, 4, 8, 16, 32];
         if (isPress) {
+            if (isPadShifted && (padIndex === 0 || padIndex === 1)) {
+                var factor = ReloopRP8000MK2.loopRangeFactor || 1.0;
+                ReloopRP8000MK2.loopRangeFactor = (padIndex === 0)
+                    ? Math.max(0.125, factor / 2.0)
+                    : Math.min(4.0, factor * 2.0);
+                ReloopRP8000MK2.paintLoopPads();
+                return;
+            }
             if (padIndex < 6) {
-                var size = loopSizes[padIndex];
+                var size = ReloopRP8000MK2.loopSizes[padIndex] * (ReloopRP8000MK2.loopRangeFactor || 1.0);
                 var isLoopActive = engine.getValue(group, "loop_enabled");
                 var currentSize = engine.getValue(group, "beatloop_size");
-                if (isLoopActive && Math.abs(currentSize - size) < 0.05) {
-                    // Loop is already active on this size: TOGGLE OFF / EXIT LOOP!
+                if (isLoopActive && Math.abs(currentSize - size) < 0.01) {
                     engine.setValue(group, "reloop_toggle", 1);
                 } else {
                     engine.setValue(group, "beatloop_" + size + "_activate", 1);
                 }
             } else if (padIndex === 6) {
-                // Pad 7: Halve Loop (1/2)
                 engine.setValue(group, "loop_halve", 1);
             } else if (padIndex === 7) {
-                // Pad 8: Double Loop (2X)
                 engine.setValue(group, "loop_double", 1);
             }
             ReloopRP8000MK2.paintLoopPads();
+        }
+    }
+    // 6b. SAVED LOOP MODE (Manual §10.1 Capa 2)
+    else if (ReloopRP8000MK2.padMode === "saved_loop") {
+        if (isPress) {
+            var slot = padIndex + 1;
+            var hasSlot = engine.getValue(group, "hotcue_" + slot + "_enabled");
+            if (isPadShifted) {
+                engine.setValue(group, "hotcue_" + slot + "_gotoandplay", 1);
+                if (!engine.getValue(group, "loop_enabled")) {
+                    engine.setValue(group, "reloop_toggle", 1);
+                }
+            } else if (hasSlot) {
+                engine.setValue(group, "hotcue_" + slot + "_activate", 1);
+                engine.setValue(group, "reloop_toggle", 1);
+            } else {
+                engine.setValue(group, "hotcue_" + slot + "_set", 1);
+            }
+            ReloopRP8000MK2.paintSavedLoopPads();
+        }
+    }
+    // 6c. LOOP ROLL MODE (Manual §10.1 Capa 2)
+    else if (ReloopRP8000MK2.padMode === "roll") {
+        var rollSizes = [0.0625, 0.125, 0.25, 0.5, 1, 2, 4, 8];
+        var rollSize = rollSizes[padIndex];
+        engine.setValue(group, "beatlooproll_" + rollSize + "_activate", isPress ? 1 : 0);
+        ReloopRP8000MK2.sendPadLed(padIndex, isPress ? ReloopRP8000MK2.COLORS.ORANGE_BRIGHT : ReloopRP8000MK2.COLORS.ORANGE_DIM);
+    }
+    // 6d. SLICER MODE (Manual §10.1 Capa 3)
+    else if (ReloopRP8000MK2.padMode === "slicer") {
+        if (isPress) {
+            var jumpBeats = padIndex - 3;
+            if (jumpBeats !== 0) {
+                engine.setValue(group, "beatjump", jumpBeats);
+            }
+            ReloopRP8000MK2.sendPadLed(padIndex, ReloopRP8000MK2.COLORS.RED_BRIGHT);
+        } else {
+            ReloopRP8000MK2.sendPadLed(padIndex, ReloopRP8000MK2.COLORS.RED_DIM);
         }
     }
     // 7. PLATTER PLAY MODE
@@ -558,32 +658,48 @@ ReloopRP8000MK2.modeButtonInput = function(channel, control, value, status, _gro
     }
     ReloopRP8000MK2.lastMidiChannel = channel & 0x0F;
 
-    // Controls: 0x01: CUE, 0x02: LOOP, 0x03: SAMPLER, 0x04: SLICER/STEMS,
-    //           0x05: PITCH PLAY, 0x06: STEMS, 0x07: PLATTER PLAY, 0x08: USER MODE
+    // Manual §10.1 3-Layer Performance Mode switching:
+    // Layer 1 (1st press): CUE (0x01), LOOP (0x02), SAMPLER (0x03), STEMS (0x04/0x06)
+    // Layer 2 (2nd press on active mode): PITCH PLAY (from CUE), SAVED LOOP (from LOOP), ROLL (from SAMPLER)
+    // Layer 3 (Shift + Mode): USER (0x08 or Shift+0x01..0x03), SLICER (Shift+0x04/0x06)
+    var cur = ReloopRP8000MK2.padMode;
     switch (control) {
         case 0x01:
-            ReloopRP8000MK2.setPadModeInternal("cue");
+            if (ReloopRP8000MK2.isShifted) {
+                ReloopRP8000MK2.setPadModeInternal("user");
+            } else {
+                ReloopRP8000MK2.setPadModeInternal(cur === "cue" ? "pitch_play" : "cue");
+            }
             break;
         case 0x02:
-            ReloopRP8000MK2.setPadModeInternal("loop");
+            if (ReloopRP8000MK2.isShifted) {
+                ReloopRP8000MK2.setPadModeInternal("user");
+            } else {
+                ReloopRP8000MK2.setPadModeInternal(cur === "loop" ? "saved_loop" : "loop");
+            }
             break;
         case 0x03:
-            ReloopRP8000MK2.setPadModeInternal("sampler");
+            if (ReloopRP8000MK2.isShifted) {
+                ReloopRP8000MK2.setPadModeInternal("user");
+            } else {
+                ReloopRP8000MK2.setPadModeInternal(cur === "sampler" ? "roll" : "sampler");
+            }
             break;
         case 0x04:
-            ReloopRP8000MK2.setPadModeInternal("stems");
+        case 0x06:
+            if (ReloopRP8000MK2.isShifted) {
+                ReloopRP8000MK2.setPadModeInternal("slicer");
+            } else {
+                ReloopRP8000MK2.setPadModeInternal(cur === "stems" ? "slicer" : "stems");
+            }
             break;
         case 0x05:
             ReloopRP8000MK2.setPadModeInternal("pitch_play");
-            break;
-        case 0x06:
-            ReloopRP8000MK2.setPadModeInternal("stems");
             break;
         case 0x07:
             ReloopRP8000MK2.setPadModeInternal("platter");
             break;
         case 0x08:
-            // USER MODE: Modo mapeable via MIDI Learn
             ReloopRP8000MK2.setPadModeInternal("user");
             break;
         default:
@@ -649,33 +765,26 @@ ReloopRP8000MK2.traxPush = function(channel, control, value, status, group) {
 
     var focus = engine.getValue("[Library]", "focused_widget");
 
-    // Note 0x0C is the physical Back / Crate button next to Trax knob on RP-8000 MK2
-    if (control === 0x0C) {
+    // Note 0x0C (Back) or Shift + Push: go back one layer / toggle Sidebar <-> Tracks
+    if (control === 0x0C || ReloopRP8000MK2.isShifted) {
         if (focus === 3) {
-            engine.setValue("[Library]", "focused_widget", 2); // Go back to Crates sidebar
+            engine.setValue("[Library]", "focused_widget", 2);
         } else {
-            engine.setValue("[Library]", "focused_widget", 3); // Jump to Songs table
+            engine.setValue("[Library]", "CollapseSidebarItem", 1);
+            engine.setValue("[Library]", "focused_widget", 3);
         }
         return;
     }
 
-    if (ReloopRP8000MK2.isShifted) {
-        // Shift + Push: Toggle focus between Crates tree (2) and Songs table (3)
-        if (focus === 3) {
-            engine.setValue("[Library]", "focused_widget", 2);
-        } else {
-            engine.setValue("[Library]", "focused_widget", 3);
-        }
+    if (focus === 2) {
+        // Inside Crates/Folders Tree: Enter crate/folder and focus Tracks table
+        engine.setValue("[Library]", "ActivateSidebarItem", 1);
+        engine.setValue("[Library]", "GoToSelectedItem", 1);
+        engine.setValue("[Library]", "focused_widget", 3);
     } else {
-        if (focus === 2) {
-            // Inside Crates Tree: Enter crate and jump to Songs table
-            engine.setValue("[Library]", "GoToSelectedItem", 1);
-            engine.setValue("[Library]", "focused_widget", 3);
-        } else {
-            // Inside Songs Table: Load selected track into deck (Serato standard)
-            print("Reloop RP-8000 MK2 Trax Push -> Loading track into Deck " + deck);
-            engine.setValue("[Channel" + deck + "]", "LoadSelectedTrack", 1);
-        }
+        // Inside Tracks Table (or default): Load selected track into this turntable's Deck
+        print("Reloop RP-8000 MK2 Trax Push -> Loading track into Deck " + deck);
+        engine.setValue("[Channel" + deck + "]", "LoadSelectedTrack", 1);
     }
 };
 

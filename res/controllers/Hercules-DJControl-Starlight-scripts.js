@@ -57,10 +57,35 @@ DJCStarlight.kScratchActionSeek = 2;
 DJCStarlight.kScratchActionBend = 3;
 
 
-// The base LED are mapped to the VU Meter for light show.
-DJCStarlight.baseLEDUpdate = function(value, group, control){
-    value = (value*127);
-    switch(control) {
+DJCStarlight.beatCount = {1: 0, 2: 0};
+DJCStarlight.connections = [];
+
+// Beat Flash (Serato guide: Beat 1 = red 0x91/0x23, Beats 2-4 = blue 0x92/0x23)
+DJCStarlight.beatFlashUpdate = function(value, group, _control) {
+    if (value <= 0) {
+        return;
+    }
+    var deck = (group === "[Channel1]") ? 1 : 2;
+    if (engine.getValue(group, "play") !== 1) {
+        return;
+    }
+    DJCStarlight.beatCount[deck] = (DJCStarlight.beatCount[deck] % 4) + 1;
+    if (DJCStarlight.beatCount[deck] === 1) {
+        midi.sendShortMsg(0x91, 0x23, 0x7F);
+        midi.sendShortMsg(0x92, 0x23, 0x00);
+    } else {
+        midi.sendShortMsg(0x91, 0x23, 0x00);
+        midi.sendShortMsg(0x92, 0x23, 0x7F);
+    }
+};
+
+// The base LED falls back to VU Meter when neither deck is playing.
+DJCStarlight.baseLEDUpdate = function(value, _group, control) {
+    if (engine.getValue("[Channel1]", "play") === 1 || engine.getValue("[Channel2]", "play") === 1) {
+        return;
+    }
+    value = Math.round(value * 127);
+    switch (control) {
     case "vu_meter_left":
         midi.sendShortMsg(0x91, 0x23, value);
         break;
@@ -79,27 +104,34 @@ DJCStarlight.init = function() {
     DJCStarlight.scratchButtonState = true;
     DJCStarlight.scratchAction = {
         1: DJCStarlight.kScratchActionNone,
-        2: DJCStarlight.kScratchActionNone};
+        2: DJCStarlight.kScratchActionNone
+    };
+    DJCStarlight.beatCount = {1: 0, 2: 0};
+    DJCStarlight.connections = [];
 
     // Turn off base LED default behavior
-    midi.sendShortMsg(0x90,0x24,0x00);
+    midi.sendShortMsg(0x90, 0x24, 0x00);
 
     // Vinyl button LED On.
     midi.sendShortMsg(0x91, 0x03, 0x7F);
 
-    // Connect the base LEDs
-    engine.connectControl("[Channel1]","vu_meter_left","DJCStarlight.baseLEDUpdate");
-    engine.connectControl("[Channel2]","vu_meter_right","DJCStarlight.baseLEDUpdate");
+    // Connect the base LEDs (Beat Flash + VU fallback)
+    DJCStarlight.connections.push(engine.makeConnection("[Channel1]", "beat_active", DJCStarlight.beatFlashUpdate));
+    DJCStarlight.connections.push(engine.makeConnection("[Channel2]", "beat_active", DJCStarlight.beatFlashUpdate));
+    DJCStarlight.connections.push(engine.makeConnection("[Channel1]", "vu_meter_left", DJCStarlight.baseLEDUpdate));
+    DJCStarlight.connections.push(engine.makeConnection("[Channel2]", "vu_meter_right", DJCStarlight.baseLEDUpdate));
 
-    // Set effects Levels - Dry/Wet
-    engine.setParameter("[EffectRack1_EffectUnit1_Effect1]", "meta", 0.6);
-    engine.setParameter("[EffectRack1_EffectUnit1_Effect2]", "meta", 0.6);
-    engine.setParameter("[EffectRack1_EffectUnit1_Effect3]", "meta", 0.6);
-    engine.setParameter("[EffectRack1_EffectUnit2_Effect1]", "meta", 0.6);
-    engine.setParameter("[EffectRack1_EffectUnit2_Effect2]", "meta", 0.6);
-    engine.setParameter("[EffectRack1_EffectUnit2_Effect3]", "meta", 0.6);
-    engine.setParameter("[EffectRack1_EffectUnit1]", "mix", 1);
-    engine.setParameter("[EffectRack1_EffectUnit2]", "mix", 1);
+    // Set effects Levels - Dry/Wet safely
+    try {
+        engine.setParameter("[EffectRack1_EffectUnit1_Effect1]", "meta", 0.6);
+        engine.setParameter("[EffectRack1_EffectUnit1_Effect2]", "meta", 0.6);
+        engine.setParameter("[EffectRack1_EffectUnit1_Effect3]", "meta", 0.6);
+        engine.setParameter("[EffectRack1_EffectUnit2_Effect1]", "meta", 0.6);
+        engine.setParameter("[EffectRack1_EffectUnit2_Effect2]", "meta", 0.6);
+        engine.setParameter("[EffectRack1_EffectUnit2_Effect3]", "meta", 0.6);
+        engine.setParameter("[EffectRack1_EffectUnit1]", "mix", 1);
+        engine.setParameter("[EffectRack1_EffectUnit2]", "mix", 1);
+    } catch (_e) {}
 
     // Ask the controller to send all current knob/slider values over MIDI, which will update
     // the corresponding GUI controls in MIXXX.
@@ -280,6 +312,16 @@ DJCStarlight.shiftButton = function(channel, control, value, status, group) {
 
 
 DJCStarlight.shutdown = function() {
+    for (var i = 0; i < DJCStarlight.connections.length; i++) {
+        if (DJCStarlight.connections[i] && DJCStarlight.connections[i].disconnect) {
+            try {
+                DJCStarlight.connections[i].disconnect();
+            } catch (_e) {}
+        }
+    }
+    DJCStarlight.connections = [];
     // Reset base LED
-    midi.sendShortMsg(0x90,0x24,0x7F);
+    midi.sendShortMsg(0x91, 0x23, 0x00);
+    midi.sendShortMsg(0x92, 0x23, 0x00);
+    midi.sendShortMsg(0x90, 0x24, 0x7F);
 };

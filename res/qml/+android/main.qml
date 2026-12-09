@@ -314,17 +314,6 @@ ApplicationWindow {
             }
         }
 
-        // Subtle ambient monochrome top glow
-        Rectangle {
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: -20
-            width: Math.min(parent.width * 0.85, 560)
-            height: 220
-            radius: 110
-            color: "#08ffffff"
-        }
-
         ColumnLayout {
             id: splashContent
             anchors.centerIn: parent
@@ -346,19 +335,6 @@ ApplicationWindow {
                     running: true
                     NumberAnimation { target: heroCard; property: "opacity"; from: 0; to: 1; duration: 420; easing.type: Easing.OutCubic }
                     NumberAnimation { target: heroCard; property: "slideOffset"; from: 8; to: 0; duration: 420; easing.type: Easing.OutCubic }
-                }
-
-                Rectangle {
-                    anchors.centerIn: parent
-                    width: parent.width * 0.9
-                    height: parent.height * 0.9
-                    radius: width / 2
-                    opacity: 0.22
-                    gradient: Gradient {
-                        GradientStop { position: 0.0; color: "#00e5ff" }
-                        GradientStop { position: 0.6; color: "#1d4ed8" }
-                        GradientStop { position: 1.0; color: "transparent" }
-                    }
                 }
 
                 Image {
@@ -428,7 +404,8 @@ ApplicationWindow {
         ColumnLayout {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.margins: 24
+            anchors.rightMargin: 48
+            anchors.bottomMargin: 24
             spacing: 2
 
             Text {
