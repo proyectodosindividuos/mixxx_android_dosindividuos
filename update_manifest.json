@@ -1,10 +1,10 @@
 {
-  "version_code": 63,
-  "version_name": "2.0.0-m1.9",
-  "apk_name": "mixxx-android-v2.0.0-m1.9-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.0.0-m1.9/mixxx-android-v2.0.0-m1.9-signed.apk",
+  "version_code": 64,
+  "version_name": "2.0.1-m1.9",
+  "apk_name": "mixxx-android-v2.0.1-m1.9-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.0.1-m1.9/mixxx-android-v2.0.1-m1.9-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
   "size": 317761921,
-  "sha256": "653c550563dabcd96b7692e28ef8b5e0487f732a13377cf425829cf528299d4a",
-  "notes": "- Actualización v2.0.0-m1.9 (versionCode 63)"
+  "sha256": "4d532aeefb20198fe84c5c59d825bb70bb894f4b4ef50357a69da24782314ff4",
+  "notes": "- Actualización v2.0.1-m1.9 (versionCode 64)"
 }
