@@ -14,6 +14,8 @@ Item {
     required property string group
     property int padMode: 0 // 0: Hotcue, 1: Stems, 2: Saved Loops, 3: Beatgrid
     readonly property bool mirrored: root.group === "[Channel2]" || root.group === "[Channel4]"
+    readonly property int deckNumber: parseInt(root.group.replace("[Channel", "").replace("]", ""), 10) || 1
+    readonly property bool isRemoteSlave: Mixxx.DualDeck.isSlave && Mixxx.DualDeck.connected && root.deckNumber === Mixxx.DualDeck.assignedDeck
     readonly property color deckAccent: {
         switch (root.group) {
         case "[Channel1]": return "#00b0ff";
@@ -85,7 +87,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: "#0a0d14"
-        border.color: trackLoadedControl.value > 0 ? Qt.rgba(root.deckAccent.r, root.deckAccent.g, root.deckAccent.b, 0.45) : "#222b38"
+        border.color: (root.isRemoteSlave || trackLoadedControl.value > 0) ? Qt.rgba(root.deckAccent.r, root.deckAccent.g, root.deckAccent.b, 0.45) : "#222b38"
         border.width: 1
         radius: 6
     }
@@ -102,7 +104,7 @@ Item {
             Layout.maximumHeight: 36
             color: "#111620"
             radius: 5
-            border.color: trackLoadedControl.value > 0 ? Qt.rgba(root.deckAccent.r, root.deckAccent.g, root.deckAccent.b, 0.65) : "#283444"
+            border.color: (root.isRemoteSlave || trackLoadedControl.value > 0) ? Qt.rgba(root.deckAccent.r, root.deckAccent.g, root.deckAccent.b, 0.65) : "#283444"
             border.width: 1
             clip: true
 
@@ -149,6 +151,14 @@ Item {
                     font.pixelSize: 10
                     color: "#ffffff"
                     text: {
+                        if (root.isRemoteSlave) {
+                            const sTitle = Mixxx.DualDeck.slaveTitle || "";
+                            const sArtist = Mixxx.DualDeck.slaveArtist || "";
+                            if (sTitle.length === 0) {
+                                return qsTr("LINK • Conectado al Maestro - Pulsa LOAD");
+                            }
+                            return "LINK • " + (sArtist.length > 0 ? (sArtist + " - " + sTitle) : sTitle);
+                        }
                         if (trackLoadedControl.value <= 0 || !root.currentTrack) {
                             return qsTr("Sin pista - Pulsa LOAD");
                         }
@@ -201,6 +211,10 @@ Item {
                         onClicked: {
                             if (Mixxx.ControllerLearning.active) {
                                 Mixxx.ControllerLearning.tapUiControl(root.group, "LoadSelectedTrack");
+                                return;
+                            }
+                            if (root.isRemoteSlave && Window.window && Window.window.skinItem && typeof Window.window.skinItem.openDualDeckLink === "function") {
+                                Window.window.skinItem.openDualDeckLink();
                                 return;
                             }
                             if (Window.window && Window.window.skinItem && typeof Window.window.skinItem.openQuickLoad === "function") {
@@ -313,7 +327,7 @@ Item {
 
                             Skin.Hotcue {
                                 id: hotcue
-                                activate: !Mixxx.ControllerLearning.active && padMouse.pressedButtons === Qt.LeftButton && !padPopup.opened
+                                activate: !root.isRemoteSlave && !Mixxx.ControllerLearning.active && padMouse.pressedButtons === Qt.LeftButton && !padPopup.opened
                                 group: root.group
                                 hotcueNumber: index + 1
                                 onIsSetChanged: { if (!isSet) padPopup.close(); }
@@ -347,6 +361,17 @@ Item {
                                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                                     anchors.fill: parent
                                     pressAndHoldInterval: 450
+                                    onPressed: {
+                                        if (root.isRemoteSlave && !Mixxx.ControllerLearning.active) {
+                                            hcPulse.trigger(root.deckAccent);
+                                            Mixxx.DualDeck.sendDeckCommand("hotcue_press", index + 1);
+                                        }
+                                    }
+                                    onReleased: {
+                                        if (root.isRemoteSlave && !Mixxx.ControllerLearning.active) {
+                                            Mixxx.DualDeck.sendDeckCommand("hotcue_release", index + 1);
+                                        }
+                                    }
                                     onClicked: mouse => {
                                         if (Mixxx.ControllerLearning.active) {
                                             Mixxx.ControllerLearning.tapUiControl(root.group, "hotcue_" + (index + 1) + "_activate");
@@ -354,7 +379,7 @@ Item {
                                         }
                                         if (mouse.button === Qt.RightButton && hotcue.isSet) padPopup.open();
                                     }
-                                    onPressAndHold: { if (hotcue.isSet) padPopup.open(); }
+                                    onPressAndHold: { if (!root.isRemoteSlave && hotcue.isSet) padPopup.open(); }
                                 }
                             }
                         }
@@ -608,10 +633,29 @@ Item {
                                         Mixxx.ControllerLearning.tapUiControl(root.group, "reverseroll");
                                         return;
                                     }
+                                    if (root.isRemoteSlave) {
+                                        rvrPulse.trigger("#ff5252");
+                                        Mixxx.DualDeck.sendDeckCommand("reverse", 1);
+                                        return;
+                                    }
                                     reverserollControl.value = 1;
                                 }
-                                onReleased: { if (!Mixxx.ControllerLearning.active) reverserollControl.value = 0; }
-                                onCanceled: { if (!Mixxx.ControllerLearning.active) reverserollControl.value = 0; }
+                                onReleased: {
+                                    if (Mixxx.ControllerLearning.active) return;
+                                    if (root.isRemoteSlave) {
+                                        Mixxx.DualDeck.sendDeckCommand("reverse", 0);
+                                        return;
+                                    }
+                                    reverserollControl.value = 0;
+                                }
+                                onCanceled: {
+                                    if (Mixxx.ControllerLearning.active) return;
+                                    if (root.isRemoteSlave) {
+                                        Mixxx.DualDeck.sendDeckCommand("reverse", 0);
+                                        return;
+                                    }
+                                    reverserollControl.value = 0;
+                                }
                             }
                         }
 
@@ -747,10 +791,29 @@ Item {
                                     Mixxx.ControllerLearning.tapUiControl(root.group, "cue_default");
                                     return;
                                 }
+                                if (root.isRemoteSlave) {
+                                    cuePulse.trigger("#ff9800");
+                                    Mixxx.DualDeck.sendDeckCommand("cue", 1);
+                                    return;
+                                }
                                 cueControl.value = 1;
                             }
-                            onReleased: { if (!Mixxx.ControllerLearning.active) cueControl.value = 0; }
-                            onCanceled: { if (!Mixxx.ControllerLearning.active) cueControl.value = 0; }
+                            onReleased: {
+                                if (Mixxx.ControllerLearning.active) return;
+                                if (root.isRemoteSlave) {
+                                    Mixxx.DualDeck.sendDeckCommand("cue", 0);
+                                    return;
+                                }
+                                cueControl.value = 0;
+                            }
+                            onCanceled: {
+                                if (Mixxx.ControllerLearning.active) return;
+                                if (root.isRemoteSlave) {
+                                    Mixxx.DualDeck.sendDeckCommand("cue", 0);
+                                    return;
+                                }
+                                cueControl.value = 0;
+                            }
                         }
                     }
 
@@ -759,8 +822,9 @@ Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         radius: 3
-                        color: playControl.value > 0 ? "#2e7d32" : "#1b2029"
-                        border.color: playControl.value > 0 ? "#69f0ae" : "#455a64"
+                        readonly property bool isPlaying: root.isRemoteSlave ? Mixxx.DualDeck.slavePlaying : (playControl.value > 0)
+                        color: isPlaying ? "#2e7d32" : "#1b2029"
+                        border.color: isPlaying ? "#69f0ae" : "#455a64"
                         border.width: 1
 
                         Skin.ButtonPulse { id: playPulse; targetScaleItem: playRect; pulseColor: "#69f0ae" }
@@ -781,6 +845,11 @@ Item {
                             onClicked: {
                                 if (Mixxx.ControllerLearning.active) {
                                     Mixxx.ControllerLearning.tapUiControl(root.group, "play");
+                                    return;
+                                }
+                                if (root.isRemoteSlave) {
+                                    playPulse.trigger("#69f0ae");
+                                    Mixxx.DualDeck.sendDeckCommand("play_toggle", 1);
                                     return;
                                 }
                                 playControl.value = playControl.value > 0 ? 0 : 1;
@@ -832,6 +901,10 @@ Item {
                             MouseArea {
                                 anchors.fill: parent
                                 onClicked: {
+                                    if (root.isRemoteSlave) {
+                                        Mixxx.DualDeck.sendDeckCommand("loop_toggle", Math.max(1, Math.round(beatVal)));
+                                        return;
+                                    }
                                     if (selected && loopEnabledControl.value > 0) {
                                         beatloopActivateControl.trigger();
                                     } else {
@@ -949,6 +1022,10 @@ Item {
                                     Mixxx.ControllerLearning.tapUiControl(root.group, "beatjump_backward");
                                     return;
                                 }
+                                if (root.isRemoteSlave) {
+                                    Mixxx.DualDeck.sendDeckCommand("beatjump", -(beatjumpSizeControl.value || 4));
+                                    return;
+                                }
                                 beatjumpBackwardControl.trigger();
                             }
                         }
@@ -976,6 +1053,10 @@ Item {
                                 bjFwdPulse.trigger("#29b6f6");
                                 if (Mixxx.ControllerLearning.active) {
                                     Mixxx.ControllerLearning.tapUiControl(root.group, "beatjump_forward");
+                                    return;
+                                }
+                                if (root.isRemoteSlave) {
+                                    Mixxx.DualDeck.sendDeckCommand("beatjump", beatjumpSizeControl.value || 4);
                                     return;
                                 }
                                 beatjumpForwardControl.trigger();
@@ -1046,7 +1127,9 @@ Item {
 
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
-                                text: trackLoadedControl.value > 0 ? bpmControl.value.toFixed(1) : "--.-"
+                                text: root.isRemoteSlave
+                                      ? (Mixxx.DualDeck.slaveBpm > 0 ? Mixxx.DualDeck.slaveBpm.toFixed(1) : "--.-")
+                                      : (trackLoadedControl.value > 0 ? bpmControl.value.toFixed(1) : "--.-")
                                 color: "#ffffff"
                                 font.bold: true
                                 font.pixelSize: Math.max(10, platterCircle.width * 0.13)
@@ -1057,7 +1140,7 @@ Item {
                                 spacing: 4
 
                                 Text {
-                                    readonly property double pct: rateControl.value * rateRangeControl.value * 100
+                                    readonly property double pct: root.isRemoteSlave ? Mixxx.DualDeck.slavePitch : (rateControl.value * rateRangeControl.value * 100)
                                     text: (pct >= 0 ? "+" : "") + pct.toFixed(1) + "%"
                                     color: "#80deea"
                                     font.bold: true
@@ -1078,8 +1161,8 @@ Item {
 
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
-                                readonly property double elapsedSec: durationControl.value * playPositionControl.value
-                                text: trackLoadedControl.value > 0
+                                readonly property double elapsedSec: root.isRemoteSlave ? (Mixxx.DualDeck.slavePositionMs / 1000.0) : (durationControl.value * playPositionControl.value)
+                                text: (root.isRemoteSlave ? Mixxx.DualDeck.slaveDurationMs > 0 : trackLoadedControl.value > 0)
                                       ? Mixxx.DurationFormatter.format(Math.max(0, elapsedSec), DeckComponent.TrackTime.Mode.Traditional)
                                       : "00:00"
                                 color: "#cfd8dc"
@@ -1088,8 +1171,8 @@ Item {
 
                             Text {
                                 Layout.alignment: Qt.AlignHCenter
-                                readonly property double remSec: durationControl.value * (1 - playPositionControl.value)
-                                text: trackLoadedControl.value > 0
+                                readonly property double remSec: root.isRemoteSlave ? ((Mixxx.DualDeck.slaveDurationMs - Mixxx.DualDeck.slavePositionMs) / 1000.0) : (durationControl.value * (1 - playPositionControl.value))
+                                text: (root.isRemoteSlave ? Mixxx.DualDeck.slaveDurationMs > 0 : trackLoadedControl.value > 0)
                                       ? "-" + Mixxx.DurationFormatter.format(Math.max(0, remSec), DeckComponent.TrackTime.Mode.Traditional)
                                       : "-00:00"
                                 color: "#ff8a65"
@@ -1134,6 +1217,11 @@ Item {
                                 Mixxx.ControllerLearning.tapUiControl(root.group, "sync_enabled");
                                 return;
                             }
+                            if (root.isRemoteSlave) {
+                                syncPulse.trigger("#80d8ff");
+                                Mixxx.DualDeck.sendDeckCommand("sync", 1);
+                                return;
+                            }
                             syncEnabledControl.value = syncEnabledControl.value > 0 ? 0 : 1;
                         }
                     }
@@ -1170,6 +1258,11 @@ Item {
                         onClicked: {
                             if (Mixxx.ControllerLearning.active) {
                                 Mixxx.ControllerLearning.tapUiControl(root.group, "keylock");
+                                return;
+                            }
+                            if (root.isRemoteSlave) {
+                                keyPulse.trigger("#c4b5fd");
+                                Mixxx.DualDeck.sendDeckCommand("keylock", 1);
                                 return;
                             }
                             keylockControl.value = keylockControl.value > 0 ? 0 : 1;

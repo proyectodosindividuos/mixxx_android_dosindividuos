@@ -123,7 +123,7 @@ void QmlMobileAppProxy::setHiddenTopBarItems(const QStringList& items) {
 
 bool QmlMobileAppProxy::hideMixerForHardware() const {
     const UserSettingsPointer pConfig = QmlConfigProxy::get();
-    return pConfig ? pConfig->getValue(kHideMixerForHardwareKey, false) : false;
+    return pConfig ? pConfig->getValue(kHideMixerForHardwareKey, true) : true;
 }
 
 void QmlMobileAppProxy::setHideMixerForHardware(bool hide) {

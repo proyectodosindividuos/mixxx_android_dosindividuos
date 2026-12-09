@@ -27,6 +27,7 @@ class QmlDualDeckProxy : public QObject {
     Q_PROPERTY(bool connected READ connected NOTIFY stateChanged)
     Q_PROPERTY(QString localAddress READ localAddress NOTIFY stateChanged)
     Q_PROPERTY(int connectedSlavesCount READ connectedSlavesCount NOTIFY slavesChanged)
+    Q_PROPERTY(QVariantList slaveDecks READ slaveDecks NOTIFY slavesChanged)
     Q_PROPERTY(int assignedDeck READ assignedDeck WRITE setAssignedDeck NOTIFY stateChanged)
     Q_PROPERTY(QString masterHost READ masterHost WRITE setMasterHost NOTIFY stateChanged)
     Q_PROPERTY(QString statusText READ statusText NOTIFY statusChanged)
@@ -60,6 +61,7 @@ class QmlDualDeckProxy : public QObject {
     bool connected() const { return m_connected; }
     QString localAddress() const { return m_localAddress; }
     int connectedSlavesCount() const;
+    QVariantList slaveDecks() const;
     int assignedDeck() const { return m_assignedDeck; }
     QString masterHost() const { return m_masterHost; }
     QString statusText() const { return m_statusText; }

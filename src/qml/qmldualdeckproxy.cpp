@@ -319,6 +319,16 @@ int QmlDualDeckProxy::connectedSlavesCount() const {
     return count;
 }
 
+QVariantList QmlDualDeckProxy::slaveDecks() const {
+    QVariantList list;
+    for (const auto& c : m_clients) {
+        if (c.wsHandshaked && !list.contains(c.deck)) {
+            list.append(c.deck);
+        }
+    }
+    return list;
+}
+
 void QmlDualDeckProxy::setAssignedDeck(int deck) {
     const int d = qBound(1, deck, 4);
     if (m_assignedDeck != d) {
@@ -594,9 +604,28 @@ void QmlDualDeckProxy::handleSlaveJson(QTcpSocket* client, const QJsonObject& ob
         } else if (action == QLatin1String("hotcue_release")) {
             const int hc = qBound(1, obj.value(QStringLiteral("value")).toInt(1), 8);
             ControlObject::set(ConfigKey(group, QStringLiteral("hotcue_%1_activate").arg(hc)), 0.0);
+        } else if (action == QLatin1String("hotcue_clear")) {
+            const int hc = qBound(1, obj.value(QStringLiteral("value")).toInt(1), 8);
+            ControlObject::set(ConfigKey(group, QStringLiteral("hotcue_%1_clear").arg(hc)), 1.0);
         } else if (action == QLatin1String("loop_toggle")) {
             const int beats = qMax(1, obj.value(QStringLiteral("value")).toInt(4));
             ControlObject::set(ConfigKey(group, QStringLiteral("beatloop_%1_toggle").arg(beats)), 1.0);
+        } else if (action == QLatin1String("loop_halve")) {
+            ControlObject::set(ConfigKey(group, QStringLiteral("loop_halve")), 1.0);
+        } else if (action == QLatin1String("loop_double")) {
+            ControlObject::set(ConfigKey(group, QStringLiteral("loop_double")), 1.0);
+        } else if (action == QLatin1String("reloop_toggle")) {
+            ControlObject::set(ConfigKey(group, QStringLiteral("reloop_toggle")), 1.0);
+        } else if (action == QLatin1String("reverse")) {
+            ControlObject::set(ConfigKey(group, QStringLiteral("reverseroll")), obj.value(QStringLiteral("value")).toDouble(0.0));
+        } else if (action == QLatin1String("keylock")) {
+            const double cur = ControlObject::get(ConfigKey(group, QStringLiteral("keylock")));
+            ControlObject::set(ConfigKey(group, QStringLiteral("keylock")), cur > 0.0 ? 0.0 : 1.0);
+        } else if (action == QLatin1String("slip_enabled")) {
+            const double cur = ControlObject::get(ConfigKey(group, QStringLiteral("slip_enabled")));
+            ControlObject::set(ConfigKey(group, QStringLiteral("slip_enabled")), cur > 0.0 ? 0.0 : 1.0);
+        } else if (action == QLatin1String("beatjump")) {
+            ControlObject::set(ConfigKey(group, QStringLiteral("beatjump")), obj.value(QStringLiteral("value")).toDouble(4.0));
         }
         return;
     }
