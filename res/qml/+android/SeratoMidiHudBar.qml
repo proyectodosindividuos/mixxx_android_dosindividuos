@@ -41,7 +41,7 @@ Rectangle {
         }
         function onControlLearned(group, key, description) {
             const dev = Mixxx.ControllerLearning.activeControllerName || "MIDI";
-            root.statusText = qsTr("OK [%1] %2 -> %3 · Toca otro botón").arg(dev).arg(key).arg(description);
+            root.statusText = qsTr("✓ [%1] %2 -> %3 · Toca otro control en pantalla").arg(dev).arg(key).arg(description);
         }
         function onControlNotLearned(group, key) {
             root.statusText = qsTr("Sin señal MIDI válida (%1)").arg(key);
@@ -74,7 +74,10 @@ Rectangle {
                 text: {
                     const list = Mixxx.ControllerLearning.controllers || [];
                     if (list.length === 0) return qsTr("Sin MIDI");
-                    return Mixxx.ControllerLearning.activeControllerName || qsTr("Auto (%1 MIDI)").arg(list.length);
+                    if (Mixxx.ControllerLearning.hasAutoDetected && Mixxx.ControllerLearning.activeControllerName) {
+                        return Mixxx.ControllerLearning.activeControllerName;
+                    }
+                    return qsTr("Auto (%1 MIDI)").arg(list.length);
                 }
             }
         }

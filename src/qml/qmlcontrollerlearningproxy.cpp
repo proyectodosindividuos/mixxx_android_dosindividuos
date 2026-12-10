@@ -25,7 +25,7 @@ namespace {
 
 // A control is learned once its messages stop for this long (a knob turned
 // sends many)
-constexpr int kSettleMillis = 800;
+constexpr int kSettleMillis = 250;
 
 QList<MidiController*> availableMidiControllers() {
     QList<MidiController*> result;
@@ -387,13 +387,22 @@ void QmlControllerLearningProxy::saveCurrentSessionToMap() {
 }
 
 void QmlControllerLearningProxy::switchActiveController(MidiController* pController) {
-    if (!pController || m_pController == pController) {
+    if (!pController) {
+        return;
+    }
+    if (m_pController == pController) {
+        if (!m_hasAutoDetected) {
+            m_hasAutoDetected = true;
+            emit activeChanged();
+        }
         return;
     }
     saveCurrentSessionToMap();
     if (m_pController) {
-        emit stopLearningRequested();
-        disconnect(m_pController, &MidiController::messageReceived, this, &QmlControllerLearningProxy::slotMessageReceived);
+        if (!m_autoMode) {
+            emit stopLearningRequested();
+            disconnect(m_pController, &MidiController::messageReceived, this, &QmlControllerLearningProxy::slotMessageReceived);
+        }
         disconnect(this, &QmlControllerLearningProxy::startLearningRequested, m_pController, &MidiController::startLearning);
         disconnect(this, &QmlControllerLearningProxy::stopLearningRequested, m_pController, &MidiController::stopLearning);
         disconnect(this, &QmlControllerLearningProxy::learnRequested, m_pController, &MidiController::learnTemporaryInputMappings);
@@ -404,6 +413,7 @@ void QmlControllerLearningProxy::switchActiveController(MidiController* pControl
     m_learnedKeys = nextData.learnedKeys;
     m_entries = nextData.entries;
     m_shifts = nextData.shifts;
+    m_hasAutoDetected = true;
     connectController(pController);
     emit activeChanged();
     emit learnedChanged();
@@ -415,7 +425,15 @@ void QmlControllerLearningProxy::clearAutoConnections() {
         disconnect(conn);
     }
     m_autoConnections.clear();
+    for (const auto& pCtrl : std::as_const(m_autoControllers)) {
+        if (pCtrl) {
+            QMetaObject::invokeMethod(pCtrl.data(), "clearTemporaryInputMappings", Qt::QueuedConnection);
+            QMetaObject::invokeMethod(pCtrl.data(), "stopLearning", Qt::QueuedConnection);
+        }
+    }
+    m_autoControllers.clear();
     m_autoMode = false;
+    m_hasAutoDetected = false;
 }
 
 void QmlControllerLearningProxy::connectController(MidiController* pController) {
@@ -464,13 +482,16 @@ bool QmlControllerLearningProxy::startAuto() {
     }
     cancel();
     m_autoMode = true;
+    m_hasAutoDetected = false;
     for (MidiController* pCtrl : ctrls) {
         ensureControllerOpen(pCtrl);
+        m_autoControllers.append(pCtrl);
+        QMetaObject::invokeMethod(pCtrl, "startLearning", Qt::QueuedConnection);
         auto conn = connect(pCtrl,
                 &MidiController::messageReceived,
                 this,
                 [this, pCtrl](unsigned char status, unsigned char control, unsigned char value) {
-                    if (m_listening && m_pController != pCtrl) {
+                    if (m_listening) {
                         switchActiveController(pCtrl);
                     }
                     slotMessageReceived(status, control, value);
@@ -637,6 +658,8 @@ void QmlControllerLearningProxy::slotSettled() {
         entry.knobMode = m_listenOptions.value(QStringLiteral("knobMode"), QStringLiteral("normal")).toString();
         entry.led = m_listenOptions.value(QStringLiteral("led")).toBool();
         if (entry.needsScript()) {
+            const MidiInputMappings immediateMappings =
+                    LearningUtils::guessMidiInputMappings(entry.key, m_messages);
             m_listening = false;
             m_messages.clear();
             emit listeningChanged();
@@ -668,10 +691,16 @@ void QmlControllerLearningProxy::slotSettled() {
             m_entries.append(entry);
             m_learnedKeys.removeAll(entry.key);
             m_learnedKeys.append(entry.key);
+            if (!immediateMappings.isEmpty()) {
+                emit learnRequested(immediateMappings);
+            }
             emit learnedChanged();
             QString description = describeKey(entry.midi);
             if (combo) {
                 description = describeKey(entry.combo) + QStringLiteral(" + ") + description;
+            }
+            if (m_autoMode) {
+                saveAll();
             }
             emit controlLearned(entry.key.group,
                     entry.key.item,
@@ -718,7 +747,11 @@ void QmlControllerLearningProxy::slotSettled() {
     m_learnedKeys.append(key);
     emit learnRequested(mappings);
     emit learnedChanged();
-    emit controlLearned(key.group, key.item, describe(mappings));
+    const QString desc = describe(mappings);
+    if (m_autoMode) {
+        saveAll();
+    }
+    emit controlLearned(key.group, key.item, desc);
 }
 
 QString QmlControllerLearningProxy::writeScript(const QString& path) const {
@@ -865,10 +898,14 @@ QString QmlControllerLearningProxy::save(const QString& name) {
     // Used from now on (and remembered for this controller)
     if (const auto pManager = QmlControllerManagerProxy::manager()) {
         MidiController* pController = m_pController;
+        const bool keepLearning = m_autoMode;
         QMetaObject::invokeMethod(
                 pManager.get(),
-                [pManager, pController, pMapping]() {
+                [pManager, pController, pMapping, keepLearning]() {
                     pManager->slotApplyMapping(pController, pMapping, true);
+                    if (keepLearning && pController) {
+                        QMetaObject::invokeMethod(pController, "startLearning", Qt::QueuedConnection);
+                    }
                 },
                 Qt::QueuedConnection);
     }

@@ -45,6 +45,7 @@ class QmlControllerLearningProxy : public QObject {
     Q_PROPERTY(QString uiKnobMode READ uiKnobMode WRITE setUiKnobMode NOTIFY uiOptionsChanged)
     Q_PROPERTY(QString uiListeningLabel READ uiListeningLabel NOTIFY listeningChanged)
     Q_PROPERTY(QString activeControllerName READ activeControllerName NOTIFY activeChanged)
+    Q_PROPERTY(bool hasAutoDetected READ hasAutoDetected NOTIFY activeChanged)
     QML_NAMED_ELEMENT(ControllerLearning)
     QML_SINGLETON
 
@@ -59,6 +60,7 @@ class QmlControllerLearningProxy : public QObject {
         return !m_pController.isNull() || m_autoMode;
     }
     QString activeControllerName() const;
+    bool hasAutoDetected() const { return m_hasAutoDetected; }
     bool listening() const {
         return m_listening;
     }
@@ -168,6 +170,8 @@ class QmlControllerLearningProxy : public QObject {
 
     QPointer<MidiController> m_pController;
     bool m_autoMode{false};
+    bool m_hasAutoDetected{false};
+    QList<QPointer<MidiController>> m_autoControllers;
     QList<QMetaObject::Connection> m_autoConnections;
     QHash<MidiController*, SessionData> m_sessions;
     bool m_listening;
