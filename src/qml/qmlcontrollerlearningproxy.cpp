@@ -39,12 +39,14 @@ ControlSemantics classifyControlSemantics(const ConfigKey& key) {
     ControlSemantics result;
     const QString& item = key.item;
 
-    // 1. Relative encoders / jogs / browse (Mixxx / Serato / Rekordbox)
+    // 1. Relative encoders / jogs / browse (Mixxx / Serato / Rekordbox / Reloop Ready)
     if (item == QLatin1String("MoveVertical") ||
+            item == QLatin1String("MoveHorizontal") ||
             item == QLatin1String("SelectTrackKnob") ||
             item == QLatin1String("jog") ||
             item == QLatin1String("wheel") ||
             item == QLatin1String("waveform_zoom") ||
+            item == QLatin1String("beatloop_size") ||
             item == QLatin1String("beatjump") ||
             item == QLatin1String("loop_move")) {
         result.isButton = false;
@@ -55,8 +57,13 @@ ControlSemantics classifyControlSemantics(const ConfigKey& key) {
     // 2. One-shot triggers (fire on press, ignore release)
     if (item == QLatin1String("LoadSelectedTrack") ||
             item == QLatin1String("eject") ||
+            item == QLatin1String("start") ||
+            item == QLatin1String("CloneFromDeck") ||
             item == QLatin1String("beatjump_forward") ||
             item == QLatin1String("beatjump_backward") ||
+            item == QLatin1String("beatjump_size_halve") ||
+            item == QLatin1String("beatjump_size_double") ||
+            item == QLatin1String("beatloop_activate") ||
             item == QLatin1String("loop_halve") ||
             item == QLatin1String("loop_double") ||
             item == QLatin1String("reloop_andstop") ||
@@ -103,6 +110,7 @@ ControlSemantics classifyControlSemantics(const ConfigKey& key) {
             item == QLatin1String("cue_gotoandplay") ||
             item == QLatin1String("cue_gotoandstop") ||
             item == QLatin1String("reverseroll") ||
+            item == QLatin1String("sync_key") ||
             item == QLatin1String("beatsync") ||
             item == QLatin1String("beatsync_tempo") ||
             item == QLatin1String("rate_temp_up") ||
@@ -228,8 +236,9 @@ LearnedMap.toggles = ["play", "sync_enabled", "keylock", "quantize", "slip_enabl
     "talkover", "passthrough", "scene_on", "xpad_overdub", "fx_source_input", "fx_source_xpad",
     "beatlock", "bpmlock"];
 // Functions that fire once on press and ignore release
-LearnedMap.triggers = ["LoadSelectedTrack", "eject", "beatjump_forward", "beatjump_backward",
-    "loop_halve", "loop_double", "reloop_andstop", "cue_clear"];
+LearnedMap.triggers = ["LoadSelectedTrack", "eject", "start", "CloneFromDeck",
+    "beatjump_forward", "beatjump_backward", "beatjump_size_halve", "beatjump_size_double",
+    "beatloop_activate", "loop_halve", "loop_double", "reloop_andstop", "cue_clear"];
 LearnedMap.held = {};
 LearnedMap.state = {};
 
@@ -263,7 +272,7 @@ LearnedMap.isTrigger = function(entry) {
 
 LearnedMap.down = function(entry) {
     if (LearnedMap.isToggle(entry)) {
-        script.toggleControl(entry.group, entry.item);
+        engine.setValue(entry.group, entry.item, engine.getValue(entry.group, entry.item) ? 0 : 1);
     } else {
         engine.setValue(entry.group, entry.item, 1);
     }
@@ -315,7 +324,11 @@ LearnedMap.layer = function() {
 LearnedMap.knob = function(entry, value, status) {
     if (entry.knobMode === "relative") {
         const delta = value < 64 ? value : value - 128;
-        if (entry.item === "jog" || entry.group === "[Library]") {
+        if (entry.item === "beatloop_size") {
+            let v = engine.getValue(entry.group, entry.item) || 4.0;
+            v = delta > 0 ? v * 2 : v / 2;
+            engine.setValue(entry.group, entry.item, Math.max(0.03125, Math.min(32, v)));
+        } else if (entry.item === "jog" || entry.group === "[Library]") {
             engine.setValue(entry.group, entry.item, delta);
         } else {
             const parameter = engine.getParameter(entry.group, entry.item) + delta / 100;
@@ -797,8 +810,6 @@ void QmlControllerLearningProxy::slotSettled() {
                 : rawKnobMode;
         entry.led = m_listenOptions.value(QStringLiteral("led")).toBool();
         if (entry.needsScript()) {
-            const MidiInputMappings immediateMappings =
-                    LearningUtils::guessMidiInputMappings(entry.key, m_messages);
             m_listening = false;
             m_messages.clear();
             emit listeningChanged();
@@ -823,16 +834,23 @@ void QmlControllerLearningProxy::slotSettled() {
                         return value == 0 || value == 127;
                     });
             for (int i = m_entries.size() - 1; i >= 0; --i) {
-                if (m_entries[i].key == entry.key && m_entries[i].trigger == entry.trigger) {
+                if ((m_entries[i].key == entry.key && m_entries[i].trigger == entry.trigger) ||
+                        (m_entries[i].midi.key == entry.midi.key && m_entries[i].trigger == entry.trigger)) {
                     m_entries.removeAt(i);
+                }
+            }
+            for (int i = m_learnedMappings.size() - 1; i >= 0; --i) {
+                const auto& existing = m_learnedMappings[i];
+                const bool sameControl = std::holds_alternative<ConfigKey>(existing.control) &&
+                        std::get<ConfigKey>(existing.control) == entry.key;
+                const bool sameMidi = normalized(existing.key).key == entry.midi.key;
+                if (sameControl || sameMidi) {
+                    m_learnedMappings.removeAt(i);
                 }
             }
             m_entries.append(entry);
             m_learnedKeys.removeAll(entry.key);
             m_learnedKeys.append(entry.key);
-            if (!immediateMappings.isEmpty()) {
-                emit learnRequested(immediateMappings);
-            }
             emit learnedChanged();
             QString description = describeKey(entry.midi);
             if (combo) {
@@ -1004,11 +1022,19 @@ QString QmlControllerLearningProxy::save(const QString& name) {
         if (scriptName.isEmpty()) {
             return QString();
         }
-        pMapping->addScriptFile(LegacyControllerMapping::ScriptFileInfo{scriptName,
-                kScriptPrefix,
-                QFileInfo(scriptPath),
-                LegacyControllerMapping::ScriptFileInfo::Type::Javascript,
-                false});
+        const bool hasLearnedScript = std::any_of(
+                pMapping->getScriptFiles().cbegin(),
+                pMapping->getScriptFiles().cend(),
+                [](const LegacyControllerMapping::ScriptFileInfo& info) {
+                    return info.identifier == kScriptPrefix;
+                });
+        if (!hasLearnedScript) {
+            pMapping->addScriptFile(LegacyControllerMapping::ScriptFileInfo{scriptName,
+                    kScriptPrefix,
+                    QFileInfo(scriptPath),
+                    LegacyControllerMapping::ScriptFileInfo::Type::Javascript,
+                    false});
+        }
         for (const quint16 rawKey : std::as_const(scriptKeys)) {
             MidiKey key;
             key.key = rawKey;
@@ -1052,13 +1078,13 @@ QString QmlControllerLearningProxy::save(const QString& name) {
                 },
                 Qt::QueuedConnection);
     }
-    m_learnedMappings.clear();
-    m_learnedKeys.clear();
-    m_entries.clear();
-    m_shifts = {};
-    emit learnedChanged();
-    emit shiftsChanged();
     if (!m_autoMode) {
+        m_learnedMappings.clear();
+        m_learnedKeys.clear();
+        m_entries.clear();
+        m_shifts = {};
+        emit learnedChanged();
+        emit shiftsChanged();
         disconnectController();
         emit activeChanged();
     }
@@ -1085,13 +1111,18 @@ QString QmlControllerLearningProxy::saveAll() {
             savedNames.append(pCtrl->getName());
         }
     }
-    m_sessions.clear();
-    m_learnedMappings.clear();
-    m_learnedKeys.clear();
-    m_entries.clear();
-    m_shifts = {};
     if (current) {
         m_pController = current;
+        const SessionData activeData = m_sessions.value(current);
+        m_learnedMappings = activeData.learnedMappings;
+        m_learnedKeys = activeData.learnedKeys;
+        m_entries = activeData.entries;
+        m_shifts = activeData.shifts;
+    } else {
+        m_learnedMappings.clear();
+        m_learnedKeys.clear();
+        m_entries.clear();
+        m_shifts = {};
     }
     emit learnedChanged();
     emit shiftsChanged();
