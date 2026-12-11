@@ -1,10 +1,10 @@
 {
-  "version_code": 71,
-  "version_name": "2.0.8-m1.9",
-  "apk_name": "mixxx-android-v2.0.8-m1.9-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.0.8-m1.9/mixxx-android-v2.0.8-m1.9-signed.apk",
+  "version_code": 72,
+  "version_name": "2.0.9-m1.9",
+  "apk_name": "mixxx-android-v2.0.9-m1.9-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.0.9-m1.9/mixxx-android-v2.0.9-m1.9-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
   "size": 317815169,
-  "sha256": "92329462a98ab391eb5f7da15fa7e40bdca7a418662c3b24c5a07756340e5262",
-  "notes": "### Novedades y mejoras\n- **Compartir e Importar perfiles MIDI:** envía cualquier perfil guardado por WhatsApp, Quick Share o Drive (`Compartir`) e impórtalo en otro teléfono desde `PERFILES` o **Ajustes → Controladoras** (`Importar`).\n- **Restauración real de fábrica (`RESTAURAR`):** recarga automáticamente el preset de fábrica del controlador (ej. `Reloop Ready`) al limpiar mapeos personalizados, corrigiendo cualquier cruce accidental como el del jogwheel izquierdo.\n- **Bloqueo de controlador (`🔒`) en barra MIDI:** toca el badge del controlador para bloquear el aprendizaje a un solo dispositivo e ignorar señales accidentales de otros equipos conectados."
+  "sha256": "efe3ffd2395c21526f4c1237692bbd414a591afba55852ceb932c88133d20ec4",
+  "notes": "### Novedades y mejoras\n- **Cobertura completa de controles mapeables en MIDI Learn:**\n  - Corregido `ControlFader` en Android para poder mapear todos los faders de **Pitch**, **Volumen de Canal** y **Crossfader** al tocarlos.\n  - Conectados los controles que faltaban: botón **`Q` (Quantize)** y sliders **Master / Cue Vol / Cue Mix** en la barra superior, **`Q / SYNC / CUE / PLAY`** en la barra de onda (`WaveDeckBar`), **`🎧` (PFL)** en `InfoBar`, y los botones de **Auto-Loop** y **Beatjump Size** en `SeratoHardwareDeck`."
 }
