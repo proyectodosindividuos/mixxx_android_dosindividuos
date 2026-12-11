@@ -1,10 +1,10 @@
 {
-  "version_code": 67,
-  "version_name": "2.0.4-m1.9",
-  "apk_name": "mixxx-android-v2.0.4-m1.9-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.0.4-m1.9/mixxx-android-v2.0.4-m1.9-signed.apk",
+  "version_code": 68,
+  "version_name": "2.0.5-m1.9",
+  "apk_name": "mixxx-android-v2.0.5-m1.9-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.0.5-m1.9/mixxx-android-v2.0.5-m1.9-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
   "size": 317766017,
-  "sha256": "4ce1758b0f793da3a078096fe4a91b9d8a57a9a737a389fa3cc5fe5bf3b6228c",
-  "notes": "### Novedades y mejoras\n- **Actualizador in-app corregido:** ahora usa `PackageInstaller.Session` por streaming (con respaldo `ACTION_VIEW`) para evitar que HyperOS/MIUI se quede bloqueado en *\"Instalando...\"* al actualizar desde la propia app.\n- **Cabecera del Deck más clara:** eliminada la insignia duplicada del número de Deck y reorganizada la barra superior con **Título** y **Artista** en 2 líneas nítidas junto a `DVS` y `LOAD`, dejando la onda overview despejada abajo.\n- **Onda móvil limpia en vista DJ:** reemplazada la etiqueta `DECK 1 / DECK 2` sobre la onda por una línea lateral discreta de color por Deck."
+  "sha256": "730a67bae0916a7d4be93052e9fc9e57725b15a27f36e30785c1ca0f672d222a",
+  "notes": "### Novedades y mejoras\n- **Auto-detección inteligente en MIDI Learn:** al tocar un control en pantalla, la app detecta automáticamente el comportamiento estándar (estilo Mixxx / Serato / Rekordbox): **Toggle** (`play`, `sync`, `keylock`, `pfl`, `slip`, etc.), **Hold** (`cue`, `hotcue`, `reverseroll`, `beatsync`), **Trigger** (`Load`, `eject`, `beatjump`, `loop_halve/double`), **Relativo** (browse/jog/zoom) o **Absoluto** (faders y EQs), mostrándolo en `AUTO·...`.\n- **Edición posterior al mapeo (estilo Serato DJ Pro):** después de pulsar el botón o perilla en el controlador, puedes cambiar su modo al instante en la barra (`TOGG`, `HOLD`, `TRIG`, `REL`, `INV`) o desasignarlo con `DEL` sin cerrar el modo MIDI.\n- **Más espacio para Título y Artista en Deck Clásico:** eliminada la insignia repetida `DECK 1 / DECK 2` de la fila superior para mostrar mejor el nombre de la canción y el artista junto a `BPM`, `🎧` y `LOAD`."
 }
