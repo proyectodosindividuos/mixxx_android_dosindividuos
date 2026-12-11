@@ -1,10 +1,10 @@
 {
-  "version_code": 69,
-  "version_name": "2.0.6-m1.9",
-  "apk_name": "mixxx-android-v2.0.6-m1.9-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.0.6-m1.9/mixxx-android-v2.0.6-m1.9-signed.apk",
+  "version_code": 70,
+  "version_name": "2.0.7-m1.9",
+  "apk_name": "mixxx-android-v2.0.7-m1.9-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.0.7-m1.9/mixxx-android-v2.0.7-m1.9-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
-  "size": 317766017,
-  "sha256": "32cc7ac5e97d8a570924ee76fc6af927e9dc63b969ad77b341a31c419877ec63",
-  "notes": "### Novedades y mejoras\n- **Persistencia multi-botón en MIDI Learn corregida:** solucionado el error donde guardar un botón nuevo borraba de `-scripts.js` los botones mapeados anteriormente y bloqueaba la edición posterior (`TOGG / HOLD / TRIG / REL / INV / DEL`).\n- **Comportamiento de lanzadores unificado con Reloop Ready:** `play`, `sync_enabled`, `pfl`, `keylock`, `quantize`, `slip_enabled` y `enabled` alternan al pulsar (ignorando el release), `cue_default` / `reverseroll` / `hotcue` responden en Hold, `LoadSelectedTrack` / `beatjump` / `loop` disparan en Trigger, y `MoveVertical` / `MoveHorizontal` / `beatloop_size` / `jog` operan como encoders relativos."
+  "size": 317815169,
+  "sha256": "03da744999eee56ddd43911ff38e3fff95896609ac69186df6c8937d1a07e4cd",
+  "notes": "### Novedades y mejoras\n- **Perfiles MIDI con nombre (Multi-dispositivo):** al pulsar `GUARDAR` en la barra MIDI ahora te pide un nombre para guardar tu configuración (ej. *\"Casa Launchpad + Reloop\"*, *\"Club\"*) incluyendo varios controladores en un mismo perfil.\n- **Selector rápido `PERFILES`:** cambia o elimina perfiles guardados en 1 toque tanto desde la barra MIDI (`PERFILES`) como desde **Ajustes → Controladoras**.\n- **Limpieza completa al restaurar (`RESTAURAR`):** elimina mapeos personalizados accidentales en todos los dispositivos conectados (incluido el fallo del jogwheel izquierdo en Reloop Ready) para devolverlos a su estado limpio."
 }
