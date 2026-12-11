@@ -493,16 +493,41 @@ Category {
                     }
 
                     // What's new
-                    Text {
+                    Rectangle {
                         Layout.fillWidth: true
+                        Layout.preferredHeight: aboutNotesCol.implicitHeight + 16
                         visible: Mixxx.AppUpdate.releaseNotes !== "" && [Mixxx.AppUpdate.Available, Mixxx.AppUpdate.Downloading, Mixxx.AppUpdate.Verifying, Mixxx.AppUpdate.Downloaded].includes(Mixxx.AppUpdate.state)
-                        text: Mixxx.AppUpdate.releaseNotes
-                        textFormat: Text.MarkdownText
-                        font.pixelSize: 11
-                        color: "#b0bec5"
-                        linkColor: "#80deea"
-                        wrapMode: Text.WordWrap
-                        onLinkActivated: link => Qt.openUrlExternally(link)
+                        radius: 6
+                        color: "#111620"
+                        border.color: "#283444"
+                        border.width: 1
+
+                        ColumnLayout {
+                            id: aboutNotesCol
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            anchors.margins: 8
+                            spacing: 4
+
+                            Text {
+                                text: qsTr("Novedades de %1").arg(Mixxx.AppUpdate.latestVersion)
+                                font.bold: true
+                                font.pixelSize: 11
+                                color: "#00e5ff"
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: Mixxx.AppUpdate.releaseNotes
+                                textFormat: Text.MarkdownText
+                                font.pixelSize: 11
+                                color: "#cfd8dc"
+                                linkColor: "#80deea"
+                                wrapMode: Text.WordWrap
+                                onLinkActivated: link => Qt.openUrlExternally(link)
+                            }
+                        }
                     }
 
                     RowLayout {

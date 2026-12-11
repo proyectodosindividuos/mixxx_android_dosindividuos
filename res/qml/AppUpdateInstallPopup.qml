@@ -48,6 +48,47 @@ Popup {
             wrapMode: Text.WordWrap
         }
 
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: Math.min(180, installNotesText.implicitHeight + 34)
+            visible: Mixxx.AppUpdate.releaseNotes !== ""
+            radius: 6
+            color: "#111620"
+            border.color: "#283444"
+            border.width: 1
+
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: 10
+                spacing: 4
+
+                Text {
+                    text: qsTr("Novedades de %1").arg(Mixxx.AppUpdate.latestVersion)
+                    font.bold: true
+                    font.pixelSize: 11
+                    color: "#00e5ff"
+                }
+
+                ScrollView {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    clip: true
+
+                    Text {
+                        id: installNotesText
+                        width: parent.width - 8
+                        text: Mixxx.AppUpdate.releaseNotes
+                        textFormat: Text.MarkdownText
+                        font.pixelSize: 11
+                        color: "#cfd8dc"
+                        linkColor: "#80deea"
+                        wrapMode: Text.WordWrap
+                        onLinkActivated: link => Qt.openUrlExternally(link)
+                    }
+                }
+            }
+        }
+
         Text {
             Layout.fillWidth: true
             visible: root.needsPermission

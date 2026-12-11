@@ -187,13 +187,19 @@ jobs:
           VERSION_CODE=$(grep -oP 'android:versionCode="\K[^"]+' packaging/android/AndroidManifest.xml | head -n 1)
           SIZE_BYTES=$(stat -c%s "$APK_PATH")
           SHA256_HEX=$(sha256sum "$APK_PATH" | awk '{print $1}')
+          if [ -s packaging/android/RELEASE_NOTES.md ]; then
+            NOTES=$(cat packaging/android/RELEASE_NOTES.md)
+          else
+            NOTES="- Actualización ${TAG} (versionCode ${VERSION_CODE}): $(git log -1 --pretty=%s)"
+          fi
 
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK_PATH" --clobber
+            gh release edit "$TAG" --notes "$NOTES"
           else
             gh release create "$TAG" "$APK_PATH" \
               --title "Mixxx Android ${TAG}" \
-              --notes "Build automático ${TAG} (versionCode ${VERSION_CODE})"
+              --notes "$NOTES"
           fi
 
           jq -n \
@@ -204,7 +210,7 @@ jobs:
             --arg release_url "https://github.com/${{ github.repository }}/releases" \
             --argjson size "$SIZE_BYTES" \
             --arg sha256 "$SHA256_HEX" \
-            --arg notes "- Actualización ${TAG} (versionCode ${VERSION_CODE})" \
+            --arg notes "$NOTES" \
             '{
               version_code: $version_code,
               version_name: $version_name,
