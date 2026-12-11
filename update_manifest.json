@@ -1,10 +1,10 @@
 {
-  "version_code": 66,
-  "version_name": "2.0.3-m1.9",
-  "apk_name": "mixxx-android-v2.0.3-m1.9-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.0.3-m1.9/mixxx-android-v2.0.3-m1.9-signed.apk",
+  "version_code": 67,
+  "version_name": "2.0.4-m1.9",
+  "apk_name": "mixxx-android-v2.0.4-m1.9-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.0.4-m1.9/mixxx-android-v2.0.4-m1.9-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
   "size": 317766017,
-  "sha256": "604882f488048c6aab0c53cf304e7073ffdd93c5b874a755c0783c229f0f3a4f",
-  "notes": "### Novedades y mejoras\n- **Mapeo MIDI multi-controlador continuo:** al pulsar `MIDI`, todos los controladores conectados (`Launchpad Mini MK3`, `Reloop Ready`, `RP-8000 MK2`, etc.) escuchan al tiempo sin tener que elegir uno primero.\n- **Autoguardado instantáneo (~250 ms):** cada botón, perilla o fader mapeado queda guardado al instante para seguir mapeando el siguiente control sin cerrar la barra `MIDI`.\n- **Notas de versión en la app:** ahora puedes ver qué mejoras trae cada actualización en la notificación superior, antes de instalar y en *Preferencias → Acerca de*."
+  "sha256": "4ce1758b0f793da3a078096fe4a91b9d8a57a9a737a389fa3cc5fe5bf3b6228c",
+  "notes": "### Novedades y mejoras\n- **Actualizador in-app corregido:** ahora usa `PackageInstaller.Session` por streaming (con respaldo `ACTION_VIEW`) para evitar que HyperOS/MIUI se quede bloqueado en *\"Instalando...\"* al actualizar desde la propia app.\n- **Cabecera del Deck más clara:** eliminada la insignia duplicada del número de Deck y reorganizada la barra superior con **Título** y **Artista** en 2 líneas nítidas junto a `DVS` y `LOAD`, dejando la onda overview despejada abajo.\n- **Onda móvil limpia en vista DJ:** reemplazada la etiqueta `DECK 1 / DECK 2` sobre la onda por una línea lateral discreta de color por Deck."
 }
