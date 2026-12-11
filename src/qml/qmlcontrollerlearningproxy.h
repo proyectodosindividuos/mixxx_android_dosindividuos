@@ -54,6 +54,7 @@ class QmlControllerLearningProxy : public QObject {
     Q_PROPERTY(QString uiListeningLabel READ uiListeningLabel NOTIFY listeningChanged)
     Q_PROPERTY(QString activeControllerName READ activeControllerName NOTIFY activeChanged)
     Q_PROPERTY(bool hasAutoDetected READ hasAutoDetected NOTIFY activeChanged)
+    Q_PROPERTY(bool controllerLocked READ controllerLocked NOTIFY activeChanged)
     Q_PROPERTY(QVariantList savedProfiles READ savedProfiles NOTIFY profilesChanged)
     Q_PROPERTY(QString activeProfileName READ activeProfileName NOTIFY profilesChanged)
     QML_NAMED_ELEMENT(ControllerLearning)
@@ -71,6 +72,8 @@ class QmlControllerLearningProxy : public QObject {
     }
     QString activeControllerName() const;
     bool hasAutoDetected() const { return m_hasAutoDetected; }
+    bool controllerLocked() const { return m_controllerLocked; }
+    Q_INVOKABLE void toggleControllerLock();
     bool listening() const {
         return m_listening;
     }
@@ -123,6 +126,10 @@ class QmlControllerLearningProxy : public QObject {
     Q_INVOKABLE bool deleteNamedProfile(const QString& profileName);
     /// Refreshes the list of saved multi-device profiles from disk
     Q_INVOKABLE void refreshProfiles();
+    /// Shares a saved MIDI profile file via Android share sheet
+    Q_INVOKABLE bool shareProfile(const QString& profileName);
+    /// Imports a MIDI profile JSON file from path or content:// URI
+    Q_INVOKABLE QString importProfile(const QString& fileUrlOrPath);
 
     QVariantList savedProfiles() const { return m_savedProfiles; }
     QString activeProfileName() const { return m_activeProfileName; }
@@ -206,6 +213,7 @@ class QmlControllerLearningProxy : public QObject {
     QPointer<MidiController> m_pController;
     bool m_autoMode{false};
     bool m_hasAutoDetected{false};
+    bool m_controllerLocked{false};
     QList<QPointer<MidiController>> m_autoControllers;
     QList<QMetaObject::Connection> m_autoConnections;
     QHash<MidiController*, SessionData> m_sessions;

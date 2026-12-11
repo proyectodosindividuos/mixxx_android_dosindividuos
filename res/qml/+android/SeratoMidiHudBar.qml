@@ -2,6 +2,7 @@ import "." as Skin
 import Mixxx 1.0 as Mixxx
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Dialogs
 import QtQuick.Layouts
 
 Rectangle {
@@ -84,13 +85,15 @@ Rectangle {
         anchors.rightMargin: 6
         spacing: 4
 
-        // AUTO-DETECTED CONTROLLER BADGE
+        // AUTO-DETECTED CONTROLLER BADGE (tap to lock/unlock single controller)
         Rectangle {
-            Layout.preferredWidth: 112
+            Layout.preferredWidth: 120
             Layout.preferredHeight: 24
             radius: 3
-            color: "#141923"
-            border.color: Mixxx.ControllerLearning.listening ? "#ffb300" : "#283444"
+            color: Mixxx.ControllerLearning.controllerLocked ? "#1c2b18" : "#141923"
+            border.color: Mixxx.ControllerLearning.controllerLocked
+                ? "#00e676"
+                : (Mixxx.ControllerLearning.listening ? "#ffb300" : "#283444")
             border.width: 1
 
             Text {
@@ -98,16 +101,30 @@ Rectangle {
                 width: parent.width - 8
                 elide: Text.ElideRight
                 horizontalAlignment: Text.AlignHCenter
-                color: "#80deea"
+                color: Mixxx.ControllerLearning.controllerLocked ? "#69f0ae" : "#80deea"
                 font.bold: true
                 font.pixelSize: 9
                 text: {
                     const list = Mixxx.ControllerLearning.controllers || [];
                     if (list.length === 0) return qsTr("Sin MIDI");
+                    if (Mixxx.ControllerLearning.controllerLocked && Mixxx.ControllerLearning.activeControllerName) {
+                        return "🔒 " + Mixxx.ControllerLearning.activeControllerName;
+                    }
                     if (Mixxx.ControllerLearning.hasAutoDetected && Mixxx.ControllerLearning.activeControllerName) {
                         return Mixxx.ControllerLearning.activeControllerName;
                     }
                     return qsTr("Auto (%1 MIDI)").arg(list.length);
+                }
+            }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: {
+                    Mixxx.ControllerLearning.toggleControllerLock();
+                    if (Mixxx.ControllerLearning.controllerLocked) {
+                        root.statusText = qsTr("🔒 Bloqueado a %1 (ignora otros equipos)").arg(Mixxx.ControllerLearning.activeControllerName);
+                    } else {
+                        root.statusText = qsTr("Detección automática abierta a todos los MIDI");
+                    }
                 }
             }
         }
@@ -508,12 +525,31 @@ Rectangle {
 
             RowLayout {
                 Layout.fillWidth: true
+                spacing: 8
                 Text {
                     Layout.fillWidth: true
                     text: qsTr("Perfiles MIDI guardados")
                     color: "#80d8ff"
                     font.bold: true
                     font.pixelSize: 13
+                }
+                Rectangle {
+                    Layout.preferredWidth: 68
+                    Layout.preferredHeight: 24
+                    radius: 4
+                    color: "#1a2b3c"
+                    border.color: "#00e5ff"
+                    Text {
+                        anchors.centerIn: parent
+                        text: qsTr("Importar")
+                        color: "#00e5ff"
+                        font.bold: true
+                        font.pixelSize: 10
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: importProfileDialog.open()
+                    }
                 }
                 Text {
                     text: "X"
@@ -576,7 +612,26 @@ Rectangle {
                         }
 
                         Rectangle {
-                            Layout.preferredWidth: 56
+                            Layout.preferredWidth: 62
+                            Layout.preferredHeight: 26
+                            radius: 4
+                            color: "#1b3a2b"
+                            border.color: "#00e676"
+                            Text {
+                                anchors.centerIn: parent
+                                text: qsTr("Compartir")
+                                color: "#69f0ae"
+                                font.bold: true
+                                font.pixelSize: 9
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: Mixxx.ControllerLearning.shareProfile(modelData.name)
+                            }
+                        }
+
+                        Rectangle {
+                            Layout.preferredWidth: 52
                             Layout.preferredHeight: 26
                             radius: 4
                             color: "#006999"
@@ -620,6 +675,19 @@ Rectangle {
                     }
                 }
             }
+        }
+    }
+
+    FileDialog {
+        id: importProfileDialog
+        title: qsTr("Importar perfil MIDI (.json)")
+        nameFilters: ["Perfiles MIDI (*.json)", "Todos los archivos (*)"]
+        onAccepted: {
+            const imported = Mixxx.ControllerLearning.importProfile(selectedFile);
+            profilesPopup.close();
+            root.statusText = imported
+                ? qsTr("✓ Perfil '%1' importado y cargado").arg(imported)
+                : qsTr("Archivo de perfil MIDI no válido");
         }
     }
 }

@@ -1,4 +1,4 @@
 ### Novedades y mejoras
-- **Perfiles MIDI con nombre (Multi-dispositivo):** al pulsar `GUARDAR` en la barra MIDI ahora te pide un nombre para guardar tu configuración (ej. *"Casa Launchpad + Reloop"*, *"Club"*) incluyendo varios controladores en un mismo perfil.
-- **Selector rápido `PERFILES`:** cambia o elimina perfiles guardados en 1 toque tanto desde la barra MIDI (`PERFILES`) como desde **Ajustes → Controladoras**.
-- **Limpieza completa al restaurar (`RESTAURAR`):** elimina mapeos personalizados accidentales en todos los dispositivos conectados (incluido el fallo del jogwheel izquierdo en Reloop Ready) para devolverlos a su estado limpio.
+- **Compartir e Importar perfiles MIDI:** envía cualquier perfil guardado por WhatsApp, Quick Share o Drive (`Compartir`) e impórtalo en otro teléfono desde `PERFILES` o **Ajustes → Controladoras** (`Importar`).
+- **Restauración real de fábrica (`RESTAURAR`):** recarga automáticamente el preset de fábrica del controlador (ej. `Reloop Ready`) al limpiar mapeos personalizados, corrigiendo cualquier cruce accidental como el del jogwheel izquierdo.
+- **Bloqueo de controlador (`🔒`) en barra MIDI:** toca el badge del controlador para bloquear el aprendizaje a un solo dispositivo e ignorar señales accidentales de otros equipos conectados.

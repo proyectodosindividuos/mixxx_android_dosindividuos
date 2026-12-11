@@ -81,7 +81,6 @@ Category {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: profilesCol.implicitHeight + 20
-                visible: (Mixxx.ControllerLearning.savedProfiles || []).length > 0
                 color: "#161d2b"
                 radius: 12
                 border.color: "#2a4a6a"
@@ -109,6 +108,19 @@ Category {
                             font.bold: true
                             font.pixelSize: 11
                         }
+                        Button {
+                            text: qsTr("Importar")
+                            onClicked: importSettingsProfileDialog.open()
+                        }
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        visible: (Mixxx.ControllerLearning.savedProfiles || []).length === 0
+                        text: qsTr("Sin perfiles guardados aún. Puedes importar un archivo .json recibido de otro teléfono o crear uno en modo MIDI.")
+                        color: "#94a3b8"
+                        font.pixelSize: 11
+                        wrapMode: Text.WordWrap
                     }
 
                     Repeater {
@@ -148,6 +160,11 @@ Category {
                                 }
 
                                 Button {
+                                    text: qsTr("Compartir")
+                                    onClicked: Mixxx.ControllerLearning.shareProfile(modelData.name)
+                                }
+
+                                Button {
                                     text: qsTr("Cargar")
                                     onClicked: Mixxx.ControllerLearning.loadNamedProfile(modelData.name)
                                 }
@@ -159,6 +176,13 @@ Category {
                             }
                         }
                     }
+                }
+
+                FileDialog {
+                    id: importSettingsProfileDialog
+                    title: qsTr("Importar perfil MIDI (.json)")
+                    nameFilters: ["Perfiles MIDI (*.json)", "Todos los archivos (*)"]
+                    onAccepted: Mixxx.ControllerLearning.importProfile(selectedFile)
                 }
             }
 

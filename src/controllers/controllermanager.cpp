@@ -593,6 +593,32 @@ void ControllerManager::slotApplyMapping(Controller* pController,
             Qt::QueuedConnection);
 }
 
+void ControllerManager::slotRestoreDefaultMapping(Controller* pController) {
+    DEBUG_ASSERT_THIS_QOBJECT_THREAD_AFFINITY();
+    VERIFY_OR_DEBUG_ASSERT(pController) {
+        return;
+    }
+    closeController(pController);
+    const ConfigKey key(kSettingsGroup, sanitizeDeviceName(pController->getName()));
+    m_pConfig->remove(key);
+#ifdef Q_OS_ANDROID
+    m_pConfig->save();
+#endif
+    if (autoAssignMapping(pController)) {
+#ifdef Q_OS_ANDROID
+        m_pConfig->save();
+#endif
+        emit mappingApplied(pController->isMappable());
+        QMetaObject::invokeMethod(
+                this,
+                [this, pController]() { openController(pController); },
+                Qt::QueuedConnection);
+    } else {
+        pController->setMapping(nullptr);
+        emit mappingApplied(false);
+    }
+}
+
 bool ControllerManager::autoAssignMapping(Controller* pController) {
     DEBUG_ASSERT_THIS_QOBJECT_THREAD_AFFINITY();
     if (CmdlineArgs::Instance().getSafeMode()) {

@@ -260,4 +260,40 @@ public class AppUpdater {
             return INSTALL_FAILED;
         }
     }
+
+    public static boolean shareProfileFile(Context context, String filePath, String profileName) {
+        if (context == null || filePath == null || filePath.isEmpty()) {
+            return false;
+        }
+        try {
+            Context appContext = context.getApplicationContext();
+            File src = new File(filePath);
+            if (!src.exists()) {
+                return false;
+            }
+            File cacheCopy = new File(appContext.getCacheDir(), src.getName());
+            try (InputStream in = new FileInputStream(src);
+                 OutputStream out = new java.io.FileOutputStream(cacheCopy)) {
+                byte[] buffer = new byte[16384];
+                int read;
+                while ((read = in.read(buffer)) != -1) {
+                    out.write(buffer, 0, read);
+                }
+            }
+            Uri uri = FileProvider.getUriForFile(
+                    appContext, appContext.getPackageName() + ".updateprovider", cacheCopy);
+            Intent sendIntent = new Intent(Intent.ACTION_SEND);
+            sendIntent.setType("application/json");
+            sendIntent.putExtra(Intent.EXTRA_STREAM, uri);
+            sendIntent.putExtra(Intent.EXTRA_SUBJECT, "Mixxx MIDI: " + profileName);
+            sendIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent chooser = Intent.createChooser(sendIntent, "Compartir perfil MIDI");
+            chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            appContext.startActivity(chooser);
+            return true;
+        } catch (Throwable e) {
+            Log.w(TAG, "Unable to share MIDI profile " + filePath, e);
+            return false;
+        }
+    }
 }

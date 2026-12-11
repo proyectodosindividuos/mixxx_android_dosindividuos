@@ -57,6 +57,7 @@ class ControllerManager : public QObject {
     void slotApplyMapping(Controller* pController,
             std::shared_ptr<LegacyControllerMapping> pMapping,
             bool bEnabled);
+    void slotRestoreDefaultMapping(Controller* pController);
 
   private slots:
     /// Perform initialization that should be delayed until the ControllerManager

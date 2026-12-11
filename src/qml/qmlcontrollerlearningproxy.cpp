@@ -10,6 +10,11 @@
 #include <QRegularExpression>
 #include <QSet>
 #include <QThread>
+#include <QUrl>
+#ifdef Q_OS_ANDROID
+#include <QCoreApplication>
+#include <QJniObject>
+#endif
 
 #include "control/controlobject.h"
 #include "control/controlpushbutton.h"
@@ -592,6 +597,15 @@ void QmlControllerLearningProxy::clearAutoConnections() {
     m_autoControllers.clear();
     m_autoMode = false;
     m_hasAutoDetected = false;
+    m_controllerLocked = false;
+}
+
+void QmlControllerLearningProxy::toggleControllerLock() {
+    if (!m_pController) {
+        return;
+    }
+    m_controllerLocked = !m_controllerLocked;
+    emit activeChanged();
 }
 
 void QmlControllerLearningProxy::connectController(MidiController* pController) {
@@ -649,6 +663,9 @@ bool QmlControllerLearningProxy::startAuto() {
                 &MidiController::messageReceived,
                 this,
                 [this, pCtrl](unsigned char status, unsigned char control, unsigned char value) {
+                    if (m_controllerLocked && m_pController && pCtrl != m_pController) {
+                        return;
+                    }
                     if (m_listening) {
                         switchActiveController(pCtrl);
                     }
@@ -1327,11 +1344,10 @@ bool QmlControllerLearningProxy::resetToDefault() {
             }
         }
         if (pManager) {
-            auto pEmpty = std::make_shared<LegacyMidiControllerMapping>();
             QMetaObject::invokeMethod(
                     pManager.get(),
-                    [pManager, pCtrl, pEmpty]() {
-                        pManager->slotApplyMapping(pCtrl, pEmpty, true);
+                    [pManager, pCtrl]() {
+                        pManager->slotRestoreDefaultMapping(pCtrl);
                     },
                     Qt::QueuedConnection);
         }
@@ -1639,6 +1655,77 @@ bool QmlControllerLearningProxy::deleteNamedProfile(const QString& profileName) 
     }
     refreshProfiles();
     return removed;
+}
+
+bool QmlControllerLearningProxy::shareProfile(const QString& profileName) {
+    const QString slug = safeProfileSlug(profileName);
+    if (slug.isEmpty()) {
+        return false;
+    }
+    const QString filePath = kProfilesDir + slug + QStringLiteral(".json");
+    if (!QFile::exists(filePath)) {
+        return false;
+    }
+#ifdef Q_OS_ANDROID
+    const QJniObject ctx = QNativeInterface::QAndroidApplication::context();
+    const QJniObject jPath = QJniObject::fromString(filePath);
+    const QJniObject jName = QJniObject::fromString(profileName);
+    return QJniObject::callStaticMethod<jboolean>(
+                   "org/mixxx/AppUpdater",
+                   "shareProfileFile",
+                   "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Z",
+                   ctx.object(),
+                   jPath.object<jstring>(),
+                   jName.object<jstring>()) != JNI_FALSE;
+#else
+    return false;
+#endif
+}
+
+QString QmlControllerLearningProxy::importProfile(const QString& fileUrlOrPath) {
+    QString path = fileUrlOrPath.trimmed();
+    if (path.isEmpty()) {
+        return QString();
+    }
+    const QUrl url(path);
+    if (url.isLocalFile()) {
+        path = url.toLocalFile();
+    }
+    QFile inFile(path);
+    if (!inFile.open(QIODevice::ReadOnly)) {
+        return QString();
+    }
+    const QJsonDocument doc = QJsonDocument::fromJson(inFile.readAll());
+    inFile.close();
+    if (!doc.isObject()) {
+        return QString();
+    }
+    QJsonObject obj = doc.object();
+    const QJsonArray devicesArr = obj.value(QStringLiteral("devices")).toArray();
+    if (devicesArr.isEmpty()) {
+        return QString();
+    }
+    QString name = obj.value(QStringLiteral("name")).toString().trimmed();
+    if (name.isEmpty()) {
+        name = QFileInfo(path).baseName();
+        obj.insert(QStringLiteral("name"), name);
+    }
+    const QString slug = safeProfileSlug(name);
+    if (slug.isEmpty()) {
+        return QString();
+    }
+    obj.insert(QStringLiteral("safeName"), slug);
+    QDir().mkpath(kProfilesDir);
+    QFile outFile(kProfilesDir + slug + QStringLiteral(".json"));
+    if (!outFile.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        return QString();
+    }
+    outFile.write(QJsonDocument(obj).toJson(QJsonDocument::Indented));
+    outFile.close();
+
+    refreshProfiles();
+    loadNamedProfile(name);
+    return name;
 }
 
 const QString kProfilesDir = QStringLiteral("/storage/emulated/0/Mixxx/profiles/");
