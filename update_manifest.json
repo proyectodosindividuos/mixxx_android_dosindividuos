@@ -1,10 +1,10 @@
 {
-  "version_code": 65,
-  "version_name": "2.0.2-m1.9",
-  "apk_name": "mixxx-android-v2.0.2-m1.9-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.0.2-m1.9/mixxx-android-v2.0.2-m1.9-signed.apk",
+  "version_code": 66,
+  "version_name": "2.0.3-m1.9",
+  "apk_name": "mixxx-android-v2.0.3-m1.9-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.0.3-m1.9/mixxx-android-v2.0.3-m1.9-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
-  "size": 317761921,
-  "sha256": "7046fb3687cedd7b5a47cf400d454f0b27d3efa38088267b268e57332c40bd0b",
-  "notes": "- Actualización v2.0.2-m1.9 (versionCode 65)"
+  "size": 317766017,
+  "sha256": "604882f488048c6aab0c53cf304e7073ffdd93c5b874a755c0783c229f0f3a4f",
+  "notes": "### Novedades y mejoras\n- **Mapeo MIDI multi-controlador continuo:** al pulsar `MIDI`, todos los controladores conectados (`Launchpad Mini MK3`, `Reloop Ready`, `RP-8000 MK2`, etc.) escuchan al tiempo sin tener que elegir uno primero.\n- **Autoguardado instantáneo (~250 ms):** cada botón, perilla o fader mapeado queda guardado al instante para seguir mapeando el siguiente control sin cerrar la barra `MIDI`.\n- **Notas de versión en la app:** ahora puedes ver qué mejoras trae cada actualización en la notificación superior, antes de instalar y en *Preferencias → Acerca de*."
 }
