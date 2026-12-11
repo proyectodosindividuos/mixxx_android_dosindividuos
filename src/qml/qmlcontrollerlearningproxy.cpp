@@ -117,28 +117,30 @@ ControlSemantics classifyControlSemantics(const ConfigKey& key) {
     }
 
     // 5. Fallback to Mixxx engine ControlObject / ControlPushButton metadata
-    if (ControlObject* pControl = ControlObject::getControl(key, ControlFlag::NoAssert)) {
-        if (auto* pButton = qobject_cast<ControlPushButton*>(pControl)) {
-            result.isButton = true;
-            switch (pButton->getButtonMode()) {
-            case mixxx::control::ButtonMode::Toggle:
-            case mixxx::control::ButtonMode::PowerWindow:
-                result.buttonMode = QStringLiteral("toggle");
-                break;
-            case mixxx::control::ButtonMode::Trigger:
-                result.buttonMode = QStringLiteral("trigger");
-                break;
-            case mixxx::control::ButtonMode::Push:
-            case mixxx::control::ButtonMode::LongPressLatching:
-            default:
-                result.buttonMode = QStringLiteral("momentary");
-                break;
+    if (ControlObject::exists(key)) {
+        if (ControlObject* pControl = ControlObject::getControl(key)) {
+            if (auto* pButton = qobject_cast<ControlPushButton*>(pControl)) {
+                result.isButton = true;
+                switch (pButton->getButtonMode()) {
+                case mixxx::control::ButtonMode::Toggle:
+                case mixxx::control::ButtonMode::PowerWindow:
+                    result.buttonMode = QStringLiteral("toggle");
+                    break;
+                case mixxx::control::ButtonMode::Trigger:
+                    result.buttonMode = QStringLiteral("trigger");
+                    break;
+                case mixxx::control::ButtonMode::Push:
+                case mixxx::control::ButtonMode::LongPressLatching:
+                default:
+                    result.buttonMode = QStringLiteral("momentary");
+                    break;
+                }
+                return result;
             }
+            result.isButton = false;
+            result.knobMode = QStringLiteral("normal");
             return result;
         }
-        result.isButton = false;
-        result.knobMode = QStringLiteral("normal");
-        return result;
     }
 
     return result;
