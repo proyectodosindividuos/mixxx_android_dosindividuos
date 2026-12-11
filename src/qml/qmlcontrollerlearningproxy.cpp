@@ -10,6 +10,8 @@
 #include <QSet>
 #include <QThread>
 
+#include "control/controlobject.h"
+#include "control/controlpushbutton.h"
 #include "controllers/controllermanager.h"
 #include "controllers/learningutils.h"
 #include "controllers/midi/legacymidicontrollermapping.h"
@@ -26,6 +28,121 @@ namespace {
 // A control is learned once its messages stop for this long (a knob turned
 // sends many)
 constexpr int kSettleMillis = 250;
+
+struct ControlSemantics {
+    QString buttonMode{QStringLiteral("momentary")};
+    QString knobMode{QStringLiteral("normal")};
+    bool isButton{true};
+};
+
+ControlSemantics classifyControlSemantics(const ConfigKey& key) {
+    ControlSemantics result;
+    const QString& item = key.item;
+
+    // 1. Relative encoders / jogs / browse (Mixxx / Serato / Rekordbox)
+    if (item == QLatin1String("MoveVertical") ||
+            item == QLatin1String("SelectTrackKnob") ||
+            item == QLatin1String("jog") ||
+            item == QLatin1String("wheel") ||
+            item == QLatin1String("waveform_zoom") ||
+            item == QLatin1String("beatjump") ||
+            item == QLatin1String("loop_move")) {
+        result.isButton = false;
+        result.knobMode = QStringLiteral("relative");
+        return result;
+    }
+
+    // 2. One-shot triggers (fire on press, ignore release)
+    if (item == QLatin1String("LoadSelectedTrack") ||
+            item == QLatin1String("eject") ||
+            item == QLatin1String("beatjump_forward") ||
+            item == QLatin1String("beatjump_backward") ||
+            item == QLatin1String("loop_halve") ||
+            item == QLatin1String("loop_double") ||
+            item == QLatin1String("reloop_andstop") ||
+            item == QLatin1String("cue_clear") ||
+            (item.startsWith(QLatin1String("hotcue_")) && item.endsWith(QLatin1String("_clear"))) ||
+            (item.startsWith(QLatin1String("beatloop_")) &&
+                    (item.endsWith(QLatin1String("_toggle")) ||
+                            item.endsWith(QLatin1String("_activate"))))) {
+        result.isButton = true;
+        result.buttonMode = QStringLiteral("trigger");
+        return result;
+    }
+
+    // 3. Latching toggles (press to switch on/off)
+    if (item == QLatin1String("play") ||
+            item == QLatin1String("sync_enabled") ||
+            item == QLatin1String("keylock") ||
+            item == QLatin1String("quantize") ||
+            item == QLatin1String("slip_enabled") ||
+            item == QLatin1String("pfl") ||
+            item == QLatin1String("mute") ||
+            item == QLatin1String("reverse") ||
+            item == QLatin1String("reloop_toggle") ||
+            item == QLatin1String("loop_enabled") ||
+            item == QLatin1String("enabled") ||
+            item == QLatin1String("vinylcontrol_enabled") ||
+            item == QLatin1String("headSplit") ||
+            item == QLatin1String("talkover") ||
+            item == QLatin1String("passthrough") ||
+            item == QLatin1String("scene_on") ||
+            item == QLatin1String("xpad_overdub") ||
+            item == QLatin1String("fx_source_input") ||
+            item == QLatin1String("fx_source_xpad") ||
+            item == QLatin1String("beatlock") ||
+            item == QLatin1String("bpmlock") ||
+            (item.startsWith(QLatin1String("group_")) && item.endsWith(QLatin1String("_enable")))) {
+        result.isButton = true;
+        result.buttonMode = QStringLiteral("toggle");
+        return result;
+    }
+
+    // 4. Hold / Momentary buttons (active while held)
+    if (item == QLatin1String("cue_default") ||
+            item == QLatin1String("cue_gotoandplay") ||
+            item == QLatin1String("cue_gotoandstop") ||
+            item == QLatin1String("reverseroll") ||
+            item == QLatin1String("beatsync") ||
+            item == QLatin1String("beatsync_tempo") ||
+            item == QLatin1String("rate_temp_up") ||
+            item == QLatin1String("rate_temp_down") ||
+            item == QLatin1String("rate_perm_up") ||
+            item == QLatin1String("rate_perm_down") ||
+            (item.startsWith(QLatin1String("hotcue_")) && item.endsWith(QLatin1String("_activate"))) ||
+            (item.startsWith(QLatin1String("beatlooproll_")) && item.endsWith(QLatin1String("_activate")))) {
+        result.isButton = true;
+        result.buttonMode = QStringLiteral("momentary");
+        return result;
+    }
+
+    // 5. Fallback to Mixxx engine ControlObject / ControlPushButton metadata
+    if (ControlObject* pControl = ControlObject::getControl(key, ControlFlag::NoAssert)) {
+        if (auto* pButton = qobject_cast<ControlPushButton*>(pControl)) {
+            result.isButton = true;
+            switch (pButton->getButtonMode()) {
+            case mixxx::control::ButtonMode::Toggle:
+            case mixxx::control::ButtonMode::PowerWindow:
+                result.buttonMode = QStringLiteral("toggle");
+                break;
+            case mixxx::control::ButtonMode::Trigger:
+                result.buttonMode = QStringLiteral("trigger");
+                break;
+            case mixxx::control::ButtonMode::Push:
+            case mixxx::control::ButtonMode::LongPressLatching:
+            default:
+                result.buttonMode = QStringLiteral("momentary");
+                break;
+            }
+            return result;
+        }
+        result.isButton = false;
+        result.knobMode = QStringLiteral("normal");
+        return result;
+    }
+
+    return result;
+}
 
 QList<MidiController*> availableMidiControllers() {
     QList<MidiController*> result;
@@ -105,7 +222,12 @@ LearnedMap.LONG_MS = 500;
 LearnedMap.DOUBLE_MS = 300;
 // Functions that a button switches on and off when its mode is "auto"
 LearnedMap.toggles = ["play", "sync_enabled", "keylock", "quantize", "slip_enabled", "pfl", "mute",
-    "reverse", "scene_on", "xpad_overdub", "fx_source_input", "fx_source_xpad", "enabled"];
+    "reverse", "reloop_toggle", "loop_enabled", "enabled", "vinylcontrol_enabled", "headSplit",
+    "talkover", "passthrough", "scene_on", "xpad_overdub", "fx_source_input", "fx_source_xpad",
+    "beatlock", "bpmlock"];
+// Functions that fire once on press and ignore release
+LearnedMap.triggers = ["LoadSelectedTrack", "eject", "beatjump_forward", "beatjump_backward",
+    "loop_halve", "loop_double", "reloop_andstop", "cue_clear"];
 LearnedMap.held = {};
 LearnedMap.state = {};
 
@@ -121,10 +243,20 @@ LearnedMap.isToggle = function(entry) {
     if (entry.buttonMode === "toggle") {
         return true;
     }
-    if (entry.buttonMode === "momentary") {
+    if (entry.buttonMode === "momentary" || entry.buttonMode === "trigger") {
         return false;
     }
     return LearnedMap.toggles.indexOf(entry.item) >= 0;
+};
+
+LearnedMap.isTrigger = function(entry) {
+    if (entry.buttonMode === "trigger") {
+        return true;
+    }
+    if (entry.buttonMode === "toggle" || entry.buttonMode === "momentary") {
+        return false;
+    }
+    return LearnedMap.triggers.indexOf(entry.item) >= 0;
 };
 
 LearnedMap.down = function(entry) {
@@ -136,7 +268,7 @@ LearnedMap.down = function(entry) {
 };
 
 LearnedMap.up = function(entry) {
-    if (!LearnedMap.isToggle(entry)) {
+    if (!LearnedMap.isToggle(entry) && !LearnedMap.isTrigger(entry)) {
         engine.setValue(entry.group, entry.item, 0);
     }
 };
@@ -651,11 +783,16 @@ void QmlControllerLearningProxy::slotSettled() {
     }
 
     if (!m_listenOptions.isEmpty()) {
+        const ControlSemantics sem = classifyControlSemantics(m_listenKey);
         Entry entry;
         entry.key = m_listenKey;
         entry.trigger = m_listenOptions.value(QStringLiteral("trigger"), QStringLiteral("press")).toString();
-        entry.buttonMode = m_listenOptions.value(QStringLiteral("buttonMode"), QStringLiteral("auto")).toString();
-        entry.knobMode = m_listenOptions.value(QStringLiteral("knobMode"), QStringLiteral("normal")).toString();
+        const QString rawButtonMode = m_listenOptions.value(QStringLiteral("buttonMode"), QStringLiteral("auto")).toString();
+        const QString rawKnobMode = m_listenOptions.value(QStringLiteral("knobMode"), QStringLiteral("normal")).toString();
+        entry.buttonMode = (rawButtonMode == QLatin1String("auto")) ? sem.buttonMode : rawButtonMode;
+        entry.knobMode = (rawKnobMode == QLatin1String("normal") && sem.knobMode == QLatin1String("relative"))
+                ? QStringLiteral("relative")
+                : rawKnobMode;
         entry.led = m_listenOptions.value(QStringLiteral("led")).toBool();
         if (entry.needsScript()) {
             const MidiInputMappings immediateMappings =
@@ -702,9 +839,11 @@ void QmlControllerLearningProxy::slotSettled() {
             if (m_autoMode) {
                 saveAll();
             }
+            m_selectedKey = entry.key;
+            emit selectedControlChanged();
             emit controlLearned(entry.key.group,
                     entry.key.item,
-                    description + QStringLiteral(" · ") + entry.trigger);
+                    description + QStringLiteral(" · ") + entry.buttonMode);
             return;
         }
     }
@@ -751,6 +890,8 @@ void QmlControllerLearningProxy::slotSettled() {
     if (m_autoMode) {
         saveAll();
     }
+    m_selectedKey = key;
+    emit selectedControlChanged();
     emit controlLearned(key.group, key.item, desc);
 }
 
@@ -978,6 +1119,9 @@ void QmlControllerLearningProxy::setUiButtonMode(const QString& mode) {
         return;
     }
     m_uiButtonMode = mode;
+    if (m_listening && !m_listenOptions.isEmpty()) {
+        m_listenOptions[QStringLiteral("buttonMode")] = mode;
+    }
     emit uiOptionsChanged();
 }
 
@@ -986,6 +1130,9 @@ void QmlControllerLearningProxy::setUiKnobMode(const QString& mode) {
         return;
     }
     m_uiKnobMode = mode;
+    if (m_listening && !m_listenOptions.isEmpty()) {
+        m_listenOptions[QStringLiteral("knobMode")] = mode;
+    }
     emit uiOptionsChanged();
 }
 
@@ -996,15 +1143,116 @@ QString QmlControllerLearningProxy::uiListeningLabel() const {
     return m_listenKey.group + QStringLiteral(" ") + m_listenKey.item;
 }
 
+QString QmlControllerLearningProxy::selectedControlLabel() const {
+    if (m_selectedKey.group.isEmpty() || m_selectedKey.item.isEmpty()) {
+        return QString();
+    }
+    return m_selectedKey.group + QStringLiteral(" ") + m_selectedKey.item;
+}
+
+bool QmlControllerLearningProxy::selectedControlMapped() const {
+    if (m_selectedKey.group.isEmpty() || m_selectedKey.item.isEmpty()) {
+        return false;
+    }
+    return std::any_of(m_entries.begin(), m_entries.end(), [this](const Entry& entry) {
+        return entry.key == m_selectedKey;
+    });
+}
+
+QString QmlControllerLearningProxy::selectedButtonMode() const {
+    for (int i = m_entries.size() - 1; i >= 0; --i) {
+        if (m_entries[i].key == m_selectedKey) {
+            return m_entries[i].buttonMode;
+        }
+    }
+    return m_autoDetectedButtonMode;
+}
+
+QString QmlControllerLearningProxy::selectedKnobMode() const {
+    for (int i = m_entries.size() - 1; i >= 0; --i) {
+        if (m_entries[i].key == m_selectedKey) {
+            return m_entries[i].knobMode;
+        }
+    }
+    return m_autoDetectedKnobMode;
+}
+
 void QmlControllerLearningProxy::tapUiControl(const QString& group, const QString& key) {
     if (!active() || group.isEmpty() || key.isEmpty()) {
         return;
     }
+    const ConfigKey cfgKey(group, key);
+    const ControlSemantics sem = classifyControlSemantics(cfgKey);
+    m_autoDetectedButtonMode = sem.buttonMode;
+    m_autoDetectedKnobMode = sem.knobMode;
+    m_autoDetectedIsButton = sem.isButton;
+    m_selectedKey = cfgKey;
+    m_uiButtonMode = QStringLiteral("auto");
+    m_uiKnobMode = QStringLiteral("normal");
+    emit uiOptionsChanged();
+    emit selectedControlChanged();
+
     QVariantMap opts;
     opts[QStringLiteral("trigger")] = QStringLiteral("press");
     opts[QStringLiteral("buttonMode")] = m_uiButtonMode;
     opts[QStringLiteral("knobMode")] = m_uiKnobMode;
     listenWith(group, key, opts);
+}
+
+void QmlControllerLearningProxy::updateSelectedModes(
+        const QString& buttonMode, const QString& knobMode) {
+    if (m_selectedKey.group.isEmpty() || m_selectedKey.item.isEmpty()) {
+        return;
+    }
+    bool updated = false;
+    for (Entry& entry : m_entries) {
+        if (entry.key == m_selectedKey) {
+            if (!buttonMode.isEmpty()) {
+                entry.buttonMode = buttonMode;
+            }
+            if (!knobMode.isEmpty()) {
+                entry.knobMode = knobMode;
+            }
+            updated = true;
+        }
+    }
+    if (!updated) {
+        return;
+    }
+    emit selectedControlChanged();
+    emit learnedChanged();
+    if (m_autoMode) {
+        saveAll();
+    }
+}
+
+void QmlControllerLearningProxy::unassignSelectedControl() {
+    if (m_selectedKey.group.isEmpty() || m_selectedKey.item.isEmpty()) {
+        return;
+    }
+    bool removed = false;
+    for (int i = m_entries.size() - 1; i >= 0; --i) {
+        if (m_entries[i].key == m_selectedKey) {
+            m_entries.removeAt(i);
+            removed = true;
+        }
+    }
+    for (int i = m_learnedMappings.size() - 1; i >= 0; --i) {
+        const auto& existing = m_learnedMappings[i];
+        if (std::holds_alternative<ConfigKey>(existing.control) &&
+                std::get<ConfigKey>(existing.control) == m_selectedKey) {
+            m_learnedMappings.removeAt(i);
+            removed = true;
+        }
+    }
+    m_learnedKeys.removeAll(m_selectedKey);
+    if (removed) {
+        emit learnedChanged();
+        emit selectedControlChanged();
+        if (m_autoMode) {
+            saveAll();
+        }
+    }
 }
 
 bool QmlControllerLearningProxy::resetToDefault() {

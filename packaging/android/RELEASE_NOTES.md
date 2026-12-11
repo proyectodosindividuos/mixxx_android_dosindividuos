@@ -1,4 +1,4 @@
 ### Novedades y mejoras
-- **Actualizador in-app corregido:** ahora usa `PackageInstaller.Session` por streaming (con respaldo `ACTION_VIEW`) para evitar que HyperOS/MIUI se quede bloqueado en *"Instalando..."* al actualizar desde la propia app.
-- **Cabecera del Deck más clara:** eliminada la insignia duplicada del número de Deck y reorganizada la barra superior con **Título** y **Artista** en 2 líneas nítidas junto a `DVS` y `LOAD`, dejando la onda overview despejada abajo.
-- **Onda móvil limpia en vista DJ:** reemplazada la etiqueta `DECK 1 / DECK 2` sobre la onda por una línea lateral discreta de color por Deck.
+- **Auto-detección inteligente en MIDI Learn:** al tocar un control en pantalla, la app detecta automáticamente el comportamiento estándar (estilo Mixxx / Serato / Rekordbox): **Toggle** (`play`, `sync`, `keylock`, `pfl`, `slip`, etc.), **Hold** (`cue`, `hotcue`, `reverseroll`, `beatsync`), **Trigger** (`Load`, `eject`, `beatjump`, `loop_halve/double`), **Relativo** (browse/jog/zoom) o **Absoluto** (faders y EQs), mostrándolo en `AUTO·...`.
+- **Edición posterior al mapeo (estilo Serato DJ Pro):** después de pulsar el botón o perilla en el controlador, puedes cambiar su modo al instante en la barra (`TOGG`, `HOLD`, `TRIG`, `REL`, `INV`) o desasignarlo con `DEL` sin cerrar el modo MIDI.
+- **Más espacio para Título y Artista en Deck Clásico:** eliminada la insignia repetida `DECK 1 / DECK 2` de la fila superior para mostrar mejor el nombre de la canción y el artista junto a `BPM`, `🎧` y `LOAD`.

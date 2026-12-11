@@ -72,25 +72,6 @@ Rectangle {
         anchors.rightMargin: 6
         spacing: 8
 
-        // ================= 1. DECK BADGE =================
-        Rectangle {
-            Layout.preferredHeight: root.minimized ? 22 : 36
-            Layout.preferredWidth: (root.width < 360) ? 48 : (root.minimized ? 54 : 62)
-            radius: 4
-            color: root.deckBgColor
-            border.color: root.deckColor
-            border.width: 1
-
-            Text {
-                anchors.centerIn: parent
-                font.bold: true
-                font.pixelSize: (root.width < 360 || root.minimized) ? 9 : 11
-                font.letterSpacing: 1
-                color: "#ffffff"
-                text: root.deckName
-            }
-        }
-
         // ================= 2. COVER ART THUMBNAIL =================
         Rectangle {
             Layout.preferredHeight: root.minimized ? 22 : 36
@@ -137,7 +118,7 @@ Rectangle {
 
             Text {
                 Layout.fillWidth: true
-                visible: !root.minimized && root.deckPlayer?.isLoaded && root.width >= 340
+                visible: !root.minimized && root.deckPlayer?.isLoaded && text.length > 0
                 text: (root.currentTrack?.artist ? root.currentTrack.artist : "") +
                       (root.currentTrack?.album ? (" • " + root.currentTrack.album) : "")
                 color: root.deckColor

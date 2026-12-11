@@ -43,6 +43,13 @@ class QmlControllerLearningProxy : public QObject {
     Q_PROPERTY(QStringList shifts READ shifts NOTIFY shiftsChanged)
     Q_PROPERTY(QString uiButtonMode READ uiButtonMode WRITE setUiButtonMode NOTIFY uiOptionsChanged)
     Q_PROPERTY(QString uiKnobMode READ uiKnobMode WRITE setUiKnobMode NOTIFY uiOptionsChanged)
+    Q_PROPERTY(QString autoDetectedButtonMode READ autoDetectedButtonMode NOTIFY uiOptionsChanged)
+    Q_PROPERTY(QString autoDetectedKnobMode READ autoDetectedKnobMode NOTIFY uiOptionsChanged)
+    Q_PROPERTY(bool autoDetectedIsButton READ autoDetectedIsButton NOTIFY uiOptionsChanged)
+    Q_PROPERTY(QString selectedControlLabel READ selectedControlLabel NOTIFY selectedControlChanged)
+    Q_PROPERTY(bool selectedControlMapped READ selectedControlMapped NOTIFY selectedControlChanged)
+    Q_PROPERTY(QString selectedButtonMode READ selectedButtonMode NOTIFY selectedControlChanged)
+    Q_PROPERTY(QString selectedKnobMode READ selectedKnobMode NOTIFY selectedControlChanged)
     Q_PROPERTY(QString uiListeningLabel READ uiListeningLabel NOTIFY listeningChanged)
     Q_PROPERTY(QString activeControllerName READ activeControllerName NOTIFY activeChanged)
     Q_PROPERTY(bool hasAutoDetected READ hasAutoDetected NOTIFY activeChanged)
@@ -99,6 +106,10 @@ class QmlControllerLearningProxy : public QObject {
     Q_INVOKABLE void cancel();
     /// Called when tapping any live UI control while MIDI Learn is active
     Q_INVOKABLE void tapUiControl(const QString& group, const QString& key);
+    /// Updates button/knob mode on the currently selected/last learned control
+    Q_INVOKABLE void updateSelectedModes(const QString& buttonMode, const QString& knobMode);
+    /// Removes the mapping for the currently selected/last learned control
+    Q_INVOKABLE void unassignSelectedControl();
     /// Removes saved custom mappings for the active controller and cancels learning
     Q_INVOKABLE bool resetToDefault();
 
@@ -106,10 +117,18 @@ class QmlControllerLearningProxy : public QObject {
     void setUiButtonMode(const QString& mode);
     QString uiKnobMode() const { return m_uiKnobMode; }
     void setUiKnobMode(const QString& mode);
+    QString autoDetectedButtonMode() const { return m_autoDetectedButtonMode; }
+    QString autoDetectedKnobMode() const { return m_autoDetectedKnobMode; }
+    bool autoDetectedIsButton() const { return m_autoDetectedIsButton; }
+    QString selectedControlLabel() const;
+    bool selectedControlMapped() const;
+    QString selectedButtonMode() const;
+    QString selectedKnobMode() const;
     QString uiListeningLabel() const;
 
   signals:
     void uiOptionsChanged();
+    void selectedControlChanged();
     void controllersChanged();
     void activeChanged();
     void listeningChanged();
@@ -147,6 +166,7 @@ class QmlControllerLearningProxy : public QObject {
         bool needsScript() const {
             return trigger != QLatin1String("press") || buttonMode == QLatin1String("toggle") ||
                     buttonMode == QLatin1String("momentary") ||
+                    buttonMode == QLatin1String("trigger") ||
                     knobMode != QLatin1String("normal") || led;
         }
     };
@@ -189,6 +209,10 @@ class QmlControllerLearningProxy : public QObject {
     std::array<std::optional<MidiKey>, 2> m_shifts;
     QString m_uiButtonMode{QStringLiteral("auto")};
     QString m_uiKnobMode{QStringLiteral("normal")};
+    QString m_autoDetectedButtonMode{QStringLiteral("momentary")};
+    QString m_autoDetectedKnobMode{QStringLiteral("normal")};
+    bool m_autoDetectedIsButton{true};
+    ConfigKey m_selectedKey;
 };
 
 } // namespace qml

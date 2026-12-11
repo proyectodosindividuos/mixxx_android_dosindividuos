@@ -28,6 +28,35 @@ Rectangle {
         return true;
     }
 
+    function autoModeShort() {
+        if (!Mixxx.ControllerLearning.autoDetectedIsButton) {
+            return Mixxx.ControllerLearning.autoDetectedKnobMode === "relative" ? "REL" : "ABS";
+        }
+        const bm = Mixxx.ControllerLearning.autoDetectedButtonMode;
+        if (bm === "toggle") return "TOGG";
+        if (bm === "trigger") return "TRIG";
+        return "HOLD";
+    }
+
+    function applyButtonMode(mode) {
+        if (Mixxx.ControllerLearning.listening || !Mixxx.ControllerLearning.selectedControlMapped) {
+            Mixxx.ControllerLearning.uiButtonMode = mode;
+            return;
+        }
+        const resolved = (mode === "auto") ? Mixxx.ControllerLearning.autoDetectedButtonMode : mode;
+        Mixxx.ControllerLearning.updateSelectedModes(resolved, "");
+        root.statusText = qsTr("✓ %1 -> modo %2").arg(Mixxx.ControllerLearning.selectedControlLabel).arg(resolved.toUpperCase());
+    }
+
+    function applyKnobMode(mode) {
+        if (Mixxx.ControllerLearning.listening || !Mixxx.ControllerLearning.selectedControlMapped) {
+            Mixxx.ControllerLearning.uiKnobMode = mode;
+            return;
+        }
+        Mixxx.ControllerLearning.updateSelectedModes("", mode);
+        root.statusText = qsTr("✓ %1 -> perilla %2").arg(Mixxx.ControllerLearning.selectedControlLabel).arg(mode.toUpperCase());
+    }
+
     Component.onCompleted: ensureStarted()
     Component.onDestruction: Mixxx.ControllerLearning.cancel()
 
@@ -92,18 +121,44 @@ Rectangle {
             text: root.statusText
         }
 
-        // BUTTON MODE CHIPS: AUTO | TRIG | TOGG
+        // BUTTON MODE CHIPS: AUTO | TOGG | HOLD | TRIG
+        Rectangle {
+            readonly property bool sel: Mixxx.ControllerLearning.listening
+                ? Mixxx.ControllerLearning.uiButtonMode === "auto"
+                : !Mixxx.ControllerLearning.selectedControlMapped
+            Layout.preferredWidth: 62
+            Layout.preferredHeight: 22
+            radius: 3
+            color: sel ? "#006999" : "#141923"
+            border.color: sel ? "#00e5ff" : "#283444"
+            border.width: 1
+
+            Text {
+                anchors.centerIn: parent
+                text: "AUTO·" + root.autoModeShort()
+                color: sel ? "#ffffff" : "#94a3b8"
+                font.bold: true
+                font.pixelSize: 8
+            }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: root.applyButtonMode("auto")
+            }
+        }
+
         Repeater {
             model: [
-                { l: "AUTO", v: "auto" },
-                { l: "TRIG", v: "momentary" },
-                { l: "TOGG", v: "toggle" }
+                { l: "TOGG", v: "toggle" },
+                { l: "HOLD", v: "momentary" },
+                { l: "TRIG", v: "trigger" }
             ]
 
             Rectangle {
                 required property var modelData
-                readonly property bool sel: Mixxx.ControllerLearning.uiButtonMode === modelData.v
-                Layout.preferredWidth: 36
+                readonly property bool sel: Mixxx.ControllerLearning.listening
+                    ? Mixxx.ControllerLearning.uiButtonMode === modelData.v
+                    : (Mixxx.ControllerLearning.selectedControlMapped && Mixxx.ControllerLearning.selectedButtonMode === modelData.v)
+                Layout.preferredWidth: 34
                 Layout.preferredHeight: 22
                 radius: 3
                 color: sel ? "#006999" : "#141923"
@@ -119,15 +174,17 @@ Rectangle {
                 }
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: Mixxx.ControllerLearning.uiButtonMode = modelData.v
+                    onClicked: root.applyButtonMode(modelData.v)
                 }
             }
         }
 
         // KNOB MODE CHIPS: REL | INV
         Rectangle {
-            readonly property bool sel: Mixxx.ControllerLearning.uiKnobMode === "relative"
-            Layout.preferredWidth: 32
+            readonly property bool sel: Mixxx.ControllerLearning.listening
+                ? Mixxx.ControllerLearning.uiKnobMode === "relative"
+                : (Mixxx.ControllerLearning.selectedControlMapped && Mixxx.ControllerLearning.selectedKnobMode === "relative")
+            Layout.preferredWidth: 30
             Layout.preferredHeight: 22
             radius: 3
             color: sel ? "#4a148c" : "#141923"
@@ -143,13 +200,15 @@ Rectangle {
             }
             MouseArea {
                 anchors.fill: parent
-                onClicked: Mixxx.ControllerLearning.uiKnobMode = sel ? "normal" : "relative"
+                onClicked: root.applyKnobMode(sel ? "normal" : "relative")
             }
         }
 
         Rectangle {
-            readonly property bool sel: Mixxx.ControllerLearning.uiKnobMode === "invert"
-            Layout.preferredWidth: 30
+            readonly property bool sel: Mixxx.ControllerLearning.listening
+                ? Mixxx.ControllerLearning.uiKnobMode === "invert"
+                : (Mixxx.ControllerLearning.selectedControlMapped && Mixxx.ControllerLearning.selectedKnobMode === "invert")
+            Layout.preferredWidth: 28
             Layout.preferredHeight: 22
             radius: 3
             color: sel ? "#4a148c" : "#141923"
@@ -165,7 +224,34 @@ Rectangle {
             }
             MouseArea {
                 anchors.fill: parent
-                onClicked: Mixxx.ControllerLearning.uiKnobMode = sel ? "normal" : "invert"
+                onClicked: root.applyKnobMode(sel ? "normal" : "invert")
+            }
+        }
+
+        // UNASSIGN SELECTED CONTROL
+        Rectangle {
+            visible: Mixxx.ControllerLearning.selectedControlMapped && !Mixxx.ControllerLearning.listening
+            Layout.preferredWidth: 30
+            Layout.preferredHeight: 22
+            radius: 3
+            color: "#3b1518"
+            border.color: "#ef5350"
+            border.width: 1
+
+            Text {
+                anchors.centerIn: parent
+                text: "DEL"
+                color: "#ff8a80"
+                font.bold: true
+                font.pixelSize: 8
+            }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: {
+                    const lbl = Mixxx.ControllerLearning.selectedControlLabel;
+                    Mixxx.ControllerLearning.unassignSelectedControl();
+                    root.statusText = qsTr("Desasignado: %1").arg(lbl);
+                }
             }
         }
 
