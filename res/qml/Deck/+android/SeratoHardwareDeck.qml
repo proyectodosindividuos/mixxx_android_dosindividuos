@@ -97,131 +97,137 @@ Item {
         anchors.margins: 4
         spacing: 4
 
-        // ================= TOP: WAVEFORM OVERVIEW + TRACK INFO OVERLAY =================
+        // ================= TOP: CLEAR TRACK INFO (TITLE + ARTIST) + WAVEFORM OVERVIEW =================
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: 36
-            Layout.maximumHeight: 36
+            Layout.preferredHeight: 46
+            Layout.maximumHeight: 46
             color: "#111620"
             radius: 5
             border.color: (root.isRemoteSlave || trackLoadedControl.value > 0) ? Qt.rgba(root.deckAccent.r, root.deckAccent.g, root.deckAccent.b, 0.65) : "#283444"
             border.width: 1
             clip: true
 
-            Skin.WaveformOverview {
+            ColumnLayout {
                 anchors.fill: parent
-                group: root.group
-            }
-
-            Rectangle {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                height: 20
-                color: "#aa0c0e13"
-            }
-
-            RowLayout {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.margins: 2
-                height: 18
-                spacing: 4
+                spacing: 0
 
                 Rectangle {
-                    Layout.preferredWidth: 16
-                    Layout.preferredHeight: 16
-                    radius: 3
-                    color: root.deckAccent
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: root.group.replace("[Channel", "").replace("]", "")
-                        color: "#ffffff"
-                        font.bold: true
-                        font.pixelSize: 9
-                    }
-                }
-
-                Text {
                     Layout.fillWidth: true
-                    elide: Text.ElideRight
-                    font.bold: true
-                    font.pixelSize: 10
-                    color: "#ffffff"
-                    text: {
-                        if (root.isRemoteSlave) {
-                            const sTitle = Mixxx.DualDeck.slaveTitle || "";
-                            const sArtist = Mixxx.DualDeck.slaveArtist || "";
-                            if (sTitle.length === 0) {
-                                return qsTr("LINK • Conectado al Maestro - Pulsa LOAD");
+                    Layout.preferredHeight: 28
+                    color: "#e60c0e13"
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 6
+                        anchors.rightMargin: 4
+                        spacing: 6
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignVCenter
+                            spacing: 0
+
+                            Text {
+                                Layout.fillWidth: true
+                                elide: Text.ElideRight
+                                font.bold: true
+                                font.pixelSize: 12
+                                color: "#ffffff"
+                                text: {
+                                    if (root.isRemoteSlave) {
+                                        const sTitle = Mixxx.DualDeck.slaveTitle || "";
+                                        return sTitle.length > 0 ? ("LINK • " + sTitle) : qsTr("LINK • Conectado al Maestro");
+                                    }
+                                    if (trackLoadedControl.value <= 0 || !root.currentTrack) {
+                                        return qsTr("Sin pista - Pulsa LOAD");
+                                    }
+                                    return root.currentTrack.title || qsTr("Pista cargada");
+                                }
                             }
-                            return "LINK • " + (sArtist.length > 0 ? (sArtist + " - " + sTitle) : sTitle);
+
+                            Text {
+                                Layout.fillWidth: true
+                                elide: Text.ElideRight
+                                font.pixelSize: 10
+                                color: "#94a3b8"
+                                visible: text.length > 0
+                                text: {
+                                    if (root.isRemoteSlave) {
+                                        return Mixxx.DualDeck.slaveArtist || qsTr("Pulsa LOAD para elegir pista");
+                                    }
+                                    if (trackLoadedControl.value <= 0 || !root.currentTrack) {
+                                        return "";
+                                    }
+                                    return root.currentTrack.artist || "";
+                                }
+                            }
                         }
-                        if (trackLoadedControl.value <= 0 || !root.currentTrack) {
-                            return qsTr("Sin pista - Pulsa LOAD");
+
+                        Rectangle {
+                            Layout.preferredWidth: dvsLabel.implicitWidth + 8
+                            Layout.preferredHeight: 20
+                            Layout.alignment: Qt.AlignVCenter
+                            radius: 3
+                            color: vinyl.on ? Qt.darker(vinyl.statusColor, 1.5) : "#1a1e24"
+                            border.color: vinyl.on ? "#ffffff" : (vinyl.routed ? "#00e5ff" : "#323946")
+                            border.width: 1
+
+                            Text {
+                                id: dvsLabel
+                                anchors.centerIn: parent
+                                text: vinyl.on ? "DVS " + vinyl.modeName : "DVS"
+                                font.bold: true
+                                font.pixelSize: 8
+                                color: vinyl.on ? "#ffffff" : (vinyl.routed ? "#80deea" : "#78909c")
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: dvsModeMenu.open()
+                                onPressAndHold: vinyl.toggle()
+                            }
                         }
-                        const artist = root.currentTrack.artist || "";
-                        const title = root.currentTrack.title || qsTr("Pista cargada");
-                        return artist.length > 0 ? (artist + " - " + title) : title;
+
+                        Rectangle {
+                            Layout.preferredWidth: 42
+                            Layout.preferredHeight: 20
+                            Layout.alignment: Qt.AlignVCenter
+                            radius: 3
+                            color: Qt.darker(root.deckAccent, 1.7)
+                            border.color: root.deckAccent
+                            border.width: 1
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "LOAD"
+                                color: "#ffffff"
+                                font.bold: true
+                                font.pixelSize: 8
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: {
+                                    if (Mixxx.ControllerLearning.active) {
+                                        Mixxx.ControllerLearning.tapUiControl(root.group, "LoadSelectedTrack");
+                                        return;
+                                    }
+                                    if (root.isRemoteSlave && Window.window && Window.window.skinItem && typeof Window.window.skinItem.openDualDeckLink === "function") {
+                                        Window.window.skinItem.openDualDeckLink();
+                                        return;
+                                    }
+                                    if (Window.window && Window.window.skinItem && typeof Window.window.skinItem.openQuickLoad === "function") {
+                                        Window.window.skinItem.openQuickLoad(root.group);
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 
-                Rectangle {
-                    Layout.preferredWidth: dvsLabel.implicitWidth + 8
-                    Layout.preferredHeight: 16
-                    radius: 3
-                    color: vinyl.on ? Qt.darker(vinyl.statusColor, 1.5) : "#1a1e24"
-                    border.color: vinyl.on ? "#ffffff" : (vinyl.routed ? "#00e5ff" : "#323946")
-                    border.width: 1
-
-                    Text {
-                        id: dvsLabel
-                        anchors.centerIn: parent
-                        text: vinyl.on ? "DVS " + vinyl.modeName : "DVS"
-                        font.bold: true
-                        font.pixelSize: 8
-                        color: vinyl.on ? "#ffffff" : (vinyl.routed ? "#80deea" : "#78909c")
-                    }
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: dvsModeMenu.open()
-                        onPressAndHold: vinyl.toggle()
-                    }
-                }
-
-                Rectangle {
-                    Layout.preferredWidth: 40
-                    Layout.preferredHeight: 16
-                    radius: 3
-                    color: Qt.darker(root.deckAccent, 1.7)
-                    border.color: root.deckAccent
-                    border.width: 1
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "LOAD"
-                        color: "#ffffff"
-                        font.bold: true
-                        font.pixelSize: 8
-                    }
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: {
-                            if (Mixxx.ControllerLearning.active) {
-                                Mixxx.ControllerLearning.tapUiControl(root.group, "LoadSelectedTrack");
-                                return;
-                            }
-                            if (root.isRemoteSlave && Window.window && Window.window.skinItem && typeof Window.window.skinItem.openDualDeckLink === "function") {
-                                Window.window.skinItem.openDualDeckLink();
-                                return;
-                            }
-                            if (Window.window && Window.window.skinItem && typeof Window.window.skinItem.openQuickLoad === "function") {
-                                Window.window.skinItem.openQuickLoad(root.group);
-                            }
-                        }
-                    }
+                Skin.WaveformOverview {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    group: root.group
                 }
             }
         }

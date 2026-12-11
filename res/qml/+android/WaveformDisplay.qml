@@ -415,9 +415,20 @@ Item {
         visible: root.showHud
         z: 30
 
-        // Clean, minimal Deck badge (only DECK 1 / DECK 2)
+        // Subtle left-edge Deck color accent in DJ view (replaces DECK 1/2 pill)
+        Rectangle {
+            visible: root.isTouchMode
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: 3
+            color: root.deckColor
+        }
+
+        // Clean, minimal Deck badge (only in non-DJ views like WAVE/CTL)
         Rectangle {
             id: deckBadge
+            visible: !root.isTouchMode
             anchors.left: parent.left
             anchors.leftMargin: 8
             anchors.top: parent.top
@@ -439,12 +450,12 @@ Item {
             }
         }
 
-        // The beat of the bar, under the deck badge
+        // The beat of the bar
         Skin.BeatCounter {
-            anchors.left: deckBadge.left
-            anchors.leftMargin: 2
-            anchors.top: deckBadge.bottom
-            anchors.topMargin: 4
+            anchors.left: parent.left
+            anchors.leftMargin: root.isTouchMode ? 10 : 10
+            anchors.top: root.isTouchMode ? parent.top : deckBadge.bottom
+            anchors.topMargin: root.isTouchMode ? 6 : 4
             color: root.deckColor
             group: root.group
         }

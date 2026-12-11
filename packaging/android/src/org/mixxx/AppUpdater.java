@@ -1,10 +1,15 @@
 package org.mixxx;
 
 import android.app.DownloadManager;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageInstaller;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Build;
 import android.provider.Settings;
 import android.util.Log;
 
@@ -12,8 +17,10 @@ import androidx.core.content.FileProvider;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -129,23 +136,8 @@ public class AppUpdater {
         }
     }
 
-    /// Opens the Android installer for the APK at path. Without the
-    /// permission to install apps, opens its setting instead and returns
-    /// INSTALL_NEEDS_PERMISSION.
-    public static int install(Context context, String path) {
+    private static void launchActionViewInstaller(Context context, File apkFile) {
         try {
-            File apkFile = new File(path);
-            if (!apkFile.exists() || apkFile.length() <= 0) {
-                Log.w(TAG, "APK missing for install: " + path);
-                return INSTALL_FAILED;
-            }
-            if (!context.getPackageManager().canRequestPackageInstalls()) {
-                Intent settings = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                        Uri.parse("package:" + context.getPackageName()));
-                settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                context.startActivity(settings);
-                return INSTALL_NEEDS_PERMISSION;
-            }
             Uri uri = FileProvider.getUriForFile(
                     context, context.getPackageName() + ".updateprovider", apkFile);
             Intent intent = new Intent(Intent.ACTION_VIEW);
@@ -158,6 +150,110 @@ public class AppUpdater {
                 intent.putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true);
             }
             context.startActivity(intent);
+        } catch (Throwable e) {
+            Log.w(TAG, "Fallback ACTION_VIEW installer failed for " + apkFile.getAbsolutePath(), e);
+        }
+    }
+
+    /// Streams the APK into Android PackageInstaller.Session so the system
+    /// stages the full 317 MB package before replacing Mixxx (avoids HyperOS/MIUI
+    /// FileProvider deadlock), with ACTION_VIEW fallback.
+    public static int install(Context context, String path) {
+        try {
+            final Context appContext = context.getApplicationContext();
+            final File apkFile = new File(path);
+            if (!apkFile.exists() || apkFile.length() <= 0) {
+                Log.w(TAG, "APK missing for install: " + path);
+                return INSTALL_FAILED;
+            }
+            if (!appContext.getPackageManager().canRequestPackageInstalls()) {
+                Intent settings = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + appContext.getPackageName()));
+                settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                appContext.startActivity(settings);
+                return INSTALL_NEEDS_PERMISSION;
+            }
+
+            new Thread(() -> {
+                PackageInstaller.Session session = null;
+                try {
+                    final String action = appContext.getPackageName() + ".ACTION_INSTALL_COMMIT";
+                    BroadcastReceiver receiver = new BroadcastReceiver() {
+                        @Override
+                        public void onReceive(Context ctx, Intent intent) {
+                            int status = intent.getIntExtra(
+                                    PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
+                            if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+                                Intent confirmIntent = intent.getParcelableExtra(Intent.EXTRA_INTENT);
+                                if (confirmIntent != null) {
+                                    confirmIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                    try {
+                                        appContext.startActivity(confirmIntent);
+                                    } catch (Throwable t) {
+                                        Log.w(TAG, "Failed to start confirmIntent", t);
+                                    }
+                                }
+                                return;
+                            }
+                            try {
+                                appContext.unregisterReceiver(this);
+                            } catch (Throwable ignored) {
+                            }
+                            if (status != PackageInstaller.STATUS_SUCCESS
+                                    && status != PackageInstaller.STATUS_FAILURE_ABORTED) {
+                                String msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+                                Log.w(TAG, "PackageInstaller failed status=" + status + " msg=" + msg);
+                                launchActionViewInstaller(appContext, apkFile);
+                            }
+                        }
+                    };
+                    IntentFilter filter = new IntentFilter(action);
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        appContext.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
+                    } else {
+                        appContext.registerReceiver(receiver, filter);
+                    }
+
+                    PackageInstaller installer = appContext.getPackageManager().getPackageInstaller();
+                    PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
+                            PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+                    params.setAppPackageName(appContext.getPackageName());
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        params.setRequireUserAction(
+                                PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
+                    }
+                    int sessionId = installer.createSession(params);
+                    session = installer.openSession(sessionId);
+                    try (InputStream in = new FileInputStream(apkFile);
+                         OutputStream out = session.openWrite("base.apk", 0, apkFile.length())) {
+                        byte[] buffer = new byte[65536];
+                        int read;
+                        while ((read = in.read(buffer)) != -1) {
+                            out.write(buffer, 0, read);
+                        }
+                        session.fsync(out);
+                    }
+                    int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        flags |= PendingIntent.FLAG_MUTABLE;
+                    }
+                    PendingIntent pendingIntent = PendingIntent.getBroadcast(
+                            appContext, sessionId, new Intent(action), flags);
+                    session.commit(pendingIntent.getIntentSender());
+                    session.close();
+                    session = null;
+                } catch (Throwable e) {
+                    Log.w(TAG, "PackageInstaller.Session failed, falling back to ACTION_VIEW", e);
+                    if (session != null) {
+                        try {
+                            session.abandon();
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                    launchActionViewInstaller(appContext, apkFile);
+                }
+            }, "MixxxApkInstaller").start();
+
             return INSTALL_STARTED;
         } catch (Throwable e) {
             Log.w(TAG, "Unable to open the installer for " + path, e);

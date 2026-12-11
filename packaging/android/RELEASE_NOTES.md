@@ -1,4 +1,4 @@
 ### Novedades y mejoras
-- **Mapeo MIDI multi-controlador continuo:** al pulsar `MIDI`, todos los controladores conectados (`Launchpad Mini MK3`, `Reloop Ready`, `RP-8000 MK2`, etc.) escuchan al tiempo sin tener que elegir uno primero.
-- **Autoguardado instantáneo (~250 ms):** cada botón, perilla o fader mapeado queda guardado al instante para seguir mapeando el siguiente control sin cerrar la barra `MIDI`.
-- **Notas de versión en la app:** ahora puedes ver qué mejoras trae cada actualización en la notificación superior, antes de instalar y en *Preferencias → Acerca de*.
+- **Actualizador in-app corregido:** ahora usa `PackageInstaller.Session` por streaming (con respaldo `ACTION_VIEW`) para evitar que HyperOS/MIUI se quede bloqueado en *"Instalando..."* al actualizar desde la propia app.
+- **Cabecera del Deck más clara:** eliminada la insignia duplicada del número de Deck y reorganizada la barra superior con **Título** y **Artista** en 2 líneas nítidas junto a `DVS` y `LOAD`, dejando la onda overview despejada abajo.
+- **Onda móvil limpia en vista DJ:** reemplazada la etiqueta `DECK 1 / DECK 2` sobre la onda por una línea lateral discreta de color por Deck.
