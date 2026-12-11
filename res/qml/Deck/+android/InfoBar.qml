@@ -282,6 +282,10 @@ Rectangle {
                 id: pflMouse
                 anchors.fill: parent
                 onClicked: {
+                    if (Mixxx.ControllerLearning.active) {
+                        Mixxx.ControllerLearning.tapUiControl(root.group, "pfl");
+                        return;
+                    }
                     pflControl.value = (pflControl.value > 0) ? 0 : 1;
                 }
             }

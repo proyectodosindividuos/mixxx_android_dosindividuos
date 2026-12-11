@@ -907,6 +907,10 @@ Item {
                             MouseArea {
                                 anchors.fill: parent
                                 onClicked: {
+                                    if (Mixxx.ControllerLearning.active) {
+                                        Mixxx.ControllerLearning.tapUiControl(root.group, "beatloop_" + beatVal + "_toggle");
+                                        return;
+                                    }
                                     if (root.isRemoteSlave) {
                                         Mixxx.DualDeck.sendDeckCommand("loop_toggle", Math.max(1, Math.round(beatVal)));
                                         return;
@@ -979,7 +983,13 @@ Item {
                             }
                             MouseArea {
                                 anchors.fill: parent
-                                onClicked: beatjumpSizeControl.value = beatVal
+                                onClicked: {
+                                    if (Mixxx.ControllerLearning.active) {
+                                        Mixxx.ControllerLearning.tapUiControl(root.group, "beatjump_size");
+                                        return;
+                                    }
+                                    beatjumpSizeControl.value = beatVal;
+                                }
                             }
                         }
                     }

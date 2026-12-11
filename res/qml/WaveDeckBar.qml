@@ -183,7 +183,13 @@ Item {
                     MouseArea {
                         anchors.fill: parent
                         anchors.margins: -4
-                        onClicked: quantizeControl.value = quantizeControl.value > 0 ? 0 : 1
+                        onClicked: {
+                            if (Mixxx.ControllerLearning.active) {
+                                Mixxx.ControllerLearning.tapUiControl(card.group, "quantize");
+                                return;
+                            }
+                            quantizeControl.value = quantizeControl.value > 0 ? 0 : 1;
+                        }
                     }
                 }
             }
@@ -356,6 +362,10 @@ Item {
                                 anchors.fill: parent
                                 anchors.margins: -3
                                 onClicked: {
+                                    if (Mixxx.ControllerLearning.active) {
+                                        Mixxx.ControllerLearning.tapUiControl(card.group, "sync_enabled");
+                                        return;
+                                    }
                                     if (syncEnabledControl.value > 0) {
                                         syncEnabledControl.value = 0;
                                     } else {
@@ -363,6 +373,10 @@ Item {
                                     }
                                 }
                                 onPressAndHold: {
+                                    if (Mixxx.ControllerLearning.active) {
+                                        Mixxx.ControllerLearning.tapUiControl(card.group, "sync_enabled");
+                                        return;
+                                    }
                                     if (syncEnabledControl.value > 0) {
                                         syncLeaderControl.value = syncLeaderControl.value > 0 ? 0 : 1;
                                     } else {
@@ -394,8 +408,18 @@ Item {
                     MouseArea {
                         id: cueMouse
                         anchors.fill: parent
-                        onPressed: cueControl.value = 1
-                        onReleased: cueControl.value = 0
+                        onPressed: {
+                            if (Mixxx.ControllerLearning.active) {
+                                Mixxx.ControllerLearning.tapUiControl(card.group, "cue_default");
+                                return;
+                            }
+                            cueControl.value = 1;
+                        }
+                        onReleased: {
+                            if (!Mixxx.ControllerLearning.active) {
+                                cueControl.value = 0;
+                            }
+                        }
                     }
                 }
 
@@ -436,7 +460,13 @@ Item {
                     MouseArea {
                         id: playMouse
                         anchors.fill: parent
-                        onClicked: playControl.value = (playControl.value > 0 ? 0 : 1)
+                        onClicked: {
+                            if (Mixxx.ControllerLearning.active) {
+                                Mixxx.ControllerLearning.tapUiControl(card.group, "play");
+                                return;
+                            }
+                            playControl.value = (playControl.value > 0 ? 0 : 1);
+                        }
                     }
                 }
             }

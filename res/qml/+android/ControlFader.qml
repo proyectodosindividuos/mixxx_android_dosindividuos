@@ -37,15 +37,26 @@ Skin.Fader {
         preventStealing: true
 
         onPressed: mouse => {
+            if (Mixxx.ControllerLearning.active) {
+                Mixxx.ControllerLearning.tapUiControl(root.group, root.key);
+                return;
+            }
             startParameter = control.parameter;
             startPosition = touchPosition(mouse);
         }
         onPositionChanged: mouse => {
+            if (Mixxx.ControllerLearning.active) {
+                return;
+            }
             if (pressed) {
                 const delta = touchPosition(mouse) - startPosition;
                 control.parameter = Math.max(0.0, Math.min(1.0, startParameter + delta));
             }
         }
-        onDoubleClicked: control.reset()
+        onDoubleClicked: {
+            if (!Mixxx.ControllerLearning.active) {
+                control.reset();
+            }
+        }
     }
 }

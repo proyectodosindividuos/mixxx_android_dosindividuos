@@ -458,6 +458,10 @@ Item {
                             font.bold: true
                             font.pixelSize: 10
                             onClicked: {
+                                if (Mixxx.ControllerLearning.active) {
+                                    Mixxx.ControllerLearning.tapUiControl("[Channel1]", "quantize");
+                                    return;
+                                }
                                 const next = (deck1QuantizeControl.value > 0 || deck2QuantizeControl.value > 0) ? 0 : 1;
                                 deck1QuantizeControl.value = next;
                                 deck2QuantizeControl.value = next;
@@ -648,7 +652,8 @@ Item {
                                             Layout.fillWidth: true
                                             from: 0.0; to: 1.0
                                             value: masterGainControl.value
-                                            onMoved: masterGainControl.value = value
+                                            onPressedChanged: if (pressed && Mixxx.ControllerLearning.active) Mixxx.ControllerLearning.tapUiControl("[Master]", "gain")
+                                            onMoved: if (!Mixxx.ControllerLearning.active) masterGainControl.value = value
                                         }
                                     }
                                     RowLayout {
@@ -658,7 +663,8 @@ Item {
                                             Layout.fillWidth: true
                                             from: 0.0; to: 1.0
                                             value: headGainControl.value
-                                            onMoved: headGainControl.value = value
+                                            onPressedChanged: if (pressed && Mixxx.ControllerLearning.active) Mixxx.ControllerLearning.tapUiControl("[Master]", "headGain")
+                                            onMoved: if (!Mixxx.ControllerLearning.active) headGainControl.value = value
                                         }
                                     }
                                     RowLayout {
@@ -668,7 +674,8 @@ Item {
                                             Layout.fillWidth: true
                                             from: -1.0; to: 1.0
                                             value: headMixControl.value
-                                            onMoved: headMixControl.value = value
+                                            onPressedChanged: if (pressed && Mixxx.ControllerLearning.active) Mixxx.ControllerLearning.tapUiControl("[Master]", "headMix")
+                                            onMoved: if (!Mixxx.ControllerLearning.active) headMixControl.value = value
                                         }
                                     }
                                 }
