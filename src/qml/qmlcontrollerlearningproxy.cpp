@@ -1,5 +1,6 @@
 #include "qml/qmlcontrollerlearningproxy.h"
 
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QHash>
@@ -443,6 +444,15 @@ LearnedMap.input = function(channel, control, value, status) {
 };
 )JS";
 
+const QString kProfilesDir = QStringLiteral("/storage/emulated/0/Mixxx/profiles/");
+
+QString safeProfileSlug(const QString& name) {
+    QString slug = name.trimmed();
+    slug.replace(QRegularExpression(QStringLiteral("[^A-Za-z0-9 _.-]")), QStringLiteral("_"));
+    slug.replace(QLatin1Char(' '), QLatin1Char('_'));
+    return slug;
+}
+
 } // namespace
 
 QmlControllerLearningProxy::QmlControllerLearningProxy(QObject* pParent)
@@ -458,6 +468,7 @@ QmlControllerLearningProxy::QmlControllerLearningProxy(QObject* pParent)
                 this,
                 &QmlControllerLearningProxy::controllersChanged);
     }
+    refreshProfiles();
 }
 
 QmlControllerLearningProxy::~QmlControllerLearningProxy() {
@@ -1289,33 +1300,364 @@ void QmlControllerLearningProxy::unassignSelectedControl() {
 }
 
 bool QmlControllerLearningProxy::resetToDefault() {
-    if (!m_pController) {
+    QList<MidiController*> targets;
+    if (m_autoMode) {
+        targets = availableMidiControllers();
+    } else if (m_pController) {
+        targets.append(m_pController);
+    }
+    if (targets.isEmpty()) {
         return false;
     }
-    QString cleanName = m_pController->getName().trimmed();
-    cleanName.replace(QRegularExpression(QStringLiteral("[^A-Za-z0-9 _.-]")), QStringLiteral("_"));
     const QString dirPath = QStringLiteral("/storage/emulated/0/Mixxx/controllers/");
     QDir dir(dirPath);
-    if (dir.exists() && !cleanName.isEmpty()) {
-        const QStringList files = dir.entryList(
-                {cleanName + QStringLiteral("*")}, QDir::Files);
-        for (const QString& f : files) {
-            dir.remove(f);
+    const auto pManager = QmlControllerManagerProxy::manager();
+    for (MidiController* pCtrl : targets) {
+        if (!pCtrl) {
+            continue;
+        }
+        QString cleanName = pCtrl->getName().trimmed();
+        cleanName.replace(QRegularExpression(QStringLiteral("[^A-Za-z0-9 _.-]")), QStringLiteral("_"));
+        if (dir.exists() && !cleanName.isEmpty()) {
+            const QStringList files = dir.entryList(
+                    {cleanName + QStringLiteral(" Serato*"), cleanName + QStringLiteral("__*")},
+                    QDir::Files);
+            for (const QString& f : files) {
+                dir.remove(f);
+            }
+        }
+        if (pManager) {
+            auto pEmpty = std::make_shared<LegacyMidiControllerMapping>();
+            QMetaObject::invokeMethod(
+                    pManager.get(),
+                    [pManager, pCtrl, pEmpty]() {
+                        pManager->slotApplyMapping(pCtrl, pEmpty, true);
+                    },
+                    Qt::QueuedConnection);
         }
     }
-    if (const auto pManager = QmlControllerManagerProxy::manager()) {
-        MidiController* pController = m_pController;
-        auto pEmpty = std::make_shared<LegacyMidiControllerMapping>();
-        QMetaObject::invokeMethod(
-                pManager.get(),
-                [pManager, pController, pEmpty]() {
-                    pManager->slotApplyMapping(pController, pEmpty, true);
-                },
-                Qt::QueuedConnection);
-    }
+    m_activeProfileName.clear();
+    emit profilesChanged();
     cancel();
     return true;
 }
 
+void QmlControllerLearningProxy::refreshProfiles() {
+    QVariantList list;
+    QDir dir(kProfilesDir);
+    if (dir.exists()) {
+        const QStringList files = dir.entryList({QStringLiteral("*.json")}, QDir::Files, QDir::Name);
+        for (const QString& f : files) {
+            QFile file(dir.filePath(f));
+            if (!file.open(QIODevice::ReadOnly)) {
+                continue;
+            }
+            const QJsonDocument doc = QJsonDocument::fromJson(file.readAll());
+            if (!doc.isObject()) {
+                continue;
+            }
+            const QJsonObject obj = doc.object();
+            const QString name = obj.value(QStringLiteral("name")).toString();
+            const QJsonArray devices = obj.value(QStringLiteral("devices")).toArray();
+            QStringList devNames;
+            for (const QJsonValue& dv : devices) {
+                const QString dn = dv.toObject().value(QStringLiteral("deviceName")).toString();
+                if (!dn.isEmpty()) {
+                    devNames.append(dn);
+                }
+            }
+            QVariantMap item;
+            item[QStringLiteral("name")] = name.isEmpty() ? QFileInfo(f).baseName() : name;
+            item[QStringLiteral("safeName")] = QFileInfo(f).baseName();
+            item[QStringLiteral("deviceCount")] = devNames.size();
+            item[QStringLiteral("devicesLabel")] = devNames.join(QStringLiteral(" + "));
+            item[QStringLiteral("updatedAt")] = obj.value(QStringLiteral("updatedAt")).toString();
+            list.append(item);
+        }
+    }
+    m_savedProfiles = list;
+    emit profilesChanged();
+}
+
+QString QmlControllerLearningProxy::saveNamedProfile(const QString& profileName) {
+    const QString trimmed = profileName.trimmed();
+    if (trimmed.isEmpty()) {
+        return QString();
+    }
+    const QString slug = safeProfileSlug(trimmed);
+    if (slug.isEmpty()) {
+        return QString();
+    }
+    saveCurrentSessionToMap();
+
+    QDir().mkpath(kProfilesDir);
+    QJsonArray devicesArr;
+    QStringList savedDevices;
+    QPointer<MidiController> current = m_pController;
+
+    for (auto it = m_sessions.begin(); it != m_sessions.end(); ++it) {
+        MidiController* pCtrl = it.key();
+        const SessionData& data = it.value();
+        if (!pCtrl || (data.learnedMappings.isEmpty() && data.entries.isEmpty())) {
+            continue;
+        }
+        m_pController = pCtrl;
+        m_learnedMappings = data.learnedMappings;
+        m_learnedKeys = data.learnedKeys;
+        m_entries = data.entries;
+        m_shifts = data.shifts;
+
+        const QString mappingName = pCtrl->getName() + QStringLiteral("__") + slug;
+        const QString savedXml = save(mappingName);
+        if (savedXml.isEmpty()) {
+            continue;
+        }
+        savedDevices.append(pCtrl->getName());
+
+        QJsonObject devObj;
+        devObj.insert(QStringLiteral("deviceName"), pCtrl->getName());
+        devObj.insert(QStringLiteral("mappingPath"), savedXml);
+
+        QJsonArray entriesArr;
+        for (const Entry& e : data.entries) {
+            QJsonObject eo;
+            eo.insert(QStringLiteral("group"), e.key.group);
+            eo.insert(QStringLiteral("item"), e.key.item);
+            eo.insert(QStringLiteral("status"), e.midi.status);
+            eo.insert(QStringLiteral("control"), e.midi.control);
+            eo.insert(QStringLiteral("button"), e.button);
+            eo.insert(QStringLiteral("trigger"), e.trigger);
+            eo.insert(QStringLiteral("comboStatus"), e.combo.status);
+            eo.insert(QStringLiteral("comboControl"), e.combo.control);
+            eo.insert(QStringLiteral("buttonMode"), e.buttonMode);
+            eo.insert(QStringLiteral("knobMode"), e.knobMode);
+            eo.insert(QStringLiteral("led"), e.led);
+            entriesArr.append(eo);
+        }
+        devObj.insert(QStringLiteral("entries"), entriesArr);
+
+        QJsonArray mappingsArr;
+        for (const MidiInputMapping& m : data.learnedMappings) {
+            if (!std::holds_alternative<ConfigKey>(m.control)) {
+                continue;
+            }
+            const ConfigKey ck = std::get<ConfigKey>(m.control);
+            QJsonObject mo;
+            mo.insert(QStringLiteral("status"), m.key.status);
+            mo.insert(QStringLiteral("control"), m.key.control);
+            mo.insert(QStringLiteral("options"), static_cast<int>(m.options.toInt()));
+            mo.insert(QStringLiteral("group"), ck.group);
+            mo.insert(QStringLiteral("item"), ck.item);
+            mappingsArr.append(mo);
+        }
+        devObj.insert(QStringLiteral("learnedMappings"), mappingsArr);
+
+        QJsonArray shiftsArr;
+        for (const auto& s : data.shifts) {
+            QJsonObject so;
+            so.insert(QStringLiteral("set"), s.has_value());
+            if (s) {
+                so.insert(QStringLiteral("status"), s->status);
+                so.insert(QStringLiteral("control"), s->control);
+            }
+            shiftsArr.append(so);
+        }
+        devObj.insert(QStringLiteral("shifts"), shiftsArr);
+        devicesArr.append(devObj);
+    }
+
+    if (current) {
+        m_pController = current;
+        const SessionData activeData = m_sessions.value(current);
+        m_learnedMappings = activeData.learnedMappings;
+        m_learnedKeys = activeData.learnedKeys;
+        m_entries = activeData.entries;
+        m_shifts = activeData.shifts;
+    }
+
+    if (devicesArr.isEmpty()) {
+        return QString();
+    }
+
+    QJsonObject rootObj;
+    rootObj.insert(QStringLiteral("name"), trimmed);
+    rootObj.insert(QStringLiteral("safeName"), slug);
+    rootObj.insert(QStringLiteral("updatedAt"), QDateTime::currentDateTime().toString(Qt::ISODate));
+    rootObj.insert(QStringLiteral("devices"), devicesArr);
+
+    QFile outFile(kProfilesDir + slug + QStringLiteral(".json"));
+    if (!outFile.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        return QString();
+    }
+    outFile.write(QJsonDocument(rootObj).toJson(QJsonDocument::Indented));
+    outFile.close();
+
+    m_activeProfileName = trimmed;
+    refreshProfiles();
+    return savedDevices.join(QStringLiteral(", "));
+}
+
+bool QmlControllerLearningProxy::loadNamedProfile(const QString& profileName) {
+    const QString slug = safeProfileSlug(profileName);
+    if (slug.isEmpty()) {
+        return false;
+    }
+    QFile inFile(kProfilesDir + slug + QStringLiteral(".json"));
+    if (!inFile.open(QIODevice::ReadOnly)) {
+        return false;
+    }
+    const QJsonDocument doc = QJsonDocument::fromJson(inFile.readAll());
+    if (!doc.isObject()) {
+        return false;
+    }
+    const QJsonObject rootObj = doc.object();
+    const QJsonArray devicesArr = rootObj.value(QStringLiteral("devices")).toArray();
+    const QList<MidiController*> connected = availableMidiControllers();
+
+    m_sessions.clear();
+    m_learnedMappings.clear();
+    m_learnedKeys.clear();
+    m_entries.clear();
+    m_shifts = {};
+
+    QPointer<MidiController> current = m_pController;
+    bool appliedAny = false;
+
+    for (const QJsonValue& dv : devicesArr) {
+        const QJsonObject devObj = dv.toObject();
+        const QString devName = devObj.value(QStringLiteral("deviceName")).toString();
+        MidiController* pTarget = nullptr;
+        for (MidiController* pCtrl : connected) {
+            if (pCtrl && pCtrl->getName() == devName) {
+                pTarget = pCtrl;
+                break;
+            }
+        }
+        if (!pTarget) {
+            continue;
+        }
+        ensureControllerOpen(pTarget);
+
+        SessionData data;
+        const QJsonArray entriesArr = devObj.value(QStringLiteral("entries")).toArray();
+        for (const QJsonValue& ev : entriesArr) {
+            const QJsonObject eo = ev.toObject();
+            Entry e;
+            e.key = ConfigKey(eo.value(QStringLiteral("group")).toString(),
+                    eo.value(QStringLiteral("item")).toString());
+            e.midi = MidiKey(static_cast<unsigned char>(eo.value(QStringLiteral("status")).toInt()),
+                    static_cast<unsigned char>(eo.value(QStringLiteral("control")).toInt()));
+            e.button = eo.value(QStringLiteral("button")).toBool(true);
+            e.trigger = eo.value(QStringLiteral("trigger")).toString(QStringLiteral("press"));
+            e.combo = MidiKey(static_cast<unsigned char>(eo.value(QStringLiteral("comboStatus")).toInt()),
+                    static_cast<unsigned char>(eo.value(QStringLiteral("comboControl")).toInt()));
+            e.buttonMode = eo.value(QStringLiteral("buttonMode")).toString(QStringLiteral("momentary"));
+            e.knobMode = eo.value(QStringLiteral("knobMode")).toString(QStringLiteral("normal"));
+            e.led = eo.value(QStringLiteral("led")).toBool(false);
+            data.entries.append(e);
+            if (!data.learnedKeys.contains(e.key)) {
+                data.learnedKeys.append(e.key);
+            }
+        }
+
+        const QJsonArray mappingsArr = devObj.value(QStringLiteral("learnedMappings")).toArray();
+        for (const QJsonValue& mv : mappingsArr) {
+            const QJsonObject mo = mv.toObject();
+            const MidiKey mk(static_cast<unsigned char>(mo.value(QStringLiteral("status")).toInt()),
+                    static_cast<unsigned char>(mo.value(QStringLiteral("control")).toInt()));
+            const MidiOptions opts = MidiOptions::fromInt(mo.value(QStringLiteral("options")).toInt());
+            const ConfigKey ck(mo.value(QStringLiteral("group")).toString(),
+                    mo.value(QStringLiteral("item")).toString());
+            data.learnedMappings.append(MidiInputMapping(mk, opts, ck));
+        }
+
+        const QJsonArray shiftsArr = devObj.value(QStringLiteral("shifts")).toArray();
+        for (int i = 0; i < 2 && i < shiftsArr.size(); ++i) {
+            const QJsonObject so = shiftsArr[i].toObject();
+            if (so.value(QStringLiteral("set")).toBool()) {
+                data.shifts[i] = MidiKey(
+                        static_cast<unsigned char>(so.value(QStringLiteral("status")).toInt()),
+                        static_cast<unsigned char>(so.value(QStringLiteral("control")).toInt()));
+            }
+        }
+
+        m_sessions.insert(pTarget, data);
+        m_pController = pTarget;
+        m_learnedMappings = data.learnedMappings;
+        m_learnedKeys = data.learnedKeys;
+        m_entries = data.entries;
+        m_shifts = data.shifts;
+
+        const QString mappingName = pTarget->getName() + QStringLiteral("__") + slug;
+        if (!save(mappingName).isEmpty()) {
+            appliedAny = true;
+        }
+    }
+
+    if (current && m_sessions.contains(current)) {
+        m_pController = current;
+        const SessionData activeData = m_sessions.value(current);
+        m_learnedMappings = activeData.learnedMappings;
+        m_learnedKeys = activeData.learnedKeys;
+        m_entries = activeData.entries;
+        m_shifts = activeData.shifts;
+    } else if (!m_sessions.isEmpty()) {
+        m_pController = m_sessions.begin().key();
+        const SessionData activeData = m_sessions.begin().value();
+        m_learnedMappings = activeData.learnedMappings;
+        m_learnedKeys = activeData.learnedKeys;
+        m_entries = activeData.entries;
+        m_shifts = activeData.shifts;
+    }
+
+    if (appliedAny) {
+        m_activeProfileName = rootObj.value(QStringLiteral("name")).toString(profileName);
+        emit profilesChanged();
+    }
+    emit learnedChanged();
+    emit shiftsChanged();
+    emit activeChanged();
+    return appliedAny;
+}
+
+bool QmlControllerLearningProxy::deleteNamedProfile(const QString& profileName) {
+    const QString slug = safeProfileSlug(profileName);
+    if (slug.isEmpty()) {
+        return false;
+    }
+    const bool removed = QFile::remove(kProfilesDir + slug + QStringLiteral(".json"));
+    QDir ctrlDir(QStringLiteral("/storage/emulated/0/Mixxx/controllers/"));
+    if (ctrlDir.exists()) {
+        const QStringList files = ctrlDir.entryList(
+                {QStringLiteral("*__") + slug + QStringLiteral(".*")}, QDir::Files);
+        for (const QString& f : files) {
+            ctrlDir.remove(f);
+        }
+    }
+    if (safeProfileSlug(m_activeProfileName) == slug) {
+        m_activeProfileName.clear();
+    }
+    refreshProfiles();
+    return removed;
+}
+
+const QString kProfilesDir = QStringLiteral("/storage/emulated/0/Mixxx/profiles/");
+
+QString safeProfileSlug(const QString& name) {
+    QString slug = name.trimmed();
+    slug.replace(QRegularExpression(QStringLiteral("[^A-Za-z0-9 _.-]")), QStringLiteral("_"));
+    slug.replace(QLatin1Char(' '), QLatin1Char('_'));
+    return slug;
+}
+
 } // namespace qml
+const QString kProfilesDir = QStringLiteral("/storage/emulated/0/Mixxx/profiles/");
+
+QString safeProfileSlug(const QString& name) {
+    QString slug = name.trimmed();
+    slug.replace(QRegularExpression(QStringLiteral("[^A-Za-z0-9 _.-]")), QStringLiteral("_"));
+    slug.replace(QLatin1Char(' '), QLatin1Char('_'));
+    return slug;
+}
+
 } // namespace mixxx

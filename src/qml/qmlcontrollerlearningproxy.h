@@ -6,6 +6,7 @@
 #include <QQmlEngine>
 #include <QStringList>
 #include <QTimer>
+#include <QVariantList>
 #include <QVariantMap>
 #include <array>
 #include <optional>
@@ -53,6 +54,8 @@ class QmlControllerLearningProxy : public QObject {
     Q_PROPERTY(QString uiListeningLabel READ uiListeningLabel NOTIFY listeningChanged)
     Q_PROPERTY(QString activeControllerName READ activeControllerName NOTIFY activeChanged)
     Q_PROPERTY(bool hasAutoDetected READ hasAutoDetected NOTIFY activeChanged)
+    Q_PROPERTY(QVariantList savedProfiles READ savedProfiles NOTIFY profilesChanged)
+    Q_PROPERTY(QString activeProfileName READ activeProfileName NOTIFY profilesChanged)
     QML_NAMED_ELEMENT(ControllerLearning)
     QML_SINGLETON
 
@@ -112,6 +115,17 @@ class QmlControllerLearningProxy : public QObject {
     Q_INVOKABLE void unassignSelectedControl();
     /// Removes saved custom mappings for the active controller and cancels learning
     Q_INVOKABLE bool resetToDefault();
+    /// Saves all learned devices in the current session under a named multi-device profile
+    Q_INVOKABLE QString saveNamedProfile(const QString& profileName);
+    /// Loads a saved multi-device profile and applies it to matching connected controllers
+    Q_INVOKABLE bool loadNamedProfile(const QString& profileName);
+    /// Deletes a saved multi-device profile and its generated mapping files
+    Q_INVOKABLE bool deleteNamedProfile(const QString& profileName);
+    /// Refreshes the list of saved multi-device profiles from disk
+    Q_INVOKABLE void refreshProfiles();
+
+    QVariantList savedProfiles() const { return m_savedProfiles; }
+    QString activeProfileName() const { return m_activeProfileName; }
 
     QString uiButtonMode() const { return m_uiButtonMode; }
     void setUiButtonMode(const QString& mode);
@@ -129,6 +143,7 @@ class QmlControllerLearningProxy : public QObject {
   signals:
     void uiOptionsChanged();
     void selectedControlChanged();
+    void profilesChanged();
     void controllersChanged();
     void activeChanged();
     void listeningChanged();
@@ -213,6 +228,8 @@ class QmlControllerLearningProxy : public QObject {
     QString m_autoDetectedKnobMode{QStringLiteral("normal")};
     bool m_autoDetectedIsButton{true};
     ConfigKey m_selectedKey;
+    QVariantList m_savedProfiles;
+    QString m_activeProfileName;
 };
 
 } // namespace qml

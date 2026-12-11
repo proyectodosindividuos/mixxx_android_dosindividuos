@@ -37,6 +37,7 @@ Category {
         root.editedControllers.clear();
         root.dirty = false;
         errorMessage.text = "";
+        Mixxx.ControllerLearning.refreshProfiles();
     }
     function save() {
         for (let controller of root.editedControllers) {
@@ -75,6 +76,91 @@ Category {
         ColumnLayout {
             spacing: 16
             width: scrollView.availableWidth
+
+            // ================= SAVED MULTI-DEVICE MIDI PROFILES =================
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: profilesCol.implicitHeight + 20
+                visible: (Mixxx.ControllerLearning.savedProfiles || []).length > 0
+                color: "#161d2b"
+                radius: 12
+                border.color: "#2a4a6a"
+                border.width: 1
+
+                ColumnLayout {
+                    id: profilesCol
+                    anchors.fill: parent
+                    anchors.margins: 10
+                    spacing: 8
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text {
+                            Layout.fillWidth: true
+                            text: qsTr("Perfiles MIDI Guardados (Multi-dispositivo)")
+                            color: "#80d8ff"
+                            font.bold: true
+                            font.pixelSize: 13
+                        }
+                        Text {
+                            visible: Mixxx.ControllerLearning.activeProfileName.length > 0
+                            text: qsTr("Activo: %1").arg(Mixxx.ControllerLearning.activeProfileName)
+                            color: "#69f0ae"
+                            font.bold: true
+                            font.pixelSize: 11
+                        }
+                    }
+
+                    Repeater {
+                        model: Mixxx.ControllerLearning.savedProfiles || []
+                        Rectangle {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 44
+                            radius: 6
+                            color: Mixxx.ControllerLearning.activeProfileName === modelData.name ? "#122b3d" : "#1c2536"
+                            border.color: Mixxx.ControllerLearning.activeProfileName === modelData.name ? "#00e5ff" : "#283444"
+                            border.width: 1
+
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.margins: 8
+                                spacing: 8
+
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 1
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: modelData.name
+                                        color: "#ffffff"
+                                        font.bold: true
+                                        font.pixelSize: 12
+                                        elide: Text.ElideRight
+                                    }
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: qsTr("%1 disp: %2").arg(modelData.deviceCount).arg(modelData.devicesLabel || "-")
+                                        color: "#94a3b8"
+                                        font.pixelSize: 10
+                                        elide: Text.ElideRight
+                                    }
+                                }
+
+                                Button {
+                                    text: qsTr("Cargar")
+                                    onClicked: Mixxx.ControllerLearning.loadNamedProfile(modelData.name)
+                                }
+
+                                Button {
+                                    text: qsTr("Borrar")
+                                    onClicked: Mixxx.ControllerLearning.deleteNamedProfile(modelData.name)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
 
             // ================= TOP ACTION & STATUS BAR =================
             Rectangle {

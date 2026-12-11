@@ -1,6 +1,7 @@
 import "." as Skin
 import Mixxx 1.0 as Mixxx
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 
 Rectangle {
@@ -280,6 +281,31 @@ Rectangle {
             }
         }
 
+        // PROFILES
+        Rectangle {
+            Layout.preferredWidth: 58
+            Layout.preferredHeight: 24
+            radius: 3
+            color: "#152238"
+            border.color: "#40c4ff"
+            border.width: 1
+
+            Text {
+                anchors.centerIn: parent
+                text: qsTr("PERFILES")
+                color: "#80d8ff"
+                font.bold: true
+                font.pixelSize: 8
+            }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: {
+                    Mixxx.ControllerLearning.refreshProfiles();
+                    profilesPopup.open();
+                }
+            }
+        }
+
         // SAVE
         Rectangle {
             Layout.preferredWidth: 58
@@ -299,8 +325,10 @@ Rectangle {
             MouseArea {
                 anchors.fill: parent
                 onClicked: {
-                    const saved = Mixxx.ControllerLearning.saveAll();
-                    root.statusText = saved ? qsTr("Guardado: %1 · Sigue mapeando o pulsa X").arg(saved) : qsTr("Sin cambios para guardar");
+                    Mixxx.ControllerLearning.refreshProfiles();
+                    profileNameField.text = Mixxx.ControllerLearning.activeProfileName || qsTr("Mi Setup");
+                    saveProfilePopup.open();
+                    profileNameField.forceActiveFocus();
                 }
             }
         }
@@ -324,6 +352,273 @@ Rectangle {
             MouseArea {
                 anchors.fill: parent
                 onClicked: root.closeRequested()
+            }
+        }
+    }
+
+    // ================= SAVE NAMED PROFILE POPUP =================
+    Popup {
+        id: saveProfilePopup
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.min(parent ? parent.width - 32 : 360, 380)
+        modal: true
+        focus: true
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+        background: Rectangle {
+            color: "#0f1522"
+            border.color: "#00e676"
+            border.width: 1
+            radius: 8
+        }
+
+        contentItem: ColumnLayout {
+            spacing: 10
+
+            Text {
+                text: qsTr("Guardar perfil MIDI (multi-dispositivo)")
+                color: "#69f0ae"
+                font.bold: true
+                font.pixelSize: 13
+            }
+
+            Text {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: qsTr("Incluye todos los dispositivos mapeados en esta sesión bajo un nombre específico:")
+                color: "#94a3b8"
+                font.pixelSize: 11
+            }
+
+            TextField {
+                id: profileNameField
+                Layout.fillWidth: true
+                placeholderText: qsTr("Ej. Casa Launchpad + Reloop")
+                color: "#ffffff"
+                font.pixelSize: 12
+                background: Rectangle {
+                    color: "#161f30"
+                    border.color: profileNameField.activeFocus ? "#00e5ff" : "#2a364f"
+                    border.width: 1
+                    radius: 4
+                }
+            }
+
+            Flow {
+                Layout.fillWidth: true
+                spacing: 6
+                visible: (Mixxx.ControllerLearning.savedProfiles || []).length > 0
+
+                Repeater {
+                    model: Mixxx.ControllerLearning.savedProfiles || []
+                    Rectangle {
+                        required property var modelData
+                        width: chipTxt.implicitWidth + 14
+                        height: 22
+                        radius: 4
+                        color: "#1a2538"
+                        border.color: "#334155"
+                        Text {
+                            id: chipTxt
+                            anchors.centerIn: parent
+                            text: modelData.name
+                            color: "#cbd5e1"
+                            font.pixelSize: 10
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: profileNameField.text = modelData.name
+                        }
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                Item { Layout.fillWidth: true }
+
+                Rectangle {
+                    Layout.preferredWidth: 80
+                    Layout.preferredHeight: 30
+                    radius: 4
+                    color: "#1e293b"
+                    Text {
+                        anchors.centerIn: parent
+                        text: qsTr("Cancelar")
+                        color: "#cbd5e1"
+                        font.pixelSize: 11
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: saveProfilePopup.close()
+                    }
+                }
+
+                Rectangle {
+                    Layout.preferredWidth: 110
+                    Layout.preferredHeight: 30
+                    radius: 4
+                    color: "#0d4a27"
+                    border.color: "#00e676"
+                    Text {
+                        anchors.centerIn: parent
+                        text: qsTr("Guardar perfil")
+                        color: "#69f0ae"
+                        font.bold: true
+                        font.pixelSize: 11
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            const name = profileNameField.text.trim();
+                            if (!name) return;
+                            const saved = Mixxx.ControllerLearning.saveNamedProfile(name);
+                            saveProfilePopup.close();
+                            root.statusText = saved
+                                ? qsTr("✓ Perfil '%1' guardado (%2)").arg(name).arg(saved)
+                                : qsTr("No hay controles mapeados para guardar");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // ================= SAVED PROFILES LIST POPUP =================
+    Popup {
+        id: profilesPopup
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.min(parent ? parent.width - 32 : 400, 420)
+        modal: true
+        focus: true
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+        background: Rectangle {
+            color: "#0f1522"
+            border.color: "#40c4ff"
+            border.width: 1
+            radius: 8
+        }
+
+        contentItem: ColumnLayout {
+            spacing: 10
+
+            RowLayout {
+                Layout.fillWidth: true
+                Text {
+                    Layout.fillWidth: true
+                    text: qsTr("Perfiles MIDI guardados")
+                    color: "#80d8ff"
+                    font.bold: true
+                    font.pixelSize: 13
+                }
+                Text {
+                    text: "X"
+                    color: "#94a3b8"
+                    font.bold: true
+                    font.pixelSize: 13
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: profilesPopup.close()
+                    }
+                }
+            }
+
+            Text {
+                Layout.fillWidth: true
+                visible: (Mixxx.ControllerLearning.savedProfiles || []).length === 0
+                text: qsTr("Aún no hay perfiles guardados. Mapea controles y pulsa GUARDAR.")
+                color: "#94a3b8"
+                font.pixelSize: 11
+                wrapMode: Text.WordWrap
+            }
+
+            ListView {
+                Layout.fillWidth: true
+                Layout.preferredHeight: Math.min(240, contentHeight)
+                clip: true
+                spacing: 6
+                model: Mixxx.ControllerLearning.savedProfiles || []
+                delegate: Rectangle {
+                    required property var modelData
+                    width: ListView.view.width
+                    height: 44
+                    radius: 5
+                    color: Mixxx.ControllerLearning.activeProfileName === modelData.name ? "#122b3d" : "#161f30"
+                    border.color: Mixxx.ControllerLearning.activeProfileName === modelData.name ? "#00e5ff" : "#263248"
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.margins: 8
+                        spacing: 6
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 1
+                            Text {
+                                Layout.fillWidth: true
+                                text: modelData.name
+                                color: "#ffffff"
+                                font.bold: true
+                                font.pixelSize: 11
+                                elide: Text.ElideRight
+                            }
+                            Text {
+                                Layout.fillWidth: true
+                                text: qsTr("%1 disp: %2").arg(modelData.deviceCount).arg(modelData.devicesLabel || "-")
+                                color: "#94a3b8"
+                                font.pixelSize: 9
+                                elide: Text.ElideRight
+                            }
+                        }
+
+                        Rectangle {
+                            Layout.preferredWidth: 56
+                            Layout.preferredHeight: 26
+                            radius: 4
+                            color: "#006999"
+                            Text {
+                                anchors.centerIn: parent
+                                text: qsTr("Cargar")
+                                color: "#ffffff"
+                                font.bold: true
+                                font.pixelSize: 10
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: {
+                                    const ok = Mixxx.ControllerLearning.loadNamedProfile(modelData.name);
+                                    profilesPopup.close();
+                                    root.statusText = ok
+                                        ? qsTr("✓ Perfil '%1' cargado").arg(modelData.name)
+                                        : qsTr("No se encontraron los dispositivos de '%1'").arg(modelData.name);
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            Layout.preferredWidth: 26
+                            Layout.preferredHeight: 26
+                            radius: 4
+                            color: "#3b1518"
+                            border.color: "#ef5350"
+                            Text {
+                                anchors.centerIn: parent
+                                text: "✕"
+                                color: "#ff8a80"
+                                font.bold: true
+                                font.pixelSize: 10
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: Mixxx.ControllerLearning.deleteNamedProfile(modelData.name)
+                            }
+                        }
+                    }
+                }
             }
         }
     }
