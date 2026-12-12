@@ -1,10 +1,10 @@
 {
-  "version_code": 73,
-  "version_name": "2.0.10-m1.9",
-  "apk_name": "mixxx-android-v2.0.10-m1.9-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.0.10-m1.9/mixxx-android-v2.0.10-m1.9-signed.apk",
+  "version_code": 74,
+  "version_name": "2.0.11-m1.9",
+  "apk_name": "mixxx-android-v2.0.11-m1.9-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.0.11-m1.9/mixxx-android-v2.0.11-m1.9-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
-  "size": 317819265,
-  "sha256": "d51164fff14a5ab6953cac91dc72abafe276865cc7dbf9b7c15ef5d4b0c6b1e1",
-  "notes": "### Novedades y mejoras\n- **Mapeo Reloop RP-8000 MK2 corregido con notas reales:**\n  - Corregidos los 4 botones de modo (`CUE/SAVED/USER1`, `SMPL/PITCH/USER2`, `LOOP/ROLL/SLICE`, `SHIFT`) usando sus notas MIDI reales (`0x00, 0x0D, 0x0B, 0x09, 0x0F, 0x05, 0x08, 0x0A`) en los canales `6–9` (`0x95–0x98`) y `12–15` (`0x9B–0x9E`).\n  - Eliminado el cruce donde `LOOP` (`0x05`) y `ROLL` (`0x08`) eran capturados como pads y disparaban hotcues/reproducción.\n  - Pads exclusivamente en `0x14–0x1B` (normal) y `0x1C–0x23` (shift), y añadidos los códigos reales de `TRAX Push / Back` (`0x9F 0x02/0x03/0x07`)."
+  "size": 317835725,
+  "sha256": "3e80d59173d29a027b7c1465bd2b270a2bf8878217cd0457b78512c90ca0f24a",
+  "notes": "### Novedades y mejoras\n- **Numark Scratch DVS en 1 toque:** el botón *Configurar Numark Scratch DVS ahora* aplica automáticamente **Controladora DJ (RCA + Cascos)** (`Master 1-2`, `Auriculares 3-4`), `Vinilo 1: 1-2`, `Vinilo 2: 3-4` y enciende **DVS en ambos Decks**.\n- **Phase Meter y Stacked Waveforms (estilo CDJ-3000):** barra de fase de 4 bloques (arriba = Master, abajo = Deck actual) encima de la onda y visualización de la onda del Deck Maestro encima del Esclavo en modo LINK.\n- **LINK Multi-Deck mejorado:** conexión automática sin escribir IP, selector directo de Decks disponibles (`2, 3, 4`), textos compactos y descarga automática de la pista en el Esclavo para ver la onda en vivo en la vista de 1 solo deck.\n- **Bloqueo de carga al reproducir:** protege el Deck activo contra cargas accidentales mientras suena (configurable en **Ajustes → Interfaz → Decks**).\n- **Reloop RP-8000 MK2:** corregido `Load` en Tornamesa 2 (`0x9F 0x07`), añadidos canales `3/4` para pads y feedback visual inmediato en pads vacíos."
 }
