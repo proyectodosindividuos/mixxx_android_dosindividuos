@@ -464,7 +464,8 @@ ReloopRP8000MK2.padInput = function(channel, control, value, status, _group) {
     var isPress = (value > 0) && ((status & 0xF0) === 0x90);
     
     // Normalize padIndex (0 to 7):
-    // Accepts Range 0x14..0x1B (20..27), Range 0x1C..0x23 (28..35, Shifted), OR Range 0x01..0x08 (1..8)
+    // RP-8000 MK2 pads ONLY send 0x14..0x1B (20..27) and Shifted 0x1C..0x23 (28..35).
+    // Notes 0x00..0x0F are Mode buttons and must NEVER be treated as pads.
     var padIndex = -1;
     var isPadShifted = ReloopRP8000MK2.isShifted;
     if (control >= 0x14 && control <= 0x1B) {
@@ -472,8 +473,6 @@ ReloopRP8000MK2.padInput = function(channel, control, value, status, _group) {
     } else if (control >= 0x1C && control <= 0x23) {
         padIndex = control - 0x1C;
         isPadShifted = true;
-    } else if (control >= 0x01 && control <= 0x08) {
-        padIndex = control - 0x01;
     }
     if (padIndex < 0 || padIndex > 7) return;
 
@@ -658,49 +657,67 @@ ReloopRP8000MK2.modeButtonInput = function(channel, control, value, status, _gro
     }
     ReloopRP8000MK2.lastMidiChannel = channel & 0x0F;
 
-    // Manual §10.1 3-Layer Performance Mode switching:
-    // Layer 1 (1st press): CUE (0x01), LOOP (0x02), SAMPLER (0x03), STEMS (0x04/0x06)
-    // Layer 2 (2nd press on active mode): PITCH PLAY (from CUE), SAVED LOOP (from LOOP), ROLL (from SAMPLER)
-    // Layer 3 (Shift + Mode): USER (0x08 or Shift+0x01..0x03), SLICER (Shift+0x04/0x06)
+    // RP-8000 MK2 real Mode notes (verified from Traktor TSI & Manual §10.1):
+    // 0x00: CUE / SAVED LOOP (Layer 1 / Layer 2)
+    // 0x0D: USER1 (Shift + CUE)
+    // 0x0B: SAMPLER | 0x09: PITCH PLAY | 0x0F: USER2 (Shift + SMPL)
+    // 0x05: LOOP    | 0x08: ROLL       | 0x0A: SLICER (Shift + LOOP)
     var cur = ReloopRP8000MK2.padMode;
     switch (control) {
-        case 0x01:
+        case 0x00:
             if (ReloopRP8000MK2.isShifted) {
                 ReloopRP8000MK2.setPadModeInternal("user");
             } else {
-                ReloopRP8000MK2.setPadModeInternal(cur === "cue" ? "pitch_play" : "cue");
+                ReloopRP8000MK2.setPadModeInternal(cur === "cue" ? "saved_loop" : "cue");
             }
             break;
-        case 0x02:
+        case 0x0D:
+            ReloopRP8000MK2.setPadModeInternal("user");
+            break;
+        case 0x0B:
             if (ReloopRP8000MK2.isShifted) {
                 ReloopRP8000MK2.setPadModeInternal("user");
             } else {
-                ReloopRP8000MK2.setPadModeInternal(cur === "loop" ? "saved_loop" : "loop");
+                ReloopRP8000MK2.setPadModeInternal(cur === "sampler" ? "pitch_play" : "sampler");
             }
             break;
-        case 0x03:
-            if (ReloopRP8000MK2.isShifted) {
-                ReloopRP8000MK2.setPadModeInternal("user");
-            } else {
-                ReloopRP8000MK2.setPadModeInternal(cur === "sampler" ? "roll" : "sampler");
-            }
+        case 0x09:
+            ReloopRP8000MK2.setPadModeInternal("pitch_play");
             break;
-        case 0x04:
-        case 0x06:
+        case 0x0F:
+            ReloopRP8000MK2.setPadModeInternal("user");
+            break;
+        case 0x05:
             if (ReloopRP8000MK2.isShifted) {
                 ReloopRP8000MK2.setPadModeInternal("slicer");
             } else {
-                ReloopRP8000MK2.setPadModeInternal(cur === "stems" ? "slicer" : "stems");
+                ReloopRP8000MK2.setPadModeInternal(cur === "loop" ? "roll" : "loop");
             }
             break;
-        case 0x05:
-            ReloopRP8000MK2.setPadModeInternal("pitch_play");
+        case 0x08:
+            ReloopRP8000MK2.setPadModeInternal("roll");
+            break;
+        case 0x0A:
+            if (cur === "slicer" && ReloopRP8000MK2.activeDeck) {
+                engine.setValue("[Channel" + ReloopRP8000MK2.activeDeck + "]", "beatloop_4_activate", 1);
+            }
+            ReloopRP8000MK2.setPadModeInternal("slicer");
+            break;
+        case 0x01:
+            ReloopRP8000MK2.setPadModeInternal(cur === "cue" ? "saved_loop" : "cue");
+            break;
+        case 0x02:
+            ReloopRP8000MK2.setPadModeInternal(cur === "loop" ? "roll" : "loop");
+            break;
+        case 0x03:
+            ReloopRP8000MK2.setPadModeInternal(cur === "sampler" ? "pitch_play" : "sampler");
+            break;
+        case 0x04:
+        case 0x06:
+            ReloopRP8000MK2.setPadModeInternal(cur === "stems" ? "slicer" : "stems");
             break;
         case 0x07:
             ReloopRP8000MK2.setPadModeInternal("platter");
-            break;
-        case 0x08:
-            ReloopRP8000MK2.setPadModeInternal("user");
             break;
         default:
             ReloopRP8000MK2.setPadModeInternal("cue");
@@ -736,15 +753,15 @@ ReloopRP8000MK2.traxRotate = function(channel, control, value, status, group) {
 
     var focus = engine.getValue("[Library]", "focused_widget");
 
-    var isCrateScroll = (control === 0x01) || ReloopRP8000MK2.isShifted;
-    if (isCrateScroll) {
-        // Shift / Crate Mode: Scroll Crates / Sidebar Tree (Serato style)
+    // CC 0x01 (Shift+TRAX) scrolls faster (4x); Shift alone switches to Crates/Sidebar
+    if (control === 0x01) {
+        engine.setValue("[Library]", "MoveVertical", step * 4);
+    } else if (ReloopRP8000MK2.isShifted) {
         if (focus !== 2) {
             engine.setValue("[Library]", "focused_widget", 2); // 2 = Sidebar (Crates)
         }
         engine.setValue("[Library]", "MoveVertical", step);
     } else {
-        // Normal Rotate: Scroll Songs / Tracks table (Serato style)
         if (focus !== 3) {
             engine.setValue("[Library]", "focused_widget", 3); // 3 = Tracks Table
         }
@@ -765,8 +782,8 @@ ReloopRP8000MK2.traxPush = function(channel, control, value, status, group) {
 
     var focus = engine.getValue("[Library]", "focused_widget");
 
-    // Note 0x0C (Back) or Shift + Push: go back one layer / toggle Sidebar <-> Tracks
-    if (control === 0x0C || ReloopRP8000MK2.isShifted) {
+    // Note 0x03 / 0x0C (Back) or Shift + Push: go back one layer / toggle Sidebar <-> Tracks
+    if (control === 0x03 || control === 0x0C || ReloopRP8000MK2.isShifted) {
         if (focus === 3) {
             engine.setValue("[Library]", "focused_widget", 2);
         } else {
