@@ -3647,6 +3647,1286 @@
                                                             <script-binding />
                                                 </options>
                                     </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 1 Deck 3</description>
+                                                <status>0x97</status>
+                                                <midino>0x14</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 1 Deck 3</description>
+                                                <status>0x87</status>
+                                                <midino>0x14</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 2 Deck 3</description>
+                                                <status>0x97</status>
+                                                <midino>0x15</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 2 Deck 3</description>
+                                                <status>0x87</status>
+                                                <midino>0x15</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 3 Deck 3</description>
+                                                <status>0x97</status>
+                                                <midino>0x16</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 3 Deck 3</description>
+                                                <status>0x87</status>
+                                                <midino>0x16</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 4 Deck 3</description>
+                                                <status>0x97</status>
+                                                <midino>0x17</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 4 Deck 3</description>
+                                                <status>0x87</status>
+                                                <midino>0x17</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 5 Deck 3</description>
+                                                <status>0x97</status>
+                                                <midino>0x18</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 5 Deck 3</description>
+                                                <status>0x87</status>
+                                                <midino>0x18</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 6 Deck 3</description>
+                                                <status>0x97</status>
+                                                <midino>0x19</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 6 Deck 3</description>
+                                                <status>0x87</status>
+                                                <midino>0x19</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 7 Deck 3</description>
+                                                <status>0x97</status>
+                                                <midino>0x1A</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 7 Deck 3</description>
+                                                <status>0x87</status>
+                                                <midino>0x1A</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 8 Deck 3</description>
+                                                <status>0x97</status>
+                                                <midino>0x1B</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 8 Deck 3</description>
+                                                <status>0x87</status>
+                                                <midino>0x1B</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 9 Deck 3</description>
+                                                <status>0x97</status>
+                                                <midino>0x1C</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 9 Deck 3</description>
+                                                <status>0x87</status>
+                                                <midino>0x1C</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 10 Deck 3</description>
+                                                <status>0x97</status>
+                                                <midino>0x1D</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 10 Deck 3</description>
+                                                <status>0x87</status>
+                                                <midino>0x1D</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 11 Deck 3</description>
+                                                <status>0x97</status>
+                                                <midino>0x1E</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 11 Deck 3</description>
+                                                <status>0x87</status>
+                                                <midino>0x1E</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 12 Deck 3</description>
+                                                <status>0x97</status>
+                                                <midino>0x1F</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 12 Deck 3</description>
+                                                <status>0x87</status>
+                                                <midino>0x1F</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 13 Deck 3</description>
+                                                <status>0x97</status>
+                                                <midino>0x20</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 13 Deck 3</description>
+                                                <status>0x87</status>
+                                                <midino>0x20</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 14 Deck 3</description>
+                                                <status>0x97</status>
+                                                <midino>0x21</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 14 Deck 3</description>
+                                                <status>0x87</status>
+                                                <midino>0x21</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 15 Deck 3</description>
+                                                <status>0x97</status>
+                                                <midino>0x22</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 15 Deck 3</description>
+                                                <status>0x87</status>
+                                                <midino>0x22</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 16 Deck 3</description>
+                                                <status>0x97</status>
+                                                <midino>0x23</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 16 Deck 3</description>
+                                                <status>0x87</status>
+                                                <midino>0x23</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 1 Deck 4</description>
+                                                <status>0x98</status>
+                                                <midino>0x14</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 1 Deck 4</description>
+                                                <status>0x88</status>
+                                                <midino>0x14</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 2 Deck 4</description>
+                                                <status>0x98</status>
+                                                <midino>0x15</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 2 Deck 4</description>
+                                                <status>0x88</status>
+                                                <midino>0x15</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 3 Deck 4</description>
+                                                <status>0x98</status>
+                                                <midino>0x16</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 3 Deck 4</description>
+                                                <status>0x88</status>
+                                                <midino>0x16</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 4 Deck 4</description>
+                                                <status>0x98</status>
+                                                <midino>0x17</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 4 Deck 4</description>
+                                                <status>0x88</status>
+                                                <midino>0x17</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 5 Deck 4</description>
+                                                <status>0x98</status>
+                                                <midino>0x18</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 5 Deck 4</description>
+                                                <status>0x88</status>
+                                                <midino>0x18</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 6 Deck 4</description>
+                                                <status>0x98</status>
+                                                <midino>0x19</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 6 Deck 4</description>
+                                                <status>0x88</status>
+                                                <midino>0x19</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 7 Deck 4</description>
+                                                <status>0x98</status>
+                                                <midino>0x1A</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 7 Deck 4</description>
+                                                <status>0x88</status>
+                                                <midino>0x1A</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 8 Deck 4</description>
+                                                <status>0x98</status>
+                                                <midino>0x1B</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 8 Deck 4</description>
+                                                <status>0x88</status>
+                                                <midino>0x1B</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 9 Deck 4</description>
+                                                <status>0x98</status>
+                                                <midino>0x1C</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 9 Deck 4</description>
+                                                <status>0x88</status>
+                                                <midino>0x1C</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 10 Deck 4</description>
+                                                <status>0x98</status>
+                                                <midino>0x1D</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 10 Deck 4</description>
+                                                <status>0x88</status>
+                                                <midino>0x1D</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 11 Deck 4</description>
+                                                <status>0x98</status>
+                                                <midino>0x1E</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 11 Deck 4</description>
+                                                <status>0x88</status>
+                                                <midino>0x1E</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 12 Deck 4</description>
+                                                <status>0x98</status>
+                                                <midino>0x1F</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 12 Deck 4</description>
+                                                <status>0x88</status>
+                                                <midino>0x1F</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 13 Deck 4</description>
+                                                <status>0x98</status>
+                                                <midino>0x20</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 13 Deck 4</description>
+                                                <status>0x88</status>
+                                                <midino>0x20</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 14 Deck 4</description>
+                                                <status>0x98</status>
+                                                <midino>0x21</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 14 Deck 4</description>
+                                                <status>0x88</status>
+                                                <midino>0x21</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 15 Deck 4</description>
+                                                <status>0x98</status>
+                                                <midino>0x22</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 15 Deck 4</description>
+                                                <status>0x88</status>
+                                                <midino>0x22</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 16 Deck 4</description>
+                                                <status>0x98</status>
+                                                <midino>0x23</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 16 Deck 4</description>
+                                                <status>0x88</status>
+                                                <midino>0x23</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 1 Deck 3</description>
+                                                <status>0x9D</status>
+                                                <midino>0x14</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 1 Deck 3</description>
+                                                <status>0x8D</status>
+                                                <midino>0x14</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 2 Deck 3</description>
+                                                <status>0x9D</status>
+                                                <midino>0x15</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 2 Deck 3</description>
+                                                <status>0x8D</status>
+                                                <midino>0x15</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 3 Deck 3</description>
+                                                <status>0x9D</status>
+                                                <midino>0x16</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 3 Deck 3</description>
+                                                <status>0x8D</status>
+                                                <midino>0x16</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 4 Deck 3</description>
+                                                <status>0x9D</status>
+                                                <midino>0x17</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 4 Deck 3</description>
+                                                <status>0x8D</status>
+                                                <midino>0x17</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 5 Deck 3</description>
+                                                <status>0x9D</status>
+                                                <midino>0x18</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 5 Deck 3</description>
+                                                <status>0x8D</status>
+                                                <midino>0x18</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 6 Deck 3</description>
+                                                <status>0x9D</status>
+                                                <midino>0x19</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 6 Deck 3</description>
+                                                <status>0x8D</status>
+                                                <midino>0x19</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 7 Deck 3</description>
+                                                <status>0x9D</status>
+                                                <midino>0x1A</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 7 Deck 3</description>
+                                                <status>0x8D</status>
+                                                <midino>0x1A</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 8 Deck 3</description>
+                                                <status>0x9D</status>
+                                                <midino>0x1B</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 8 Deck 3</description>
+                                                <status>0x8D</status>
+                                                <midino>0x1B</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 9 Deck 3</description>
+                                                <status>0x9D</status>
+                                                <midino>0x1C</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 9 Deck 3</description>
+                                                <status>0x8D</status>
+                                                <midino>0x1C</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 10 Deck 3</description>
+                                                <status>0x9D</status>
+                                                <midino>0x1D</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 10 Deck 3</description>
+                                                <status>0x8D</status>
+                                                <midino>0x1D</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 11 Deck 3</description>
+                                                <status>0x9D</status>
+                                                <midino>0x1E</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 11 Deck 3</description>
+                                                <status>0x8D</status>
+                                                <midino>0x1E</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 12 Deck 3</description>
+                                                <status>0x9D</status>
+                                                <midino>0x1F</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 12 Deck 3</description>
+                                                <status>0x8D</status>
+                                                <midino>0x1F</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 13 Deck 3</description>
+                                                <status>0x9D</status>
+                                                <midino>0x20</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 13 Deck 3</description>
+                                                <status>0x8D</status>
+                                                <midino>0x20</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 14 Deck 3</description>
+                                                <status>0x9D</status>
+                                                <midino>0x21</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 14 Deck 3</description>
+                                                <status>0x8D</status>
+                                                <midino>0x21</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 15 Deck 3</description>
+                                                <status>0x9D</status>
+                                                <midino>0x22</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 15 Deck 3</description>
+                                                <status>0x8D</status>
+                                                <midino>0x22</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 16 Deck 3</description>
+                                                <status>0x9D</status>
+                                                <midino>0x23</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel3]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 16 Deck 3</description>
+                                                <status>0x8D</status>
+                                                <midino>0x23</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 1 Deck 4</description>
+                                                <status>0x9E</status>
+                                                <midino>0x14</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 1 Deck 4</description>
+                                                <status>0x8E</status>
+                                                <midino>0x14</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 2 Deck 4</description>
+                                                <status>0x9E</status>
+                                                <midino>0x15</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 2 Deck 4</description>
+                                                <status>0x8E</status>
+                                                <midino>0x15</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 3 Deck 4</description>
+                                                <status>0x9E</status>
+                                                <midino>0x16</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 3 Deck 4</description>
+                                                <status>0x8E</status>
+                                                <midino>0x16</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 4 Deck 4</description>
+                                                <status>0x9E</status>
+                                                <midino>0x17</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 4 Deck 4</description>
+                                                <status>0x8E</status>
+                                                <midino>0x17</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 5 Deck 4</description>
+                                                <status>0x9E</status>
+                                                <midino>0x18</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 5 Deck 4</description>
+                                                <status>0x8E</status>
+                                                <midino>0x18</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 6 Deck 4</description>
+                                                <status>0x9E</status>
+                                                <midino>0x19</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 6 Deck 4</description>
+                                                <status>0x8E</status>
+                                                <midino>0x19</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 7 Deck 4</description>
+                                                <status>0x9E</status>
+                                                <midino>0x1A</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 7 Deck 4</description>
+                                                <status>0x8E</status>
+                                                <midino>0x1A</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 8 Deck 4</description>
+                                                <status>0x9E</status>
+                                                <midino>0x1B</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 8 Deck 4</description>
+                                                <status>0x8E</status>
+                                                <midino>0x1B</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 9 Deck 4</description>
+                                                <status>0x9E</status>
+                                                <midino>0x1C</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 9 Deck 4</description>
+                                                <status>0x8E</status>
+                                                <midino>0x1C</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 10 Deck 4</description>
+                                                <status>0x9E</status>
+                                                <midino>0x1D</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 10 Deck 4</description>
+                                                <status>0x8E</status>
+                                                <midino>0x1D</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 11 Deck 4</description>
+                                                <status>0x9E</status>
+                                                <midino>0x1E</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 11 Deck 4</description>
+                                                <status>0x8E</status>
+                                                <midino>0x1E</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 12 Deck 4</description>
+                                                <status>0x9E</status>
+                                                <midino>0x1F</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 12 Deck 4</description>
+                                                <status>0x8E</status>
+                                                <midino>0x1F</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 13 Deck 4</description>
+                                                <status>0x9E</status>
+                                                <midino>0x20</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 13 Deck 4</description>
+                                                <status>0x8E</status>
+                                                <midino>0x20</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 14 Deck 4</description>
+                                                <status>0x9E</status>
+                                                <midino>0x21</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 14 Deck 4</description>
+                                                <status>0x8E</status>
+                                                <midino>0x21</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 15 Deck 4</description>
+                                                <status>0x9E</status>
+                                                <midino>0x22</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 15 Deck 4</description>
+                                                <status>0x8E</status>
+                                                <midino>0x22</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 16 Deck 4</description>
+                                                <status>0x9E</status>
+                                                <midino>0x23</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
+                                    <control>
+                                                <group>[Channel4]</group>
+                                                <key>ReloopRP8000MK2.padInput</key>
+                                                <description>Pad 16 Deck 4</description>
+                                                <status>0x8E</status>
+                                                <midino>0x23</midino>
+                                                <options>
+                                                            <script-binding />
+                                                </options>
+                                    </control>
                         </controls>
                         <outputs />
             </controller>

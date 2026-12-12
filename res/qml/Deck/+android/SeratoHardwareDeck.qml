@@ -13,6 +13,7 @@ Item {
     required property var currentTrack
     required property string group
     property int padMode: 0 // 0: Hotcue, 1: Stems, 2: Saved Loops, 3: Beatgrid
+    property bool showStackedMaster: true
     readonly property bool mirrored: root.group === "[Channel2]" || root.group === "[Channel4]"
     readonly property int deckNumber: parseInt(root.group.replace("[Channel", "").replace("]", ""), 10) || 1
     readonly property bool isRemoteSlave: Mixxx.DualDeck.isSlave && Mixxx.DualDeck.connected && root.deckNumber === Mixxx.DualDeck.assignedDeck
@@ -220,6 +221,47 @@ Item {
                                     }
                                 }
                             }
+                        }
+                    }
+                }
+
+                // CDJ-3000 Phase Meter (Master top row vs Current Deck bottom row)
+                DeckComponent.PhaseMeter {
+                    Layout.fillWidth: true
+                    group: root.group
+                }
+
+                // Stacked Master Waveform when in Dual-Deck LINK Slave mode
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 28
+                    visible: root.isRemoteSlave && root.showStackedMaster && root.group !== "[Channel1]"
+                    color: "#090d14"
+                    border.color: "#ff9100"
+                    border.width: 1
+                    radius: 2
+                    clip: true
+
+                    Skin.WaveformDisplay {
+                        anchors.fill: parent
+                        anchors.margins: 1
+                        group: "[Channel1]"
+                    }
+
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.top: parent.top
+                        anchors.margins: 2
+                        width: 44
+                        height: 12
+                        radius: 2
+                        color: "#cc111827"
+                        Text {
+                            anchors.centerIn: parent
+                            text: "MASTER"
+                            color: "#ffb74d"
+                            font.bold: true
+                            font.pixelSize: 7
                         }
                     }
                 }

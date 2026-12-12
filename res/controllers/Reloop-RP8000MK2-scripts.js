@@ -343,8 +343,8 @@ ReloopRP8000MK2.paintCuePads = function() {
             var val = ReloopRP8000MK2.convertMixxxColor(rawColor);
             ReloopRP8000MK2.sendPadLed(padIndex, val);
         } else {
-            // Keep empty hotcue pads off so only saved hotcues illuminate
-            ReloopRP8000MK2.sendPadLed(padIndex, ReloopRP8000MK2.COLORS.OFF);
+            // Dim blue on empty pads when track is loaded for immediate feedback
+            ReloopRP8000MK2.sendPadLed(padIndex, ReloopRP8000MK2.COLORS.BLUE_DIM);
         }
     }
 };
@@ -774,6 +774,10 @@ ReloopRP8000MK2.traxPush = function(channel, control, value, status, group) {
     if (!isPress) return;
 
     var incomingDeck = ReloopRP8000MK2.getDeckFromChannel(channel);
+    if (!incomingDeck && (channel & 0x0F) === 15) {
+        if (control === 0x07) incomingDeck = 2;
+        else if (control === 0x02) incomingDeck = 1;
+    }
     var deck = incomingDeck || ReloopRP8000MK2.activeDeck || 1;
     if (incomingDeck && ReloopRP8000MK2.activeDeck !== incomingDeck) {
         ReloopRP8000MK2.selectDeck(incomingDeck);

@@ -672,6 +672,19 @@ void PlayerManager::slotLoadTrackToPlayer(
 
     bool clone = false;
     if (isDeckGroup(group)) {
+        if (pTrack) {
+            const int loadPolicy = m_pConfig->getValue<int>(
+                    ConfigKey(QStringLiteral("[Control]"), QStringLiteral("LoadWhenDeckPlaying")),
+                    0);
+            const bool legacyAllow = m_pConfig->getValue<bool>(
+                    ConfigKey(QStringLiteral("[Controls]"), QStringLiteral("AllowTrackLoadToPlayingDeck")),
+                    false);
+            const bool isPlaying = ControlObject::get(ConfigKey(group, QStringLiteral("play"))) > 0.0;
+            if (isPlaying && loadPolicy != 1 && !legacyAllow) {
+                kLogger.info() << "Deck" << group << "is playing and LoadWhenDeckPlaying blocks loading; ignoring.";
+                return;
+            }
+        }
         mixxx::Duration elapsed = m_cloneTimer.restart();
         // If not present in the config, use & set the default value
         bool cloneOnDoubleTap = m_pConfig->getValue(

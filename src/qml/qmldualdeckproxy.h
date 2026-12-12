@@ -40,6 +40,11 @@ class QmlDualDeckProxy : public QObject {
     Q_PROPERTY(double slavePositionMs READ slavePositionMs NOTIFY telemetryChanged)
     Q_PROPERTY(double slaveDurationMs READ slaveDurationMs NOTIFY telemetryChanged)
     Q_PROPERTY(double slavePitch READ slavePitch NOTIFY telemetryChanged)
+    Q_PROPERTY(double slaveBeatDistance READ slaveBeatDistance NOTIFY telemetryChanged)
+    Q_PROPERTY(double masterBeatDistance READ masterBeatDistance NOTIFY telemetryChanged)
+    Q_PROPERTY(double masterBpm READ masterBpm NOTIFY telemetryChanged)
+    Q_PROPERTY(bool masterPlaying READ masterPlaying NOTIFY telemetryChanged)
+    Q_PROPERTY(QVariantList occupiedDecks READ occupiedDecks NOTIFY telemetryChanged)
 
     // Master library browsing & track extraction (for slaves)
     Q_PROPERTY(QVariantList masterPlaylists READ masterPlaylists NOTIFY browserUpdated)
@@ -73,6 +78,11 @@ class QmlDualDeckProxy : public QObject {
     double slavePositionMs() const { return m_slavePositionMs; }
     double slaveDurationMs() const { return m_slaveDurationMs; }
     double slavePitch() const { return m_slavePitch; }
+    double slaveBeatDistance() const { return m_slaveBeatDistance; }
+    double masterBeatDistance() const { return m_masterBeatDistance; }
+    double masterBpm() const { return m_masterBpm; }
+    bool masterPlaying() const { return m_masterPlaying; }
+    QVariantList occupiedDecks() const { return m_occupiedDecks; }
 
     QVariantList masterPlaylists() const { return m_masterPlaylists; }
     QVariantList masterSearchResults() const { return m_masterSearchResults; }
@@ -142,8 +152,8 @@ class QmlDualDeckProxy : public QObject {
     QString m_role = QStringLiteral("standalone");
     bool m_connected = false;
     QString m_localAddress;
-    int m_assignedDeck = 1;
-    QString m_masterHost = QStringLiteral("192.168.0.10");
+    int m_assignedDeck = 2;
+    QString m_masterHost = QStringLiteral("192.168.1.11");
     QString m_statusText;
 
     // Master WebSocket server state (port 9980)
@@ -190,6 +200,13 @@ class QmlDualDeckProxy : public QObject {
     double m_slavePositionMs = 0.0;
     double m_slaveDurationMs = 0.0;
     double m_slavePitch = 0.0;
+    double m_slaveBeatDistance = 0.0;
+    double m_masterBeatDistance = 0.0;
+    double m_masterBpm = 0.0;
+    bool m_masterPlaying = false;
+    QVariantList m_occupiedDecks;
+    QString m_lastSyncedSlaveTrackB64;
+    QString m_lastSyncedMasterTrackB64;
 
     // Slave browser & HTTP download state
     QVariantList m_masterPlaylists;

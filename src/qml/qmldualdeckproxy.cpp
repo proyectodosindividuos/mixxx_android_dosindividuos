@@ -424,6 +424,9 @@ void QmlDualDeckProxy::connectSlave(const QString& host, int deck) {
 void QmlDualDeckProxy::stopDualDeck() {
     m_connectTimeoutTimer.stop();
     m_broadcastTimer.stop();
+    m_lastSyncedSlaveTrackB64.clear();
+    m_lastSyncedMasterTrackB64.clear();
+    m_occupiedDecks.clear();
     for (auto it = m_clients.begin(); it != m_clients.end(); ++it) {
         it.key()->deleteLater();
     }
@@ -1148,6 +1151,28 @@ void QmlDualDeckProxy::onBroadcastTick() {
     if (!isMaster() || m_clients.isEmpty()) {
         return;
     }
+    const QString masterGroup = QStringLiteral("[Channel1]");
+    const double masterBeatDist = ControlObject::get(ConfigKey(masterGroup, QStringLiteral("beat_distance")));
+    const double masterBpm = ControlObject::get(ConfigKey(masterGroup, QStringLiteral("bpm")));
+    const bool masterPlaying = ControlObject::get(ConfigKey(masterGroup, QStringLiteral("play"))) > 0.0;
+    const double masterNormPos = ControlObject::get(ConfigKey(masterGroup, QStringLiteral("playposition")));
+    QString masterPathB64;
+    QString masterFileName;
+    qint64 masterFileSize = 0;
+    if (TrackPointer pMasterTrack = PlayerInfo::instance().getTrackInfo(masterGroup)) {
+        const QString loc = pMasterTrack->getLocation();
+        masterPathB64 = QString::fromUtf8(loc.toUtf8().toBase64(QByteArray::Base64UrlEncoding));
+        const QFileInfo fi(loc);
+        masterFileName = fi.fileName();
+        masterFileSize = fi.size();
+    }
+    QJsonArray occupiedArr;
+    for (auto it2 = m_clients.constBegin(); it2 != m_clients.constEnd(); ++it2) {
+        if (it2->wsHandshaked) {
+            occupiedArr.append(it2->deck);
+        }
+    }
+
     for (auto it = m_clients.constBegin(); it != m_clients.constEnd(); ++it) {
         if (!it->wsHandshaked) {
             continue;
@@ -1158,9 +1183,17 @@ void QmlDualDeckProxy::onBroadcastTick() {
         const double normPos = ControlObject::get(ConfigKey(group, QStringLiteral("playposition")));
         QString title;
         QString artist;
+        QString trackPathB64;
+        QString fileName;
+        qint64 fileSize = 0;
         if (TrackPointer pTrack = PlayerInfo::instance().getTrackInfo(group)) {
             title = pTrack->getTitle();
             artist = pTrack->getArtist();
+            const QString loc = pTrack->getLocation();
+            trackPathB64 = QString::fromUtf8(loc.toUtf8().toBase64(QByteArray::Base64UrlEncoding));
+            const QFileInfo fi(loc);
+            fileName = fi.fileName();
+            fileSize = fi.size();
         }
         QJsonObject state{
                 {QStringLiteral("type"), QStringLiteral("deck_state")},
@@ -1171,7 +1204,20 @@ void QmlDualDeckProxy::onBroadcastTick() {
                 {QStringLiteral("artist"), artist},
                 {QStringLiteral("duration_ms"), duration * 1000.0},
                 {QStringLiteral("position_ms"), normPos * duration * 1000.0},
+                {QStringLiteral("playposition"), normPos},
                 {QStringLiteral("pitch"), ControlObject::get(ConfigKey(group, QStringLiteral("rate")))},
+                {QStringLiteral("beat_distance"), ControlObject::get(ConfigKey(group, QStringLiteral("beat_distance")))},
+                {QStringLiteral("track_path_b64"), trackPathB64},
+                {QStringLiteral("file_name"), fileName},
+                {QStringLiteral("file_size"), fileSize},
+                {QStringLiteral("master_beat_distance"), masterBeatDist},
+                {QStringLiteral("master_bpm"), masterBpm},
+                {QStringLiteral("master_playing"), masterPlaying},
+                {QStringLiteral("master_playposition"), masterNormPos},
+                {QStringLiteral("master_track_path_b64"), masterPathB64},
+                {QStringLiteral("master_file_name"), masterFileName},
+                {QStringLiteral("master_file_size"), masterFileSize},
+                {QStringLiteral("occupied_decks"), occupiedArr},
         };
         it.key()->write(encodeWsTextFrame(QJsonDocument(state).toJson(QJsonDocument::Compact)));
     }
@@ -1235,6 +1281,51 @@ void QmlDualDeckProxy::handleMasterJson(const QJsonObject& obj) {
         m_slavePositionMs = obj.value(QStringLiteral("position_ms")).toDouble();
         m_slaveDurationMs = obj.value(QStringLiteral("duration_ms")).toDouble();
         m_slavePitch = obj.value(QStringLiteral("pitch")).toDouble();
+        m_slaveBeatDistance = obj.value(QStringLiteral("beat_distance")).toDouble();
+        m_masterBeatDistance = obj.value(QStringLiteral("master_beat_distance")).toDouble();
+        m_masterBpm = obj.value(QStringLiteral("master_bpm")).toDouble();
+        m_masterPlaying = obj.value(QStringLiteral("master_playing")).toBool();
+        m_occupiedDecks = obj.value(QStringLiteral("occupied_decks")).toArray().toVariantList();
+
+        // Keep local slave visual decks muted and synced to Master playposition
+        const QString slaveGroup = QStringLiteral("[Channel%1]").arg(m_assignedDeck);
+        const double remotePos = obj.value(QStringLiteral("playposition")).toDouble();
+        const double localPos = ControlObject::get(ConfigKey(slaveGroup, QStringLiteral("playposition")));
+        if (ControlObject::get(ConfigKey(slaveGroup, QStringLiteral("track_loaded"))) > 0.0) {
+            ControlObject::set(ConfigKey(slaveGroup, QStringLiteral("volume")), 0.0);
+            if (std::abs(localPos - remotePos) > 0.002) {
+                ControlObject::set(ConfigKey(slaveGroup, QStringLiteral("playposition")), remotePos);
+            }
+        }
+        const QString masterGroup = QStringLiteral("[Channel1]");
+        const double masterRemotePos = obj.value(QStringLiteral("master_playposition")).toDouble();
+        const double masterLocalPos = ControlObject::get(ConfigKey(masterGroup, QStringLiteral("playposition")));
+        if (m_assignedDeck != 1 && ControlObject::get(ConfigKey(masterGroup, QStringLiteral("track_loaded"))) > 0.0) {
+            ControlObject::set(ConfigKey(masterGroup, QStringLiteral("volume")), 0.0);
+            if (std::abs(masterLocalPos - masterRemotePos) > 0.002) {
+                ControlObject::set(ConfigKey(masterGroup, QStringLiteral("playposition")), masterRemotePos);
+            }
+        }
+
+        // Auto-extract remote track onto Slave local deck (for live waveform)
+        const QString trackB64 = obj.value(QStringLiteral("track_path_b64")).toString();
+        const QString masterB64 = obj.value(QStringLiteral("master_track_path_b64")).toString();
+        if (!trackB64.isEmpty() && trackB64 != m_lastSyncedSlaveTrackB64 && !m_downloading) {
+            m_lastSyncedSlaveTrackB64 = trackB64;
+            QVariantMap item;
+            item[QStringLiteral("path_b64")] = trackB64;
+            item[QStringLiteral("file_name")] = obj.value(QStringLiteral("file_name")).toString();
+            item[QStringLiteral("file_size")] = obj.value(QStringLiteral("file_size")).toInteger();
+            extractAndLoadTrack(item, m_assignedDeck);
+        } else if (m_assignedDeck != 1 && !masterB64.isEmpty() && masterB64 != m_lastSyncedMasterTrackB64 && !m_downloading) {
+            m_lastSyncedMasterTrackB64 = masterB64;
+            QVariantMap item;
+            item[QStringLiteral("path_b64")] = masterB64;
+            item[QStringLiteral("file_name")] = obj.value(QStringLiteral("master_file_name")).toString();
+            item[QStringLiteral("file_size")] = obj.value(QStringLiteral("master_file_size")).toInteger();
+            extractAndLoadTrack(item, 1);
+        }
+
         emit telemetryChanged();
     } else if (type == QLatin1String("browser_playlists_result")) {
         m_masterPlaylists = obj.value(QStringLiteral("playlists")).toArray().toVariantList();

@@ -85,9 +85,15 @@ Category {
         }
         if (outDev) {
             manager.clearOutputs();
-            // AudioPathType::Main = 0
+            // AudioPathType::Main = 0 (channels 1-2)
             manager.addOutput(outDev, 0, 0, 0, 2);
+            // AudioPathType::Headphones = 1 (channels 3-4)
+            if (outDev.channelCount >= 4) {
+                manager.addOutput(outDev, 1, 2, 0, 2);
+            }
         }
+        headSplitControl.value = 0;
+        Mixxx.MobileAudio.setAutoRouteController(true);
 
         root.pendingDeviceName = inDev.displayName;
         root.pendingChannels = inDev.channelCount;
@@ -112,10 +118,12 @@ Category {
             const defaultType = "Serato CV02 (Auto A/B)";
             Mixxx.MobileAudio.setVinylDeckSettings(0, {"type": defaultType, "speed": 33, "mode": 1});
             Mixxx.MobileAudio.setVinylDeckSettings(1, {"type": defaultType, "speed": 33, "mode": 1});
-            if (root.pendingChannels < 4) {
-                root.quickSetupStatus = qsTr("⚠ DVS configurado solo para Deck 1 en %1 (%2 ch). Se requieren 4 canales para ambos Decks.").arg(root.pendingDeviceName).arg(root.pendingChannels);
+            deck1VinylEnabled.value = 1;
+            if (root.pendingChannels >= 4) {
+                deck2VinylEnabled.value = 1;
+                root.quickSetupStatus = qsTr("✓ Numark Scratch DVS listo: Master 1-2, Cascos 3-4, Vinilo 1-2 / 3-4 y DVS activo en ambos Decks.");
             } else {
-                root.quickSetupStatus = qsTr("✓ DVS configurado en %1 (4 ch, 48 kHz, REL). Enciende DVS en cada Deck.").arg(root.pendingDeviceName);
+                root.quickSetupStatus = qsTr("⚠ DVS activo en Deck 1 (%1 ch). Se requieren 4 canales para ambos Decks.").arg(root.pendingChannels);
             }
         }
     }
@@ -125,6 +133,27 @@ Category {
 
         group: "[App]"
         key: "num_decks"
+    }
+
+    Mixxx.ControlProxy {
+        id: headSplitControl
+
+        group: "[Master]"
+        key: "headSplit"
+    }
+
+    Mixxx.ControlProxy {
+        id: deck1VinylEnabled
+
+        group: "[Channel1]"
+        key: "vinylcontrol_enabled"
+    }
+
+    Mixxx.ControlProxy {
+        id: deck2VinylEnabled
+
+        group: "[Channel2]"
+        key: "vinylcontrol_enabled"
     }
 
     Flickable {

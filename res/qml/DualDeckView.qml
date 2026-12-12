@@ -11,6 +11,7 @@ Rectangle {
     property string activeTab: "control" // "control" | "library"
     property int selectedPlaylistId: -1
     property string selectedCrateName: ""
+    property bool showManualIp: false
 
     color: "#0b0e14"
 
@@ -27,8 +28,8 @@ Rectangle {
             Text {
                 color: "#ffffff"
                 font.bold: true
-                font.pixelSize: 16
-                text: qsTr("📱 Dual-Deck (WS 9980 / HTTP 9981)")
+                font.pixelSize: 15
+                text: qsTr("🔗 LINK Multi-Deck")
             }
 
             Rectangle {
@@ -120,7 +121,7 @@ Rectangle {
                 // Master Card
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 148
+                    Layout.preferredHeight: 112
                     color: "#121722"
                     border.color: Mixxx.DualDeck.isMaster ? "#00e676" : "#222a38"
                     border.width: 1
@@ -135,20 +136,18 @@ Rectangle {
                             color: "#69f0ae"
                             font.bold: true
                             font.pixelSize: 13
-                            text: qsTr("🎛️ Teléfono Maestro (Audio + DMX + Servidor Archivos)")
+                            text: qsTr("🎛️ Maestro (Deck 1 + Audio)")
                         }
 
                         Text {
                             color: "#cfd8dc"
                             font.pixelSize: 11
-                            text: qsTr("IP Local: %1:9980 (HTTP :9981)  |  UDP 9982  |  Esclavos: %2 / 4")
-                                  .arg(Mixxx.DualDeck.localAddress)
-                                  .arg(Mixxx.DualDeck.connectedSlavesCount)
+                            text: Mixxx.DualDeck.isMaster
+                                  ? qsTr("Activo · %1 · %2 esclavos").arg(Mixxx.DualDeck.localAddress).arg(Mixxx.DualDeck.connectedSlavesCount)
+                                  : qsTr("Inicia el servidor para conectar otros teléfonos.")
                         }
 
-                        Item {
-                            Layout.fillHeight: true
-                        }
+                        Item { Layout.fillHeight: true }
 
                         Skin.Button {
                             Layout.preferredHeight: 34
@@ -156,7 +155,7 @@ Rectangle {
                             activeColor: "#00e676"
                             backgroundColor: Mixxx.DualDeck.isMaster ? "#b71c1c" : "#103522"
                             normalColor: "#ffffff"
-                            text: Mixxx.DualDeck.isMaster ? qsTr("Detener Servidor Maestro") : qsTr("Iniciar como Maestro")
+                            text: Mixxx.DualDeck.isMaster ? qsTr("Detener Maestro") : qsTr("Iniciar Maestro")
                             font.bold: true
                             font.pixelSize: 11
                             onClicked: {
@@ -173,7 +172,7 @@ Rectangle {
                 // Slave Card
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 148
+                    Layout.preferredHeight: 112
                     color: "#121722"
                     border.color: Mixxx.DualDeck.isSlave ? "#448aff" : "#222a38"
                     border.width: 1
@@ -184,14 +183,29 @@ Rectangle {
                         anchors.margins: 10
                         spacing: 6
 
-                        Text {
-                            color: "#82b1ff"
-                            font.bold: true
-                            font.pixelSize: 13
-                            text: qsTr("📱 Teléfono Esclavo (Control Remoto + Extractor, Sin DMX)")
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Text {
+                                Layout.fillWidth: true
+                                color: "#82b1ff"
+                                font.bold: true
+                                font.pixelSize: 13
+                                text: qsTr("📱 Esclavo (Sin Audio)")
+                            }
+                            Skin.Button {
+                                Layout.preferredHeight: 22
+                                Layout.preferredWidth: 42
+                                activeColor: "#546e7a"
+                                backgroundColor: root.showManualIp ? "#263238" : "#181e29"
+                                normalColor: "#b0bec5"
+                                text: "IP"
+                                font.bold: true
+                                font.pixelSize: 9
+                                onClicked: root.showManualIp = !root.showManualIp
+                            }
                         }
 
-                        // Auto-discovered Masters on Wi-Fi / Hotspot
+                        // Auto-discovered Masters + Available Decks [2, 3, 4]
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 6
@@ -199,26 +213,51 @@ Rectangle {
                             Text {
                                 color: "#90a4ae"
                                 font.pixelSize: 10
-                                text: (Mixxx.DualDeck.discoveredMasters || []).length > 0
-                                      ? qsTr("Detectados:")
-                                      : qsTr("Buscando Maestro en Wi-Fi/Hotspot...")
+                                visible: (Mixxx.DualDeck.discoveredMasters || []).length === 0 && !Mixxx.DualDeck.isSlave
+                                text: qsTr("Buscando Maestro...")
                             }
 
                             Repeater {
                                 model: Mixxx.DualDeck.discoveredMasters || []
                                 Skin.Button {
                                     required property var modelData
-                                    Layout.preferredHeight: 26
+                                    Layout.preferredHeight: 28
                                     Layout.preferredWidth: Math.max(120, implicitWidth + 16)
                                     activeColor: "#00e676"
                                     backgroundColor: "#103522"
                                     normalColor: "#ffffff"
-                                    text: qsTr("⚡ %1").arg(modelData.host)
+                                    text: qsTr("⚡ Conectar (%1)").arg(modelData.host)
                                     font.bold: true
                                     font.pixelSize: 10
                                     onClicked: {
                                         masterIpField.text = modelData.host;
-                                        Mixxx.DualDeck.connectSlave(modelData.host, Mixxx.DualDeck.assignedDeck);
+                                        const deck = Mixxx.DualDeck.assignedDeck >= 2 ? Mixxx.DualDeck.assignedDeck : 2;
+                                        Mixxx.DualDeck.connectSlave(modelData.host, deck);
+                                    }
+                                }
+                            }
+
+                            Item { Layout.fillWidth: true }
+
+                            // Available Slave Decks (2, 3, 4)
+                            Repeater {
+                                model: [2, 3, 4]
+                                Skin.Button {
+                                    required property int modelData
+                                    readonly property bool occupied: (Mixxx.DualDeck.occupiedDecks || []).indexOf(modelData) >= 0 && Mixxx.DualDeck.assignedDeck !== modelData
+                                    Layout.preferredHeight: 28
+                                    Layout.preferredWidth: 34
+                                    activeColor: "#448aff"
+                                    backgroundColor: Mixxx.DualDeck.assignedDeck === modelData ? "#1a237e" : (occupied ? "#26191b" : "#1c222e")
+                                    normalColor: occupied ? "#ff8a80" : "#ffffff"
+                                    text: "D" + modelData
+                                    font.bold: true
+                                    font.pixelSize: 10
+                                    onClicked: {
+                                        Mixxx.DualDeck.assignedDeck = modelData;
+                                        if (Mixxx.DualDeck.isSlave && masterIpField.text.length > 0) {
+                                            Mixxx.DualDeck.connectSlave(masterIpField.text, modelData);
+                                        }
                                     }
                                 }
                             }
@@ -227,15 +266,17 @@ Rectangle {
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 6
+                            visible: root.showManualIp || Mixxx.DualDeck.isSlave
 
                             TextField {
                                 id: masterIpField
+                                visible: root.showManualIp
                                 Layout.fillWidth: true
-                                Layout.preferredHeight: 32
+                                Layout.preferredHeight: 30
                                 text: Mixxx.DualDeck.masterHost
-                                placeholderText: "192.168.x.x"
+                                placeholderText: "192.168.1.x"
                                 color: "#ffffff"
-                                font.pixelSize: 12
+                                font.pixelSize: 11
                                 background: Rectangle {
                                     color: "#0b0e14"
                                     border.color: "#37474f"
@@ -243,37 +284,22 @@ Rectangle {
                                 }
                             }
 
-                            Repeater {
-                                model: [1, 2, 3, 4]
-                                Skin.Button {
-                                    required property int modelData
-                                    Layout.preferredHeight: 32
-                                    Layout.preferredWidth: 32
-                                    activeColor: "#448aff"
-                                    backgroundColor: Mixxx.DualDeck.assignedDeck === modelData ? "#1a237e" : "#1c222e"
-                                    normalColor: "#ffffff"
-                                    text: "D" + modelData
-                                    font.bold: true
-                                    font.pixelSize: 10
-                                    onClicked: Mixxx.DualDeck.assignedDeck = modelData
-                                }
-                            }
-                        }
-
-                        Skin.Button {
-                            Layout.preferredHeight: 34
-                            Layout.fillWidth: true
-                            activeColor: "#448aff"
-                            backgroundColor: Mixxx.DualDeck.isSlave ? "#b71c1c" : "#1a237e"
-                            normalColor: "#ffffff"
-                            text: Mixxx.DualDeck.isSlave ? qsTr("Desconectar Esclavo") : qsTr("Conectar al Maestro")
-                            font.bold: true
-                            font.pixelSize: 11
-                            onClicked: {
-                                if (Mixxx.DualDeck.isSlave) {
-                                    Mixxx.DualDeck.stopDualDeck();
-                                } else {
-                                    Mixxx.DualDeck.connectSlave(masterIpField.text, Mixxx.DualDeck.assignedDeck);
+                            Skin.Button {
+                                Layout.preferredHeight: 30
+                                Layout.fillWidth: true
+                                activeColor: "#448aff"
+                                backgroundColor: Mixxx.DualDeck.isSlave ? "#b71c1c" : "#1a237e"
+                                normalColor: "#ffffff"
+                                text: Mixxx.DualDeck.isSlave ? qsTr("Desconectar") : qsTr("Conectar IP")
+                                font.bold: true
+                                font.pixelSize: 10
+                                onClicked: {
+                                    if (Mixxx.DualDeck.isSlave) {
+                                        Mixxx.DualDeck.stopDualDeck();
+                                    } else {
+                                        const deck = Mixxx.DualDeck.assignedDeck >= 2 ? Mixxx.DualDeck.assignedDeck : 2;
+                                        Mixxx.DualDeck.connectSlave(masterIpField.text, deck);
+                                    }
                                 }
                             }
                         }
