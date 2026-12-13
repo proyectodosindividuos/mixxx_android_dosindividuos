@@ -181,6 +181,7 @@ Library::Library(
             this,
             &Library::onTrackAnalyzerProgress);
 
+#if !defined(__ANDROID__)
     // iTunes and Rhythmbox should be last until we no longer have an obnoxious
     // messagebox popup when you select them. (This forces you to reach for your
     // mouse or keyboard if you're using MIDI control and you scroll through them...)
@@ -206,6 +207,7 @@ Library::Library(
                     ConfigKey(kConfigGroup, "ShowTraktorLibrary"), true)) {
         addFeature(new TraktorFeature(this, m_pConfig));
     }
+#endif
 
     // TODO(XXX) Rekordbox feature added persistently as the only way to enable it to
     // dynamically appear/disappear when correctly prepared removable devices
@@ -221,7 +223,7 @@ Library::Library(
         addFeature(new SeratoFeature(this, m_pConfig));
     }
 
-#ifdef __ENGINEPRIME__
+#if defined(__ENGINEPRIME__) && !defined(__ANDROID__)
     if (m_pConfig->getValue(
                 ConfigKey(kConfigGroup, "ShowEngineDJLibrary"), true)) {
         addFeature(new EngineDJFeature(this, m_pConfig));

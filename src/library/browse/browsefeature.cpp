@@ -113,7 +113,9 @@ BrowseFeature::BrowseFeature(
     // The invisible root item of the child model
     std::unique_ptr<TreeItem> pRootItem = TreeItem::newRoot(this);
 
+#if !defined(__ANDROID__)
     m_pQuickLinkItem = pRootItem->appendChild(tr("Quick Links"), QUICK_LINK_NODE);
+#endif
 
     // Create the 'devices' shortcut
 #if defined(__WINDOWS__)
@@ -144,10 +146,22 @@ BrowseFeature::BrowseFeature(
     // /Volumes
     pRootItem->appendChild(tr("Devices"), "/Volumes/");
 #elif defined(__ANDROID__)
-    // Mixxx Android: the internal storage and the SD cards and USB drives
-    // Android has mounted, by their names, read again each time the node is
-    // opened (onLazyChildExpandation). "/" leads nowhere useful on Android.
-    pRootItem->appendChild(tr("Devices"), DEVICE_NODE);
+    // Mixxx Android: skip Quick Links and Devices wrapper; show Internal Storage
+    // (and any mounted SD/USB volumes) directly under Computer ("Equipo").
+    const QList<mixxx::AndroidStorageVolume> volumes = mixxx::androidStorageVolumes();
+    for (const mixxx::AndroidStorageVolume& volume : volumes) {
+        pRootItem->appendChild(
+                volume.name,
+                QVariant(volume.path + QStringLiteral("/")));
+    }
+#ifdef __ANDROID_USB_DRIVE__
+    const QFileInfoList drives = mixxx::usbdrive::knownDriveRoots();
+    for (const QFileInfo& drive : drives) {
+        pRootItem->appendChild(
+                QStringLiteral("USB: ") + drive.fileName(),
+                QVariant(drive.absoluteFilePath() + QStringLiteral("/")));
+    }
+#endif
 #else  // LINUX
     // DEVICE_NODE contents will be rendered lazily in onLazyChildExpandation.
     pRootItem->appendChild(tr("Removable Devices"), DEVICE_NODE);
@@ -188,6 +202,9 @@ QVariant BrowseFeature::title() {
 }
 
 void BrowseFeature::slotAddQuickLink() {
+    if (!m_pQuickLinkItem) {
+        return;
+    }
     const QString path = getLastRightClickedPath();
     if (path.isEmpty()) {
         return;
@@ -245,6 +262,9 @@ void BrowseFeature::slotLibraryScanFinished() {
 }
 
 void BrowseFeature::slotRemoveQuickLink() {
+    if (!m_pQuickLinkItem) {
+        return;
+    }
     const QString path = getLastRightClickedPath();
     if (path.isEmpty()) {
         return;
@@ -294,6 +314,20 @@ void BrowseFeature::bindSidebarWidget(WLibrarySidebar* pSidebarWidget) {
 }
 
 void BrowseFeature::activate() {
+#ifdef __ANDROID__
+    const QList<mixxx::AndroidStorageVolume> volumes = mixxx::androidStorageVolumes();
+    if (!volumes.isEmpty()) {
+        const QString defaultPath = volumes.first().path + QStringLiteral("/");
+        auto dirAccess = mixxx::FileAccess(mixxx::FileInfo(defaultPath));
+        if (dirAccess.isReadable()) {
+            emit saveModelState();
+            m_browseModel.setPath(std::move(dirAccess));
+            emit showTrackModel(&m_proxyModel);
+            emit enableCoverArtDisplay(false);
+            return;
+        }
+    }
+#endif
     emit switchToView(kViewName);
     emit disableSearch();
     emit enableCoverArtDisplay(false);
@@ -562,6 +596,11 @@ std::vector<std::unique_ptr<TreeItem>> BrowseFeature::getChildDirectoryItems(
 #if defined(__APPLE__)
         if (one.isDir() && one.fileName().endsWith(".app"))
             continue;
+#elif defined(__ANDROID__)
+        const QString fname = one.fileName();
+        if (fname.startsWith(QChar('.')) || fname == QLatin1String("Android")) {
+            continue;
+        }
 #endif
         // We here create new items for the sidebar models
         // Once the items are added to the TreeItemModel,

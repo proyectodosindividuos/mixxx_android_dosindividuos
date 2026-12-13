@@ -26,16 +26,25 @@ Popup {
         { label: "BPM", value: "bpm" },
         { label: qsTr("Tonalidad (Key)"), value: "key" },
         { label: qsTr("Año"), value: "year" },
+        { label: qsTr("Agrupamiento"), value: "grouping" },
+        { label: qsTr("Etiqueta / Color"), value: "color" },
+        { label: qsTr("Calificación (1-5 ★)"), value: "rating" },
         { label: qsTr("Comentario"), value: "comment" },
-        { label: qsTr("Rating (0-5)"), value: "rating" },
         { label: qsTr("Reproducciones"), value: "timesplayed" }
+    ]
+
+    readonly property var colorSwatches: [
+        "#ef4444", "#f97316", "#eab308", "#22c55e",
+        "#06b6d4", "#3b82f6", "#a855f7", "#ec4899"
     ]
 
     readonly property var opOptions: [
         { label: qsTr("contiene"), value: "contains" },
         { label: qsTr("no contiene"), value: "not_contains" },
-        { label: qsTr("es igual a"), value: "equals" },
+        { label: qsTr("es igual a (=)"), value: "equals" },
         { label: qsTr("no es igual a"), value: "not_equals" },
+        { label: qsTr("mayor o igual (>=)"), value: "gte" },
+        { label: qsTr("menor o igual (<=)"), value: "lte" },
         { label: qsTr("mayor que (>)"), value: "gt" },
         { label: qsTr("menor que (<)"), value: "lt" }
     ]
@@ -105,6 +114,7 @@ Popup {
                 required property int fieldIdx
                 required property int opIdx
                 required property string valText
+                readonly property int ruleIndex: index
 
                 width: ListView.view.width
                 spacing: 4
@@ -113,7 +123,17 @@ Popup {
                     Layout.preferredWidth: 120
                     model: root.fieldOptions.map(f => f.label)
                     currentIndex: fieldIdx
-                    onActivated: i => rulesModel.setProperty(index, "fieldIdx", i)
+                    onActivated: i => {
+                        rulesModel.setProperty(index, "fieldIdx", i);
+                        const fVal = root.fieldOptions[i].value;
+                        if (fVal === "rating") {
+                            rulesModel.setProperty(index, "opIdx", 4); // >=
+                            if (!valText) rulesModel.setProperty(index, "valText", "4");
+                        } else if (fVal === "color") {
+                            rulesModel.setProperty(index, "opIdx", 2); // =
+                            if (!valText || !valText.startsWith("#")) rulesModel.setProperty(index, "valText", root.colorSwatches[0]);
+                        }
+                    }
                 }
 
                 ComboBox {
@@ -123,7 +143,62 @@ Popup {
                     onActivated: i => rulesModel.setProperty(index, "opIdx", i)
                 }
 
+                // Star rating selector when field === "rating"
+                RowLayout {
+                    visible: root.fieldOptions[fieldIdx].value === "rating"
+                    Layout.fillWidth: true
+                    spacing: 2
+                    Repeater {
+                        model: 5
+                        delegate: Rectangle {
+                            required property int index
+                            readonly property int starNum: index + 1
+                            readonly property int currentRating: parseInt(valText, 10) || 0
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 30
+                            radius: 4
+                            color: starNum <= currentRating ? "#3d2e08" : "#1b202b"
+                            border.color: starNum <= currentRating ? "#fbbf24" : "#334155"
+                            Text {
+                                anchors.centerIn: parent
+                                text: "★"
+                                font.pixelSize: 13
+                                color: parent.starNum <= parent.currentRating ? "#fbbf24" : "#475569"
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: rulesModel.setProperty(ruleIndex, "valText", String(starNum))
+                            }
+                        }
+                    }
+                }
+
+                // Color swatch selector when field === "color"
+                RowLayout {
+                    visible: root.fieldOptions[fieldIdx].value === "color"
+                    Layout.fillWidth: true
+                    spacing: 3
+                    Repeater {
+                        model: root.colorSwatches
+                        delegate: Rectangle {
+                            required property string modelData
+                            readonly property bool selected: valText.toLowerCase() === modelData.toLowerCase()
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 28
+                            radius: 4
+                            color: modelData
+                            border.color: selected ? "#ffffff" : "#111827"
+                            border.width: selected ? 2 : 1
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: rulesModel.setProperty(ruleIndex, "valText", modelData)
+                            }
+                        }
+                    }
+                }
+
                 TextField {
+                    visible: root.fieldOptions[fieldIdx].value !== "rating" && root.fieldOptions[fieldIdx].value !== "color"
                     Layout.fillWidth: true
                     text: valText
                     placeholderText: qsTr("Valor...")

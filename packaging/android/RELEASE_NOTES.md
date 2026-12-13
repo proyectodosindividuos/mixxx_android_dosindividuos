@@ -1,6 +1,6 @@
 ### Novedades y mejoras
-- **Numark Scratch DVS en 1 toque:** el botón *Configurar Numark Scratch DVS ahora* aplica automáticamente **Controladora DJ (RCA + Cascos)** (`Master 1-2`, `Auriculares 3-4`), `Vinilo 1: 1-2`, `Vinilo 2: 3-4` y enciende **DVS en ambos Decks**.
-- **Phase Meter y Stacked Waveforms (estilo CDJ-3000):** barra de fase de 4 bloques (arriba = Master, abajo = Deck actual) encima de la onda y visualización de la onda del Deck Maestro encima del Esclavo en modo LINK.
-- **LINK Multi-Deck mejorado:** conexión automática sin escribir IP, selector directo de Decks disponibles (`2, 3, 4`), textos compactos y descarga automática de la pista en el Esclavo para ver la onda en vivo en la vista de 1 solo deck.
-- **Bloqueo de carga al reproducir:** protege el Deck activo contra cargas accidentales mientras suena (configurable en **Ajustes → Interfaz → Decks**).
-- **Reloop RP-8000 MK2:** corregido `Load` en Tornamesa 2 (`0x9F 0x07`), añadidos canales `3/4` para pads y feedback visual inmediato en pads vacíos.
+- **LINK Multi-Deck fluido (60 fps) y Hub USB-Ethernet:** reproducción local silenciada en el Esclavo con corrección suave de deriva y telemetría a 60 Hz (`TCP_NODELAY`) para eliminar saltos en la onda; prioridad automática de **LAN USB** sobre Wi-Fi con indicador en vivo y descubrimiento multi-interfaz sin depender de Wi-Fi.
+- **Stacked Waveforms (CDJ-3000) bidireccional:** tanto el Maestro como el Esclavo muestran la onda apilada del otro reproductor en red junto con el **Phase Meter**, con botón rápido **`STACK`** para activar o ocultar al instante.
+- **Biblioteca reorganizada y más rápida:** ocultados Streaming/Deezer/ARL y Caché; panel lateral limpio para DJ móvil con distinción clara entre **Cajas (colecciones)** y **Listas (orden de set)** más botones **`+ Caja`**, **`+ Lista`** y **`+ Smart`**.
+- **Fix definitivo de `+ Caja` y nuevos filtros en `+ Smart`:** modal QML nativo sin errores para crear Cajas y Listas al instante; añadidos filtros de **Calificación (1–5 ★)**, **Agrupamiento** y **Etiqueta / Color** en `+ Smart`.
+- **Equipo directo a Almacenamiento Interno (sin lag):** eliminados Enlaces rápidos, entrada directa a **Almacenamiento interno** y listado instantáneo de carpetas sin lectura síncrona bloqueante.

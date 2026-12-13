@@ -411,6 +411,27 @@ int QmlMobileLibraryProxy::createNamedPlaylist(const QString& name) {
     return playlistDao.createPlaylist(trimmedName);
 }
 
+int QmlMobileLibraryProxy::createNamedCrate(const QString& name) {
+    VERIFY_OR_DEBUG_ASSERT(trackCollectionManager()) {
+        return -1;
+    }
+    const QString trimmedName = name.trimmed();
+    if (trimmedName.isEmpty()) {
+        return -1;
+    }
+    TrackCollection* pCollection = trackCollectionManager()->internalCollection();
+    if (pCollection->crates().readCrateByName(trimmedName)) {
+        return -1;
+    }
+    Crate newCrate;
+    newCrate.setName(trimmedName);
+    CrateId newCrateId;
+    if (!pCollection->insertCrate(newCrate, &newCrateId) || !newCrateId.isValid()) {
+        return -1;
+    }
+    return newCrateId.value();
+}
+
 int QmlMobileLibraryProxy::createSmartPlaylist(
         const QString& name,
         bool matchAll,
@@ -437,11 +458,14 @@ int QmlMobileLibraryProxy::createSmartPlaylist(
             {QStringLiteral("key"), QStringLiteral("key")},
             {QStringLiteral("year"), QStringLiteral("year")},
             {QStringLiteral("comment"), QStringLiteral("comment")},
+            {QStringLiteral("grouping"), QStringLiteral("grouping")},
+            {QStringLiteral("color"), QStringLiteral("color")},
             {QStringLiteral("rating"), QStringLiteral("rating")},
             {QStringLiteral("timesplayed"), QStringLiteral("timesplayed")},
     };
     static const QSet<QString> kNumericFields = {
             QStringLiteral("bpm"),
+            QStringLiteral("color"),
             QStringLiteral("rating"),
             QStringLiteral("timesplayed"),
     };
@@ -452,10 +476,17 @@ int QmlMobileLibraryProxy::createSmartPlaylist(
         const QVariantMap rule = item.toMap();
         const QString field = rule.value(QStringLiteral("field")).toString().trimmed().toLower();
         const QString op = rule.value(QStringLiteral("op")).toString().trimmed().toLower();
-        const QString valStr = rule.value(QStringLiteral("value")).toString().trimmed();
+        QString valStr = rule.value(QStringLiteral("value")).toString().trimmed();
         const QString col = kFieldColumns.value(field);
         if (col.isEmpty() || valStr.isEmpty()) {
             continue;
+        }
+        if (field == QLatin1String("color") && valStr.startsWith(QChar('#'))) {
+            bool okHex = false;
+            const quint32 rgbVal = valStr.mid(1).toUInt(&okHex, 16);
+            if (okHex) {
+                valStr = QString::number(rgbVal);
+            }
         }
         const bool isNum = kNumericFields.contains(field);
         const QString placeholder = QStringLiteral(":v%1").arg(boundValues.size());
@@ -481,6 +512,12 @@ int QmlMobileLibraryProxy::createSmartPlaylist(
                 clauses << QStringLiteral("LOWER(COALESCE(%1, '')) != LOWER(%2)").arg(col, placeholder);
                 boundValues << valStr;
             }
+        } else if (op == QStringLiteral("gte")) {
+            clauses << QStringLiteral("CAST(%1 AS REAL) >= %2").arg(col, placeholder);
+            boundValues << valStr.toDouble();
+        } else if (op == QStringLiteral("lte")) {
+            clauses << QStringLiteral("CAST(%1 AS REAL) <= %2").arg(col, placeholder);
+            boundValues << valStr.toDouble();
         } else if (op == QStringLiteral("gt")) {
             clauses << QStringLiteral("CAST(%1 AS REAL) > %2").arg(col, placeholder);
             boundValues << valStr.toDouble();

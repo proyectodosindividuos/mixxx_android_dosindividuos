@@ -201,6 +201,7 @@ Category {
 
             // ================= 2. CACHÉ DE STREAMING (NAVIDROME / AUDIUS / TIDAL) =================
             Rectangle {
+                visible: false
                 Layout.fillWidth: true
                 Layout.preferredHeight: streamingCol.implicitHeight + 24
                 color: Theme.darkGray3
@@ -298,6 +299,7 @@ Category {
 
             // ================= 3. DEEZER STREAMING SETTINGS (ARL / DEEMIX) =================
             Rectangle {
+                visible: false
                 Layout.fillWidth: true
                 Layout.preferredHeight: deezerCol.implicitHeight + 24
                 color: Theme.darkGray3

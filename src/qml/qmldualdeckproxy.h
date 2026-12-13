@@ -26,6 +26,8 @@ class QmlDualDeckProxy : public QObject {
     Q_PROPERTY(bool isSlave READ isSlave NOTIFY stateChanged)
     Q_PROPERTY(bool connected READ connected NOTIFY stateChanged)
     Q_PROPERTY(QString localAddress READ localAddress NOTIFY stateChanged)
+    Q_PROPERTY(QString networkTransport READ networkTransport NOTIFY stateChanged)
+    Q_PROPERTY(int primarySlaveDeck READ primarySlaveDeck NOTIFY slavesChanged)
     Q_PROPERTY(int connectedSlavesCount READ connectedSlavesCount NOTIFY slavesChanged)
     Q_PROPERTY(QVariantList slaveDecks READ slaveDecks NOTIFY slavesChanged)
     Q_PROPERTY(int assignedDeck READ assignedDeck WRITE setAssignedDeck NOTIFY stateChanged)
@@ -65,6 +67,8 @@ class QmlDualDeckProxy : public QObject {
     bool isSlave() const { return m_role == QLatin1String("slave"); }
     bool connected() const { return m_connected; }
     QString localAddress() const { return m_localAddress; }
+    QString networkTransport() const { return m_networkTransport; }
+    int primarySlaveDeck() const;
     int connectedSlavesCount() const;
     QVariantList slaveDecks() const;
     int assignedDeck() const { return m_assignedDeck; }
@@ -137,7 +141,7 @@ class QmlDualDeckProxy : public QObject {
 
   private:
     void setStatus(const QString& text);
-    QString detectLocalIp() const;
+    QString detectLocalIp(QString* pTransportOut = nullptr) const;
     QString cacheDirectory() const;
     void handleSlaveJson(QTcpSocket* client, const QJsonObject& obj);
     void handleMasterJson(const QJsonObject& obj);
@@ -152,6 +156,7 @@ class QmlDualDeckProxy : public QObject {
     QString m_role = QStringLiteral("standalone");
     bool m_connected = false;
     QString m_localAddress;
+    QString m_networkTransport = QStringLiteral("Wi-Fi");
     int m_assignedDeck = 2;
     QString m_masterHost = QStringLiteral("192.168.1.11");
     QString m_statusText;

@@ -39,10 +39,19 @@ bool isPrivateLanIpv4(const QHostAddress& ip) {
         return false;
     }
     const quint32 addr = ip.toIPv4Address();
-    // 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12
+    // 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12, 169.254.0.0/16 (USB-Ethernet link-local)
     return (addr & 0xFFFF0000U) == 0xC0A80000U ||
             (addr & 0xFF000000U) == 0x0A000000U ||
-            (addr & 0xFFF00000U) == 0xAC100000U;
+            (addr & 0xFFF00000U) == 0xAC100000U ||
+            (addr & 0xFFFF0000U) == 0xA9FE0000U;
+}
+
+bool isWiredUsbLanInterface(const QString& ifaceName) {
+    const QString name = ifaceName.toLower();
+    return name.startsWith(QLatin1String("eth")) ||
+            name.startsWith(QLatin1String("en")) ||
+            name.startsWith(QLatin1String("usb")) ||
+            name.startsWith(QLatin1String("rndis"));
 }
 
 int interfaceLanPriority(const QNetworkInterface& iface, const QHostAddress& ip) {
@@ -55,18 +64,19 @@ int interfaceLanPriority(const QNetworkInterface& iface, const QHostAddress& ip)
         return -1;
     }
     int score = 0;
-    if (name.startsWith(QLatin1String("wlan")) ||
+    if (isWiredUsbLanInterface(name)) {
+        score += 200; // Prioritize USB-Ethernet hub / wired LAN over Wi-Fi
+    } else if (name.startsWith(QLatin1String("wlan")) ||
             name.startsWith(QLatin1String("ap")) ||
             name.startsWith(QLatin1String("swlan")) ||
             name.contains(QLatin1String("wifi"))) {
         score += 100;
-    } else if (name.startsWith(QLatin1String("eth")) ||
-            name.startsWith(QLatin1String("en"))) {
-        score += 80;
     }
     const quint32 addr = ip.toIPv4Address();
     if ((addr & 0xFFFF0000U) == 0xC0A80000U) {
-        score += 50; // 192.168.x.x (standard Wi-Fi / Android Hotspot)
+        score += 50; // 192.168.x.x (standard LAN / Wi-Fi / Android Hotspot)
+    } else if ((addr & 0xFFFF0000U) == 0xA9FE0000U) {
+        score += 40; // 169.254.x.x (direct USB-Ethernet cable without DHCP)
     } else if ((addr & 0xFFF00000U) == 0xAC100000U) {
         score += 30;
     } else if ((addr & 0xFF000000U) == 0x0A000000U) {
@@ -115,7 +125,7 @@ QmlDualDeckProxy::QmlDualDeckProxy(QObject* parent)
     QSettings settings;
     m_assignedDeck = qBound(1, settings.value(QStringLiteral("DualDeck/assignedDeck"), 1).toInt(), 4);
     m_masterHost = settings.value(QStringLiteral("DualDeck/masterHost"), QStringLiteral("192.168.0.10")).toString();
-    m_localAddress = detectLocalIp();
+    m_localAddress = detectLocalIp(&m_networkTransport);
 
     connect(&m_broadcastTimer, &QTimer::timeout, this, &QmlDualDeckProxy::onBroadcastTick);
 
@@ -169,8 +179,9 @@ QString QmlDualDeckProxy::cacheDirectory() const {
     return dir;
 }
 
-QString QmlDualDeckProxy::detectLocalIp() const {
+QString QmlDualDeckProxy::detectLocalIp(QString* pTransportOut) const {
     QString bestIp;
+    QString bestTransport = QStringLiteral("Wi-Fi");
     int bestScore = -1;
     for (const QNetworkInterface& iface : QNetworkInterface::allInterfaces()) {
         if (!(iface.flags() & QNetworkInterface::IsUp) ||
@@ -186,12 +197,30 @@ QString QmlDualDeckProxy::detectLocalIp() const {
             if (score > bestScore) {
                 bestScore = score;
                 bestIp = ip.toString();
+                bestTransport = isWiredUsbLanInterface(iface.name())
+                        ? QStringLiteral("LAN USB")
+                        : QStringLiteral("Wi-Fi");
             } else if (bestIp.isEmpty() && score >= 0) {
                 bestIp = ip.toString();
+                bestTransport = isWiredUsbLanInterface(iface.name())
+                        ? QStringLiteral("LAN USB")
+                        : QStringLiteral("Wi-Fi");
             }
         }
     }
+    if (pTransportOut) {
+        *pTransportOut = bestIp.isEmpty() ? QStringLiteral("Local") : bestTransport;
+    }
     return bestIp.isEmpty() ? QStringLiteral("127.0.0.1") : bestIp;
+}
+
+int QmlDualDeckProxy::primarySlaveDeck() const {
+    for (auto it = m_clients.constBegin(); it != m_clients.constEnd(); ++it) {
+        if (it->wsHandshaked && it->deck > 1) {
+            return it->deck;
+        }
+    }
+    return 2;
 }
 
 QVariantList QmlDualDeckProxy::discoveredMasters() const {
@@ -211,7 +240,13 @@ QVariantList QmlDualDeckProxy::discoveredMasters() const {
 void QmlDualDeckProxy::onDiscoveryTick() {
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
     if (isMaster() && m_pDiscoverySocket) {
-        m_localAddress = detectLocalIp();
+        QString newTransport;
+        const QString newIp = detectLocalIp(&newTransport);
+        if (newIp != m_localAddress || newTransport != m_networkTransport) {
+            m_localAddress = newIp;
+            m_networkTransport = newTransport;
+            emit stateChanged();
+        }
         QJsonObject beacon{
                 {QStringLiteral("type"), QStringLiteral("mixxx_dualdeck_beacon")},
                 {QStringLiteral("host"), m_localAddress},
@@ -350,7 +385,7 @@ void QmlDualDeckProxy::setMasterHost(const QString& host) {
 
 void QmlDualDeckProxy::startMaster() {
     stopDualDeck();
-    m_localAddress = detectLocalIp();
+    m_localAddress = detectLocalIp(&m_networkTransport);
 
     m_pServer = new QTcpServer(this);
     connect(m_pServer, &QTcpServer::newConnection, this, &QmlDualDeckProxy::onNewConnection);
@@ -371,7 +406,7 @@ void QmlDualDeckProxy::startMaster() {
 
     m_role = QStringLiteral("master");
     m_connected = true;
-    m_broadcastTimer.start(33); // 30 Hz telemetry
+    m_broadcastTimer.start(16); // 60 Hz smooth telemetry
     emit stateChanged();
 }
 
@@ -391,6 +426,7 @@ void QmlDualDeckProxy::connectSlave(const QString& host, int deck) {
     m_slaveRxBuffer.clear();
 
     m_pSlaveSocket = new QTcpSocket(this);
+    m_pSlaveSocket->setSocketOption(QAbstractSocket::LowDelayOption, 1);
     connect(m_pSlaveSocket, &QTcpSocket::connected, this, [this]() {
         const QByteArray key = QByteArray("mixxxdualdeckkey").toBase64();
         const QByteArray req =
@@ -488,6 +524,7 @@ void QmlDualDeckProxy::onNewConnection() {
             continue;
         }
         m_clients.insert(client, SlaveClient{});
+        client->setSocketOption(QAbstractSocket::LowDelayOption, 1);
         connect(client, &QTcpSocket::readyRead, this, &QmlDualDeckProxy::onClientReadyRead);
         connect(client, &QTcpSocket::disconnected, this, &QmlDualDeckProxy::onClientDisconnected);
     }
@@ -1212,6 +1249,7 @@ void QmlDualDeckProxy::onBroadcastTick() {
                 {QStringLiteral("file_size"), fileSize},
                 {QStringLiteral("master_beat_distance"), masterBeatDist},
                 {QStringLiteral("master_bpm"), masterBpm},
+                {QStringLiteral("master_pitch"), ControlObject::get(ConfigKey(masterGroup, QStringLiteral("rate")))},
                 {QStringLiteral("master_playing"), masterPlaying},
                 {QStringLiteral("master_playposition"), masterNormPos},
                 {QStringLiteral("master_track_path_b64"), masterPathB64},
@@ -1287,24 +1325,36 @@ void QmlDualDeckProxy::handleMasterJson(const QJsonObject& obj) {
         m_masterPlaying = obj.value(QStringLiteral("master_playing")).toBool();
         m_occupiedDecks = obj.value(QStringLiteral("occupied_decks")).toArray().toVariantList();
 
-        // Keep local slave visual decks muted and synced to Master playposition
+        // Keep local slave visual decks muted and playing smoothly at 60fps with drift sync
+        const auto syncVisualDeck = [](const QString& group, bool remotePlaying, double remoteRate, double remotePos) {
+            if (ControlObject::get(ConfigKey(group, QStringLiteral("track_loaded"))) <= 0.0) {
+                return;
+            }
+            ControlObject::set(ConfigKey(group, QStringLiteral("volume")), 0.0);
+            ControlObject::set(ConfigKey(group, QStringLiteral("pfl")), 0.0);
+            ControlObject::set(ConfigKey(group, QStringLiteral("rate")), remoteRate);
+            const bool localPlaying = ControlObject::get(ConfigKey(group, QStringLiteral("play"))) > 0.0;
+            if (localPlaying != remotePlaying) {
+                ControlObject::set(ConfigKey(group, QStringLiteral("play")), remotePlaying ? 1.0 : 0.0);
+            }
+            const double localPos = ControlObject::get(ConfigKey(group, QStringLiteral("playposition")));
+            const double diff = std::abs(localPos - remotePos);
+            if (!remotePlaying) {
+                if (diff > 0.001) {
+                    ControlObject::set(ConfigKey(group, QStringLiteral("playposition")), remotePos);
+                }
+            } else if (diff > 0.004) {
+                // Correct only significant seek/cue jumps or drift > ~0.4% so 60fps local playback stays butter-smooth
+                ControlObject::set(ConfigKey(group, QStringLiteral("playposition")), remotePos);
+            }
+        };
         const QString slaveGroup = QStringLiteral("[Channel%1]").arg(m_assignedDeck);
-        const double remotePos = obj.value(QStringLiteral("playposition")).toDouble();
-        const double localPos = ControlObject::get(ConfigKey(slaveGroup, QStringLiteral("playposition")));
-        if (ControlObject::get(ConfigKey(slaveGroup, QStringLiteral("track_loaded"))) > 0.0) {
-            ControlObject::set(ConfigKey(slaveGroup, QStringLiteral("volume")), 0.0);
-            if (std::abs(localPos - remotePos) > 0.002) {
-                ControlObject::set(ConfigKey(slaveGroup, QStringLiteral("playposition")), remotePos);
-            }
-        }
+        syncVisualDeck(slaveGroup, m_slavePlaying, m_slavePitch, obj.value(QStringLiteral("playposition")).toDouble());
+
         const QString masterGroup = QStringLiteral("[Channel1]");
-        const double masterRemotePos = obj.value(QStringLiteral("master_playposition")).toDouble();
-        const double masterLocalPos = ControlObject::get(ConfigKey(masterGroup, QStringLiteral("playposition")));
-        if (m_assignedDeck != 1 && ControlObject::get(ConfigKey(masterGroup, QStringLiteral("track_loaded"))) > 0.0) {
-            ControlObject::set(ConfigKey(masterGroup, QStringLiteral("volume")), 0.0);
-            if (std::abs(masterLocalPos - masterRemotePos) > 0.002) {
-                ControlObject::set(ConfigKey(masterGroup, QStringLiteral("playposition")), masterRemotePos);
-            }
+        if (m_assignedDeck != 1) {
+            const double masterRate = obj.value(QStringLiteral("master_pitch")).toDouble();
+            syncVisualDeck(masterGroup, m_masterPlaying, masterRate, obj.value(QStringLiteral("master_playposition")).toDouble());
         }
 
         // Auto-extract remote track onto Slave local deck (for live waveform)

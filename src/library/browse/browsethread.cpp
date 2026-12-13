@@ -214,6 +214,12 @@ void BrowseThread::populateModel() {
                 thisPath.token());
         {
             mixxx::TrackMetadata trackMetadata;
+#ifdef __ANDROID__
+            // On Android, skip synchronous SoundSourceProxy tag parsing per file
+            // during directory browsing so Internal Storage opens instantaneously.
+            trackMetadata.refTrackInfo().parseArtistTitleFromFileName(
+                    fileAccess.info().fileName(), true);
+#else
             // Both resetMissingTagMetadata = false/true have the same effect
             constexpr auto resetMissingTagMetadata = false;
             SoundSourceProxy::importTrackMetadataAndCoverImageFromFile(
@@ -221,6 +227,7 @@ void BrowseThread::populateModel() {
                     &trackMetadata,
                     nullptr,
                     resetMissingTagMetadata);
+#endif
 
             // Note: ProxyTrackModel uses Qt::UserRole for sorting which supports
             // int, double, QString, QDateTime etc. so make sure that the data

@@ -118,6 +118,116 @@ Item {
         id: smartPlaylistDialog
     }
 
+    Popup {
+        id: createCollectionDialog
+        modal: true
+        focus: true
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(360, (Overlay.overlay ? Overlay.overlay.width : 400) - 32)
+        padding: 14
+
+        property string mode: "crate" // "crate" | "playlist"
+        property string errorText: ""
+
+        onOpened: {
+            errorText = "";
+            collectionNameField.text = "";
+            collectionNameField.forceActiveFocus();
+        }
+
+        background: Rectangle {
+            color: "#14171f"
+            border.color: createCollectionDialog.mode === "crate" ? "#ff9100" : "#00e676"
+            border.width: 1
+            radius: 8
+        }
+
+        ColumnLayout {
+            width: parent.width
+            spacing: 10
+
+            Text {
+                text: createCollectionDialog.mode === "crate"
+                      ? qsTr("Nueva Caja (Colección)")
+                      : qsTr("Nueva Lista de Reproducción (Orden de set)")
+                color: "#ffffff"
+                font.bold: true
+                font.pixelSize: 13
+            }
+
+            Text {
+                text: createCollectionDialog.mode === "crate"
+                      ? qsTr("Las cajas agrupan pistas por estilo o momento sin orden fijo.")
+                      : qsTr("Las listas mantienen un orden exacto para preparar tu sesión.")
+                color: "#90a4ae"
+                font.pixelSize: 10
+                wrapMode: Text.WordWrap
+                Layout.fillWidth: true
+            }
+
+            TextField {
+                id: collectionNameField
+                Layout.fillWidth: true
+                placeholderText: createCollectionDialog.mode === "crate"
+                                 ? qsTr("Ej: Tech House, Warmup...")
+                                 : qsTr("Ej: Set Viernes, Hora Pico...")
+                color: "#ffffff"
+                onAccepted: confirmCreateBtn.clicked()
+            }
+
+            Text {
+                visible: createCollectionDialog.errorText.length > 0
+                text: createCollectionDialog.errorText
+                color: "#ff8a80"
+                font.pixelSize: 10
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                Item { Layout.fillWidth: true }
+
+                Skin.Button {
+                    Layout.preferredHeight: 32
+                    Layout.preferredWidth: 84
+                    backgroundColor: "#1d222d"
+                    normalColor: "#cfd8dc"
+                    font.bold: true
+                    font.pixelSize: 10
+                    text: qsTr("Cancelar")
+                    onClicked: createCollectionDialog.close()
+                }
+
+                Skin.Button {
+                    id: confirmCreateBtn
+                    Layout.preferredHeight: 32
+                    Layout.preferredWidth: 92
+                    activeColor: createCollectionDialog.mode === "crate" ? "#ff9100" : "#00e676"
+                    backgroundColor: createCollectionDialog.mode === "crate" ? "#4d2c00" : "#0d3b24"
+                    normalColor: "#ffffff"
+                    font.bold: true
+                    font.pixelSize: 10
+                    text: qsTr("Crear")
+                    onClicked: {
+                        const n = collectionNameField.text.trim();
+                        if (n.length === 0) {
+                            createCollectionDialog.errorText = qsTr("Escribe un nombre.");
+                            return;
+                        }
+                        const id = createCollectionDialog.mode === "crate"
+                                   ? Mixxx.MobileLibrary.createNamedCrate(n)
+                                   : Mixxx.MobileLibrary.createNamedPlaylist(n);
+                        if (id < 0) {
+                            createCollectionDialog.errorText = qsTr("Ese nombre ya existe o no es válido.");
+                            return;
+                        }
+                        createCollectionDialog.close();
+                    }
+                }
+            }
+        }
+    }
+
     // ================= SOURCE SELECTOR TAB BAR =================
     Rectangle {
         id: sourceSelectorBar
@@ -136,35 +246,38 @@ Item {
 
             Skin.Button {
                 Layout.fillHeight: true
-                Layout.preferredWidth: 120
-                activeColor: Theme.libraryLocalTabColor
-                backgroundColor: root.librarySourceMode === 0 ? Theme.libraryLocalTabBackground : Theme.librarySourceTabBackground
-                normalColor: root.librarySourceMode === 0 ? Theme.libraryLocalTabColor : Theme.librarySourceTabText
+                Layout.preferredWidth: 96
+                activeColor: Theme.libraryActionText
+                normalColor: Theme.librarySourceTabText
+                highlight: root.showSidebar
                 font.bold: true
-                font.pixelSize: 11
-                text: qsTr("LOCAL MUSIC")
-                onClicked: root.librarySourceMode = 0
+                font.pixelSize: 10
+                text: root.showSidebar ? qsTr("☰ PANEL") : qsTr("☰ MOSTRAR")
+                onClicked: Mixxx.MobileLibrary.sidebarVisible = !Mixxx.MobileLibrary.sidebarVisible
             }
 
-            Skin.Button {
-                visible: false
+            Rectangle {
                 Layout.fillHeight: true
-                Layout.preferredWidth: 120
-                activeColor: Theme.libraryStreamingTabColor
-                backgroundColor: root.librarySourceMode === 1 ? Theme.libraryStreamingTabBackground : Theme.librarySourceTabBackground
-                normalColor: root.librarySourceMode === 1 ? Theme.libraryStreamingTabColor : Theme.libraryStreamingTabText
-                font.bold: true
-                font.pixelSize: 11
-                text: qsTr("DEEZER")
-                onClicked: root.librarySourceMode = 1
+                Layout.preferredWidth: targetLbl.implicitWidth + 16
+                radius: 4
+                color: "#121824"
+                border.color: root.loadTarget === "[Channel1]" ? "#00b0ff" : (root.loadTarget === "[Channel2]" ? "#ff6d00" : "#334155")
+                border.width: 1
+                Text {
+                    id: targetLbl
+                    anchors.centerIn: parent
+                    color: root.loadTarget === "[Channel1]" ? "#80d8ff" : (root.loadTarget === "[Channel2]" ? "#ffcc80" : "#94a3b8")
+                    font.bold: true
+                    font.pixelSize: 10
+                    text: root.loadTarget === "[Channel1]" ? qsTr("CARGAR → DECK 1") : (root.loadTarget === "[Channel2]" ? qsTr("CARGAR → DECK 2") : qsTr("MÚSICA LOCAL"))
+                }
             }
 
             Item { Layout.fillWidth: true }
 
             Skin.Button {
-                visible: root.librarySourceMode === 0
                 Layout.fillHeight: true
-                Layout.preferredWidth: 84
+                Layout.preferredWidth: 80
                 activeColor: "#ff9100"
                 backgroundColor: "#241810"
                 normalColor: "#ffcc80"
@@ -179,32 +292,15 @@ Item {
             }
 
             Skin.Button {
-                visible: root.librarySourceMode === 0
                 Layout.fillHeight: true
-                Layout.preferredWidth: 136
+                Layout.preferredWidth: 118
                 activeColor: (Mixxx.Library && Mixxx.Library.libraryScanActive) ? "#ff9100" : "#00e676"
                 backgroundColor: (Mixxx.Library && Mixxx.Library.libraryScanActive) ? "#2b1d12" : "#103522"
                 normalColor: (Mixxx.Library && Mixxx.Library.libraryScanActive) ? "#ffcc80" : "#69f0ae"
                 font.bold: true
                 font.pixelSize: 10
-                text: (Mixxx.Library && Mixxx.Library.libraryScanActive) ? qsTr("⏳ Escaneando...") : qsTr("📁 + Música")
+                text: (Mixxx.Library && Mixxx.Library.libraryScanActive) ? qsTr("⏳ Escaneando") : qsTr("📁 + Música")
                 onClicked: libraryManagerPopup.open()
-            }
-
-            // Shows or hides the sidebar (playlists, crates, history...),
-            // remembered across restarts. A toggle rather than a tab: always
-            // the same label, lit while the sidebar is shown.
-            Skin.Button {
-                visible: root.librarySourceMode === 0
-                Layout.fillHeight: true
-                Layout.preferredWidth: 130
-                activeColor: Theme.libraryActionText
-                normalColor: Theme.librarySourceTabText
-                highlight: root.showSidebar
-                font.bold: true
-                font.pixelSize: 10
-                text: qsTr("SIDEBAR")
-                onClicked: Mixxx.MobileLibrary.sidebarVisible = !Mixxx.MobileLibrary.sidebarVisible
             }
         }
     }
@@ -252,12 +348,49 @@ Item {
 
                 Skin.Button {
                     Layout.fillHeight: true
-                    Layout.preferredWidth: 112
+                    Layout.preferredWidth: 52
+                    activeColor: "#00e5ff"
+                    backgroundColor: searchField.text.indexOf("bpm:") >= 0 ? "#0d3640" : "#141923"
+                    normalColor: searchField.text.indexOf("bpm:") >= 0 ? "#80deea" : "#90a4ae"
+                    font.bold: true
+                    font.pixelSize: 9
+                    text: "BPM"
+                    onClicked: {
+                        if (searchField.text.indexOf("bpm:") >= 0) {
+                            searchField.text = "";
+                        } else {
+                            searchField.text = "bpm:118-132";
+                        }
+                    }
+                }
+
+                Skin.Button {
+                    Layout.fillHeight: true
+                    Layout.preferredWidth: 52
+                    activeColor: "#00e676"
+                    backgroundColor: searchField.text.indexOf("key:") >= 0 ? "#103522" : "#141923"
+                    normalColor: searchField.text.indexOf("key:") >= 0 ? "#69f0ae" : "#90a4ae"
+                    font.bold: true
+                    font.pixelSize: 9
+                    text: qsTr("TONO")
+                    onClicked: {
+                        if (searchField.text.indexOf("key:") >= 0) {
+                            searchField.text = "";
+                        } else {
+                            searchField.text = "key:";
+                            searchField.forceActiveFocus();
+                        }
+                    }
+                }
+
+                Skin.Button {
+                    Layout.fillHeight: true
+                    Layout.preferredWidth: 100
                     activeColor: "#00e5ff"
                     backgroundColor: root.searchAllLibrary ? "#004d40" : "#141923"
                     normalColor: root.searchAllLibrary ? "#69f0ae" : "#b0bec5"
                     font.bold: true
-                    font.pixelSize: 10
+                    font.pixelSize: 9
                     text: root.searchAllLibrary ? qsTr("TODA LA LIB") : qsTr("ESTA LISTA")
                     onClicked: {
                         root.searchAllLibrary = !root.searchAllLibrary;
@@ -362,6 +495,14 @@ Item {
                         SplitView.preferredHeight: 500
                         spacing: 4
 
+                        Text {
+                            Layout.fillWidth: true
+                            text: qsTr("Cajas: colecciones · Listas: orden de set")
+                            color: "#78909c"
+                            font.pixelSize: 8
+                            elide: Text.ElideRight
+                        }
+
                         RowLayout {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 26
@@ -379,14 +520,41 @@ Item {
 
                                 Text {
                                     anchors.centerIn: parent
-                                    text: qsTr("+ Crate")
+                                    text: qsTr("+ Caja")
                                     color: "#ffcc80"
                                     font.bold: true
                                     font.pixelSize: 9
                                 }
                                 MouseArea {
                                     anchors.fill: parent
-                                    onClicked: Mixxx.Library.createCrate()
+                                    onClicked: {
+                                        createCollectionDialog.mode = "crate";
+                                        createCollectionDialog.open();
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                radius: 3
+                                color: "#103522"
+                                border.color: "#00e676"
+                                border.width: 1
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: qsTr("+ Lista")
+                                    color: "#69f0ae"
+                                    font.bold: true
+                                    font.pixelSize: 9
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: {
+                                        createCollectionDialog.mode = "playlist";
+                                        createCollectionDialog.open();
+                                    }
                                 }
                             }
 
@@ -444,11 +612,11 @@ Item {
             }
         }
 
-        // 2. MULTI-SERVICE STREAMING HUB (TIDAL, SOUNDCLOUD, BEATPORT, NAVIDROME, AUDIUS, URL)
+        // Streaming Hub oculto por el momento (código conservado)
         StreamingComponent.StreamingHub {
             id: streamingHubArea
             anchors.fill: parent
-            visible: root.librarySourceMode === 1
+            visible: false
         }
     }
 

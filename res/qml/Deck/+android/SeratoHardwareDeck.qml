@@ -17,6 +17,9 @@ Item {
     readonly property bool mirrored: root.group === "[Channel2]" || root.group === "[Channel4]"
     readonly property int deckNumber: parseInt(root.group.replace("[Channel", "").replace("]", ""), 10) || 1
     readonly property bool isRemoteSlave: Mixxx.DualDeck.isSlave && Mixxx.DualDeck.connected && root.deckNumber === Mixxx.DualDeck.assignedDeck
+    readonly property bool isLinkMasterActive: Mixxx.DualDeck.isMaster && Mixxx.DualDeck.connectedSlavesCount > 0 && root.group === "[Channel1]"
+    readonly property bool isLinkPairActive: root.isRemoteSlave || root.isLinkMasterActive
+    readonly property string stackedGroup: root.isRemoteSlave ? "[Channel1]" : ("[Channel" + Mixxx.DualDeck.primarySlaveDeck + "]")
     readonly property color deckAccent: {
         switch (root.group) {
         case "[Channel1]": return "#00b0ff";
@@ -166,6 +169,30 @@ Item {
                         }
 
                         Rectangle {
+                            visible: root.isLinkPairActive
+                            Layout.preferredWidth: stackLabel.implicitWidth + 10
+                            Layout.preferredHeight: 20
+                            Layout.alignment: Qt.AlignVCenter
+                            radius: 3
+                            color: root.showStackedMaster ? "#113244" : "#1a1e24"
+                            border.color: root.showStackedMaster ? "#00e5ff" : "#323946"
+                            border.width: 1
+
+                            Text {
+                                id: stackLabel
+                                anchors.centerIn: parent
+                                text: "STACK"
+                                font.bold: true
+                                font.pixelSize: 8
+                                color: root.showStackedMaster ? "#80deea" : "#78909c"
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: root.showStackedMaster = !root.showStackedMaster
+                            }
+                        }
+
+                        Rectangle {
                             Layout.preferredWidth: dvsLabel.implicitWidth + 8
                             Layout.preferredHeight: 20
                             Layout.alignment: Qt.AlignVCenter
@@ -231,11 +258,11 @@ Item {
                     group: root.group
                 }
 
-                // Stacked Master Waveform when in Dual-Deck LINK Slave mode
+                // Stacked Peer Waveform when in Dual-Deck LINK mode (CDJ-3000 style on both Master & Slave)
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 28
-                    visible: root.isRemoteSlave && root.showStackedMaster && root.group !== "[Channel1]"
+                    visible: root.isLinkPairActive && root.showStackedMaster && root.stackedGroup !== root.group
                     color: "#090d14"
                     border.color: "#ff9100"
                     border.width: 1
@@ -245,20 +272,20 @@ Item {
                     Skin.WaveformDisplay {
                         anchors.fill: parent
                         anchors.margins: 1
-                        group: "[Channel1]"
+                        group: root.stackedGroup
                     }
 
                     Rectangle {
                         anchors.left: parent.left
                         anchors.top: parent.top
                         anchors.margins: 2
-                        width: 44
+                        width: 48
                         height: 12
                         radius: 2
                         color: "#cc111827"
                         Text {
                             anchors.centerIn: parent
-                            text: "MASTER"
+                            text: root.isRemoteSlave ? "MASTER" : ("DECK " + Mixxx.DualDeck.primarySlaveDeck)
                             color: "#ffb74d"
                             font.bold: true
                             font.pixelSize: 7

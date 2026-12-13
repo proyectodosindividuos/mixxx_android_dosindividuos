@@ -54,6 +54,25 @@ Rectangle {
                 }
             }
 
+            Rectangle {
+                readonly property bool isUsbLan: Mixxx.DualDeck.networkTransport === "LAN USB"
+                color: isUsbLan ? "#0d3b24" : "#112838"
+                border.color: isUsbLan ? "#00e676" : "#38bdf8"
+                border.width: 1
+                height: 26
+                radius: 6
+                width: transportLbl.implicitWidth + 16
+
+                Text {
+                    id: transportLbl
+                    anchors.centerIn: parent
+                    color: parent.isUsbLan ? "#69f0ae" : "#7dd3fc"
+                    font.bold: true
+                    font.pixelSize: 10
+                    text: (parent.isUsbLan ? "🔌 LAN USB" : "📶 Wi-Fi") + " · " + Mixxx.DualDeck.localAddress
+                }
+            }
+
             // Tab Switcher
             Skin.Button {
                 Layout.preferredHeight: 28

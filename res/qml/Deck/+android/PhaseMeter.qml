@@ -7,13 +7,18 @@ Rectangle {
     id: root
 
     required property string group
-    property string masterGroup: root.group === "[Channel1]" ? "[Channel2]" : "[Channel1]"
+    property string masterGroup: {
+        if (root.group === "[Channel1]" && Mixxx.DualDeck.isMaster && Mixxx.DualDeck.connectedSlavesCount > 0) {
+            return "[Channel" + Mixxx.DualDeck.primarySlaveDeck + "]";
+        }
+        return root.group === "[Channel1]" ? "[Channel2]" : "[Channel1]";
+    }
     property bool linkSlave: Mixxx.DualDeck.isSlave && Mixxx.DualDeck.connected
     property color masterColor: "#ff9100"
     property color deckColor: "#00e5ff"
 
-    Mixxx.ControlProxy { id: localBeatDist; group: root.group; key: "beat_distance"; updateInterval: 33 }
-    Mixxx.ControlProxy { id: masterBeatDist; group: root.masterGroup; key: "beat_distance"; updateInterval: 33 }
+    Mixxx.ControlProxy { id: localBeatDist; group: root.group; key: "beat_distance"; updateInterval: 16 }
+    Mixxx.ControlProxy { id: masterBeatDist; group: root.masterGroup; key: "beat_distance"; updateInterval: 16 }
     Mixxx.ControlProxy { id: localPlay; group: root.group; key: "play" }
     Mixxx.ControlProxy { id: masterPlay; group: root.masterGroup; key: "play" }
 
