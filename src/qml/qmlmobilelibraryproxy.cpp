@@ -429,7 +429,7 @@ int QmlMobileLibraryProxy::createNamedCrate(const QString& name) {
     if (!pCollection->insertCrate(newCrate, &newCrateId) || !newCrateId.isValid()) {
         return -1;
     }
-    return newCrateId.value();
+    return newCrateId.toVariant().toInt();
 }
 
 int QmlMobileLibraryProxy::createSmartPlaylist(
