@@ -1,4 +1,5 @@
-### Novedades y mejoras (`v2.1.0-m1.9`)
+### Novedades y mejoras (`v2.1.1-m1.9`)
+- **Pistas reproducidas en rojo sangre y botón `↺ Reset`:** las canciones ya reproducidas en el set actual muestran su texto en **rojo sangre** (`#ef4444`) para distinguirlas al instante; el botón **`↺ Reset`** en la barra de Biblioteca restablece solo las recientemente reproducidas del set sin alterar el historial total de reproducciones (`timesplayed`).
 - **Nuevo Centro de Red LINK (Pro DJ Link):** eliminada la telemetría redundante; ahora muestra un **Mapa visual de 4 Decks (`D1–D4`)** con **plato giratorio en vivo**, **alias editable del teléfono**, **latencia en `ms`** con botón *Probar latencia*, gestión remota de esclavos en el Maestro (mover Deck o desconectar), barra de descarga activa, ajustes rápidos y botón **`Go Mixxx`**.
 - **Sincronización LINK mejorada en el Esclavo:** detección de `scratch2_enable` para congelar/mover la onda 1:1 con el jogwheel sin rebotes; sincronización en vivo de **Hotcues (`1–8`)** y **Loop activo**; y escalado visual de la onda según el **Gain (`pregain`)** tanto en local como en LINK.
 - **Interfaz adaptada a baja resolución:** escalado proporcional automático en pantallas pequeñas (`< 840×390 dp`) + selector **`Escala de interfaz (Auto / 75% / 85% / 100%)`** en **Ajustes → Interfaz**, y barra superior deslizable horizontalmente.

@@ -121,6 +121,84 @@ Item {
         id: smartPlaylistDialog
     }
 
+    Connections {
+        target: Mixxx.MobileLibrary
+        function onPlayedSessionReset() {
+            root.applySearch();
+            if (trackList && trackList.forceLayout) {
+                Qt.callLater(() => trackList.forceLayout());
+            }
+        }
+    }
+
+    Popup {
+        id: resetPlayedDialog
+        modal: true
+        focus: true
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(340, (Overlay.overlay ? Overlay.overlay.width : 380) - 32)
+        padding: 14
+
+        background: Rectangle {
+            color: "#14171f"
+            border.color: "#ef4444"
+            border.width: 1
+            radius: 8
+        }
+
+        ColumnLayout {
+            width: parent.width
+            spacing: 10
+
+            Text {
+                text: qsTr("Restablecer pistas reproducidas")
+                color: "#fca5a5"
+                font.bold: true
+                font.pixelSize: 13
+            }
+
+            Text {
+                text: qsTr("Se quitará el color rojo de las canciones ya reproducidas para iniciar un nuevo set. El historial total de reproducciones no se altera.")
+                color: "#cbd5e1"
+                font.pixelSize: 11
+                wrapMode: Text.WordWrap
+                Layout.fillWidth: true
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                Item { Layout.fillWidth: true }
+
+                Skin.Button {
+                    Layout.preferredHeight: 30
+                    Layout.preferredWidth: 84
+                    backgroundColor: "#1d222d"
+                    normalColor: "#cfd8dc"
+                    font.bold: true
+                    font.pixelSize: 10
+                    text: qsTr("Cancelar")
+                    onClicked: resetPlayedDialog.close()
+                }
+
+                Skin.Button {
+                    Layout.preferredHeight: 30
+                    Layout.preferredWidth: 94
+                    activeColor: "#ef4444"
+                    backgroundColor: "#7f1d1d"
+                    normalColor: "#ffffff"
+                    font.bold: true
+                    font.pixelSize: 10
+                    text: qsTr("↺ Reset")
+                    onClicked: {
+                        Mixxx.MobileLibrary.resetPlayedSession();
+                        resetPlayedDialog.close();
+                    }
+                }
+            }
+        }
+    }
+
     Popup {
         id: createCollectionDialog
         modal: true
@@ -287,6 +365,18 @@ Item {
             }
 
             Item { Layout.fillWidth: true }
+
+            Skin.Button {
+                Layout.fillHeight: true
+                Layout.preferredWidth: 74
+                activeColor: "#ef4444"
+                backgroundColor: "#2d1215"
+                normalColor: "#fca5a5"
+                font.bold: true
+                font.pixelSize: 10
+                text: qsTr("↺ Reset")
+                onClicked: resetPlayedDialog.open()
+            }
 
             Skin.Button {
                 Layout.fillHeight: true

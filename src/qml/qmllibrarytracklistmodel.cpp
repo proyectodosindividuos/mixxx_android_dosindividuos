@@ -31,6 +31,7 @@ const QHash<int, QByteArray> kRoleNames = {
         {QmlLibraryTrackListModel::Track, "track"},
         {QmlLibraryTrackListModel::FileURL, "file_url"},
         {QmlLibraryTrackListModel::CoverArt, "cover_art"},
+        {QmlLibraryTrackListModel::PlayedInSession, "played_in_session"},
 };
 
 QColor colorFromRgbCode(double colorValue) {
@@ -184,6 +185,18 @@ QVariant QmlLibraryTrackListModel::data(const QModelIndex& proxyIndex, int role)
     case Delegate:
         return QVariant::fromValue(pColumn->delegate());
         break;
+    case PlayedInSession: {
+        if (pTrackTableModel == nullptr) {
+            return false;
+        }
+        const int playedCol = pTrackTableModel->fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_PLAYED);
+        if (playedCol < 0) {
+            return false;
+        }
+        const QVariant val = QIdentityProxyModel::data(
+                proxyIndex.siblingAtColumn(playedCol), Qt::DisplayRole);
+        return val.toInt() > 0 || val.toBool();
+    }
     }
     if (pColumn->columnIdx() < 0) {
         // Use proxyIndex.column()

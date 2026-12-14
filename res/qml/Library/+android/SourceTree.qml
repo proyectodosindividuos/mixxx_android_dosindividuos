@@ -459,7 +459,7 @@ Mixxx.LibrarySourceTree {
 
             anchors.fill: parent
             anchors.leftMargin: 15
-            color: Theme.textColor
+            color: (typeof played_in_session !== "undefined" && played_in_session) ? "#ef4444" : Theme.textColor
             elide: Text.ElideRight
             font.pixelSize: 14
             text: display ?? ""

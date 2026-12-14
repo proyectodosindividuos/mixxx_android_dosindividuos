@@ -20,7 +20,8 @@ class QmlLibraryTrackListModel : public QIdentityProxyModel {
         Track = Qt::UserRole,
         FileURL,
         CoverArt,
-        Delegate
+        Delegate,
+        PlayedInSession
     };
     Q_ENUM(Roles);
 
