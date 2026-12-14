@@ -321,9 +321,14 @@ Reloop_Ready.colourValue = function (r, g, b, bright) {
 };
 
 // Light one pad. channel is 1-based, as printed in the mapping.
+// Also paint the hardware SHIFT bank (note + 0x1C) so pads never go dark when SHIFT is held.
 Reloop_Ready.setPadColour = function (channel, note, r, g, b, bright) {
-    midi.sendShortMsg(0x90 + (channel - 1), note,
-                      Reloop_Ready.colourValue(r, g, b, bright));
+    var val = Reloop_Ready.colourValue(r, g, b, bright);
+    var status = 0x90 + (channel - 1);
+    midi.sendShortMsg(status, note, val);
+    if (note >= 0x00 && note <= 0x07) {
+        midi.sendShortMsg(status, note + 0x1C, val);
+    }
 };
 
 // Named colours, as component triples at this device's depth.

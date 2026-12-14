@@ -220,15 +220,6 @@ ColumnLayout {
             activeColor: Theme.deckActiveColor
             group: root.group
             implicitHeight: 28
-            key: "quantize"
-            text: "Q"
-            toggleable: true
-        }
-        Skin.ControlButton {
-            Layout.fillWidth: true
-            activeColor: Theme.deckActiveColor
-            group: root.group
-            implicitHeight: 28
             arrowRight: true
             key: "rate_temp_up"
         }

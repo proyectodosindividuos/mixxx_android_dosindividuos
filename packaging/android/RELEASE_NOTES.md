@@ -1,4 +1,9 @@
-### Novedades y mejoras (`v2.1.2-m1.9`)
+### Novedades y mejoras (`v2.1.3-m1.9`)
+- **Pads siempre iluminados al pulsar `SHIFT`:** Reloop Ready y RP-8000 MK2 ahora pintan también la capa `SHIFT` para ver siempre los Hotcues antes de borrarlos.
+- **Quantize (`Q`) general y sincronizado en LINK:** eliminado el botón `Q` por deck; el `Q` superior gobierna los 4 decks y se sincroniza bidireccionalmente entre Maestro y Esclavo.
+- **Indicador de Hotcue sin línea vertical:** muestra solo la etiqueta/color del Hotcue sin confundirse con las líneas del beatgrid.
+- **Esclavo LINK 100% táctil y onda apilada en ambos teléfonos:** ya funciona detener/mover la onda con el dedo, saltar en la vista previa (`WaveformOverview`) y cola automática de descarga para mostrar la onda del otro deck.
+- **Escalado real en Android (`+android/main.qml`):** ahora sí aplican **Auto / 75% / 85% / 100%** desde **Ajustes → Interfaz**, manteniendo visible el plato giratorio en teléfonos de baja resolución.
 - **Hotcues en vivo en el Deck Esclavo (LINK):** sincronización directa sobre los `Cue` del `Track` (`createAndAddCue`, color, posición y etiqueta) para que los pads se iluminen y los marcadores aparezcan al instante en la onda del Esclavo al marcarlos desde el controlador del Maestro.
 - **Backspin 1:1 en Reloop Ready:** calibración exacta del jogwheel (`JOG_TICKS = 256`, `JOG_ALPHA = 0.5`, `JOG_BETA = 0.015625`) igual al perfil de Windows para hacer backspins suaves y precisos.
 - **Pistas reproducidas en rojo sangre y botón `↺ Reset`:** las canciones ya reproducidas en el set actual muestran su texto en **rojo sangre** (`#ef4444`) para distinguirlas al instante; el botón **`↺ Reset`** en la barra de Biblioteca restablece solo las recientemente reproducidas del set sin alterar el historial total de reproducciones (`timesplayed`).

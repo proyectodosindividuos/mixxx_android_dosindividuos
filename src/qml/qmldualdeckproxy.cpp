@@ -681,6 +681,7 @@ void QmlDualDeckProxy::stopDualDeck() {
         m_downloadProgress = 0.0;
         emit downloadStateChanged();
     }
+    m_pendingExtractions.clear();
 
     m_role = QStringLiteral("standalone");
     m_connected = false;
@@ -856,6 +857,18 @@ void QmlDualDeckProxy::handleSlaveJson(QTcpSocket* client, const QJsonObject& ob
             ControlObject::set(ConfigKey(group, QStringLiteral("slip_enabled")), cur > 0.0 ? 0.0 : 1.0);
         } else if (action == QLatin1String("beatjump")) {
             ControlObject::set(ConfigKey(group, QStringLiteral("beatjump")), obj.value(QStringLiteral("value")).toDouble(4.0));
+        } else if (action == QLatin1String("scratch_pos_enable")) {
+            ControlObject::set(ConfigKey(group, QStringLiteral("scratch_position_enable")), obj.value(QStringLiteral("value")).toDouble(0.0));
+        } else if (action == QLatin1String("scratch_pos")) {
+            ControlObject::set(ConfigKey(group, QStringLiteral("scratch_position")), obj.value(QStringLiteral("value")).toDouble(0.0));
+        } else if (action == QLatin1String("seek")) {
+            const double pos = qBound(0.0, obj.value(QStringLiteral("value")).toDouble(0.0), 1.0);
+            ControlObject::set(ConfigKey(group, QStringLiteral("playposition")), pos);
+        } else if (action == QLatin1String("quantize")) {
+            const double qVal = obj.value(QStringLiteral("value")).toDouble(0.0) > 0.0 ? 1.0 : 0.0;
+            for (int d = 1; d <= 4; ++d) {
+                ControlObject::set(ConfigKey(QStringLiteral("[Channel%1]").arg(d), QStringLiteral("quantize")), qVal);
+            }
         }
         return;
     }
@@ -1221,6 +1234,15 @@ void QmlDualDeckProxy::extractAndLoadTrack(const QVariantMap& trackItem, int tar
     if (!isSlave()) {
         return;
     }
+    if (m_downloading) {
+        for (int i = m_pendingExtractions.size() - 1; i >= 0; --i) {
+            if (m_pendingExtractions[i].targetDeck == targetDeck) {
+                m_pendingExtractions.removeAt(i);
+            }
+        }
+        m_pendingExtractions.append(PendingExtraction{trackItem, targetDeck});
+        return;
+    }
     const int id = trackItem.value(QStringLiteral("id"), -1).toInt();
     const QString pathB64 = trackItem.value(QStringLiteral("path_b64")).toString();
     QString fileName = trackItem.value(QStringLiteral("file_name")).toString();
@@ -1372,6 +1394,11 @@ void QmlDualDeckProxy::onDownloadDisconnected() {
     } else {
         setStatus(tr("Extraction failed: %1").arg(m_downloadFileName));
     }
+
+    if (!m_pendingExtractions.isEmpty()) {
+        const PendingExtraction next = m_pendingExtractions.takeFirst();
+        extractAndLoadTrack(next.item, next.targetDeck);
+    }
 }
 
 void QmlDualDeckProxy::onBroadcastTick() {
@@ -1381,7 +1408,8 @@ void QmlDualDeckProxy::onBroadcastTick() {
     const QString masterGroup = QStringLiteral("[Channel1]");
     const double masterBeatDist = ControlObject::get(ConfigKey(masterGroup, QStringLiteral("beat_distance")));
     const double masterBpm = ControlObject::get(ConfigKey(masterGroup, QStringLiteral("bpm")));
-    const bool masterScratch = ControlObject::get(ConfigKey(masterGroup, QStringLiteral("scratch2_enable"))) > 0.0;
+    const bool masterScratch = ControlObject::get(ConfigKey(masterGroup, QStringLiteral("scratch2_enable"))) > 0.0 ||
+            ControlObject::get(ConfigKey(masterGroup, QStringLiteral("scratch_position_enable"))) > 0.0;
     const bool masterPlaying = ControlObject::get(ConfigKey(masterGroup, QStringLiteral("play"))) > 0.0 && !masterScratch;
     const double masterNormPos = ControlObject::get(ConfigKey(masterGroup, QStringLiteral("playposition")));
     const double masterPregain = ControlObject::get(ConfigKey(masterGroup, QStringLiteral("pregain")));
@@ -1444,7 +1472,8 @@ void QmlDualDeckProxy::onBroadcastTick() {
         const QString group = QStringLiteral("[Channel%1]").arg(d);
         const double duration = ControlObject::get(ConfigKey(group, QStringLiteral("duration")));
         const double normPos = ControlObject::get(ConfigKey(group, QStringLiteral("playposition")));
-        const bool slaveScratch = ControlObject::get(ConfigKey(group, QStringLiteral("scratch2_enable"))) > 0.0;
+        const bool slaveScratch = ControlObject::get(ConfigKey(group, QStringLiteral("scratch2_enable"))) > 0.0 ||
+                ControlObject::get(ConfigKey(group, QStringLiteral("scratch_position_enable"))) > 0.0;
         const bool slavePlay = ControlObject::get(ConfigKey(group, QStringLiteral("play"))) > 0.0 && !slaveScratch;
         QString title;
         QString artist;
@@ -1474,6 +1503,7 @@ void QmlDualDeckProxy::onBroadcastTick() {
                 {QStringLiteral("playposition"), normPos},
                 {QStringLiteral("pitch"), ControlObject::get(ConfigKey(group, QStringLiteral("rate")))},
                 {QStringLiteral("beat_distance"), ControlObject::get(ConfigKey(group, QStringLiteral("beat_distance")))},
+                {QStringLiteral("quantize"), ControlObject::get(ConfigKey(group, QStringLiteral("quantize"))) > 0.0},
                 {QStringLiteral("cue_loop"), readCueLoopState(group)},
                 {QStringLiteral("track_path_b64"), trackPathB64},
                 {QStringLiteral("file_name"), fileName},
@@ -1483,6 +1513,7 @@ void QmlDualDeckProxy::onBroadcastTick() {
                 {QStringLiteral("master_pitch"), ControlObject::get(ConfigKey(masterGroup, QStringLiteral("rate")))},
                 {QStringLiteral("master_playing"), masterPlaying},
                 {QStringLiteral("master_scratch"), masterScratch},
+                {QStringLiteral("master_quantize"), ControlObject::get(ConfigKey(masterGroup, QStringLiteral("quantize"))) > 0.0},
                 {QStringLiteral("master_pregain"), masterPregain},
                 {QStringLiteral("master_playposition"), masterNormPos},
                 {QStringLiteral("master_cue_loop"), readCueLoopState(masterGroup)},
@@ -1698,6 +1729,10 @@ void QmlDualDeckProxy::handleMasterJson(const QJsonObject& obj) {
             }
         };
         const QString slaveGroup = QStringLiteral("[Channel%1]").arg(m_assignedDeck);
+        const double slaveQuant = obj.value(QStringLiteral("quantize")).toBool(false) ? 1.0 : 0.0;
+        if (ControlObject::get(ConfigKey(slaveGroup, QStringLiteral("quantize"))) != slaveQuant) {
+            ControlObject::set(ConfigKey(slaveGroup, QStringLiteral("quantize")), slaveQuant);
+        }
         syncVisualDeck(
                 slaveGroup,
                 m_slavePlaying,
@@ -1709,6 +1744,10 @@ void QmlDualDeckProxy::handleMasterJson(const QJsonObject& obj) {
 
         const QString masterGroup = QStringLiteral("[Channel1]");
         if (m_assignedDeck != 1) {
+            const double masterQuant = obj.value(QStringLiteral("master_quantize")).toBool(false) ? 1.0 : 0.0;
+            if (ControlObject::get(ConfigKey(masterGroup, QStringLiteral("quantize"))) != masterQuant) {
+                ControlObject::set(ConfigKey(masterGroup, QStringLiteral("quantize")), masterQuant);
+            }
             syncVisualDeck(
                     masterGroup,
                     m_masterPlaying,
@@ -1719,17 +1758,18 @@ void QmlDualDeckProxy::handleMasterJson(const QJsonObject& obj) {
                     obj.value(QStringLiteral("master_cue_loop")).toObject());
         }
 
-        // Auto-extract remote track onto Slave local deck (for live waveform)
+        // Auto-extract remote tracks onto Slave local decks (queued cleanly if busy)
         const QString trackB64 = obj.value(QStringLiteral("track_path_b64")).toString();
         const QString masterB64 = obj.value(QStringLiteral("master_track_path_b64")).toString();
-        if (!trackB64.isEmpty() && trackB64 != m_lastSyncedSlaveTrackB64 && !m_downloading) {
+        if (!trackB64.isEmpty() && trackB64 != m_lastSyncedSlaveTrackB64) {
             m_lastSyncedSlaveTrackB64 = trackB64;
             QVariantMap item;
             item[QStringLiteral("path_b64")] = trackB64;
             item[QStringLiteral("file_name")] = obj.value(QStringLiteral("file_name")).toString();
             item[QStringLiteral("file_size")] = obj.value(QStringLiteral("file_size")).toInteger();
             extractAndLoadTrack(item, m_assignedDeck);
-        } else if (m_assignedDeck != 1 && !masterB64.isEmpty() && masterB64 != m_lastSyncedMasterTrackB64 && !m_downloading) {
+        }
+        if (m_assignedDeck != 1 && !masterB64.isEmpty() && masterB64 != m_lastSyncedMasterTrackB64) {
             m_lastSyncedMasterTrackB64 = masterB64;
             QVariantMap item;
             item[QStringLiteral("path_b64")] = masterB64;

@@ -152,6 +152,7 @@ ReloopRP8000MK2.sendPadLed = function(padIndex, colorValue) {
     // NEVER send notes 0x01..0x08 on Channels 1..4 because the RP-8000 MK2
     // interprets notes on Channels 1..4 as Platter Play motor pitch commands!
     var padNote = 0x14 + padIndex; // 20 to 27
+    var shiftNote = 0x1C + padIndex; // 28 to 35 (SHIFT layer)
     var deck = ReloopRP8000MK2.activeDeck || 2;
     var deckOffset = deck - 1;
 
@@ -165,7 +166,9 @@ ReloopRP8000MK2.sendPadLed = function(padIndex, colorValue) {
     }
 
     for (var i = 0; i < targetChannels.length; i++) {
-        midi.sendShortMsg(0x90 + targetChannels[i], padNote, colorValue);
+        var chStatus = 0x90 + targetChannels[i];
+        midi.sendShortMsg(chStatus, padNote, colorValue);
+        midi.sendShortMsg(chStatus, shiftNote, colorValue);
     }
 };
 
@@ -817,6 +820,7 @@ ReloopRP8000MK2.shiftInput = function(channel, _control, value, status, _group) 
     ReloopRP8000MK2.lastMidiChannel = channel & 0x0F;
     ReloopRP8000MK2.isShifted = (value > 0) && ((status & 0xF0) === 0x90);
     print("Reloop RP-8000 MK2 Shift state: " + ReloopRP8000MK2.isShifted);
+    ReloopRP8000MK2.repaintPads();
 };
 
 ReloopRP8000MK2.pitchRangeInput = function(channel, _control, value, status, _group) {

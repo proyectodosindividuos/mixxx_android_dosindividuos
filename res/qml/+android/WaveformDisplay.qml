@@ -281,6 +281,7 @@ Item {
             }
         }
     }
+    readonly property bool isRemoteSlave: Mixxx.DualDeck.isSlave && Mixxx.DualDeck.connected && root.group === ("[Channel" + Mixxx.DualDeck.assignedDeck + "]")
     Mixxx.ControlProxy {
         id: scratchPositionEnableControl
 
@@ -335,9 +336,17 @@ Item {
                 scratchHandler.anchorX = scratchHandler.point.position.x;
                 scratchPositionControl.value = 0;
                 scratchPositionEnableControl.value = 1;
+                if (root.isRemoteSlave) {
+                    Mixxx.DualDeck.sendDeckCommand("scratch_pos_enable", 1);
+                    Mixxx.DualDeck.sendDeckCommand("scratch_pos", 0);
+                }
             } else {
                 scratchPositionEnableControl.value = 0;
                 scratchPositionControl.value = 0;
+                if (root.isRemoteSlave) {
+                    Mixxx.DualDeck.sendDeckCommand("scratch_pos_enable", 0);
+                    Mixxx.DualDeck.sendDeckCommand("scratch_pos", 0);
+                }
             }
         }
 
@@ -346,8 +355,11 @@ Item {
                 return;
             }
             const diff = scratchHandler.point.position.x - scratchHandler.anchorX;
-            // TODO: Calculate position properly
-            scratchPositionControl.value = -diff * zoomControl.value * 200;
+            const posVal = -diff * zoomControl.value * 200;
+            scratchPositionControl.value = posVal;
+            if (root.isRemoteSlave) {
+                Mixxx.DualDeck.sendDeckCommand("scratch_pos", posVal);
+            }
         }
     }
 

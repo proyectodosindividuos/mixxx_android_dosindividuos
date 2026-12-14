@@ -262,7 +262,7 @@ Item {
                 // Stacked Peer Waveform when in Dual-Deck LINK mode (CDJ-3000 style on both Master & Slave)
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 28
+                    Layout.preferredHeight: 34
                     visible: root.isLinkPairActive && Mixxx.DualDeck.showStackedWaveform && root.showStackedMaster && root.stackedGroup !== root.group
                     color: "#090d14"
                     border.color: "#ff9100"

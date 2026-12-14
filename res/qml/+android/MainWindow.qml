@@ -173,6 +173,16 @@ Item {
         key: "quantize"
     }
     Mixxx.ControlProxy {
+        id: deck3QuantizeControl
+        group: "[Channel3]"
+        key: "quantize"
+    }
+    Mixxx.ControlProxy {
+        id: deck4QuantizeControl
+        group: "[Channel4]"
+        key: "quantize"
+    }
+    Mixxx.ControlProxy {
         id: xfaderDisabledControl
         group: "[Master]"
         key: "crossfader_disabled"
@@ -458,11 +468,21 @@ Item {
                             visible: root.topBarItemShown("quantize")
                             Layout.preferredHeight: 28
                             Layout.preferredWidth: 30
+                            readonly property bool quantizeOn: {
+                                if (Mixxx.DualDeck.isSlave && Mixxx.DualDeck.connected) {
+                                    const g = Mixxx.DualDeck.assignedDeck;
+                                    if (g === 1) return deck1QuantizeControl.value > 0;
+                                    if (g === 2) return deck2QuantizeControl.value > 0;
+                                    if (g === 3) return deck3QuantizeControl.value > 0;
+                                    return deck4QuantizeControl.value > 0;
+                                }
+                                return deck1QuantizeControl.value > 0 || deck2QuantizeControl.value > 0 || deck3QuantizeControl.value > 0 || deck4QuantizeControl.value > 0;
+                            }
                             activeColor: "#ff9a1f"
-                            backgroundColor: (deck1QuantizeControl.value > 0 || deck2QuantizeControl.value > 0) ? "#e65100" : (Theme.dayMode ? "#dbe2ec" : "#181d27")
-                            normalColor: (deck1QuantizeControl.value > 0 || deck2QuantizeControl.value > 0) ? "#ffffff" : (Theme.dayMode ? "#1e293b" : "#b0bec5")
+                            backgroundColor: quantizeOn ? "#e65100" : (Theme.dayMode ? "#dbe2ec" : "#181d27")
+                            normalColor: quantizeOn ? "#ffffff" : (Theme.dayMode ? "#1e293b" : "#b0bec5")
                             checkable: true
-                            checked: deck1QuantizeControl.value > 0 || deck2QuantizeControl.value > 0
+                            checked: quantizeOn
                             text: "Q"
                             font.bold: true
                             font.pixelSize: 10
@@ -471,9 +491,14 @@ Item {
                                     Mixxx.ControllerLearning.tapUiControl("[Channel1]", "quantize");
                                     return;
                                 }
-                                const next = (deck1QuantizeControl.value > 0 || deck2QuantizeControl.value > 0) ? 0 : 1;
+                                const next = quantizeOn ? 0 : 1;
                                 deck1QuantizeControl.value = next;
                                 deck2QuantizeControl.value = next;
+                                deck3QuantizeControl.value = next;
+                                deck4QuantizeControl.value = next;
+                                if (Mixxx.DualDeck.isSlave && Mixxx.DualDeck.connected) {
+                                    Mixxx.DualDeck.sendDeckCommand("quantize", next);
+                                }
                             }
                         }
 

@@ -13,6 +13,7 @@ Mixxx.WaveformOverview {
     property color analyzerStatusColor: "orangered"
     property bool showAnalyzerStatus: false
     readonly property var player: Mixxx.PlayerManager.getPlayer(root.group)
+    readonly property bool isRemoteSlave: Mixxx.DualDeck.isSlave && Mixxx.DualDeck.connected && root.group === ("[Channel" + Mixxx.DualDeck.assignedDeck + "]")
     readonly property double playerAnalyzerProgress: root.player?.analyzerProgress ?? -1
     readonly property string analyzerStatusText: {
         if (!root.showAnalyzerStatus || !root.player?.isLoaded) {
@@ -109,11 +110,20 @@ Mixxx.WaveformOverview {
         hoverEnabled: true
 
         onPositionChanged: mouse => {
-            if (this.containsPress)
-                playPositionControl.value = mouse.x / this.width;
+            if (this.containsPress) {
+                const pos = Math.max(0.0, Math.min(1.0, mouse.x / this.width));
+                playPositionControl.value = pos;
+                if (root.isRemoteSlave) {
+                    Mixxx.DualDeck.sendDeckCommand("seek", pos);
+                }
+            }
         }
         onPressed: mouse => {
-            playPositionControl.value = mouse.x / this.width;
+            const pos = Math.max(0.0, Math.min(1.0, mouse.x / this.width));
+            playPositionControl.value = pos;
+            if (root.isRemoteSlave) {
+                Mixxx.DualDeck.sendDeckCommand("seek", pos);
+            }
         }
     }
 }

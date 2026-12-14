@@ -586,19 +586,21 @@ QImage WaveformMark::performImageGeneration(float devicePixelRatio,
     [[maybe_unused]] const float epsilon = 1e-6f;
     DEBUG_ASSERT(std::abs(linePos - std::floor(linePos) - 0.5) < epsilon);
 
-    // Draw the center line
-    painter.setPen(fillColor());
-    painter.drawLine(QLineF(linePos, 0.f, linePos, markerGeometry.imageSize().height()));
+    // Draw the center line (skip vertical line for Hotcues so they don't blend with beatgrid lines)
+    if (m_iHotCue == Cue::kNoHotCue) {
+        painter.setPen(fillColor());
+        painter.drawLine(QLineF(linePos, 0.f, linePos, markerGeometry.imageSize().height()));
 
-    painter.setPen(borderColor());
-    painter.drawLine(QLineF(linePos - 1.f,
-            0.f,
-            linePos - 1.f,
-            markerGeometry.imageSize().height()));
-    painter.drawLine(QLineF(linePos + 1.f,
-            0.f,
-            linePos + 1.f,
-            markerGeometry.imageSize().height()));
+        painter.setPen(borderColor());
+        painter.drawLine(QLineF(linePos - 1.f,
+                0.f,
+                linePos - 1.f,
+                markerGeometry.imageSize().height()));
+        painter.drawLine(QLineF(linePos + 1.f,
+                0.f,
+                linePos + 1.f,
+                markerGeometry.imageSize().height()));
+    }
 
     if (useIcon || text.length() != 0) {
         painter.setPen(borderColor());

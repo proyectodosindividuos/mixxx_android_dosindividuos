@@ -264,6 +264,11 @@ class QmlDualDeckProxy : public QObject {
     QByteArray m_downloadRxBuffer;
     qint64 m_downloadTotalBytes = 0;
     qint64 m_downloadReceivedBytes = 0;
+    struct PendingExtraction {
+        QVariantMap item;
+        int targetDeck = 1;
+    };
+    QList<PendingExtraction> m_pendingExtractions;
 };
 
 } // namespace qml
