@@ -161,8 +161,8 @@ Rectangle {
             Rectangle {
                 id: columnResizer
 
-                color: Theme.darkGray2
-                width: 1
+                color: columnResizeHandler.pressed ? "#00e5ff" : Theme.darkGray2
+                width: columnResizeHandler.pressed ? 2 : 1
 
                 anchors {
                     bottom: parent.bottom
@@ -172,31 +172,73 @@ Rectangle {
                 MouseArea {
                     id: columnResizeHandler
 
-                    property int sizeOffset: 0
+                    property real startX: 0
+                    property real startWidth: 80
 
-                    anchors.fill: parent
-                    cursorShape: Qt.SizeHorCursor
-                    preventStealing: true
-
-                    onMouseXChanged: {
-                        if (drag.active) {
-                            column.width += mouseX;
-                            sizeOffset += mouseX;
+                    function columnKeyFor(colDef) {
+                        if (!colDef) return "";
+                        switch (colDef.columnIdx) {
+                        case Mixxx.TrackListColumn.SQLColumns.Title: return "title";
+                        case Mixxx.TrackListColumn.SQLColumns.Artist: return "artist";
+                        case Mixxx.TrackListColumn.SQLColumns.Bpm: return "bpm";
+                        case Mixxx.TrackListColumn.SQLColumns.Key: return "key";
+                        case Mixxx.TrackListColumn.SQLColumns.Duration: return "duration";
+                        case Mixxx.TrackListColumn.SQLColumns.Genre: return "genre";
+                        case Mixxx.TrackListColumn.SQLColumns.Rating: return "rating";
+                        case Mixxx.TrackListColumn.SQLColumns.Album:
+                            return colDef.label === "" ? "cover" : "album";
+                        case Mixxx.TrackListColumn.SQLColumns.Year: return "year";
+                        case Mixxx.TrackListColumn.SQLColumns.Comment: return "comment";
+                        case Mixxx.TrackListColumn.SQLColumns.Grouping: return "grouping";
+                        case Mixxx.TrackListColumn.SQLColumns.RecordLabel: return "recordLabel";
+                        case Mixxx.TrackListColumn.SQLColumns.TrackNumber: return "trackNumber";
+                        case Mixxx.TrackListColumn.SQLColumns.AlbumArtist: return "albumArtist";
+                        case Mixxx.TrackListColumn.SQLColumns.Composer: return "composer";
+                        case Mixxx.TrackListColumn.SQLColumns.TimesPlayed: return "timesPlayed";
+                        case Mixxx.TrackListColumn.SQLColumns.LastPlayed: return "lastPlayed";
+                        case Mixxx.TrackListColumn.SQLColumns.DateAdded: return "dateAdded";
+                        case Mixxx.TrackListColumn.SQLColumns.FileType: return "fileType";
+                        case Mixxx.TrackListColumn.SQLColumns.Bitrate: return "bitrate";
+                        case Mixxx.TrackListColumn.SQLColumns.Color: return "color";
+                        case Mixxx.TrackListColumn.SQLColumns.SampleRate: return "sampleRate";
+                        case Mixxx.TrackListColumn.SQLColumns.Channels: return "channels";
+                        case Mixxx.TrackListColumn.SQLColumns.ReplayGain: return "replayGain";
+                        case Mixxx.TrackListColumn.SQLColumns.BpmLock: return "bpmLock";
+                        case Mixxx.TrackListColumn.SQLColumns.Played: return "played";
+                        case Mixxx.TrackListColumn.SQLColumns.Location: return "location";
+                        default: return "";
                         }
                     }
 
-                    drag {
-                        axis: Drag.XAxis
-                        target: parent
-                        threshold: 2
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.right: parent.right
+                    width: 20
+                    cursorShape: Qt.SizeHorCursor
+                    preventStealing: true
 
-                        onActiveChanged: {
-                            if (!drag.active && columnResizeHandler.sizeOffset !== 0) {
-                                view.model.columns[index].preferredWidth = column.width;
-                                columnResizeHandler.sizeOffset = 0;
-                                view.updateColumnSize();
-                                view.forceLayout();
-                            }
+                    onPressed: mouse => {
+                        startX = mapToItem(horizontalHeader, mouse.x, 0).x;
+                        startWidth = column.width;
+                        mouse.accepted = true;
+                    }
+                    onPositionChanged: mouse => {
+                        if (!pressed || !view.model || !view.model.columns || index < 0 || index >= view.model.columns.length) {
+                            return;
+                        }
+                        const curX = mapToItem(horizontalHeader, mouse.x, 0).x;
+                        const nextW = Math.round(Math.max(36, Math.min(480, startWidth + (curX - startX))));
+                        view.model.columns[index].preferredWidth = nextW;
+                        view.updateColumnSize();
+                        view.forceLayout();
+                    }
+                    onReleased: {
+                        if (!view.model || !view.model.columns || index < 0 || index >= view.model.columns.length) {
+                            return;
+                        }
+                        const k = columnKeyFor(view.model.columns[index]);
+                        if (k.length > 0 && view.model.columns[index].preferredWidth >= 32) {
+                            Mixxx.Library.setColumnWidth(k, view.model.columns[index].preferredWidth);
                         }
                     }
                 }

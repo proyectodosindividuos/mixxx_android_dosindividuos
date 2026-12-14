@@ -151,6 +151,8 @@ Item {
     readonly property bool dualLinkSlaveActive: Mixxx.DualDeck.isSlave && Mixxx.DualDeck.connected
     readonly property bool dualLinkMasterActive: Mixxx.DualDeck.isMaster && Mixxx.DualDeck.connectedSlavesCount > 0
     readonly property bool singleDeckLinkMode: dualLinkSlaveActive || dualLinkMasterActive
+    readonly property bool stackedLinkWaveforms: singleDeckLinkMode && Mixxx.DualDeck.showStackedWaveform
+    readonly property bool hideOtherWaveformInLink: singleDeckLinkMode && !Mixxx.DualDeck.showStackedWaveform
     readonly property int singleDeckNumber: {
         if (dualLinkSlaveActive) {
             return Math.max(1, Math.min(2, Mixxx.DualDeck.assignedDeck));
@@ -274,8 +276,8 @@ Item {
 
             Flickable {
                 anchors.fill: parent
-                anchors.leftMargin: root.applicationWindow.isMobile ? 22 : 6
-                anchors.rightMargin: root.applicationWindow.isMobile ? 22 : 6
+                anchors.leftMargin: root.applicationWindow.isMobile ? 38 : 6
+                anchors.rightMargin: root.applicationWindow.isMobile ? 38 : 6
                 clip: true
                 flickableDirection: Flickable.HorizontalFlick
                 boundsBehavior: Flickable.StopAtBounds
@@ -992,19 +994,27 @@ Item {
 
                     anchors.top: root.show4decks ? deck3waveform.bottom : parent.top
                     group: "[Channel1]"
-                    height: root.singleDeckLinkMode ? (root.singleDeckNumber === 1 ? waveforms.scrollingHeight : 0) : (waveforms.scrollingHeight / (root.show4decks ? 4 : 2))
-                    isTouchMode: root.viewMode === 1
-                    visible: !root.singleDeckLinkMode || root.singleDeckNumber === 1
+                    height: root.stackedLinkWaveforms
+                            ? Math.round(waveforms.scrollingHeight * (root.singleDeckNumber === 1 ? 0.70 : 0.30))
+                            : (root.hideOtherWaveformInLink
+                               ? (root.singleDeckNumber === 1 ? waveforms.scrollingHeight : 0)
+                               : (waveforms.scrollingHeight / (root.show4decks ? 4 : 2)))
+                    isTouchMode: root.viewMode === 1 && (!root.singleDeckLinkMode || root.singleDeckNumber === 1)
+                    visible: !root.hideOtherWaveformInLink || root.singleDeckNumber === 1
                     width: root.width
                 }
                 Skin.WaveformDisplay {
                     id: deck2waveform
 
-                    anchors.top: (root.singleDeckLinkMode && root.singleDeckNumber === 2) ? parent.top : deck1waveform.bottom
+                    anchors.top: (root.hideOtherWaveformInLink && root.singleDeckNumber === 2) ? parent.top : deck1waveform.bottom
                     group: "[Channel2]"
-                    height: root.singleDeckLinkMode ? (root.singleDeckNumber === 2 ? waveforms.scrollingHeight : 0) : (waveforms.scrollingHeight / (root.show4decks ? 4 : 2))
-                    isTouchMode: root.viewMode === 1
-                    visible: !root.singleDeckLinkMode || root.singleDeckNumber === 2
+                    height: root.stackedLinkWaveforms
+                            ? Math.round(waveforms.scrollingHeight * (root.singleDeckNumber === 2 ? 0.70 : 0.30))
+                            : (root.hideOtherWaveformInLink
+                               ? (root.singleDeckNumber === 2 ? waveforms.scrollingHeight : 0)
+                               : (waveforms.scrollingHeight / (root.show4decks ? 4 : 2)))
+                    isTouchMode: root.viewMode === 1 && (!root.singleDeckLinkMode || root.singleDeckNumber === 2)
+                    visible: !root.hideOtherWaveformInLink || root.singleDeckNumber === 2
                     width: root.width
                 }
                 Loader {
@@ -1054,7 +1064,7 @@ Item {
 
                     editMode: root.editDeck
                     group: "[Channel1]"
-                    hardwareMode: root.hideMixerForHardware
+                    hardwareMode: root.hideMixerForHardware || root.singleDeckLinkMode
                     height: (root.viewMode === 2 || root.maximizeLibrary) ? 70 : root.show4decks ? mixer.height / 2 : (root.hideMixerForHardware ? Math.max(150, Math.round(mixer.height * 0.82)) : mixer.height)
                     minimized: root.viewMode === 2 || root.maximizeLibrary
                     visible: (root.viewMode === 1 || root.viewMode === 2) && (!root.singleDeckLinkMode || root.singleDeckNumber === 1)
@@ -1142,7 +1152,7 @@ Item {
 
                     editMode: root.editDeck
                     group: "[Channel2]"
-                    hardwareMode: root.hideMixerForHardware
+                    hardwareMode: root.hideMixerForHardware || root.singleDeckLinkMode
                     height: (root.viewMode === 2 || root.maximizeLibrary) ? 70 : root.show4decks ? mixer.height / 2 : (root.hideMixerForHardware ? Math.max(150, Math.round(mixer.height * 0.82)) : mixer.height)
                     minimized: root.viewMode === 2 || root.maximizeLibrary
                     visible: (root.viewMode === 1 || root.viewMode === 2) && (!root.singleDeckLinkMode || root.singleDeckNumber === 2)
@@ -1209,7 +1219,7 @@ Item {
                             anchors.left: parent.left
                             editMode: root.editDeck
                             group: deck3.group
-                            hardwareMode: root.hideMixerForHardware
+                            hardwareMode: root.hideMixerForHardware || root.singleDeckLinkMode
                             minimized: root.maximizeLibrary
                         }
                     }
@@ -1253,7 +1263,7 @@ Item {
                             anchors.right: parent.right
                             editMode: root.editDeck
                             group: deck4.group
-                            hardwareMode: root.hideMixerForHardware
+                            hardwareMode: root.hideMixerForHardware || root.singleDeckLinkMode
                             minimized: root.maximizeLibrary
                         }
                     }

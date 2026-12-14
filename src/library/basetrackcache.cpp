@@ -333,6 +333,9 @@ QVariant BaseTrackCache::getTrackValueForColumn(TrackPointer pTrack,
     if (fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_GROUPING) == column) {
         return QVariant{pTrack->getGrouping()};
     }
+    if (fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_RECORD_LABEL) == column) {
+        return QVariant{pTrack->getRecordLabel()};
+    }
     if (fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_FILETYPE) == column) {
         return QVariant{pTrack->getType()};
     }

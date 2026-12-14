@@ -855,6 +855,20 @@ void QmlDualDeckProxy::handleSlaveJson(QTcpSocket* client, const QJsonObject& ob
         } else if (action == QLatin1String("slip_enabled")) {
             const double cur = ControlObject::get(ConfigKey(group, QStringLiteral("slip_enabled")));
             ControlObject::set(ConfigKey(group, QStringLiteral("slip_enabled")), cur > 0.0 ? 0.0 : 1.0);
+        } else if (action.startsWith(QLatin1String("fx_assign_"))) {
+            bool okUnit = false;
+            const int unit = action.mid(10).toInt(&okUnit);
+            if (okUnit >= 1 && unit <= 4) {
+                const QString unitGroup = QStringLiteral("[EffectRack1_EffectUnit%1]").arg(unit);
+                const QString assignKey = QStringLiteral("group_%1_enable").arg(group);
+                const double val = obj.value(QStringLiteral("value")).toDouble(-1.0);
+                if (val >= 0.0) {
+                    ControlObject::set(ConfigKey(unitGroup, assignKey), val > 0.0 ? 1.0 : 0.0);
+                } else {
+                    const double cur = ControlObject::get(ConfigKey(unitGroup, assignKey));
+                    ControlObject::set(ConfigKey(unitGroup, assignKey), cur > 0.0 ? 0.0 : 1.0);
+                }
+            }
         } else if (action == QLatin1String("beatjump")) {
             ControlObject::set(ConfigKey(group, QStringLiteral("beatjump")), obj.value(QStringLiteral("value")).toDouble(4.0));
         } else if (action == QLatin1String("scratch_pos_enable")) {

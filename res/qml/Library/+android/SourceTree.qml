@@ -19,6 +19,7 @@ Mixxx.LibrarySourceTree {
         "duration": Mixxx.Library.getColumnVisible("duration", true),
         "comment": Mixxx.Library.getColumnVisible("comment", false),
         "grouping": Mixxx.Library.getColumnVisible("grouping", false),
+        "recordLabel": Mixxx.Library.getColumnVisible("recordLabel", false),
         "trackNumber": Mixxx.Library.getColumnVisible("trackNumber", false),
         "albumArtist": Mixxx.Library.getColumnVisible("albumArtist", false),
         "composer": Mixxx.Library.getColumnVisible("composer", false),
@@ -45,7 +46,7 @@ Mixxx.LibrarySourceTree {
 
     readonly property var defaultColumnOrder: [
         "cover", "title", "artist", "bpm", "key", "duration", "genre", "rating",
-        "album", "year", "comment", "grouping", "trackNumber", "albumArtist",
+        "album", "year", "comment", "grouping", "recordLabel", "trackNumber", "albumArtist",
         "composer", "timesPlayed", "lastPlayed", "dateAdded", "fileType",
         "bitrate", "color", "sampleRate", "channels", "replayGain", "bpmLock",
         "played", "location"
@@ -106,6 +107,26 @@ Mixxx.LibrarySourceTree {
         root.applyColumnOrder();
     }
 
+    function resetColumnWidths() {
+        Mixxx.Library.resetColumnWidths();
+        const defaults = {
+            "cover": 56, "title": -1, "artist": -1, "bpm": 64, "key": 68,
+            "duration": 72, "genre": 110, "rating": 86, "album": 130,
+            "year": 64, "comment": 140, "grouping": 110, "recordLabel": 130,
+            "trackNumber": 64, "albumArtist": 120, "composer": 120,
+            "timesPlayed": 64, "lastPlayed": 130, "dateAdded": 130,
+            "fileType": 64, "bitrate": 72, "color": 76, "sampleRate": 86,
+            "channels": 68, "replayGain": 80, "bpmLock": 68, "played": 68,
+            "location": 220
+        };
+        for (let i = 0; i < root._baseColumnsSnapshot.length; ++i) {
+            const k = root.defaultColumnOrder[i];
+            if (k && defaults[k] !== undefined) {
+                root._baseColumnsSnapshot[i].preferredWidth = defaults[k];
+            }
+        }
+    }
+
     Component.onCompleted: {
         const snap = [];
         for (let i = 0; i < root.defaultColumns.length; ++i) {
@@ -141,7 +162,7 @@ Mixxx.LibrarySourceTree {
         Mixxx.TrackListColumn {
             hidden: !root.colState.cover
             columnIdx: Mixxx.TrackListColumn.SQLColumns.Album
-            preferredWidth: 56
+            preferredWidth: Mixxx.Library.getColumnWidth("cover", 56)
 
             delegate: Rectangle {
                 color: decoration
@@ -160,6 +181,7 @@ Mixxx.LibrarySourceTree {
             hidden: !root.colState.title
             columnIdx: Mixxx.TrackListColumn.SQLColumns.Title
             fillSpan: 3
+            preferredWidth: Mixxx.Library.getColumnWidth("title", -1)
             label: qsTr("Title")
 
             delegate: DefaultDelegate {
@@ -169,6 +191,7 @@ Mixxx.LibrarySourceTree {
             hidden: !root.colState.artist
             columnIdx: Mixxx.TrackListColumn.SQLColumns.Artist
             fillSpan: 2
+            preferredWidth: Mixxx.Library.getColumnWidth("artist", -1)
             label: qsTr("Artist")
 
             delegate: DefaultDelegate {
@@ -178,7 +201,7 @@ Mixxx.LibrarySourceTree {
             hidden: !root.colState.bpm
             columnIdx: Mixxx.TrackListColumn.SQLColumns.Bpm
             label: qsTr("BPM")
-            preferredWidth: 64
+            preferredWidth: Mixxx.Library.getColumnWidth("bpm", 64)
 
             delegate: DefaultDelegate {
             }
@@ -186,8 +209,8 @@ Mixxx.LibrarySourceTree {
         Mixxx.TrackListColumn {
             hidden: !root.colState.key
             columnIdx: Mixxx.TrackListColumn.SQLColumns.Key
-            label: qsTr("Key")
-            preferredWidth: 68
+            label: "Key"
+            preferredWidth: Mixxx.Library.getColumnWidth("key", 68)
 
             delegate: KeyDelegate {
             }
@@ -261,8 +284,17 @@ Mixxx.LibrarySourceTree {
         Mixxx.TrackListColumn {
             hidden: !root.colState.grouping
             columnIdx: Mixxx.TrackListColumn.SQLColumns.Grouping
-            label: qsTr("Grouping")
-            preferredWidth: 110
+            label: qsTr("Agrupación")
+            preferredWidth: Mixxx.Library.getColumnWidth("grouping", 110)
+
+            delegate: DefaultDelegate {
+            }
+        },
+        Mixxx.TrackListColumn {
+            hidden: !root.colState.recordLabel
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.RecordLabel
+            label: qsTr("Sello (Label)")
+            preferredWidth: Mixxx.Library.getColumnWidth("recordLabel", 130)
 
             delegate: DefaultDelegate {
             }

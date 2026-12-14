@@ -459,6 +459,7 @@ int QmlMobileLibraryProxy::createSmartPlaylist(
             {QStringLiteral("year"), QStringLiteral("year")},
             {QStringLiteral("comment"), QStringLiteral("comment")},
             {QStringLiteral("grouping"), QStringLiteral("grouping")},
+            {QStringLiteral("recordlabel"), QStringLiteral("record_label")},
             {QStringLiteral("color"), QStringLiteral("color")},
             {QStringLiteral("rating"), QStringLiteral("rating")},
             {QStringLiteral("timesplayed"), QStringLiteral("timesplayed")},
@@ -1141,13 +1142,31 @@ void QmlMobileLibraryProxy::ensureAutoDjConnections() {
         return;
     }
     m_autoDjConnected = true;
+    m_autoDjRefreshTimer.setSingleShot(true);
+    m_autoDjRefreshTimer.setInterval(40);
+    connect(&m_autoDjRefreshTimer, &QTimer::timeout, this, [this]() {
+        const bool needsSelect = m_autoDjNeedsSelect;
+        m_autoDjNeedsSelect = false;
+        if (!m_autoDjOverlayOpen) {
+            return;
+        }
+        if (needsSelect) {
+            if (AutoDJProcessor* pProc = autoDjProcessor();
+                    pProc && pProc->getTableModel()) {
+                m_readingAutoDjQueue = true;
+                pProc->getTableModel()->select();
+                m_readingAutoDjQueue = false;
+            }
+        }
+        emit autoDjQueueChanged();
+    });
     connect(pProcessor,
             &AutoDJProcessor::autoDJStateChanged,
             this,
             [this](AutoDJProcessor::AutoDJState) {
                 emit autoDjChanged();
                 if (m_autoDjOverlayOpen) {
-                    emit autoDjQueueChanged();
+                    scheduleAutoDjRefresh(false);
                 }
             });
     connect(pProcessor,
@@ -1184,9 +1203,10 @@ void QmlMobileLibraryProxy::ensureAutoDjConnections() {
             });
     if (PlaylistTableModel* pModel = pProcessor->getTableModel()) {
         const auto onQueueModelChanged = [this]() {
-            if (m_autoDjOverlayOpen) {
-                emit autoDjQueueChanged();
+            if (!m_autoDjOverlayOpen || m_readingAutoDjQueue) {
+                return;
             }
+            scheduleAutoDjRefresh(false);
         };
         connect(pModel, &QAbstractItemModel::modelReset, this, onQueueModelChanged);
         connect(pModel, &QAbstractItemModel::rowsInserted, this, onQueueModelChanged);
@@ -1195,22 +1215,27 @@ void QmlMobileLibraryProxy::ensureAutoDjConnections() {
     }
     PlaylistDAO& playlistDao = pTcm->internalCollection()->getPlaylistDAO();
     const auto onPlaylistIds = [this](const QSet<int>& playlistIds) {
-        if (!m_autoDjOverlayOpen) {
+        if (!m_autoDjOverlayOpen || m_readingAutoDjQueue) {
             return;
         }
         AutoDJFeature* pFeature = autoDjFeature();
         if (pFeature && playlistIds.contains(pFeature->playlistId())) {
-            if (AutoDJProcessor* pProc = pFeature->processor();
-                    pProc && pProc->getTableModel()) {
-                pProc->getTableModel()->select();
-            }
-            emit autoDjQueueChanged();
+            scheduleAutoDjRefresh(true);
         }
     };
     connect(&playlistDao, &PlaylistDAO::playlistContentChanged, this, onPlaylistIds);
     connect(&playlistDao, &PlaylistDAO::tracksAdded, this, onPlaylistIds);
     connect(&playlistDao, &PlaylistDAO::tracksMoved, this, onPlaylistIds);
     connect(&playlistDao, &PlaylistDAO::tracksRemoved, this, onPlaylistIds);
+}
+
+void QmlMobileLibraryProxy::scheduleAutoDjRefresh(bool needsSelect) {
+    if (needsSelect) {
+        m_autoDjNeedsSelect = true;
+    }
+    if (!m_autoDjRefreshTimer.isActive()) {
+        m_autoDjRefreshTimer.start();
+    }
 }
 
 bool QmlMobileLibraryProxy::autoDjEnabled() const {
@@ -1328,9 +1353,10 @@ QVariantList QmlMobileLibraryProxy::autoDjQueueTracks() const {
     }
     AutoDJProcessor* pProcessor = autoDjProcessor();
     PlaylistTableModel* pModel = pProcessor ? pProcessor->getTableModel() : nullptr;
-    if (!pModel) {
+    if (!pModel || m_readingAutoDjQueue) {
         return result;
     }
+    m_readingAutoDjQueue = true;
     while (pModel->canFetchMore(QModelIndex())) {
         pModel->fetchMore(QModelIndex());
     }
@@ -1372,6 +1398,7 @@ QVariantList QmlMobileLibraryProxy::autoDjQueueTracks() const {
                 {QStringLiteral("nextLoaded"), row == 0 && firstLoaded},
         });
     }
+    m_readingAutoDjQueue = false;
     return result;
 }
 
@@ -1466,6 +1493,56 @@ int QmlMobileLibraryProxy::addAllTracksToAutoDj(
     return static_cast<int>(ids.size());
 }
 
+int QmlMobileLibraryProxy::addCollectionToAutoDj(const QString& sourceName, bool playNext) {
+    ensureAutoDjConnections();
+    TrackCollectionManager* pTcm = trackCollectionManager();
+    if (!pTcm || sourceName.trimmed().isEmpty()) {
+        return 0;
+    }
+    TrackCollection* pCollection = pTcm->internalCollection();
+    if (!pCollection) {
+        return 0;
+    }
+    const QString trimmedName = sourceName.trimmed();
+    QList<TrackId> ids;
+
+    PlaylistDAO& playlistDao = pCollection->getPlaylistDAO();
+    const int playlistId = playlistDao.getPlaylistIdFromName(trimmedName);
+    if (playlistId != -1) {
+        QSqlQuery query(pCollection->database());
+        query.prepare(QStringLiteral("SELECT track_id FROM PlaylistTracks WHERE playlist_id = :pid ORDER BY position"));
+        query.bindValue(QStringLiteral(":pid"), playlistId);
+        if (query.exec()) {
+            while (query.next()) {
+                const TrackId tid(query.value(0));
+                if (tid.isValid()) {
+                    ids.append(tid);
+                }
+            }
+        }
+    } else if (const auto crateOpt = pCollection->crates().readCrateByName(trimmedName)) {
+        QSqlQuery query(pCollection->database());
+        query.prepare(QStringLiteral("SELECT track_id FROM crate_tracks WHERE crate_id = :cid"));
+        query.bindValue(QStringLiteral(":cid"), crateOpt->getId().toVariant());
+        if (query.exec()) {
+            while (query.next()) {
+                const TrackId tid(query.value(0));
+                if (tid.isValid()) {
+                    ids.append(tid);
+                }
+            }
+        }
+    }
+
+    if (ids.isEmpty()) {
+        return 0;
+    }
+    playlistDao.addTracksToAutoDJQueue(
+            ids, playNext ? PlaylistDAO::AutoDJSendLoc::TOP : PlaylistDAO::AutoDJSendLoc::BOTTOM);
+    scheduleAutoDjRefresh(true);
+    return static_cast<int>(ids.size());
+}
+
 bool QmlMobileLibraryProxy::removeAutoDjTrack(int row) {
     ensureAutoDjConnections();
     AutoDJProcessor* pProcessor = autoDjProcessor();
@@ -1493,12 +1570,7 @@ bool QmlMobileLibraryProxy::moveAutoDjTrack(int fromRow, int toRow) {
 
 void QmlMobileLibraryProxy::refreshAutoDjQueue() {
     ensureAutoDjConnections();
-    if (AutoDJProcessor* pProcessor = autoDjProcessor()) {
-        if (PlaylistTableModel* pModel = pProcessor->getTableModel()) {
-            pModel->select();
-        }
-    }
-    emit autoDjQueueChanged();
+    scheduleAutoDjRefresh(true);
 }
 
 void QmlMobileLibraryProxy::resetPlayedSession() {

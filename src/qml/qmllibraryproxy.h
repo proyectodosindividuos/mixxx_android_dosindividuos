@@ -195,6 +195,9 @@ class QmlLibraryProxy : public QObject {
     Q_INVOKABLE void setColumnVisible(const QString& key, bool visible);
     Q_INVOKABLE QStringList getColumnOrder() const;
     Q_INVOKABLE void setColumnOrder(const QStringList& order);
+    Q_INVOKABLE double getColumnWidth(const QString& key, double defaultWidth) const;
+    Q_INVOKABLE void setColumnWidth(const QString& key, double width);
+    Q_INVOKABLE void resetColumnWidths();
     Q_INVOKABLE void searchInCurrentView();
     Q_INVOKABLE void searchInTracksLibrary();
     Q_INVOKABLE void showAutoDJ();

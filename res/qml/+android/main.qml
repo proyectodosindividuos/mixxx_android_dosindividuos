@@ -30,6 +30,7 @@ ApplicationWindow {
     }
 
     color: Theme.backgroundColor
+    flags: isMobile ? (Qt.Window | Qt.ExpandedClientAreaHint) : Qt.Window
     height: isMobile ? Screen.height : designHeight
     menuBar: content.item ? content.item.menuBar : null
     minimumHeight: isMobile ? 0 : 300

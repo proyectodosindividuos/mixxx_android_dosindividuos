@@ -28,6 +28,7 @@ class QmlTrackProxy : public QObject {
     Q_PROPERTY(QString genre READ getGenre STORED false NOTIFY genreChanged)
     Q_PROPERTY(QString composer READ getComposer WRITE setComposer NOTIFY composerChanged)
     Q_PROPERTY(QString grouping READ getGrouping WRITE setGrouping NOTIFY groupingChanged)
+    Q_PROPERTY(QString recordLabel READ getRecordLabel WRITE setRecordLabel NOTIFY recordLabelChanged)
     Q_PROPERTY(int stars READ getStars WRITE setStars NOTIFY starsChanged)
     Q_PROPERTY(QString year READ getYear WRITE setYear NOTIFY yearChanged)
     Q_PROPERTY(QString trackNumber READ getTrackNumber WRITE setTrackNumber
@@ -60,6 +61,7 @@ class QmlTrackProxy : public QObject {
     QString getGenre() const;
     QString getComposer() const;
     QString getGrouping() const;
+    QString getRecordLabel() const;
     QString getYear() const;
     int getStars() const;
     QString getTrackNumber() const;
@@ -103,6 +105,7 @@ class QmlTrackProxy : public QObject {
     void setAlbumArtist(const QString& albumArtist);
     void setComposer(const QString& composer);
     void setGrouping(const QString& grouping);
+    void setRecordLabel(const QString& recordLabel);
     void setStars(int stars);
     void setYear(const QString& year);
     void setTrackNumber(const QString& trackNumber);
@@ -119,6 +122,7 @@ class QmlTrackProxy : public QObject {
     void genreChanged();
     void composerChanged();
     void groupingChanged();
+    void recordLabelChanged();
     void starsChanged();
     void yearChanged();
     void trackNumberChanged();

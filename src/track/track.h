@@ -64,6 +64,7 @@ class Track : public QObject {
 #endif // __EXTRA_METADATA__
     Q_PROPERTY(QString composer READ getComposer WRITE setComposer NOTIFY composerChanged)
     Q_PROPERTY(QString grouping READ getGrouping WRITE setGrouping NOTIFY groupingChanged)
+    Q_PROPERTY(QString recordLabel READ getRecordLabel WRITE setRecordLabel NOTIFY recordLabelChanged)
     Q_PROPERTY(QString year READ getYear WRITE setYear NOTIFY yearChanged)
     Q_PROPERTY(QString trackNumber READ getTrackNumber WRITE setTrackNumber
                     NOTIFY trackNumberChanged)
@@ -211,6 +212,8 @@ class Track : public QObject {
     void setComposer(const QString&);
     QString getGrouping() const;
     void setGrouping(const QString&);
+    QString getRecordLabel() const;
+    void setRecordLabel(const QString&);
 
     // Return track number/total
     QString getTrackNumber() const;
@@ -479,6 +482,7 @@ class Track : public QObject {
 #endif // __EXTRA_METADATA__
     void composerChanged(const QString&);
     void groupingChanged(const QString&);
+    void recordLabelChanged(const QString&);
     void yearChanged(const QString&);
     void trackNumberChanged(const QString&);
     void trackTotalChanged(const QString&);

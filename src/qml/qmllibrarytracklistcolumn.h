@@ -39,6 +39,7 @@ class QmlLibraryTrackListColumn : public QObject {
         Duration = ColumnCache::COLUMN_LIBRARYTABLE_DURATION,
         Comment = ColumnCache::COLUMN_LIBRARYTABLE_COMMENT,
         Grouping = ColumnCache::COLUMN_LIBRARYTABLE_GROUPING,
+        RecordLabel = ColumnCache::COLUMN_LIBRARYTABLE_RECORD_LABEL,
         TrackNumber = ColumnCache::COLUMN_LIBRARYTABLE_TRACKNUMBER,
         Composer = ColumnCache::COLUMN_LIBRARYTABLE_COMPOSER,
         Color = ColumnCache::COLUMN_LIBRARYTABLE_COLOR,

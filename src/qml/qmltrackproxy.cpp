@@ -71,6 +71,10 @@ QmlTrackProxy::QmlTrackProxy(TrackPointer track, QObject* parent)
             this,
             &QmlTrackProxy::groupingChanged);
     connect(m_pTrack.get(),
+            &Track::recordLabelChanged,
+            this,
+            &QmlTrackProxy::recordLabelChanged);
+    connect(m_pTrack.get(),
             &Track::yearChanged,
             this,
             &QmlTrackProxy::yearChanged);
@@ -175,6 +179,7 @@ PROPERTY_IMPL(QString, albumArtist, getAlbumArtist, setAlbumArtist)
 PROPERTY_IMPL_GETTER(QString, genre, getGenre)
 PROPERTY_IMPL(QString, composer, getComposer, setComposer)
 PROPERTY_IMPL(QString, grouping, getGrouping, setGrouping)
+PROPERTY_IMPL(QString, recordLabel, getRecordLabel, setRecordLabel)
 PROPERTY_IMPL(QString, year, getYear, setYear)
 PROPERTY_IMPL(QString, trackNumber, getTrackNumber, setTrackNumber)
 PROPERTY_IMPL(QString, trackTotal, getTrackTotal, setTrackTotal)

@@ -135,6 +135,90 @@ Item {
             Layout.fillWidth: true
         }
 
+        // Direct Beatgrid & Stems quick buttons in wide / single-deck mode
+        Row {
+            id: wideQuickRow
+            Layout.alignment: Qt.AlignVCenter
+            spacing: 3
+            visible: !padSwitcher.visible && root.width >= 440
+
+            Mixxx.ControlProxy { id: beatsEarlierProxy; group: root.group; key: "beats_translate_earlier" }
+            Mixxx.ControlProxy { id: beatsCurPosProxy; group: root.group; key: "beats_translate_curpos" }
+            Mixxx.ControlProxy { id: beatsLaterProxy; group: root.group; key: "beats_translate_later" }
+            Mixxx.ControlProxy { id: beatsSlowerProxy; group: root.group; key: "beats_adjust_slower" }
+            Mixxx.ControlProxy { id: beatsFasterProxy; group: root.group; key: "beats_adjust_faster" }
+
+            Repeater {
+                model: [
+                    { label: "<", color: "#cfd8dc", border: "#323946", bg: "#1a1e24", key: "beats_translate_earlier", proxy: beatsEarlierProxy },
+                    { label: "1", color: "#ffcc80", border: "#ffa726", bg: "#263238", key: "beats_translate_curpos", proxy: beatsCurPosProxy },
+                    { label: ">", color: "#cfd8dc", border: "#323946", bg: "#1a1e24", key: "beats_translate_later", proxy: beatsLaterProxy },
+                    { label: "-", color: "#80deea", border: "#323946", bg: "#1a1e24", key: "beats_adjust_slower", proxy: beatsSlowerProxy },
+                    { label: "+", color: "#80deea", border: "#323946", bg: "#1a1e24", key: "beats_adjust_faster", proxy: beatsFasterProxy }
+                ]
+                delegate: Rectangle {
+                    required property var modelData
+                    width: 24
+                    height: 22
+                    radius: 3
+                    color: modelData.bg
+                    border.color: modelData.border
+                    border.width: 1
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: modelData.label
+                        color: modelData.color
+                        font.bold: true
+                        font.pixelSize: 9
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            if (Mixxx.ControllerLearning.active) {
+                                Mixxx.ControllerLearning.tapUiControl(root.group, modelData.key);
+                                return;
+                            }
+                            if (modelData.proxy) {
+                                modelData.proxy.trigger();
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                visible: root.width >= 540 && root.deck !== null
+                width: 34
+                height: 22
+                radius: 3
+                color: (root.deck && root.deck.mobilePadView === 0) ? "#1a1e24" : "#1f3a3d"
+                border.color: "#26c6da"
+                border.width: 1
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "STM"
+                    color: "#80deea"
+                    font.bold: true
+                    font.pixelSize: 8
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        if (root.deck) {
+                            root.deck.mobilePadView = (root.deck.mobilePadView === 0) ? 1 : 0;
+                        }
+                    }
+                }
+            }
+        }
+
+        Item {
+            Layout.fillWidth: true
+            visible: wideQuickRow.visible
+        }
+
         Row {
             id: padSwitcher
             Layout.alignment: Qt.AlignVCenter

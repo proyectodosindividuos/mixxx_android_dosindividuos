@@ -550,6 +550,7 @@ void Track::emitChangedSignalsForAllMetadata() {
     emit genreChanged(getGenre());
     emit composerChanged(getComposer());
     emit groupingChanged(getGrouping());
+    emit recordLabelChanged(getRecordLabel());
     emit yearChanged(getYear());
     emit trackNumberChanged(getTrackNumber());
     emit trackTotalChanged(getTrackTotal());
@@ -754,6 +755,20 @@ void Track::setGrouping(const QString& s) {
     if (compareAndSet(m_record.refMetadata().refTrackInfo().ptrGrouping(), value)) {
         markDirtyAndUnlock(&locked);
         emit groupingChanged(value);
+    }
+}
+
+QString Track::getRecordLabel() const {
+    const auto locked = lockMutex(&m_qMutex);
+    return m_record.getMetadata().getAlbumInfo().getRecordLabel();
+}
+
+void Track::setRecordLabel(const QString& s) {
+    auto locked = lockMutex(&m_qMutex);
+    const QString value = s.trimmed();
+    if (compareAndSet(m_record.refMetadata().refAlbumInfo().ptrRecordLabel(), value)) {
+        markDirtyAndUnlock(&locked);
+        emit recordLabelChanged(value);
     }
 }
 

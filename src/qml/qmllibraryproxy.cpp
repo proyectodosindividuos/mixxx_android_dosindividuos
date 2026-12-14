@@ -442,6 +442,30 @@ void QmlLibraryProxy::setColumnOrder(const QStringList& order) {
     settings.setValue(QStringLiteral("LibraryColumns/Order"), order);
 }
 
+double QmlLibraryProxy::getColumnWidth(const QString& key, double defaultWidth) const {
+    QSettings settings;
+    const double val = settings.value(QStringLiteral("LibraryColumns/Width_%1").arg(key), defaultWidth).toDouble();
+    return (val >= 32.0 && val <= 600.0) ? val : defaultWidth;
+}
+
+void QmlLibraryProxy::setColumnWidth(const QString& key, double width) {
+    QSettings settings;
+    const double clamped = std::clamp(width, 32.0, 600.0);
+    settings.setValue(QStringLiteral("LibraryColumns/Width_%1").arg(key), clamped);
+}
+
+void QmlLibraryProxy::resetColumnWidths() {
+    QSettings settings;
+    settings.beginGroup(QStringLiteral("LibraryColumns"));
+    const QStringList keys = settings.childKeys();
+    for (const QString& k : keys) {
+        if (k.startsWith(QLatin1String("Width_"))) {
+            settings.remove(k);
+        }
+    }
+    settings.endGroup();
+}
+
 void QmlLibraryProxy::searchInCurrentView() {
     VERIFY_OR_DEBUG_ASSERT(s_pLibrary) {
         return;

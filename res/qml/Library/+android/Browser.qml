@@ -200,6 +200,13 @@ Rectangle {
                                     }
                                     event.accepted = true;
                                 }
+                                onPressAndHold: {
+                                    if (depth > 0 && label && label.toString().trim().length > 0) {
+                                        collectionAutoDjPopup.collectionName = label.toString().trim();
+                                        collectionAutoDjPopup.addedMsg = "";
+                                        collectionAutoDjPopup.open();
+                                    }
+                                }
                             }
                             Rectangle {
                                 anchors.bottom: parent.bottom
@@ -338,6 +345,81 @@ Rectangle {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    Popup {
+        id: collectionAutoDjPopup
+        property string collectionName: ""
+        property string addedMsg: ""
+        anchors.centerIn: Overlay.overlay
+        width: 270
+        modal: true
+        padding: 12
+        background: Rectangle {
+            color: "#121722"
+            border.color: "#22c55e"
+            border.width: 1.5
+            radius: 10
+        }
+        contentItem: ColumnLayout {
+            spacing: 8
+            Text {
+                Layout.fillWidth: true
+                text: "AUTO DJ · " + collectionAutoDjPopup.collectionName
+                color: "#86efac"
+                font.bold: true
+                font.pixelSize: 13
+                elide: Text.ElideRight
+            }
+            Text {
+                Layout.fillWidth: true
+                visible: collectionAutoDjPopup.addedMsg.length > 0
+                text: collectionAutoDjPopup.addedMsg
+                color: "#00e5ff"
+                font.bold: true
+                font.pixelSize: 11
+            }
+            Skin.Button {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 34
+                backgroundColor: "#14532d"
+                normalColor: "#ffffff"
+                font.bold: true
+                font.pixelSize: 11
+                text: qsTr("➕ Agregar todo a Auto DJ")
+                onClicked: {
+                    const n = Mixxx.MobileLibrary.addCollectionToAutoDj(collectionAutoDjPopup.collectionName, false);
+                    collectionAutoDjPopup.addedMsg = n > 0
+                        ? qsTr("✓ %1 pistas agregadas a Auto DJ").arg(n)
+                        : qsTr("No se encontraron pistas en esta colección");
+                }
+            }
+            Skin.Button {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 34
+                backgroundColor: "#0c4a6e"
+                normalColor: "#ffffff"
+                font.bold: true
+                font.pixelSize: 11
+                text: qsTr("⏭ Poner siguiente en Auto DJ")
+                onClicked: {
+                    const n = Mixxx.MobileLibrary.addCollectionToAutoDj(collectionAutoDjPopup.collectionName, true);
+                    collectionAutoDjPopup.addedMsg = n > 0
+                        ? qsTr("✓ %1 pistas puestas al inicio de Auto DJ").arg(n)
+                        : qsTr("No se encontraron pistas en esta colección");
+                }
+            }
+            Skin.Button {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 30
+                backgroundColor: "#1e293b"
+                normalColor: "#cfd8dc"
+                font.bold: true
+                font.pixelSize: 10
+                text: qsTr("Cerrar")
+                onClicked: collectionAutoDjPopup.close()
             }
         }
     }

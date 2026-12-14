@@ -1165,8 +1165,10 @@ Item {
                 // CIRCULAR PLATTER WITH READOUTS INSIDE
                 Rectangle {
                     id: platterCircle
-                    anchors.centerIn: parent
-                    readonly property real side: Math.max(76, Math.min(parent.width, parent.height) - 2)
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: -10
+                    readonly property real side: Math.max(72, Math.min(parent.width, parent.height - 22) - 2)
                     width: side
                     height: side
                     radius: side / 2
@@ -1360,6 +1362,7 @@ Item {
                 Rectangle {
                     id: slipRect
                     anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 20
                     anchors.left: root.mirrored ? undefined : parent.left
                     anchors.right: root.mirrored ? parent.right : undefined
                     width: 34
@@ -1398,6 +1401,7 @@ Item {
                 Rectangle {
                     id: ejectRect
                     anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 20
                     anchors.right: root.mirrored ? undefined : parent.right
                     anchors.left: root.mirrored ? parent.left : undefined
                     width: 20
@@ -1428,6 +1432,62 @@ Item {
                                 return;
                             }
                             ejectControl.trigger();
+                        }
+                    }
+                }
+
+                // 5. BOTTOM ROW: 4 FX ASSIGN BUTTONS (FX1..FX4) - 100% MIDI LEARNABLE & LINK SYNCED
+                RowLayout {
+                    id: fxAssignRow
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    height: 18
+                    spacing: 2
+
+                    Repeater {
+                        model: [1, 2, 3, 4]
+                        delegate: Rectangle {
+                            required property int modelData
+                            readonly property string unitGroup: "[EffectRack1_EffectUnit" + modelData + "]"
+                            readonly property string assignKey: "group_" + root.group + "_enable"
+                            readonly property bool fxOn: fxEnableProxy.value > 0
+
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            radius: 3
+                            color: fxOn ? "#4a148c" : "#151922"
+                            border.color: fxOn ? "#e040fb" : "#2c3442"
+                            border.width: 1
+
+                            Mixxx.ControlProxy {
+                                id: fxEnableProxy
+                                group: unitGroup
+                                key: assignKey
+                            }
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "FX" + modelData
+                                color: fxOn ? "#f3e5f5" : "#90a4ae"
+                                font.bold: true
+                                font.pixelSize: 8
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: {
+                                    if (Mixxx.ControllerLearning.active) {
+                                        Mixxx.ControllerLearning.tapUiControl(unitGroup, assignKey);
+                                        return;
+                                    }
+                                    const next = fxOn ? 0 : 1;
+                                    fxEnableProxy.value = next;
+                                    if (root.isRemoteSlave) {
+                                        Mixxx.DualDeck.sendDeckCommand("fx_assign_" + modelData, next);
+                                    }
+                                }
+                            }
                         }
                     }
                 }

@@ -448,6 +448,7 @@ void TrackDAO::addTracksPrepare() {
             "tracktotal,"
             "composer,"
             "grouping,"
+            "record_label,"
             "filetype,"
             "location,"
             "color,"
@@ -497,6 +498,7 @@ void TrackDAO::addTracksPrepare() {
             ":tracktotal,"
             ":composer,"
             ":grouping,"
+            ":record_label,"
             ":filetype,"
             ":location,"
             ":color,"
@@ -601,6 +603,7 @@ void bindTrackLibraryValues(
     pTrackLibraryQuery->bindValue(":genre", trackInfo.getGenre());
     pTrackLibraryQuery->bindValue(":composer", trackInfo.getComposer());
     pTrackLibraryQuery->bindValue(":grouping", trackInfo.getGrouping());
+    pTrackLibraryQuery->bindValue(":record_label", albumInfo.getRecordLabel());
     pTrackLibraryQuery->bindValue(":tracknumber", trackInfo.getTrackNumber());
     pTrackLibraryQuery->bindValue(":tracktotal", trackInfo.getTrackTotal());
     pTrackLibraryQuery->bindValue(":filetype", track.getFileType());
@@ -1190,6 +1193,10 @@ void setTrackGrouping(const QSqlRecord& record, const int column, Track* pTrack)
     pTrack->setGrouping(record.value(column).toString());
 }
 
+void setTrackRecordLabel(const QSqlRecord& record, const int column, Track* pTrack) {
+    pTrack->setRecordLabel(record.value(column).toString());
+}
+
 void setTrackNumber(const QSqlRecord& record, const int column, Track* pTrack) {
     pTrack->setTrackNumber(record.value(column).toString());
 }
@@ -1395,6 +1402,7 @@ TrackPointer TrackDAO::getTrackById(TrackId trackId) const {
             {"genre", setTrackGenre},
             {"composer", setTrackComposer},
             {"grouping", setTrackGrouping},
+            {"record_label", setTrackRecordLabel},
             {"tracknumber", setTrackNumber},
             {"tracktotal", setTrackTotal},
             {"filetype", setTrackFiletype},
@@ -1703,6 +1711,7 @@ bool TrackDAO::updateTrack(const Track& track) const {
             "genre=:genre,"
             "composer=:composer,"
             "grouping=:grouping,"
+            "record_label=:record_label,"
             "filetype=:filetype,"
             "tracknumber=:tracknumber,"
             "tracktotal=:tracktotal,"

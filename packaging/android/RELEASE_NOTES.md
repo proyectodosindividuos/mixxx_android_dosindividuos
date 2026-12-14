@@ -1,3 +1,15 @@
+### Novedades y mejoras (`v2.1.5-m1.9`)
+- **Franja de cámara frontal 100% aprovechada (`ExpandedClientAreaHint` + tema XML):** habilitado `Qt.ExpandedClientAreaHint` en `+android/main.qml`, tema `MixxxFullscreenTheme` (`shortEdges` / `always`) y reaplicación de `systemBars` en `MainActivity.onWindowFocusChanged()`, con margen seguro de `38` px en `topBar` para librar el lente frontal.
+- **Ondas apiladas en modo LINK (70% propia / 30% otro deck):** `+android/MainWindow.qml` ahora muestra ambas ondas alineadas en la línea de tiempo para mezclar al compás igual que Pioneer Pro DJ Link cuando `showStackedWaveform` está activo.
+- **Plato completo en Esclavo + 4 botones `FX1–FX4` MIDI-mapeables:** `SeratoHardwareDeck` se activa automáticamente en modo `singleDeckLinkMode` (mostrando el plato circular en cualquier resolución) y añade los 4 botones inferiores `FX1–FX4` 100% mapeables con **MIDI Learn** y sincronizados con el Maestro por LINK.
+- **Barra Single Deck con Beatgrid y Stems directos (`Deck/+android/Toolbar.qml`):** botones `<`, `1` (anclar), `>`, `-`, `+` y `STM` en el espacio libre entre `DVS` y `Beatgrid`/`Eject`.
+- **Librería: columna real `Sello (Label / TPUB)`, `Key` Camelot/Notas, anchos táctiles persistentes y Auto DJ:**
+  - Nueva columna SQLite `record_label` leyendo `TPUB` de tus MP3, separada de `Agrupación` (`grouping`) y `Color`.
+  - Título corto **`Key`** con rueda **Camelot** por defecto y selector **`[Key: Camelot | Notas]`** en el menú **Columnas**.
+  - Anchos de columnas redimensionables arrastrando con el dedo y guardados al reiniciar (con `AutoDjOverlay` independiente).
+  - **Long-press** sobre cualquier Crate o Playlist del panel lateral para agregar todas sus pistas a **Auto DJ**.
+- **Corrección del congelamiento de UI en Automix:** eliminada la re-entrada `fetchMore -> rowsInserted -> autoDjQueueChanged` en `QmlMobileLibraryProxy` mediante coalescing asíncrono.
+
 ### Novedades y mejoras (`v2.1.4-m1.9`)
 - **Pantalla completa Edge-to-Edge y fin del recorte derecho:** habilitado `LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES` con barras del sistema ocultas en `MainActivity` y `viewport` ajustado en `+android/main.qml`, aprovechando la zona de la cámara frontal sin recortar la parte derecha en teléfonos de alta resolución y dejando margen seguro en los botones de los extremos de la barra superior.
 - **LINK Multi-Deck sin redundancias:** eliminada la IP del Master duplicada en la tarjeta Maestro, compactado el badge de rol (`MAESTRO · X` / `ESCLAVO D#` / `LIBRE`), retirado el `statusText` repetido del header y oculto el badge duplicado de transporte en la barra inferior.

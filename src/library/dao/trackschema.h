@@ -19,6 +19,7 @@ const QString LIBRARYTABLE_YEAR = QStringLiteral("year");
 const QString LIBRARYTABLE_GENRE = QStringLiteral("genre");
 const QString LIBRARYTABLE_COMPOSER = QStringLiteral("composer");
 const QString LIBRARYTABLE_GROUPING = QStringLiteral("grouping");
+const QString LIBRARYTABLE_RECORD_LABEL = QStringLiteral("record_label");
 const QString LIBRARYTABLE_TRACKNUMBER = QStringLiteral("tracknumber");
 const QString LIBRARYTABLE_FILETYPE = QStringLiteral("filetype");
 const QString LIBRARYTABLE_LOCATION = QStringLiteral("location");

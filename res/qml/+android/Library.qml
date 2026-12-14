@@ -864,12 +864,13 @@ Item {
             { key: "title", label: qsTr("Título") },
             { key: "artist", label: qsTr("Artista") },
             { key: "bpm", label: qsTr("BPM") },
-            { key: "key", label: qsTr("Tonalidad (Key)") },
+            { key: "key", label: "Key" },
             { key: "duration", label: qsTr("Duración") },
             { key: "genre", label: qsTr("Género") },
             { key: "rating", label: qsTr("Calificación ★") },
-            { key: "color", label: qsTr("Etiqueta (Color)") },
-            { key: "grouping", label: qsTr("Label / Agrupación") },
+            { key: "color", label: qsTr("Color") },
+            { key: "recordLabel", label: qsTr("Sello (Label)") },
+            { key: "grouping", label: qsTr("Agrupación") },
             { key: "comment", label: qsTr("Comentario") },
             { key: "album", label: qsTr("Álbum") },
             { key: "year", label: qsTr("Año") },
@@ -911,6 +912,62 @@ Item {
                     text: qsTr("⚙️ Columnas y Orden")
                 }
 
+                // Key Notation Selector: Camelot (3) vs Musical Notes (4)
+                Mixxx.ControlProxy {
+                    id: keyNotationProxy
+                    group: "[Library]"
+                    key: "key_notation"
+                }
+                Component.onCompleted: {
+                    if (!Mixxx.Library.getColumnVisible("__key_camelot_init", false)) {
+                        keyNotationProxy.value = 3; // Camelot / Lancelot by default
+                        Mixxx.Library.setColumnVisible("__key_camelot_init", true);
+                    }
+                }
+
+                Rectangle {
+                    Layout.preferredHeight: 28
+                    Layout.preferredWidth: keyNotRow.implicitWidth + 8
+                    radius: 5
+                    color: "#161b26"
+                    border.color: "#7c4dff"
+                    border.width: 1
+
+                    Row {
+                        id: keyNotRow
+                        anchors.centerIn: parent
+                        spacing: 3
+
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "Key:"
+                            color: "#b0bec5"
+                            font.pixelSize: 10
+                            font.bold: true
+                        }
+                        Skin.Button {
+                            height: 22
+                            width: 56
+                            backgroundColor: Math.round(keyNotationProxy.value) === 3 ? "#4a148c" : "#1e293b"
+                            normalColor: Math.round(keyNotationProxy.value) === 3 ? "#ffffff" : "#90a4ae"
+                            text: "Camelot"
+                            font.bold: true
+                            font.pixelSize: 9
+                            onClicked: keyNotationProxy.value = 3
+                        }
+                        Skin.Button {
+                            height: 22
+                            width: 46
+                            backgroundColor: Math.round(keyNotationProxy.value) === 4 ? "#4a148c" : "#1e293b"
+                            normalColor: Math.round(keyNotationProxy.value) === 4 ? "#ffffff" : "#90a4ae"
+                            text: "Notas"
+                            font.bold: true
+                            font.pixelSize: 9
+                            onClicked: keyNotationProxy.value = 4
+                        }
+                    }
+                }
+
                 Skin.Button {
                     Layout.preferredHeight: 28
                     Layout.preferredWidth: 88
@@ -921,6 +978,7 @@ Item {
                     font.pixelSize: 10
                     onClicked: {
                         librarySources.resetColumnOrder();
+                        librarySources.resetColumnWidths();
                         if (trackList && trackList.forceLayout) {
                             Qt.callLater(() => trackList.forceLayout());
                         }
