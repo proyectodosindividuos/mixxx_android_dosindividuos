@@ -12,6 +12,16 @@ Rectangle {
     property int selectedPlaylistId: -1
     property string selectedCrateName: ""
     property bool showManualIp: false
+    property int selectedManageDeck: -1
+
+    Connections {
+        target: Mixxx.DualDeck
+        function onStateChanged() {
+            if (Mixxx.DualDeck.autoCloseOnConnect && Mixxx.DualDeck.isSlave && Mixxx.DualDeck.connected) {
+                root.closeRequested();
+            }
+        }
+    }
 
     color: "#0b0e14"
 
@@ -125,12 +135,17 @@ Rectangle {
             }
         }
 
-        // TAB 1: Connection + Kiosk Slave Deck Surface
-        ColumnLayout {
+        // TAB 1: Connection + Pro DJ Link 4-Deck Hub
+        ScrollView {
             visible: root.activeTab === "control"
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 10
+            clip: true
+            contentWidth: availableWidth
+
+            ColumnLayout {
+                width: parent.width
+                spacing: 8
 
             // Connection / Role Setup Row
             RowLayout {
@@ -326,166 +341,355 @@ Rectangle {
                 }
             }
 
-            // Kiosk Slave Deck Surface (Strict: NO DMX controls)
+            // Pro DJ Link 4-Deck Network Map + Latency + Quick Settings + Go Mixxx
             Rectangle {
                 Layout.fillWidth: true
-                Layout.fillHeight: true
+                Layout.preferredHeight: hubCol.implicitHeight + 20
                 color: "#121722"
-                border.color: Mixxx.DualDeck.isSlave ? "#448aff" : "#222a38"
+                border.color: Mixxx.DualDeck.connected ? "#1e3a5f" : "#222a38"
                 border.width: 1
                 radius: 8
 
                 ColumnLayout {
+                    id: hubCol
                     anchors.fill: parent
-                    anchors.margins: 12
-                    spacing: 10
+                    anchors.margins: 10
+                    spacing: 8
 
+                    // 1. 4-Deck Visual Network Map (D1-D4) with spinning vinyl disc
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: 12
-
-                        Text {
-                            color: "#82b1ff"
-                            font.bold: true
-                            font.pixelSize: 15
-                            text: qsTr("DECK %1").arg(Mixxx.DualDeck.assignedDeck)
-                        }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 2
-
-                            Text {
-                                Layout.fillWidth: true
-                                color: "#ffffff"
-                                elide: Text.ElideRight
-                                font.bold: true
-                                font.pixelSize: 15
-                                text: Mixxx.DualDeck.slaveTitle !== "" ? Mixxx.DualDeck.slaveTitle : qsTr("Telemetría del Maestro")
-                            }
-
-                            Text {
-                                Layout.fillWidth: true
-                                color: "#90a4ae"
-                                elide: Text.ElideRight
-                                font.pixelSize: 12
-                                text: Mixxx.DualDeck.slaveArtist
-                            }
-                        }
-
-                        Text {
-                            color: "#00e5ff"
-                            font.bold: true
-                            font.pixelSize: 16
-                            text: Mixxx.DualDeck.slaveBpm.toFixed(1) + " BPM"
-                        }
-
-                        Text {
-                            color: "#ffd54f"
-                            font.bold: true
-                            font.pixelSize: 13
-                            text: (Mixxx.DualDeck.slavePitch >= 0 ? "+" : "") + (Mixxx.DualDeck.slavePitch * 100).toFixed(1) + "%"
-                        }
-                    }
-
-                    Rectangle {
-                        Layout.fillWidth: true
-                        height: 10
-                        radius: 5
-                        color: "#090c10"
-
-                        Rectangle {
-                            height: parent.height
-                            radius: 5
-                            color: "#448aff"
-                            width: Mixxx.DualDeck.slaveDurationMs > 0
-                                   ? Math.max(0, Math.min(parent.width, (Mixxx.DualDeck.slavePositionMs / Mixxx.DualDeck.slaveDurationMs) * parent.width))
-                                   : 0
-                        }
-                    }
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        spacing: 10
-
-                        Skin.Button {
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            activeColor: "#00e676"
-                            backgroundColor: Mixxx.DualDeck.slavePlaying ? "#1b5e20" : "#18202c"
-                            normalColor: "#ffffff"
-                            text: Mixxx.DualDeck.slavePlaying ? "PAUSE" : "PLAY"
-                            font.bold: true
-                            font.pixelSize: 15
-                            onClicked: Mixxx.DualDeck.sendDeckCommand("play")
-                        }
-
-                        Skin.Button {
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            activeColor: "#ff9100"
-                            backgroundColor: "#2b1d12"
-                            normalColor: "#ffffff"
-                            text: "CUE"
-                            font.bold: true
-                            font.pixelSize: 15
-                            onClicked: Mixxx.DualDeck.sendDeckCommand("cue")
-                        }
-
-                        Skin.Button {
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            activeColor: "#00e5ff"
-                            backgroundColor: "#122936"
-                            normalColor: "#ffffff"
-                            text: "SYNC"
-                            font.bold: true
-                            font.pixelSize: 14
-                            onClicked: Mixxx.DualDeck.sendDeckCommand("sync")
-                        }
+                        spacing: 6
 
                         Repeater {
-                            model: [1, 2, 3, 4]
+                            model: Mixxx.DualDeck.deckMap
+                            delegate: Rectangle {
+                                required property var modelData
+                                readonly property bool isOccupied: !!modelData.occupied
+                                readonly property bool isMasterCard: modelData.role === "master"
+                                readonly property bool isMyDeck: (Mixxx.DualDeck.isMaster && modelData.deck === 1) ||
+                                                                 (Mixxx.DualDeck.isSlave && modelData.deck === Mixxx.DualDeck.assignedDeck)
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 62
+                                radius: 6
+                                color: isMyDeck ? "#0f2942" : (isOccupied ? "#161f2e" : "#0d1118")
+                                border.color: isMasterCard ? "#ff9100" : (isMyDeck ? "#00e5ff" : (isOccupied ? "#3b82f6" : "#1e2636"))
+                                border.width: isMyDeck ? 2 : 1
+
+                                RowLayout {
+                                    anchors.fill: parent
+                                    anchors.margins: 6
+                                    spacing: 6
+
+                                    // Compact 32x32 Spinning Vinyl Disc
+                                    Rectangle {
+                                        Layout.preferredWidth: 32
+                                        Layout.preferredHeight: 32
+                                        radius: 16
+                                        color: isOccupied ? "#090c12" : "#131822"
+                                        border.color: isMasterCard ? "#ff9100" : (isOccupied ? "#38bdf8" : "#263042")
+                                        border.width: 1.5
+                                        visible: isOccupied
+
+                                        RotationAnimation on rotation {
+                                            from: 0
+                                            to: 360
+                                            duration: 1800
+                                            loops: Animation.Infinite
+                                            running: isOccupied && !!modelData.playing && root.visible
+                                        }
+
+                                        Rectangle {
+                                            anchors.centerIn: parent
+                                            width: 10
+                                            height: 10
+                                            radius: 5
+                                            color: isMasterCard ? "#ff9100" : "#00e5ff"
+                                        }
+                                        Rectangle {
+                                            anchors.top: parent.top
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            anchors.topMargin: 3
+                                            width: 4
+                                            height: 6
+                                            radius: 2
+                                            color: "#ffffff"
+                                        }
+                                    }
+
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 1
+
+                                        RowLayout {
+                                            Layout.fillWidth: true
+                                            spacing: 4
+                                            Text {
+                                                text: "D" + modelData.deck + (isMasterCard ? " M" : (isOccupied ? "" : " · LIBRE"))
+                                                color: isMasterCard ? "#ffb74d" : (isOccupied ? "#7dd3fc" : "#475569")
+                                                font.bold: true
+                                                font.pixelSize: 10
+                                            }
+                                            Text {
+                                                visible: isOccupied && modelData.latencyMs > 0
+                                                text: modelData.latencyMs + "ms"
+                                                color: modelData.latencyMs <= 12 ? "#69f0ae" : "#fbbf24"
+                                                font.pixelSize: 8
+                                                font.bold: true
+                                            }
+                                        }
+
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: isOccupied ? (modelData.alias || ("Deck " + modelData.deck)) : qsTr("Disponible")
+                                            color: isOccupied ? "#ffffff" : "#475569"
+                                            font.bold: isOccupied
+                                            font.pixelSize: 10
+                                            elide: Text.ElideRight
+                                        }
+
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: isOccupied && modelData.title ? modelData.title : (isOccupied && modelData.bpm > 0 ? modelData.bpm.toFixed(1) + " BPM" : "")
+                                            color: "#94a3b8"
+                                            font.pixelSize: 8
+                                            elide: Text.ElideRight
+                                        }
+                                    }
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    enabled: Mixxx.DualDeck.isMaster && modelData.role === "slave"
+                                    onClicked: {
+                                        root.selectedManageDeck = (root.selectedManageDeck === modelData.deck) ? -1 : modelData.deck;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Remote Slave Management Bar (when Master taps a Slave card)
+                    RowLayout {
+                        visible: Mixxx.DualDeck.isMaster && root.selectedManageDeck >= 2
+                        Layout.fillWidth: true
+                        spacing: 6
+
+                        Text {
+                            text: qsTr("Mover Deck %1 a:").arg(root.selectedManageDeck)
+                            color: "#93c5fd"
+                            font.bold: true
+                            font.pixelSize: 10
+                        }
+                        Repeater {
+                            model: [2, 3, 4]
                             Skin.Button {
                                 required property int modelData
-                                Layout.fillWidth: true
-                                Layout.fillHeight: true
-                                activeColor: "#b388ff"
-                                backgroundColor: "#241b38"
+                                Layout.preferredHeight: 26
+                                Layout.preferredWidth: 38
+                                backgroundColor: root.selectedManageDeck === modelData ? "#1d4ed8" : "#1e293b"
                                 normalColor: "#ffffff"
-                                text: "HC " + modelData
                                 font.bold: true
-                                font.pixelSize: 13
-                                onClicked: Mixxx.DualDeck.sendDeckCommand("hotcue_press", modelData)
+                                font.pixelSize: 10
+                                text: "D" + modelData
+                                onClicked: {
+                                    Mixxx.DualDeck.reassignSlaveDeck(root.selectedManageDeck, modelData);
+                                    root.selectedManageDeck = -1;
+                                }
+                            }
+                        }
+                        Item { Layout.fillWidth: true }
+                        Skin.Button {
+                            Layout.preferredHeight: 26
+                            Layout.preferredWidth: 96
+                            backgroundColor: "#7f1d1d"
+                            normalColor: "#fecaca"
+                            font.bold: true
+                            font.pixelSize: 10
+                            text: qsTr("Desconectar")
+                            onClicked: {
+                                Mixxx.DualDeck.disconnectSlaveByDeck(root.selectedManageDeck);
+                                root.selectedManageDeck = -1;
+                            }
+                        }
+                    }
+
+                    // 2. Active Track Download Bar (ONLY visible while downloading)
+                    Rectangle {
+                        visible: Mixxx.DualDeck.downloading
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 26
+                        radius: 4
+                        color: "#0d1a26"
+                        border.color: "#00e5ff"
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.margins: 6
+                            spacing: 8
+                            Text {
+                                text: qsTr("⬇ %1").arg(Mixxx.DualDeck.downloadFileName)
+                                color: "#80deea"
+                                font.pixelSize: 10
+                                elide: Text.ElideRight
+                                Layout.preferredWidth: 160
+                            }
+                            Rectangle {
+                                Layout.fillWidth: true
+                                height: 6
+                                radius: 3
+                                color: "#1e293b"
+                                Rectangle {
+                                    height: parent.height
+                                    radius: 3
+                                    color: "#00e5ff"
+                                    width: Math.max(0, Math.min(parent.width, parent.width * Mixxx.DualDeck.downloadProgress))
+                                }
+                            }
+                            Text {
+                                text: Math.round(Mixxx.DualDeck.downloadProgress * 100) + "%"
+                                color: "#ffffff"
+                                font.bold: true
+                                font.pixelSize: 10
+                            }
+                        }
+                    }
+
+                    // 3. Latency Meter + Device Alias + Quick LINK Toggles + Go Mixxx
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 6
+
+                        // Latency badge + Ping button
+                        Rectangle {
+                            Layout.preferredHeight: 28
+                            Layout.preferredWidth: latLbl.implicitWidth + 14
+                            radius: 4
+                            color: "#0f172a"
+                            border.color: Mixxx.DualDeck.latencyMs >= 0 && Mixxx.DualDeck.latencyMs <= 12 ? "#00e676" : (Mixxx.DualDeck.latencyMs > 12 ? "#fbbf24" : "#334155")
+                            Text {
+                                id: latLbl
+                                anchors.centerIn: parent
+                                font.bold: true
+                                font.pixelSize: 10
+                                color: Mixxx.DualDeck.latencyMs >= 0 && Mixxx.DualDeck.latencyMs <= 12 ? "#69f0ae" : (Mixxx.DualDeck.latencyMs > 12 ? "#fde047" : "#94a3b8")
+                                text: Mixxx.DualDeck.isSlave && Mixxx.DualDeck.connected
+                                      ? (Mixxx.DualDeck.latencyMs >= 0 ? (Mixxx.DualDeck.latencyMs + " ms") : "... ms")
+                                      : Mixxx.DualDeck.networkTransport
                             }
                         }
 
                         Skin.Button {
-                            Layout.preferredWidth: 58
-                            Layout.fillHeight: true
-                            activeColor: "#ffd54f"
-                            backgroundColor: "#262218"
+                            visible: Mixxx.DualDeck.isSlave && Mixxx.DualDeck.connected
+                            Layout.preferredHeight: 28
+                            Layout.preferredWidth: 96
+                            backgroundColor: "#172554"
+                            normalColor: "#93c5fd"
+                            font.bold: true
+                            font.pixelSize: 9
+                            text: qsTr("Probar latencia")
+                            onClicked: Mixxx.DualDeck.pingMaster()
+                        }
+
+                        // Editable Device Alias
+                        TextField {
+                            id: aliasField
+                            Layout.preferredWidth: 120
+                            Layout.preferredHeight: 28
+                            text: Mixxx.DualDeck.deviceAlias
+                            placeholderText: qsTr("Alias teléfono")
+                            color: "#ffffff"
+                            font.pixelSize: 10
+                            onEditingFinished: Mixxx.DualDeck.deviceAlias = text
+                            background: Rectangle {
+                                color: "#0b0e14"
+                                border.color: "#334155"
+                                radius: 4
+                            }
+                        }
+
+                        Item { Layout.fillWidth: true }
+
+                        Skin.Button {
+                            Layout.preferredHeight: 30
+                            Layout.preferredWidth: 96
+                            activeColor: "#00e676"
+                            backgroundColor: "#0d472a"
                             normalColor: "#ffffff"
-                            text: "PITCH -"
                             font.bold: true
                             font.pixelSize: 11
-                            onClicked: Mixxx.DualDeck.sendDeckCommand("pitch_delta", -0.01)
+                            text: qsTr("Go Mixxx")
+                            onClicked: root.closeRequested()
+                        }
+                    }
+
+                    // Quick LINK Behavior Toggles
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: 6
+
+                        Skin.Button {
+                            height: 24
+                            width: 106
+                            activeColor: "#00e5ff"
+                            backgroundColor: Mixxx.DualDeck.autoReconnect ? "#0e3a4a" : "#18202c"
+                            normalColor: Mixxx.DualDeck.autoReconnect ? "#80deea" : "#94a3b8"
+                            font.bold: true
+                            font.pixelSize: 9
+                            text: qsTr("Auto-reconectar")
+                            onClicked: Mixxx.DualDeck.autoReconnect = !Mixxx.DualDeck.autoReconnect
                         }
 
                         Skin.Button {
-                            Layout.preferredWidth: 58
-                            Layout.fillHeight: true
-                            activeColor: "#ffd54f"
-                            backgroundColor: "#262218"
-                            normalColor: "#ffffff"
-                            text: "PITCH +"
+                            height: 24
+                            width: 72
+                            activeColor: "#00e5ff"
+                            backgroundColor: Mixxx.DualDeck.singleDeckMode ? "#0e3a4a" : "#18202c"
+                            normalColor: Mixxx.DualDeck.singleDeckMode ? "#80deea" : "#94a3b8"
                             font.bold: true
-                            font.pixelSize: 11
-                            onClicked: Mixxx.DualDeck.sendDeckCommand("pitch_delta", 0.01)
+                            font.pixelSize: 9
+                            text: qsTr("1-Deck")
+                            onClicked: Mixxx.DualDeck.singleDeckMode = !Mixxx.DualDeck.singleDeckMode
+                        }
+
+                        Skin.Button {
+                            height: 24
+                            width: 78
+                            activeColor: "#ff9100"
+                            backgroundColor: Mixxx.DualDeck.showStackedWaveform ? "#3b230a" : "#18202c"
+                            normalColor: Mixxx.DualDeck.showStackedWaveform ? "#ffcc80" : "#94a3b8"
+                            font.bold: true
+                            font.pixelSize: 9
+                            text: qsTr("Stacked")
+                            onClicked: Mixxx.DualDeck.showStackedWaveform = !Mixxx.DualDeck.showStackedWaveform
+                        }
+
+                        Skin.Button {
+                            height: 24
+                            width: 92
+                            activeColor: "#00e676"
+                            backgroundColor: Mixxx.DualDeck.showPhaseMeter ? "#0d3b24" : "#18202c"
+                            normalColor: Mixxx.DualDeck.showPhaseMeter ? "#69f0ae" : "#94a3b8"
+                            font.bold: true
+                            font.pixelSize: 9
+                            text: qsTr("Phase Meter")
+                            onClicked: Mixxx.DualDeck.showPhaseMeter = !Mixxx.DualDeck.showPhaseMeter
+                        }
+
+                        Skin.Button {
+                            height: 24
+                            width: 112
+                            activeColor: "#448aff"
+                            backgroundColor: Mixxx.DualDeck.autoCloseOnConnect ? "#172554" : "#18202c"
+                            normalColor: Mixxx.DualDeck.autoCloseOnConnect ? "#93c5fd" : "#94a3b8"
+                            font.bold: true
+                            font.pixelSize: 9
+                            text: qsTr("Cerrar al conectar")
+                            onClicked: Mixxx.DualDeck.autoCloseOnConnect = !Mixxx.DualDeck.autoCloseOnConnect
                         }
                     }
                 }
+            }
             }
         }
 

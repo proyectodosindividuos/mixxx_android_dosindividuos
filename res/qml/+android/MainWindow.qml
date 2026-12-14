@@ -262,12 +262,21 @@ Item {
                 color: Theme.dayMode ? "#94a3b8" : "#263042"
             }
 
-            RowLayout {
-                id: topBarLayout
+            Flickable {
                 anchors.fill: parent
                 anchors.leftMargin: 6
                 anchors.rightMargin: 6
-                spacing: 6
+                clip: true
+                flickableDirection: Flickable.HorizontalFlick
+                boundsBehavior: Flickable.StopAtBounds
+                contentWidth: Math.max(width, topBarLayout.implicitWidth)
+                contentHeight: height
+
+                RowLayout {
+                    id: topBarLayout
+                    width: Math.max(parent.width, implicitWidth)
+                    height: parent.height
+                    spacing: 6
 
                 // === ZONA IZQUIERDA (FIJA): Logo + Vistas + LIB + MIX ===
                 RowLayout {
@@ -858,6 +867,7 @@ Item {
                             border.width: 1
                         }
                     }
+                }
                 }
             }
         }

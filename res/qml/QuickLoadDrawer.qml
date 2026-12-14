@@ -59,172 +59,19 @@ Popup {
         }
     }
 
-    contentItem: ColumnLayout {
+    contentItem: Item {
         anchors.fill: parent
-        spacing: 0
 
-        // ================= TOP DRAWER HEADER =================
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 50
-            color: "#181d26"
-            border.color: "#283040"
-            border.width: 1
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 12
-                anchors.rightMargin: 12
-                spacing: 10
-
-                // Deck target pill
-                Rectangle {
-                    Layout.preferredHeight: 32
-                    Layout.preferredWidth: root.isSampler ? 104 : 80
-                    radius: 4
-                    color: root.deckBgColor
-                    border.color: root.deckColor
-                    border.width: 1
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: root.deckName
-                        color: "#ffffff"
-                        font.bold: true
-                        font.pixelSize: 12
-                        font.letterSpacing: 1
-                    }
+        Skin.Library {
+            anchors.fill: parent
+            anchors.margins: 4
+            isQuickLoad: true
+            loadTarget: root.targetDeck
+            onCloseRequested: root.close()
+            onSwitchDeckRequested: {
+                if (!root.isSampler) {
+                    root.targetDeck = root.isDeck1 ? "[Channel2]" : "[Channel1]";
                 }
-
-                Text {
-                    text: qsTr("Load track into %1").arg(root.deckName)
-                    color: "#ffffff"
-                    font.bold: true
-                    font.pixelSize: 14
-                }
-
-                // Switch deck button
-                Skin.Button {
-                    Layout.preferredHeight: 30
-                    Layout.preferredWidth: 130
-                    visible: !root.isSampler
-                    activeColor: root.isDeck1 ? "#ff6d00" : "#00b0ff"
-                    backgroundColor: "#202736"
-                    normalColor: root.isDeck1 ? "#ffb74d" : "#80d8ff"
-                    font.bold: true
-                    font.pixelSize: 10
-                    text: root.isDeck1 ? qsTr("GO TO DECK 2") : qsTr("GO TO DECK 1")
-                    onClicked: {
-                        root.targetDeck = root.isDeck1 ? "[Channel2]" : "[Channel1]";
-                    }
-                }
-
-                Item { Layout.fillWidth: true }
-
-                // Source Tabs (Deezer hidden)
-                Skin.Button {
-                    visible: false
-                    Layout.preferredHeight: 30
-                    Layout.preferredWidth: 110
-                    activeColor: "#00e5ff"
-                    backgroundColor: root.activeTab === 0 ? "#1e3a47" : "#222733"
-                    normalColor: root.activeTab === 0 ? "#00e5ff" : "#90a4ae"
-                    font.bold: true
-                    font.pixelSize: 10
-                    text: qsTr("LOCAL MUSIC")
-                    onClicked: root.activeTab = 0
-                }
-
-                Skin.Button {
-                    visible: false
-                    Layout.preferredHeight: 30
-                    Layout.preferredWidth: 100
-                    activeColor: "#00ffff"
-                    backgroundColor: root.activeTab === 1 ? "#004d40" : "#222733"
-                    normalColor: root.activeTab === 1 ? "#00ffff" : "#80deea"
-                    font.bold: true
-                    font.pixelSize: 10
-                    text: qsTr("DEEZER")
-                    onClicked: root.activeTab = 1
-                }
-
-                // Close Button
-                Skin.Button {
-                    Layout.preferredHeight: 30
-                    Layout.preferredWidth: 72
-                    activeColor: "#ff5252"
-                    backgroundColor: "#b71c1c"
-                    normalColor: "#ffffff"
-                    font.bold: true
-                    font.pixelSize: 10
-                    text: qsTr("CLOSE")
-                    onClicked: root.close()
-                }
-            }
-        }
-
-        // ================= DRAWER CONTENT =================
-        Item {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-
-            // 1. LOCAL LIBRARY VIEW IN DRAWER
-            Item {
-                anchors.fill: parent
-                visible: root.activeTab === 0
-
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: 10
-                    spacing: 8
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 10
-
-                        Text {
-                            text: qsTr("Local track collection")
-                            color: "#b0bec5"
-                            font.bold: true
-                            font.pixelSize: 12
-                        }
-
-                        Item { Layout.fillWidth: true }
-
-                        Skin.Button {
-                            Layout.preferredHeight: 32
-                            Layout.preferredWidth: 210
-                            activeColor: "#00e5ff"
-                            backgroundColor: "#1c2b38"
-                            normalColor: "#80d8ff"
-                            font.bold: true
-                            font.pixelSize: 11
-                            text: qsTr("📂 Open full library view")
-                            onClicked: {
-                                root.close();
-                                if (typeof root.parent?.viewMode !== "undefined") {
-                                    root.parent.viewMode = 2;
-                                }
-                            }
-                        }
-                    }
-
-                    // Embedded Local Library
-                    Skin.Library {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        // [AI-GENERATED DISCLAIMER START: Autonomously generated by an AI agent]
-                        loadTarget: root.targetDeck
-                        // [AI-GENERATED DISCLAIMER END: Autonomously generated by an AI agent]
-                    }
-                }
-            }
-
-            // 2. STREAMING HUB IN DRAWER
-            StreamingComponent.StreamingHub {
-                anchors.fill: parent
-                targetDeck: root.targetDeck
-                visible: root.activeTab === 1
             }
         }
     }

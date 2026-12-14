@@ -14,6 +14,7 @@
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QStandardPaths>
+#include <QSysInfo>
 #include <QUrlQuery>
 
 #include "control/controlobject.h"
@@ -125,6 +126,15 @@ QmlDualDeckProxy::QmlDualDeckProxy(QObject* parent)
     QSettings settings;
     m_assignedDeck = qBound(1, settings.value(QStringLiteral("DualDeck/assignedDeck"), 1).toInt(), 4);
     m_masterHost = settings.value(QStringLiteral("DualDeck/masterHost"), QStringLiteral("192.168.0.10")).toString();
+    const QString defaultAlias = QSysInfo::prettyProductName().trimmed().isEmpty()
+            ? QHostInfo::localHostName()
+            : QSysInfo::prettyProductName().trimmed();
+    m_deviceAlias = settings.value(QStringLiteral("DualDeck/deviceAlias"), defaultAlias).toString();
+    m_autoReconnect = settings.value(QStringLiteral("DualDeck/autoReconnect"), true).toBool();
+    m_autoCloseOnConnect = settings.value(QStringLiteral("DualDeck/autoCloseOnConnect"), false).toBool();
+    m_singleDeckMode = settings.value(QStringLiteral("DualDeck/singleDeckMode"), true).toBool();
+    m_showStackedWaveform = settings.value(QStringLiteral("DualDeck/showStackedWaveform"), true).toBool();
+    m_showPhaseMeter = settings.value(QStringLiteral("DualDeck/showPhaseMeter"), true).toBool();
     m_localAddress = detectLocalIp(&m_networkTransport);
 
     connect(&m_broadcastTimer, &QTimer::timeout, this, &QmlDualDeckProxy::onBroadcastTick);
@@ -237,6 +247,156 @@ QVariantList QmlDualDeckProxy::discoveredMasters() const {
     return list;
 }
 
+QVariantList QmlDualDeckProxy::deckMap() const {
+    if (isSlave() && !m_remoteDeckMap.isEmpty()) {
+        return m_remoteDeckMap;
+    }
+    QVariantList list;
+    for (int d = 1; d <= 4; ++d) {
+        const QString group = QStringLiteral("[Channel%1]").arg(d);
+        QString title;
+        if (TrackPointer pTrack = PlayerInfo::instance().getTrackInfo(group)) {
+            title = pTrack->getTitle();
+            if (title.isEmpty()) {
+                title = QFileInfo(pTrack->getLocation()).completeBaseName();
+            }
+        }
+        const double bpm = ControlObject::get(ConfigKey(group, QStringLiteral("bpm")));
+        const bool playing = ControlObject::get(ConfigKey(group, QStringLiteral("play"))) > 0.0 &&
+                ControlObject::get(ConfigKey(group, QStringLiteral("scratch2_enable"))) <= 0.0;
+
+        QString roleName = QStringLiteral("free");
+        bool occupied = false;
+        QString alias;
+        int latency = -1;
+        if (d == 1) {
+            roleName = QStringLiteral("master");
+            occupied = true;
+            alias = m_deviceAlias.isEmpty() ? QStringLiteral("Maestro") : m_deviceAlias;
+            latency = 0;
+        } else {
+            for (auto it = m_clients.constBegin(); it != m_clients.constEnd(); ++it) {
+                if (it->wsHandshaked && it->deck == d) {
+                    roleName = QStringLiteral("slave");
+                    occupied = true;
+                    alias = it->alias.isEmpty() ? QStringLiteral("Esclavo D%1").arg(d) : it->alias;
+                    latency = it->latencyMs;
+                    break;
+                }
+            }
+        }
+        list.append(QVariantMap{
+                {QStringLiteral("deck"), d},
+                {QStringLiteral("role"), roleName},
+                {QStringLiteral("occupied"), occupied},
+                {QStringLiteral("alias"), alias},
+                {QStringLiteral("latencyMs"), latency},
+                {QStringLiteral("title"), title},
+                {QStringLiteral("bpm"), bpm},
+                {QStringLiteral("playing"), playing},
+        });
+    }
+    return list;
+}
+
+void QmlDualDeckProxy::setDeviceAlias(const QString& alias) {
+    const QString clean = alias.trimmed().left(24);
+    if (m_deviceAlias != clean) {
+        m_deviceAlias = clean;
+        QSettings settings;
+        settings.setValue(QStringLiteral("DualDeck/deviceAlias"), clean);
+        emit stateChanged();
+        emit telemetryChanged();
+    }
+}
+
+void QmlDualDeckProxy::setAutoReconnect(bool enabled) {
+    if (m_autoReconnect != enabled) {
+        m_autoReconnect = enabled;
+        QSettings().setValue(QStringLiteral("DualDeck/autoReconnect"), enabled);
+        emit stateChanged();
+    }
+}
+
+void QmlDualDeckProxy::setAutoCloseOnConnect(bool enabled) {
+    if (m_autoCloseOnConnect != enabled) {
+        m_autoCloseOnConnect = enabled;
+        QSettings().setValue(QStringLiteral("DualDeck/autoCloseOnConnect"), enabled);
+        emit stateChanged();
+    }
+}
+
+void QmlDualDeckProxy::setSingleDeckMode(bool enabled) {
+    if (m_singleDeckMode != enabled) {
+        m_singleDeckMode = enabled;
+        QSettings().setValue(QStringLiteral("DualDeck/singleDeckMode"), enabled);
+        emit stateChanged();
+    }
+}
+
+void QmlDualDeckProxy::setShowStackedWaveform(bool enabled) {
+    if (m_showStackedWaveform != enabled) {
+        m_showStackedWaveform = enabled;
+        QSettings().setValue(QStringLiteral("DualDeck/showStackedWaveform"), enabled);
+        emit stateChanged();
+    }
+}
+
+void QmlDualDeckProxy::setShowPhaseMeter(bool enabled) {
+    if (m_showPhaseMeter != enabled) {
+        m_showPhaseMeter = enabled;
+        QSettings().setValue(QStringLiteral("DualDeck/showPhaseMeter"), enabled);
+        emit stateChanged();
+    }
+}
+
+void QmlDualDeckProxy::pingMaster() {
+    if (!isSlave() || !m_pSlaveSocket || !m_slaveWsHandshaked) {
+        return;
+    }
+    m_lastPingSentMs = QDateTime::currentMSecsSinceEpoch();
+    QJsonObject ping{
+            {QStringLiteral("type"), QStringLiteral("ping")},
+            {QStringLiteral("ts"), m_lastPingSentMs},
+            {QStringLiteral("last_latency_ms"), m_latencyMs},
+    };
+    m_pSlaveSocket->write(encodeWsTextFrame(QJsonDocument(ping).toJson(QJsonDocument::Compact)));
+}
+
+void QmlDualDeckProxy::reassignSlaveDeck(int currentDeck, int newDeck) {
+    if (!isMaster()) {
+        return;
+    }
+    const int target = qBound(2, newDeck, 4);
+    for (auto it = m_clients.begin(); it != m_clients.end(); ++it) {
+        if (it->wsHandshaked && it->deck == currentDeck) {
+            it->deck = target;
+            QJsonObject msg{
+                    {QStringLiteral("type"), QStringLiteral("assign_deck")},
+                    {QStringLiteral("deck"), target},
+            };
+            it.key()->write(encodeWsTextFrame(QJsonDocument(msg).toJson(QJsonDocument::Compact)));
+            emit slavesChanged();
+            emit telemetryChanged();
+            break;
+        }
+    }
+}
+
+void QmlDualDeckProxy::disconnectSlaveByDeck(int deck) {
+    if (!isMaster()) {
+        return;
+    }
+    for (auto it = m_clients.begin(); it != m_clients.end(); ++it) {
+        if (it->wsHandshaked && it->deck == deck) {
+            QJsonObject msg{{QStringLiteral("type"), QStringLiteral("kick")}};
+            it.key()->write(encodeWsTextFrame(QJsonDocument(msg).toJson(QJsonDocument::Compact)));
+            it.key()->disconnectFromHost();
+            break;
+        }
+    }
+}
+
 void QmlDualDeckProxy::onDiscoveryTick() {
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
     if (isMaster() && m_pDiscoverySocket) {
@@ -252,7 +412,7 @@ void QmlDualDeckProxy::onDiscoveryTick() {
                 {QStringLiteral("host"), m_localAddress},
                 {QStringLiteral("ws_port"), kDualDeckPort},
                 {QStringLiteral("http_port"), kDualDeckHttpPort},
-                {QStringLiteral("name"), QHostInfo::localHostName()},
+                {QStringLiteral("name"), m_deviceAlias.isEmpty() ? QHostInfo::localHostName() : m_deviceAlias},
         };
         const QByteArray payload = QJsonDocument(beacon).toJson(QJsonDocument::Compact);
         m_pDiscoverySocket->writeDatagram(payload, QHostAddress::Broadcast, kDualDeckDiscoveryPort);
@@ -269,6 +429,12 @@ void QmlDualDeckProxy::onDiscoveryTick() {
             }
         }
         return;
+    }
+
+    if (isSlave() && m_slaveWsHandshaked) {
+        if (now - m_lastPingSentMs >= 2000) {
+            pingMaster();
+        }
     }
 
     bool changed = false;
@@ -291,6 +457,12 @@ void QmlDualDeckProxy::onDiscoveryReadyRead() {
         return;
     }
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    if (isSlave() && m_slaveWsHandshaked) {
+        if (now - m_lastPingSentMs >= 2000) {
+            pingMaster();
+        }
+    }
+
     bool changed = false;
     while (m_pDiscoverySocket->hasPendingDatagrams()) {
         QByteArray datagram;
@@ -362,6 +534,156 @@ QVariantList QmlDualDeckProxy::slaveDecks() const {
         }
     }
     return list;
+}
+
+QVariantList QmlDualDeckProxy::deckMap() const {
+    if (isSlave() && !m_remoteDeckMap.isEmpty()) {
+        return m_remoteDeckMap;
+    }
+    QVariantList list;
+    for (int d = 1; d <= 4; ++d) {
+        const QString group = QStringLiteral("[Channel%1]").arg(d);
+        QString title;
+        if (TrackPointer pTrack = PlayerInfo::instance().getTrackInfo(group)) {
+            title = pTrack->getTitle();
+            if (title.isEmpty()) {
+                title = QFileInfo(pTrack->getLocation()).completeBaseName();
+            }
+        }
+        const double bpm = ControlObject::get(ConfigKey(group, QStringLiteral("bpm")));
+        const bool playing = ControlObject::get(ConfigKey(group, QStringLiteral("play"))) > 0.0 &&
+                ControlObject::get(ConfigKey(group, QStringLiteral("scratch2_enable"))) <= 0.0;
+
+        QString roleName = QStringLiteral("free");
+        bool occupied = false;
+        QString alias;
+        int latency = -1;
+        if (d == 1) {
+            roleName = QStringLiteral("master");
+            occupied = true;
+            alias = m_deviceAlias.isEmpty() ? QStringLiteral("Maestro") : m_deviceAlias;
+            latency = 0;
+        } else {
+            for (auto it = m_clients.constBegin(); it != m_clients.constEnd(); ++it) {
+                if (it->wsHandshaked && it->deck == d) {
+                    roleName = QStringLiteral("slave");
+                    occupied = true;
+                    alias = it->alias.isEmpty() ? QStringLiteral("Esclavo D%1").arg(d) : it->alias;
+                    latency = it->latencyMs;
+                    break;
+                }
+            }
+        }
+        list.append(QVariantMap{
+                {QStringLiteral("deck"), d},
+                {QStringLiteral("role"), roleName},
+                {QStringLiteral("occupied"), occupied},
+                {QStringLiteral("alias"), alias},
+                {QStringLiteral("latencyMs"), latency},
+                {QStringLiteral("title"), title},
+                {QStringLiteral("bpm"), bpm},
+                {QStringLiteral("playing"), playing},
+        });
+    }
+    return list;
+}
+
+void QmlDualDeckProxy::setDeviceAlias(const QString& alias) {
+    const QString clean = alias.trimmed().left(24);
+    if (m_deviceAlias != clean) {
+        m_deviceAlias = clean;
+        QSettings settings;
+        settings.setValue(QStringLiteral("DualDeck/deviceAlias"), clean);
+        emit stateChanged();
+        emit telemetryChanged();
+    }
+}
+
+void QmlDualDeckProxy::setAutoReconnect(bool enabled) {
+    if (m_autoReconnect != enabled) {
+        m_autoReconnect = enabled;
+        QSettings().setValue(QStringLiteral("DualDeck/autoReconnect"), enabled);
+        emit stateChanged();
+    }
+}
+
+void QmlDualDeckProxy::setAutoCloseOnConnect(bool enabled) {
+    if (m_autoCloseOnConnect != enabled) {
+        m_autoCloseOnConnect = enabled;
+        QSettings().setValue(QStringLiteral("DualDeck/autoCloseOnConnect"), enabled);
+        emit stateChanged();
+    }
+}
+
+void QmlDualDeckProxy::setSingleDeckMode(bool enabled) {
+    if (m_singleDeckMode != enabled) {
+        m_singleDeckMode = enabled;
+        QSettings().setValue(QStringLiteral("DualDeck/singleDeckMode"), enabled);
+        emit stateChanged();
+    }
+}
+
+void QmlDualDeckProxy::setShowStackedWaveform(bool enabled) {
+    if (m_showStackedWaveform != enabled) {
+        m_showStackedWaveform = enabled;
+        QSettings().setValue(QStringLiteral("DualDeck/showStackedWaveform"), enabled);
+        emit stateChanged();
+    }
+}
+
+void QmlDualDeckProxy::setShowPhaseMeter(bool enabled) {
+    if (m_showPhaseMeter != enabled) {
+        m_showPhaseMeter = enabled;
+        QSettings().setValue(QStringLiteral("DualDeck/showPhaseMeter"), enabled);
+        emit stateChanged();
+    }
+}
+
+void QmlDualDeckProxy::pingMaster() {
+    if (!isSlave() || !m_pSlaveSocket || !m_slaveWsHandshaked) {
+        return;
+    }
+    m_lastPingSentMs = QDateTime::currentMSecsSinceEpoch();
+    QJsonObject ping{
+            {QStringLiteral("type"), QStringLiteral("ping")},
+            {QStringLiteral("ts"), m_lastPingSentMs},
+            {QStringLiteral("last_latency_ms"), m_latencyMs},
+    };
+    m_pSlaveSocket->write(encodeWsTextFrame(QJsonDocument(ping).toJson(QJsonDocument::Compact)));
+}
+
+void QmlDualDeckProxy::reassignSlaveDeck(int currentDeck, int newDeck) {
+    if (!isMaster()) {
+        return;
+    }
+    const int target = qBound(2, newDeck, 4);
+    for (auto it = m_clients.begin(); it != m_clients.end(); ++it) {
+        if (it->wsHandshaked && it->deck == currentDeck) {
+            it->deck = target;
+            QJsonObject msg{
+                    {QStringLiteral("type"), QStringLiteral("assign_deck")},
+                    {QStringLiteral("deck"), target},
+            };
+            it.key()->write(encodeWsTextFrame(QJsonDocument(msg).toJson(QJsonDocument::Compact)));
+            emit slavesChanged();
+            emit telemetryChanged();
+            break;
+        }
+    }
+}
+
+void QmlDualDeckProxy::disconnectSlaveByDeck(int deck) {
+    if (!isMaster()) {
+        return;
+    }
+    for (auto it = m_clients.begin(); it != m_clients.end(); ++it) {
+        if (it->wsHandshaked && it->deck == deck) {
+            QJsonObject msg{{QStringLiteral("type"), QStringLiteral("kick")}};
+            it.key()->write(encodeWsTextFrame(QJsonDocument(msg).toJson(QJsonDocument::Compact)));
+            it.key()->disconnectFromHost();
+            break;
+        }
+    }
 }
 
 void QmlDualDeckProxy::setAssignedDeck(int deck) {
@@ -586,6 +908,7 @@ void QmlDualDeckProxy::handleSlaveJson(QTcpSocket* client, const QJsonObject& ob
     if (type == QLatin1String("register")) {
         const int deck = qBound(1, obj.value(QStringLiteral("deck")).toInt(1), 4);
         m_clients[client].deck = deck;
+        m_clients[client].alias = obj.value(QStringLiteral("alias")).toString().trimmed();
         QJsonObject ack{
                 {QStringLiteral("type"), QStringLiteral("registered")},
                 {QStringLiteral("deck"), deck},
@@ -594,6 +917,21 @@ void QmlDualDeckProxy::handleSlaveJson(QTcpSocket* client, const QJsonObject& ob
         };
         client->write(encodeWsTextFrame(QJsonDocument(ack).toJson(QJsonDocument::Compact)));
         emit slavesChanged();
+        emit telemetryChanged();
+        return;
+    }
+
+    if (type == QLatin1String("ping")) {
+        const qint64 ts = obj.value(QStringLiteral("ts")).toInteger();
+        const int reportedLatency = obj.value(QStringLiteral("last_latency_ms")).toInt(-1);
+        if (reportedLatency >= 0 && m_clients.contains(client)) {
+            m_clients[client].latencyMs = reportedLatency;
+        }
+        QJsonObject pong{
+                {QStringLiteral("type"), QStringLiteral("pong")},
+                {QStringLiteral("ts"), ts},
+        };
+        client->write(encodeWsTextFrame(QJsonDocument(pong).toJson(QJsonDocument::Compact)));
         return;
     }
 
@@ -1191,8 +1529,10 @@ void QmlDualDeckProxy::onBroadcastTick() {
     const QString masterGroup = QStringLiteral("[Channel1]");
     const double masterBeatDist = ControlObject::get(ConfigKey(masterGroup, QStringLiteral("beat_distance")));
     const double masterBpm = ControlObject::get(ConfigKey(masterGroup, QStringLiteral("bpm")));
-    const bool masterPlaying = ControlObject::get(ConfigKey(masterGroup, QStringLiteral("play"))) > 0.0;
+    const bool masterScratch = ControlObject::get(ConfigKey(masterGroup, QStringLiteral("scratch2_enable"))) > 0.0;
+    const bool masterPlaying = ControlObject::get(ConfigKey(masterGroup, QStringLiteral("play"))) > 0.0 && !masterScratch;
     const double masterNormPos = ControlObject::get(ConfigKey(masterGroup, QStringLiteral("playposition")));
+    const double masterPregain = ControlObject::get(ConfigKey(masterGroup, QStringLiteral("pregain")));
     QString masterPathB64;
     QString masterFileName;
     qint64 masterFileSize = 0;
@@ -1209,6 +1549,32 @@ void QmlDualDeckProxy::onBroadcastTick() {
             occupiedArr.append(it2->deck);
         }
     }
+    QJsonArray deckMapArr;
+    const QVariantList localMap = deckMap();
+    for (const QVariant& v : localMap) {
+        deckMapArr.append(QJsonObject::fromVariantMap(v.toMap()));
+    }
+
+    const auto readCueLoopState = [](const QString& grp) -> QJsonObject {
+        QJsonArray cues;
+        for (int hc = 1; hc <= 8; ++hc) {
+            const double status = ControlObject::get(ConfigKey(grp, QStringLiteral("hotcue_%1_status").arg(hc)));
+            const double pos = ControlObject::get(ConfigKey(grp, QStringLiteral("hotcue_%1_position").arg(hc)));
+            const double col = ControlObject::get(ConfigKey(grp, QStringLiteral("hotcue_%1_color").arg(hc)));
+            cues.append(QJsonObject{
+                    {QStringLiteral("n"), hc},
+                    {QStringLiteral("s"), status > 0.0 ? 1 : 0},
+                    {QStringLiteral("p"), pos},
+                    {QStringLiteral("c"), col},
+            });
+        }
+        return QJsonObject{
+                {QStringLiteral("loop_on"), ControlObject::get(ConfigKey(grp, QStringLiteral("loop_enabled"))) > 0.0},
+                {QStringLiteral("loop_start"), ControlObject::get(ConfigKey(grp, QStringLiteral("loop_start_position")))},
+                {QStringLiteral("loop_end"), ControlObject::get(ConfigKey(grp, QStringLiteral("loop_end_position")))},
+                {QStringLiteral("cues"), cues},
+        };
+    };
 
     for (auto it = m_clients.constBegin(); it != m_clients.constEnd(); ++it) {
         if (!it->wsHandshaked) {
@@ -1218,6 +1584,8 @@ void QmlDualDeckProxy::onBroadcastTick() {
         const QString group = QStringLiteral("[Channel%1]").arg(d);
         const double duration = ControlObject::get(ConfigKey(group, QStringLiteral("duration")));
         const double normPos = ControlObject::get(ConfigKey(group, QStringLiteral("playposition")));
+        const bool slaveScratch = ControlObject::get(ConfigKey(group, QStringLiteral("scratch2_enable"))) > 0.0;
+        const bool slavePlay = ControlObject::get(ConfigKey(group, QStringLiteral("play"))) > 0.0 && !slaveScratch;
         QString title;
         QString artist;
         QString trackPathB64;
@@ -1235,7 +1603,9 @@ void QmlDualDeckProxy::onBroadcastTick() {
         QJsonObject state{
                 {QStringLiteral("type"), QStringLiteral("deck_state")},
                 {QStringLiteral("deck"), d},
-                {QStringLiteral("playing"), ControlObject::get(ConfigKey(group, QStringLiteral("play"))) > 0.0},
+                {QStringLiteral("playing"), slavePlay},
+                {QStringLiteral("scratch"), slaveScratch},
+                {QStringLiteral("pregain"), ControlObject::get(ConfigKey(group, QStringLiteral("pregain")))},
                 {QStringLiteral("bpm"), ControlObject::get(ConfigKey(group, QStringLiteral("bpm")))},
                 {QStringLiteral("title"), title},
                 {QStringLiteral("artist"), artist},
@@ -1244,6 +1614,7 @@ void QmlDualDeckProxy::onBroadcastTick() {
                 {QStringLiteral("playposition"), normPos},
                 {QStringLiteral("pitch"), ControlObject::get(ConfigKey(group, QStringLiteral("rate")))},
                 {QStringLiteral("beat_distance"), ControlObject::get(ConfigKey(group, QStringLiteral("beat_distance")))},
+                {QStringLiteral("cue_loop"), readCueLoopState(group)},
                 {QStringLiteral("track_path_b64"), trackPathB64},
                 {QStringLiteral("file_name"), fileName},
                 {QStringLiteral("file_size"), fileSize},
@@ -1251,11 +1622,15 @@ void QmlDualDeckProxy::onBroadcastTick() {
                 {QStringLiteral("master_bpm"), masterBpm},
                 {QStringLiteral("master_pitch"), ControlObject::get(ConfigKey(masterGroup, QStringLiteral("rate")))},
                 {QStringLiteral("master_playing"), masterPlaying},
+                {QStringLiteral("master_scratch"), masterScratch},
+                {QStringLiteral("master_pregain"), masterPregain},
                 {QStringLiteral("master_playposition"), masterNormPos},
+                {QStringLiteral("master_cue_loop"), readCueLoopState(masterGroup)},
                 {QStringLiteral("master_track_path_b64"), masterPathB64},
                 {QStringLiteral("master_file_name"), masterFileName},
                 {QStringLiteral("master_file_size"), masterFileSize},
                 {QStringLiteral("occupied_decks"), occupiedArr},
+                {QStringLiteral("deck_map"), deckMapArr},
         };
         it.key()->write(encodeWsTextFrame(QJsonDocument(state).toJson(QJsonDocument::Compact)));
     }
@@ -1285,12 +1660,14 @@ void QmlDualDeckProxy::onSlaveReadyRead() {
         QJsonObject reg{
                 {QStringLiteral("type"), QStringLiteral("register")},
                 {QStringLiteral("device_id"), QStringLiteral("android-slave")},
+                {QStringLiteral("alias"), m_deviceAlias},
                 {QStringLiteral("deck"), m_assignedDeck},
                 {QStringLiteral("remember_assignment"), true},
         };
         m_pSlaveSocket->write(encodeWsTextFrame(QJsonDocument(reg).toJson(QJsonDocument::Compact)));
         setStatus(tr("Connected to Master as Deck %1").arg(m_assignedDeck));
         emit stateChanged();
+        pingMaster();
         requestMasterPlaylists();
     }
 
@@ -1311,6 +1688,28 @@ void QmlDualDeckProxy::onSlaveDisconnected() {
 
 void QmlDualDeckProxy::handleMasterJson(const QJsonObject& obj) {
     const QString type = obj.value(QStringLiteral("type")).toString();
+    if (type == QLatin1String("pong")) {
+        const qint64 ts = obj.value(QStringLiteral("ts")).toInteger();
+        if (ts > 0) {
+            m_latencyMs = static_cast<int>(qMax<qint64>(0, QDateTime::currentMSecsSinceEpoch() - ts));
+            emit telemetryChanged();
+        }
+        return;
+    }
+    if (type == QLatin1String("assign_deck")) {
+        const int newDeck = qBound(2, obj.value(QStringLiteral("deck")).toInt(2), 4);
+        if (newDeck != m_assignedDeck) {
+            m_lastSyncedSlaveTrackB64.clear();
+            setAssignedDeck(newDeck);
+            setStatus(tr("Deck reasignado por el Maestro: D%1").arg(newDeck));
+        }
+        return;
+    }
+    if (type == QLatin1String("kick")) {
+        stopDualDeck();
+        setStatus(tr("Desconectado por el Maestro"));
+        return;
+    }
     if (type == QLatin1String("deck_state")) {
         m_slavePlaying = obj.value(QStringLiteral("playing")).toBool();
         m_slaveBpm = obj.value(QStringLiteral("bpm")).toDouble();
@@ -1324,37 +1723,101 @@ void QmlDualDeckProxy::handleMasterJson(const QJsonObject& obj) {
         m_masterBpm = obj.value(QStringLiteral("master_bpm")).toDouble();
         m_masterPlaying = obj.value(QStringLiteral("master_playing")).toBool();
         m_occupiedDecks = obj.value(QStringLiteral("occupied_decks")).toArray().toVariantList();
+        m_remoteDeckMap = obj.value(QStringLiteral("deck_map")).toArray().toVariantList();
 
-        // Keep local slave visual decks muted and playing smoothly at 60fps with drift sync
-        const auto syncVisualDeck = [](const QString& group, bool remotePlaying, double remoteRate, double remotePos) {
+        // Keep local slave visual decks muted, 1:1 on jogwheel scratch, and 60fps smooth on play
+        const auto syncVisualDeck = [](const QString& group,
+                                            bool remotePlaying,
+                                            bool remoteScratch,
+                                            double remoteRate,
+                                            double remotePos,
+                                            double remotePregain,
+                                            const QJsonObject& cueLoop) {
             if (ControlObject::get(ConfigKey(group, QStringLiteral("track_loaded"))) <= 0.0) {
                 return;
             }
             ControlObject::set(ConfigKey(group, QStringLiteral("volume")), 0.0);
             ControlObject::set(ConfigKey(group, QStringLiteral("pfl")), 0.0);
             ControlObject::set(ConfigKey(group, QStringLiteral("rate")), remoteRate);
+            ControlObject::set(ConfigKey(group, QStringLiteral("pregain")), remotePregain);
+
+            const bool shouldPlay = remotePlaying && !remoteScratch;
             const bool localPlaying = ControlObject::get(ConfigKey(group, QStringLiteral("play"))) > 0.0;
-            if (localPlaying != remotePlaying) {
-                ControlObject::set(ConfigKey(group, QStringLiteral("play")), remotePlaying ? 1.0 : 0.0);
+            if (localPlaying != shouldPlay) {
+                ControlObject::set(ConfigKey(group, QStringLiteral("play")), shouldPlay ? 1.0 : 0.0);
             }
             const double localPos = ControlObject::get(ConfigKey(group, QStringLiteral("playposition")));
             const double diff = std::abs(localPos - remotePos);
-            if (!remotePlaying) {
+            if (remoteScratch) {
+                if (diff > 0.0001) {
+                    ControlObject::set(ConfigKey(group, QStringLiteral("playposition")), remotePos);
+                }
+            } else if (!remotePlaying) {
                 if (diff > 0.001) {
                     ControlObject::set(ConfigKey(group, QStringLiteral("playposition")), remotePos);
                 }
             } else if (diff > 0.004) {
-                // Correct only significant seek/cue jumps or drift > ~0.4% so 60fps local playback stays butter-smooth
                 ControlObject::set(ConfigKey(group, QStringLiteral("playposition")), remotePos);
+            }
+
+            if (!cueLoop.isEmpty()) {
+                const double rLoopStart = cueLoop.value(QStringLiteral("loop_start")).toDouble(-1.0);
+                const double rLoopEnd = cueLoop.value(QStringLiteral("loop_end")).toDouble(-1.0);
+                const bool rLoopOn = cueLoop.value(QStringLiteral("loop_on")).toBool(false);
+                if (std::abs(ControlObject::get(ConfigKey(group, QStringLiteral("loop_start_position"))) - rLoopStart) > 0.5) {
+                    ControlObject::set(ConfigKey(group, QStringLiteral("loop_start_position")), rLoopStart);
+                }
+                if (std::abs(ControlObject::get(ConfigKey(group, QStringLiteral("loop_end_position"))) - rLoopEnd) > 0.5) {
+                    ControlObject::set(ConfigKey(group, QStringLiteral("loop_end_position")), rLoopEnd);
+                }
+                const bool lLoopOn = ControlObject::get(ConfigKey(group, QStringLiteral("loop_enabled"))) > 0.0;
+                if (lLoopOn != rLoopOn) {
+                    ControlObject::set(ConfigKey(group, QStringLiteral("reloop_toggle")), 1.0);
+                }
+
+                const QJsonArray cues = cueLoop.value(QStringLiteral("cues")).toArray();
+                for (const QJsonValue& cv : cues) {
+                    const QJsonObject cObj = cv.toObject();
+                    const int hc = cObj.value(QStringLiteral("n")).toInt();
+                    const int status = cObj.value(QStringLiteral("s")).toInt();
+                    const double pos = cObj.value(QStringLiteral("p")).toDouble(-1.0);
+                    const double col = cObj.value(QStringLiteral("c")).toDouble(-1.0);
+                    if (hc < 1 || hc > 8) {
+                        continue;
+                    }
+                    const double localPosHc = ControlObject::get(ConfigKey(group, QStringLiteral("hotcue_%1_position").arg(hc)));
+                    const double localStatusHc = ControlObject::get(ConfigKey(group, QStringLiteral("hotcue_%1_status").arg(hc)));
+                    if (status == 0 && localStatusHc > 0.0) {
+                        ControlObject::set(ConfigKey(group, QStringLiteral("hotcue_%1_clear").arg(hc)), 1.0);
+                    } else if (status > 0 && std::abs(localPosHc - pos) > 0.5) {
+                        ControlObject::set(ConfigKey(group, QStringLiteral("hotcue_%1_position").arg(hc)), pos);
+                        if (col >= 0.0) {
+                            ControlObject::set(ConfigKey(group, QStringLiteral("hotcue_%1_color").arg(hc)), col);
+                        }
+                    }
+                }
             }
         };
         const QString slaveGroup = QStringLiteral("[Channel%1]").arg(m_assignedDeck);
-        syncVisualDeck(slaveGroup, m_slavePlaying, m_slavePitch, obj.value(QStringLiteral("playposition")).toDouble());
+        syncVisualDeck(
+                slaveGroup,
+                m_slavePlaying,
+                obj.value(QStringLiteral("scratch")).toBool(),
+                m_slavePitch,
+                obj.value(QStringLiteral("playposition")).toDouble(),
+                obj.value(QStringLiteral("pregain")).toDouble(1.0),
+                obj.value(QStringLiteral("cue_loop")).toObject());
 
         const QString masterGroup = QStringLiteral("[Channel1]");
         if (m_assignedDeck != 1) {
-            const double masterRate = obj.value(QStringLiteral("master_pitch")).toDouble();
-            syncVisualDeck(masterGroup, m_masterPlaying, masterRate, obj.value(QStringLiteral("master_playposition")).toDouble());
+            syncVisualDeck(
+                    masterGroup,
+                    m_masterPlaying,
+                    obj.value(QStringLiteral("master_scratch")).toBool(),
+                    obj.value(QStringLiteral("master_pitch")).toDouble(),
+                    obj.value(QStringLiteral("master_playposition")).toDouble(),
+                    obj.value(QStringLiteral("master_pregain")).toDouble(1.0),
+                    obj.value(QStringLiteral("master_cue_loop")).toObject());
         }
 
         // Auto-extract remote track onto Slave local deck (for live waveform)

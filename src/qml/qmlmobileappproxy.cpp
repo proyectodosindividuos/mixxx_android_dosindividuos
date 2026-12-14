@@ -24,6 +24,8 @@ const ConfigKey kMobileViewModeKey(
         QStringLiteral("[MobileUI]"), QStringLiteral("ViewMode"));
 const ConfigKey kSettingsAdvancedModeKey(
         QStringLiteral("[MobileUI]"), QStringLiteral("SettingsAdvancedMode"));
+const ConfigKey kUiScaleModeKey(
+        QStringLiteral("[MobileUI]"), QStringLiteral("UiScaleMode"));
 
 } // namespace
 
@@ -164,6 +166,21 @@ void QmlMobileAppProxy::setSettingsAdvancedMode(bool advanced) {
     pConfig->setValue(kSettingsAdvancedModeKey, advanced);
     pConfig->save();
     emit settingsAdvancedModeChanged();
+}
+
+double QmlMobileAppProxy::uiScaleMode() const {
+    const UserSettingsPointer pConfig = QmlConfigProxy::get();
+    return pConfig ? pConfig->getValue(kUiScaleModeKey, 0.0) : 0.0;
+}
+
+void QmlMobileAppProxy::setUiScaleMode(double scale) {
+    const UserSettingsPointer pConfig = QmlConfigProxy::get();
+    if (!pConfig || qFuzzyCompare(scale + 1.0, uiScaleMode() + 1.0)) {
+        return;
+    }
+    pConfig->setValue(kUiScaleModeKey, scale);
+    pConfig->save();
+    emit uiScaleModeChanged();
 }
 
 } // namespace qml

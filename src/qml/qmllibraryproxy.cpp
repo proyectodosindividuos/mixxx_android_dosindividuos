@@ -432,6 +432,16 @@ void QmlLibraryProxy::setColumnVisible(const QString& key, bool visible) {
     settings.setValue(QStringLiteral("LibraryColumns/%1").arg(key), visible);
 }
 
+QStringList QmlLibraryProxy::getColumnOrder() const {
+    QSettings settings;
+    return settings.value(QStringLiteral("LibraryColumns/Order")).toStringList();
+}
+
+void QmlLibraryProxy::setColumnOrder(const QStringList& order) {
+    QSettings settings;
+    settings.setValue(QStringLiteral("LibraryColumns/Order"), order);
+}
+
 void QmlLibraryProxy::searchInCurrentView() {
     VERIFY_OR_DEBUG_ASSERT(s_pLibrary) {
         return;

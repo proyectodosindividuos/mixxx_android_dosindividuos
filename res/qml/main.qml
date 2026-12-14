@@ -11,6 +11,19 @@ ApplicationWindow {
     readonly property bool isMobile: Qt.platform.os === "android" || Qt.platform.os === "ios"
     readonly property int designWidth: 1792
     readonly property int designHeight: 1008
+    readonly property real uiScale: {
+        if (!isMobile) {
+            return 1.0;
+        }
+        const manual = Mixxx.MobileApp.uiScaleMode;
+        if (manual > 0.4) {
+            return manual;
+        }
+        if (root.width > 0 && root.height > 0 && (root.width < 840 || root.height < 390)) {
+            return Math.max(0.62, Math.min(root.width / 840.0, root.height / 390.0));
+        }
+        return 1.0;
+    }
 
     color: Theme.backgroundColor
     height: isMobile ? Screen.height : designHeight
@@ -41,7 +54,16 @@ ApplicationWindow {
     Loader {
         id: content
 
-        anchors.fill: parent
+        x: 0
+        y: 0
+        width: root.width / root.uiScale
+        height: root.height / root.uiScale
+        transform: Scale {
+            origin.x: 0
+            origin.y: 0
+            xScale: root.uiScale
+            yScale: root.uiScale
+        }
 
         active: Mixxx.Core.ready
         asynchronous: true

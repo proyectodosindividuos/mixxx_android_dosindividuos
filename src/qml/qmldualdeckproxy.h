@@ -30,6 +30,14 @@ class QmlDualDeckProxy : public QObject {
     Q_PROPERTY(int primarySlaveDeck READ primarySlaveDeck NOTIFY slavesChanged)
     Q_PROPERTY(int connectedSlavesCount READ connectedSlavesCount NOTIFY slavesChanged)
     Q_PROPERTY(QVariantList slaveDecks READ slaveDecks NOTIFY slavesChanged)
+    Q_PROPERTY(QVariantList deckMap READ deckMap NOTIFY telemetryChanged)
+    Q_PROPERTY(QString deviceAlias READ deviceAlias WRITE setDeviceAlias NOTIFY stateChanged)
+    Q_PROPERTY(int latencyMs READ latencyMs NOTIFY telemetryChanged)
+    Q_PROPERTY(bool autoReconnect READ autoReconnect WRITE setAutoReconnect NOTIFY stateChanged)
+    Q_PROPERTY(bool autoCloseOnConnect READ autoCloseOnConnect WRITE setAutoCloseOnConnect NOTIFY stateChanged)
+    Q_PROPERTY(bool singleDeckMode READ singleDeckMode WRITE setSingleDeckMode NOTIFY stateChanged)
+    Q_PROPERTY(bool showStackedWaveform READ showStackedWaveform WRITE setShowStackedWaveform NOTIFY stateChanged)
+    Q_PROPERTY(bool showPhaseMeter READ showPhaseMeter WRITE setShowPhaseMeter NOTIFY stateChanged)
     Q_PROPERTY(int assignedDeck READ assignedDeck WRITE setAssignedDeck NOTIFY stateChanged)
     Q_PROPERTY(QString masterHost READ masterHost WRITE setMasterHost NOTIFY stateChanged)
     Q_PROPERTY(QString statusText READ statusText NOTIFY statusChanged)
@@ -71,6 +79,14 @@ class QmlDualDeckProxy : public QObject {
     int primarySlaveDeck() const;
     int connectedSlavesCount() const;
     QVariantList slaveDecks() const;
+    QVariantList deckMap() const;
+    QString deviceAlias() const { return m_deviceAlias; }
+    int latencyMs() const { return m_latencyMs; }
+    bool autoReconnect() const { return m_autoReconnect; }
+    bool autoCloseOnConnect() const { return m_autoCloseOnConnect; }
+    bool singleDeckMode() const { return m_singleDeckMode; }
+    bool showStackedWaveform() const { return m_showStackedWaveform; }
+    bool showPhaseMeter() const { return m_showPhaseMeter; }
     int assignedDeck() const { return m_assignedDeck; }
     QString masterHost() const { return m_masterHost; }
     QString statusText() const { return m_statusText; }
@@ -97,10 +113,19 @@ class QmlDualDeckProxy : public QObject {
 
     void setAssignedDeck(int deck);
     void setMasterHost(const QString& host);
+    void setDeviceAlias(const QString& alias);
+    void setAutoReconnect(bool enabled);
+    void setAutoCloseOnConnect(bool enabled);
+    void setSingleDeckMode(bool enabled);
+    void setShowStackedWaveform(bool enabled);
+    void setShowPhaseMeter(bool enabled);
 
     Q_INVOKABLE void startMaster();
     Q_INVOKABLE void connectSlave(const QString& host, int deck);
     Q_INVOKABLE void stopDualDeck();
+    Q_INVOKABLE void pingMaster();
+    Q_INVOKABLE void reassignSlaveDeck(int currentDeck, int newDeck);
+    Q_INVOKABLE void disconnectSlaveByDeck(int deck);
     Q_INVOKABLE void sendDeckCommand(const QString& action, const QVariant& value = QVariant());
 
     // Slave library browser & track loading / HTTP extraction
@@ -157,6 +182,14 @@ class QmlDualDeckProxy : public QObject {
     bool m_connected = false;
     QString m_localAddress;
     QString m_networkTransport = QStringLiteral("Wi-Fi");
+    QString m_deviceAlias;
+    int m_latencyMs = -1;
+    qint64 m_lastPingSentMs = 0;
+    bool m_autoReconnect = true;
+    bool m_autoCloseOnConnect = false;
+    bool m_singleDeckMode = true;
+    bool m_showStackedWaveform = true;
+    bool m_showPhaseMeter = true;
     int m_assignedDeck = 2;
     QString m_masterHost = QStringLiteral("192.168.1.11");
     QString m_statusText;
@@ -166,6 +199,8 @@ class QmlDualDeckProxy : public QObject {
     struct SlaveClient {
         bool wsHandshaked = false;
         int deck = 1;
+        QString alias;
+        int latencyMs = -1;
         QByteArray rxBuffer;
     };
     QHash<QTcpSocket*, SlaveClient> m_clients;
@@ -210,6 +245,7 @@ class QmlDualDeckProxy : public QObject {
     double m_masterBpm = 0.0;
     bool m_masterPlaying = false;
     QVariantList m_occupiedDecks;
+    QVariantList m_remoteDeckMap;
     QString m_lastSyncedSlaveTrackB64;
     QString m_lastSyncedMasterTrackB64;
 

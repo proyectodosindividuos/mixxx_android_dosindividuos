@@ -63,6 +63,12 @@ Item {
         group: root.group
         key: "visual_key"
     }
+    Mixxx.ControlProxy {
+        id: pregainControl
+        group: root.group
+        key: "pregain"
+    }
+    readonly property real visualGainFactor: Math.max(0.25, pregainControl.value > 0 ? pregainControl.value : 1.0)
 
     Connections {
         target: Mixxx.Config
@@ -150,7 +156,7 @@ Item {
         Mixxx.WaveformRendererFiltered {
             axesColor: '#a1a1a1a1'
             enabled: root.activeWaveformType === Mixxx.WaveformDisplay.Type.Filtered
-            gainAll: Mixxx.Config.waveformVisualGainAll
+            gainAll: Mixxx.Config.waveformVisualGainAll * root.visualGainFactor
             gainHigh: Mixxx.Config.waveformVisualGainHigh
             gainLow: Mixxx.Config.waveformVisualGainLow
             gainMid: Mixxx.Config.waveformVisualGainMedium
@@ -161,7 +167,7 @@ Item {
         Mixxx.WaveformRendererFiltered {
             axesColor: '#a1a1a1a1'
             enabled: root.activeWaveformType === Mixxx.WaveformDisplay.Type.Stacked
-            gainAll: Mixxx.Config.waveformVisualGainAll
+            gainAll: Mixxx.Config.waveformVisualGainAll * root.visualGainFactor
             gainHigh: Mixxx.Config.waveformVisualGainHigh
             gainLow: Mixxx.Config.waveformVisualGainLow
             gainMid: Mixxx.Config.waveformVisualGainMedium
@@ -174,13 +180,13 @@ Item {
             axesColor: '#a1a1a1a1'
             color: '#D5C2A2'
             enabled: root.activeWaveformType === Mixxx.WaveformDisplay.Type.Simple
-            gain: Mixxx.Config.waveformVisualGainAll
+            gain: Mixxx.Config.waveformVisualGainAll * root.visualGainFactor
         }
         Mixxx.WaveformRendererHSV {
             axesColor: '#a1a1a1a1'
             color: '#D5C2A2'
             enabled: root.activeWaveformType === Mixxx.WaveformDisplay.Type.HSV
-            gainAll: Mixxx.Config.waveformVisualGainAll
+            gainAll: Mixxx.Config.waveformVisualGainAll * root.visualGainFactor
             gainHigh: Mixxx.Config.waveformVisualGainHigh
             gainLow: Mixxx.Config.waveformVisualGainLow
             gainMid: Mixxx.Config.waveformVisualGainMedium
@@ -188,7 +194,7 @@ Item {
         Mixxx.WaveformRendererRGB {
             axesColor: '#a1a1a1a1'
             enabled: root.activeWaveformType === Mixxx.WaveformDisplay.Type.RGB
-            gainAll: Mixxx.Config.waveformVisualGainAll
+            gainAll: Mixxx.Config.waveformVisualGainAll * root.visualGainFactor
             gainHigh: Mixxx.Config.waveformVisualGainHigh
             gainLow: Mixxx.Config.waveformVisualGainLow
             gainMid: Mixxx.Config.waveformVisualGainMedium
@@ -198,7 +204,7 @@ Item {
         }
         Mixxx.WaveformRendererStem {
             // The visual gain of the other waveforms
-            gainAll: (root.splitStemTracks ? 2.0 : 1.0) * Mixxx.Config.waveformVisualGainAll
+            gainAll: (root.splitStemTracks ? 2.0 : 1.0) * Mixxx.Config.waveformVisualGainAll * root.visualGainFactor
             opacity: Mixxx.Config.waveformStemOpacity
             outlineOpacity: Mixxx.Config.waveformStemOutlineOpacity
             reorderOnChange: Mixxx.Config.waveformStemReorderOnChange

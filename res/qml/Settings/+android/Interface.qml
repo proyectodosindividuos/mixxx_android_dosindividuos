@@ -473,6 +473,45 @@ Category {
                                     }
                                 }
                             }
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 8
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: qsTr("Escala de interfaz (baja resolución)")
+                                    color: Theme.white
+                                    font.pixelSize: 12
+                                }
+                                Repeater {
+                                    model: [
+                                        { label: qsTr("Auto"), val: 0.0 },
+                                        { label: "75%", val: 0.75 },
+                                        { label: "85%", val: 0.85 },
+                                        { label: "100%", val: 1.0 }
+                                    ]
+                                    delegate: Rectangle {
+                                        required property var modelData
+                                        readonly property bool selected: Math.abs(Mixxx.MobileApp.uiScaleMode - modelData.val) < 0.01
+                                        Layout.preferredWidth: 52
+                                        Layout.preferredHeight: 28
+                                        radius: 5
+                                        color: selected ? "#0d3640" : "#12151c"
+                                        border.color: selected ? "#00e5ff" : "#2e3545"
+                                        Text {
+                                            anchors.centerIn: parent
+                                            text: modelData.label
+                                            color: parent.selected ? "#80deea" : "#90a4ae"
+                                            font.bold: parent.selected
+                                            font.pixelSize: 10
+                                        }
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            onClicked: Mixxx.MobileApp.uiScaleMode = modelData.val
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
 

@@ -255,6 +255,7 @@ Item {
                 // CDJ-3000 Phase Meter (Master top row vs Current Deck bottom row)
                 DeckComponent.PhaseMeter {
                     Layout.fillWidth: true
+                    visible: !root.isLinkPairActive || Mixxx.DualDeck.showPhaseMeter
                     group: root.group
                 }
 
@@ -262,7 +263,7 @@ Item {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 28
-                    visible: root.isLinkPairActive && root.showStackedMaster && root.stackedGroup !== root.group
+                    visible: root.isLinkPairActive && Mixxx.DualDeck.showStackedWaveform && root.showStackedMaster && root.stackedGroup !== root.group
                     color: "#090d14"
                     border.color: "#ff9100"
                     border.width: 1

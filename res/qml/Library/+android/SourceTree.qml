@@ -43,6 +43,78 @@ Mixxx.LibrarySourceTree {
         root.colState = next;
     }
 
+    readonly property var defaultColumnOrder: [
+        "cover", "title", "artist", "bpm", "key", "duration", "genre", "rating",
+        "album", "year", "comment", "grouping", "trackNumber", "albumArtist",
+        "composer", "timesPlayed", "lastPlayed", "dateAdded", "fileType",
+        "bitrate", "color", "sampleRate", "channels", "replayGain", "bpmLock",
+        "played", "location"
+    ]
+    property var _baseColumnsSnapshot: []
+    property var columnOrder: {
+        const saved = Mixxx.Library.getColumnOrder();
+        if (!saved || saved.length === 0) {
+            return root.defaultColumnOrder.slice();
+        }
+        const merged = [];
+        for (let i = 0; i < saved.length; ++i) {
+            if (root.defaultColumnOrder.indexOf(saved[i]) >= 0 && merged.indexOf(saved[i]) < 0) {
+                merged.push(saved[i]);
+            }
+        }
+        for (let j = 0; j < root.defaultColumnOrder.length; ++j) {
+            if (merged.indexOf(root.defaultColumnOrder[j]) < 0) {
+                merged.push(root.defaultColumnOrder[j]);
+            }
+        }
+        return merged;
+    }
+
+    function applyColumnOrder() {
+        if (root._baseColumnsSnapshot.length !== root.defaultColumnOrder.length) {
+            return;
+        }
+        const ordered = [];
+        for (let i = 0; i < root.columnOrder.length; ++i) {
+            const idx = root.defaultColumnOrder.indexOf(root.columnOrder[i]);
+            if (idx >= 0) {
+                ordered.push(root._baseColumnsSnapshot[idx]);
+            }
+        }
+        root.defaultColumns = ordered;
+    }
+
+    function moveColumn(key, delta) {
+        const next = root.columnOrder.slice();
+        const idx = next.indexOf(key);
+        const target = idx + delta;
+        if (idx < 0 || target < 0 || target >= next.length) {
+            return;
+        }
+        const tmp = next[idx];
+        next[idx] = next[target];
+        next[target] = tmp;
+        root.columnOrder = next;
+        Mixxx.Library.setColumnOrder(next);
+        root.applyColumnOrder();
+    }
+
+    function resetColumnOrder() {
+        const next = root.defaultColumnOrder.slice();
+        root.columnOrder = next;
+        Mixxx.Library.setColumnOrder([]);
+        root.applyColumnOrder();
+    }
+
+    Component.onCompleted: {
+        const snap = [];
+        for (let i = 0; i < root.defaultColumns.length; ++i) {
+            snap.push(root.defaultColumns[i]);
+        }
+        root._baseColumnsSnapshot = snap;
+        root.applyColumnOrder();
+    }
+
     // The position in the playlist, for the sources made of playlists
     readonly property Mixxx.TrackListColumn positionColumn: Mixxx.TrackListColumn {
         columnIdx: Mixxx.TrackListColumn.SQLColumns.Position

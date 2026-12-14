@@ -31,6 +31,8 @@ class QmlMobileAppProxy : public QObject {
                     setMobileViewMode NOTIFY mobileViewModeChanged)
     Q_PROPERTY(bool settingsAdvancedMode READ settingsAdvancedMode WRITE
                     setSettingsAdvancedMode NOTIFY settingsAdvancedModeChanged)
+    Q_PROPERTY(double uiScaleMode READ uiScaleMode WRITE
+                    setUiScaleMode NOTIFY uiScaleModeChanged)
     QML_NAMED_ELEMENT(MobileApp)
     QML_SINGLETON
 
@@ -64,12 +66,16 @@ class QmlMobileAppProxy : public QObject {
     bool settingsAdvancedMode() const;
     void setSettingsAdvancedMode(bool advanced);
 
+    double uiScaleMode() const;
+    void setUiScaleMode(double scale);
+
   signals:
     void skinChanged();
     void hiddenTopBarItemsChanged();
     void hideMixerForHardwareChanged();
     void mobileViewModeChanged();
     void settingsAdvancedModeChanged();
+    void uiScaleModeChanged();
 };
 
 } // namespace qml
