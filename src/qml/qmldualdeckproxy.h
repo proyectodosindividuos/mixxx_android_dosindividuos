@@ -246,6 +246,7 @@ class QmlDualDeckProxy : public QObject {
     bool m_masterPlaying = false;
     QVariantList m_occupiedDecks;
     QVariantList m_remoteDeckMap;
+    QByteArray m_lastDeckMapDigest;
     QString m_lastSyncedSlaveTrackB64;
     QString m_lastSyncedMasterTrackB64;
 

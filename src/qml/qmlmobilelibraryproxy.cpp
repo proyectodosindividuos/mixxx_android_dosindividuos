@@ -6,6 +6,9 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QFutureWatcher>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QRegularExpression>
 #include <QSet>
 #include <QSqlError>
@@ -749,9 +752,101 @@ namespace {
 
 const QString kSamplerMetaGroup = QStringLiteral("[Samplers]");
 constexpr qint64 kSampleCopyBufferBytes = 65536;
+constexpr int kMaxSamplerBanks = 20;
+constexpr int kSamplersPerBank = 8;
 
 QString samplerDirPath() {
     return CmdlineArgs::Instance().getSettingsPath() + QStringLiteral("/samplers");
+}
+
+QString samplerBanksJsonPath() {
+    return CmdlineArgs::Instance().getSettingsPath() + QStringLiteral("/sampler_banks.json");
+}
+
+bool isVideoFileName(const QString& fileName) {
+    const QString ext = QFileInfo(fileName).suffix().toLower();
+    return ext == QLatin1String("mp4") ||
+            ext == QLatin1String("mov") ||
+            ext == QLatin1String("mkv") ||
+            ext == QLatin1String("webm") ||
+            ext == QLatin1String("3gp") ||
+            ext == QLatin1String("m4v") ||
+            ext == QLatin1String("avi");
+}
+
+QVariantMap defaultSamplerPadConfig() {
+    return QVariantMap{
+            {QStringLiteral("location"), QString()},
+            {QStringLiteral("label"), QString()},
+            {QStringLiteral("color"), QString()},
+            {QStringLiteral("playMode"), QStringLiteral("trigger")},
+            {QStringLiteral("trimStart"), 0.0},
+            {QStringLiteral("trimEnd"), 1.0},
+            {QStringLiteral("gain"), 1.0},
+    };
+}
+
+QVariantMap sanitizeSamplerPadConfig(const QVariantMap& raw) {
+    QVariantMap pad = defaultSamplerPadConfig();
+    if (raw.contains(QStringLiteral("location"))) {
+        pad.insert(QStringLiteral("location"), raw.value(QStringLiteral("location")).toString());
+    }
+    if (raw.contains(QStringLiteral("label"))) {
+        pad.insert(QStringLiteral("label"), raw.value(QStringLiteral("label")).toString().trimmed());
+    }
+    if (raw.contains(QStringLiteral("color"))) {
+        pad.insert(QStringLiteral("color"), raw.value(QStringLiteral("color")).toString().trimmed());
+    }
+    const QString mode = raw.value(QStringLiteral("playMode")).toString();
+    if (mode == QLatin1String("trigger") || mode == QLatin1String("toggle") || mode == QLatin1String("hold")) {
+        pad.insert(QStringLiteral("playMode"), mode);
+    }
+    double trimStart = raw.contains(QStringLiteral("trimStart")) ? raw.value(QStringLiteral("trimStart")).toDouble() : 0.0;
+    double trimEnd = raw.contains(QStringLiteral("trimEnd")) ? raw.value(QStringLiteral("trimEnd")).toDouble() : 1.0;
+    trimStart = std::clamp(trimStart, 0.0, 0.98);
+    trimEnd = std::clamp(trimEnd, trimStart + 0.02, 1.0);
+    pad.insert(QStringLiteral("trimStart"), trimStart);
+    pad.insert(QStringLiteral("trimEnd"), trimEnd);
+    const double gain = raw.contains(QStringLiteral("gain"))
+            ? std::clamp(raw.value(QStringLiteral("gain")).toDouble(), 0.0, 2.0)
+            : 1.0;
+    pad.insert(QStringLiteral("gain"), gain);
+    return pad;
+}
+
+QVariantMap createEmptySamplerBank(const QString& name) {
+    QVariantList pads;
+    pads.reserve(kSamplersPerBank);
+    for (int i = 0; i < kSamplersPerBank; ++i) {
+        pads.append(defaultSamplerPadConfig());
+    }
+    return QVariantMap{
+            {QStringLiteral("name"), name.trimmed().isEmpty() ? QStringLiteral("Banco") : name.trimmed()},
+            {QStringLiteral("pads"), pads},
+    };
+}
+
+QSet<QString> collectBankSamplerPaths() {
+    QSet<QString> paths;
+    QFile file(samplerBanksJsonPath());
+    if (!file.open(QIODevice::ReadOnly)) {
+        return paths;
+    }
+    const QJsonDocument doc = QJsonDocument::fromJson(file.readAll());
+    if (!doc.isObject()) {
+        return paths;
+    }
+    const QJsonArray banks = doc.object().value(QStringLiteral("banks")).toArray();
+    for (const QJsonValue& bVal : banks) {
+        const QJsonArray pads = bVal.toObject().value(QStringLiteral("pads")).toArray();
+        for (const QJsonValue& pVal : pads) {
+            const QString loc = pVal.toObject().value(QStringLiteral("location")).toString();
+            if (!loc.isEmpty()) {
+                paths.insert(QFileInfo(loc).absoluteFilePath());
+            }
+        }
+    }
+    return paths;
 }
 
 QString sanitizeSampleFileName(QString name) {
@@ -787,7 +882,7 @@ void cleanupUnusedSamplerCopies(const PlayerManager& playerManager,
     if (!dir.exists()) {
         return;
     }
-    QSet<QString> activePaths;
+    QSet<QString> activePaths = collectBankSamplerPaths();
     if (!keepPath.isEmpty()) {
         activePaths.insert(QFileInfo(keepPath).absoluteFilePath());
     }
@@ -816,11 +911,72 @@ void cleanupUnusedSamplerCopies(const PlayerManager& playerManager,
     }
 }
 
+QVariantMap extractVideoAudioToSamplersDir(
+        const QString& sourceUriOrPath, const QString& rawName, int samplerNumber) {
+#ifdef __ANDROID__
+    const QFileInfo nameInfo(rawName);
+    QString safeBase = sanitizeSampleFileName(nameInfo.completeBaseName());
+    if (safeBase.isEmpty()) {
+        safeBase = QStringLiteral("video_sample");
+    }
+    if (safeBase.length() > 48) {
+        safeBase.truncate(48);
+    }
+    const QString dirPath = samplerDirPath();
+    if (!QDir().mkpath(dirPath)) {
+        return QVariantMap{
+                {QStringLiteral("ok"), false},
+                {QStringLiteral("message"),
+                        QmlMobileLibraryProxy::tr("Could not create samplers folder.")},
+        };
+    }
+    const QString destPath = dirPath + QStringLiteral("/sampler_%1_%2_%3.wav")
+                                               .arg(samplerNumber)
+                                               .arg(QDateTime::currentMSecsSinceEpoch())
+                                               .arg(safeBase);
+    const jboolean extracted = QJniObject::callStaticMethod<jboolean>(
+            "org/mixxx/SamplerAudioExtractor",
+            "extractAudioToWav",
+            "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Z",
+            QNativeInterface::QAndroidApplication::context().object(),
+            QJniObject::fromString(sourceUriOrPath).object<jstring>(),
+            QJniObject::fromString(destPath).object<jstring>());
+    QJniEnvironment env;
+    env.checkAndClearExceptions();
+    if (!extracted || !QFileInfo::exists(destPath)) {
+        QFile::remove(destPath);
+        return QVariantMap{
+                {QStringLiteral("ok"), false},
+                {QStringLiteral("message"),
+                        QmlMobileLibraryProxy::tr("Could not extract audio from video: %1")
+                                .arg(QFileInfo(rawName).fileName())},
+        };
+    }
+    return QVariantMap{
+            {QStringLiteral("ok"), true},
+            {QStringLiteral("location"), destPath},
+            {QStringLiteral("message"), QString()},
+    };
+#else
+    Q_UNUSED(sourceUriOrPath)
+    Q_UNUSED(samplerNumber)
+    return QVariantMap{
+            {QStringLiteral("ok"), false},
+            {QStringLiteral("message"),
+                    QmlMobileLibraryProxy::tr("Video extraction is only supported on Android: %1")
+                            .arg(QFileInfo(rawName).fileName())},
+    };
+#endif
+}
+
 QVariantMap copyUriToSamplersDir(const QUrl& sourceUrl, int samplerNumber) {
     QString rawName = resolveContentDisplayName(sourceUrl);
     rawName = sanitizeSampleFileName(rawName);
     if (rawName.isEmpty()) {
         rawName = QStringLiteral("sample_%1").arg(samplerNumber);
+    }
+    if (isVideoFileName(rawName)) {
+        return extractVideoAudioToSamplersDir(sourceUrl.toString(), rawName, samplerNumber);
     }
     if (!SoundSourceProxy::isFileNameSupported(rawName)) {
         return QVariantMap{
@@ -981,7 +1137,14 @@ QVariantMap QmlMobileLibraryProxy::importSampleFileToSampler(
         if (!isUsbVirtual && !QFileInfo::exists(location)) {
             return result(false, tr("File does not exist: %1").arg(location));
         }
-        if (!SoundSourceProxy::isFileNameSupported(location)) {
+        if (isVideoFileName(location)) {
+            const QVariantMap extractResult = extractVideoAudioToSamplersDir(
+                    location, QFileInfo(location).fileName(), samplerNumber);
+            if (!extractResult.value(QStringLiteral("ok")).toBool()) {
+                return extractResult;
+            }
+            location = extractResult.value(QStringLiteral("location")).toString();
+        } else if (!SoundSourceProxy::isFileNameSupported(location)) {
             return result(false,
                     tr("Unsupported audio format: %1").arg(QFileInfo(location).fileName()));
         }
@@ -1008,6 +1171,12 @@ QVariantMap QmlMobileLibraryProxy::importSampleFileToSampler(
 #else
     loadNow();
 #endif
+
+    if (samplerNumber >= 1 && samplerNumber <= kSamplersPerBank) {
+        ensureSamplerBanksLoaded();
+        setSamplerBankPad(m_activeSamplerBankIndex, samplerNumber - 1,
+                QVariantMap{{QStringLiteral("location"), location}});
+    }
 
     QVariantMap okResult = result(true, QString());
     okResult.insert(QStringLiteral("location"), location);
@@ -1040,6 +1209,15 @@ void QmlMobileLibraryProxy::ejectSampler(int samplerNumber) {
                     ControlObject::getControl(ConfigKey(group, QStringLiteral("eject")))) {
         pEject->set(1.0);
         pEject->set(0.0);
+    }
+    if (samplerNumber >= 1 && samplerNumber <= kSamplersPerBank) {
+        ensureSamplerBanksLoaded();
+        setSamplerBankPad(m_activeSamplerBankIndex, samplerNumber - 1,
+                QVariantMap{
+                        {QStringLiteral("location"), QString()},
+                        {QStringLiteral("trimStart"), 0.0},
+                        {QStringLiteral("trimEnd"), 1.0},
+                });
     }
 }
 
@@ -1130,6 +1308,317 @@ void QmlMobileLibraryProxy::setSamplerPadMeta(
             color.trimmed());
     pConfig->save();
     emit samplerMetaChanged(samplerNumber);
+}
+
+void QmlMobileLibraryProxy::ensureSamplerBanksLoaded() const {
+    if (m_samplerBanksLoaded) {
+        return;
+    }
+    m_samplerBanksLoaded = true;
+    m_samplerBanks.clear();
+    m_activeSamplerBankIndex = 0;
+    m_samplerMasterGain = 1.0;
+
+    QFile file(samplerBanksJsonPath());
+    if (file.open(QIODevice::ReadOnly)) {
+        const QJsonDocument doc = QJsonDocument::fromJson(file.readAll());
+        if (doc.isObject()) {
+            const QJsonObject root = doc.object();
+            if (root.contains(QStringLiteral("masterGain"))) {
+                m_samplerMasterGain = std::clamp(
+                        root.value(QStringLiteral("masterGain")).toDouble(1.0), 0.0, 1.0);
+            }
+            const QJsonArray banksArr = root.value(QStringLiteral("banks")).toArray();
+            for (const QJsonValue& bVal : banksArr) {
+                if (m_samplerBanks.size() >= kMaxSamplerBanks) {
+                    break;
+                }
+                const QJsonObject bObj = bVal.toObject();
+                QVariantList padsList;
+                const QJsonArray padsArr = bObj.value(QStringLiteral("pads")).toArray();
+                for (int i = 0; i < kSamplersPerBank; ++i) {
+                    QVariantMap rawPad;
+                    if (i < padsArr.size()) {
+                        rawPad = padsArr.at(i).toObject().toVariantMap();
+                    }
+                    padsList.append(sanitizeSamplerPadConfig(rawPad));
+                }
+                m_samplerBanks.append(QVariantMap{
+                        {QStringLiteral("name"),
+                                bObj.value(QStringLiteral("name")).toString().trimmed().isEmpty()
+                                        ? QStringLiteral("Banco %1").arg(m_samplerBanks.size() + 1)
+                                        : bObj.value(QStringLiteral("name")).toString().trimmed()},
+                        {QStringLiteral("pads"), padsList},
+                });
+            }
+            if (!m_samplerBanks.isEmpty()) {
+                m_activeSamplerBankIndex = std::clamp(
+                        root.value(QStringLiteral("activeBankIndex")).toInt(0),
+                        0,
+                        static_cast<int>(m_samplerBanks.size()) - 1);
+            }
+        }
+    }
+
+    if (m_samplerBanks.isEmpty()) {
+        QVariantMap bank1 = createEmptySamplerBank(QStringLiteral("Banco 1"));
+        QVariantList pads = bank1.value(QStringLiteral("pads")).toList();
+        const UserSettingsPointer pConfig = QmlConfigProxy::get();
+        for (int i = 0; i < kSamplersPerBank; ++i) {
+            QVariantMap pad = pads.at(i).toMap();
+            if (s_pPlayerManager) {
+                if (const Sampler* pSampler = s_pPlayerManager->getSampler(i)) {
+                    if (const TrackPointer pTrack = pSampler->getLoadedTrack()) {
+                        pad.insert(QStringLiteral("location"), pTrack->getLocation());
+                    }
+                }
+            }
+            if (pConfig) {
+                const QString lbl = pConfig->getValueString(
+                        ConfigKey(kSamplerMetaGroup, QStringLiteral("PadLabel%1").arg(i + 1)));
+                const QString col = pConfig->getValueString(
+                        ConfigKey(kSamplerMetaGroup, QStringLiteral("PadColor%1").arg(i + 1)));
+                if (!lbl.isEmpty()) {
+                    pad.insert(QStringLiteral("label"), lbl);
+                }
+                if (!col.isEmpty()) {
+                    pad.insert(QStringLiteral("color"), col);
+                }
+            }
+            pads[i] = sanitizeSamplerPadConfig(pad);
+        }
+        bank1.insert(QStringLiteral("pads"), pads);
+        m_samplerBanks.append(bank1);
+        m_activeSamplerBankIndex = 0;
+        saveSamplerBanks();
+    }
+}
+
+void QmlMobileLibraryProxy::saveSamplerBanks() const {
+    const QString settingsDir = CmdlineArgs::Instance().getSettingsPath();
+    QDir().mkpath(settingsDir);
+    QJsonArray banksArr;
+    for (const QVariant& bVar : m_samplerBanks) {
+        const QVariantMap bMap = bVar.toMap();
+        QJsonObject bObj;
+        bObj.insert(QStringLiteral("name"), bMap.value(QStringLiteral("name")).toString());
+        QJsonArray padsArr;
+        const QVariantList padsList = bMap.value(QStringLiteral("pads")).toList();
+        for (const QVariant& pVar : padsList) {
+            padsArr.append(QJsonObject::fromVariantMap(pVar.toMap()));
+        }
+        bObj.insert(QStringLiteral("pads"), padsArr);
+        banksArr.append(bObj);
+    }
+    QJsonObject root;
+    root.insert(QStringLiteral("activeBankIndex"), m_activeSamplerBankIndex);
+    root.insert(QStringLiteral("masterGain"), m_samplerMasterGain);
+    root.insert(QStringLiteral("banks"), banksArr);
+
+    QFile file(samplerBanksJsonPath());
+    if (file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        file.write(QJsonDocument(root).toJson(QJsonDocument::Compact));
+        file.flush();
+        file.close();
+    }
+}
+
+void QmlMobileLibraryProxy::applySamplerMasterGain() {
+    if (!s_pPlayerManager) {
+        return;
+    }
+    const double vol = std::clamp(m_samplerMasterGain, 0.0, 1.0);
+    const int count = std::min(kSamplersPerBank, s_pPlayerManager->numberOfSamplers());
+    for (int i = 0; i < count; ++i) {
+        const QString group = PlayerManager::groupForSampler(i);
+        if (ControlObject* pVol =
+                        ControlObject::getControl(ConfigKey(group, QStringLiteral("volume")))) {
+            pVol->set(vol);
+        }
+    }
+}
+
+void QmlMobileLibraryProxy::applySamplerPadGain(int padIndex, double gain) {
+    if (!s_pPlayerManager || padIndex < 0 || padIndex >= kSamplersPerBank) {
+        return;
+    }
+    const QString group = PlayerManager::groupForSampler(padIndex);
+    if (ControlObject* pPregain =
+                    ControlObject::getControl(ConfigKey(group, QStringLiteral("pregain")))) {
+        pPregain->set(std::clamp(gain, 0.0, 2.0));
+    }
+}
+
+QVariantList QmlMobileLibraryProxy::samplerBanks() const {
+    ensureSamplerBanksLoaded();
+    return m_samplerBanks;
+}
+
+int QmlMobileLibraryProxy::activeSamplerBankIndex() const {
+    ensureSamplerBanksLoaded();
+    return m_activeSamplerBankIndex;
+}
+
+bool QmlMobileLibraryProxy::selectSamplerBank(int bankIndex) {
+    ensureSamplerBanksLoaded();
+    if (bankIndex < 0 || bankIndex >= m_samplerBanks.size()) {
+        return false;
+    }
+    stopAllSamplers();
+    m_activeSamplerBankIndex = bankIndex;
+    saveSamplerBanks();
+
+    const QVariantList pads = m_samplerBanks.at(bankIndex).toMap().value(QStringLiteral("pads")).toList();
+    for (int i = 0; i < kSamplersPerBank && i < pads.size(); ++i) {
+        const QVariantMap pad = pads.at(i).toMap();
+        const QString loc = pad.value(QStringLiteral("location")).toString();
+        const double gain = pad.value(QStringLiteral("gain"), 1.0).toDouble();
+        applySamplerPadGain(i, gain);
+
+        if (s_pPlayerManager && i < s_pPlayerManager->numberOfSamplers()) {
+            const QString group = PlayerManager::groupForSampler(i);
+            if (!loc.isEmpty()) {
+                bool isUsbVirtual = false;
+#ifdef __ANDROID_USB_DRIVE__
+                isUsbVirtual = mixxx::usbdrive::isOnDrive(loc);
+#endif
+                if (isUsbVirtual || QFileInfo::exists(loc)) {
+                    ensureSamplerAutoSaveWatch(i + 1);
+                    auto loadNow = [loc, group]() {
+                        if (!s_pPlayerManager) {
+                            return;
+                        }
+                        mixxx::FileInfo fileInfo(loc);
+                        Sandbox::createSecurityToken(&fileInfo);
+                        s_pPlayerManager->slotLoadLocationToPlayer(loc, group, false);
+                    };
+#ifdef __ANDROID_USB_DRIVE__
+                    mixxx::usbdrive::fetchTrack(loc, this, loadNow);
+#else
+                    loadNow();
+#endif
+                    continue;
+                }
+            }
+            if (ControlObject* pEject =
+                            ControlObject::getControl(ConfigKey(group, QStringLiteral("eject")))) {
+                pEject->set(1.0);
+                pEject->set(0.0);
+            }
+        }
+    }
+    applySamplerMasterGain();
+    emit samplerBanksChanged();
+    return true;
+}
+
+int QmlMobileLibraryProxy::createSamplerBank(const QString& name) {
+    ensureSamplerBanksLoaded();
+    if (m_samplerBanks.size() >= kMaxSamplerBanks) {
+        return -1;
+    }
+    const QString finalName = name.trimmed().isEmpty()
+            ? QStringLiteral("Banco %1").arg(m_samplerBanks.size() + 1)
+            : name.trimmed();
+    m_samplerBanks.append(createEmptySamplerBank(finalName));
+    const int newIndex = static_cast<int>(m_samplerBanks.size()) - 1;
+    selectSamplerBank(newIndex);
+    return newIndex;
+}
+
+bool QmlMobileLibraryProxy::renameSamplerBank(int bankIndex, const QString& newName) {
+    ensureSamplerBanksLoaded();
+    if (bankIndex < 0 || bankIndex >= m_samplerBanks.size()) {
+        return false;
+    }
+    const QString trimmed = newName.trimmed();
+    if (trimmed.isEmpty()) {
+        return false;
+    }
+    QVariantMap bank = m_samplerBanks.at(bankIndex).toMap();
+    bank.insert(QStringLiteral("name"), trimmed);
+    m_samplerBanks[bankIndex] = bank;
+    saveSamplerBanks();
+    emit samplerBanksChanged();
+    return true;
+}
+
+bool QmlMobileLibraryProxy::deleteSamplerBank(int bankIndex) {
+    ensureSamplerBanksLoaded();
+    if (m_samplerBanks.size() <= 1 || bankIndex < 0 || bankIndex >= m_samplerBanks.size()) {
+        return false;
+    }
+    m_samplerBanks.removeAt(bankIndex);
+    int nextActive = m_activeSamplerBankIndex;
+    if (bankIndex < nextActive) {
+        nextActive -= 1;
+    } else if (bankIndex == nextActive) {
+        nextActive = std::min(nextActive, static_cast<int>(m_samplerBanks.size()) - 1);
+    }
+    if (bankIndex == m_activeSamplerBankIndex) {
+        return selectSamplerBank(nextActive);
+    }
+    m_activeSamplerBankIndex = nextActive;
+    saveSamplerBanks();
+    emit samplerBanksChanged();
+    return true;
+}
+
+QVariantMap QmlMobileLibraryProxy::samplerBankPad(int bankIndex, int padIndex) const {
+    ensureSamplerBanksLoaded();
+    if (bankIndex < 0 || bankIndex >= m_samplerBanks.size() ||
+            padIndex < 0 || padIndex >= kSamplersPerBank) {
+        return defaultSamplerPadConfig();
+    }
+    const QVariantList pads = m_samplerBanks.at(bankIndex).toMap().value(QStringLiteral("pads")).toList();
+    if (padIndex >= pads.size()) {
+        return defaultSamplerPadConfig();
+    }
+    return pads.at(padIndex).toMap();
+}
+
+void QmlMobileLibraryProxy::setSamplerBankPad(
+        int bankIndex, int padIndex, const QVariantMap& config) {
+    ensureSamplerBanksLoaded();
+    if (bankIndex < 0 || bankIndex >= m_samplerBanks.size() ||
+            padIndex < 0 || padIndex >= kSamplersPerBank) {
+        return;
+    }
+    QVariantMap bank = m_samplerBanks.at(bankIndex).toMap();
+    QVariantList pads = bank.value(QStringLiteral("pads")).toList();
+    if (padIndex >= pads.size()) {
+        return;
+    }
+    QVariantMap pad = pads.at(padIndex).toMap();
+    for (auto it = config.constBegin(); it != config.constEnd(); ++it) {
+        pad.insert(it.key(), it.value());
+    }
+    pad = sanitizeSamplerPadConfig(pad);
+    pads[padIndex] = pad;
+    bank.insert(QStringLiteral("pads"), pads);
+    m_samplerBanks[bankIndex] = bank;
+    saveSamplerBanks();
+    if (bankIndex == m_activeSamplerBankIndex) {
+        applySamplerPadGain(padIndex, pad.value(QStringLiteral("gain"), 1.0).toDouble());
+    }
+    emit samplerBanksChanged();
+}
+
+double QmlMobileLibraryProxy::samplerMasterGain() const {
+    ensureSamplerBanksLoaded();
+    return m_samplerMasterGain;
+}
+
+void QmlMobileLibraryProxy::setSamplerMasterGain(double gain) {
+    ensureSamplerBanksLoaded();
+    const double clamped = std::clamp(gain, 0.0, 1.0);
+    if (qFuzzyCompare(m_samplerMasterGain + 1.0, clamped + 1.0)) {
+        return;
+    }
+    m_samplerMasterGain = clamped;
+    applySamplerMasterGain();
+    saveSamplerBanks();
+    emit samplerMasterGainChanged();
 }
 
 void QmlMobileLibraryProxy::ensureAutoDjConnections() {

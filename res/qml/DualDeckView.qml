@@ -604,18 +604,6 @@ Rectangle {
                         }
 
                         Item { Layout.fillWidth: true }
-
-                        Skin.Button {
-                            Layout.preferredHeight: 30
-                            Layout.preferredWidth: 96
-                            activeColor: "#00e676"
-                            backgroundColor: "#0d472a"
-                            normalColor: "#ffffff"
-                            font.bold: true
-                            font.pixelSize: 11
-                            text: qsTr("Go Mixxx")
-                            onClicked: root.closeRequested()
-                        }
                     }
 
                     // Quick LINK Behavior Toggles

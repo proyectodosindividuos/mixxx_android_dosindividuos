@@ -101,11 +101,10 @@ Item {
         anchors.margins: 4
         spacing: 4
 
-        // ================= TOP: CLEAR TRACK INFO (TITLE + ARTIST) + WAVEFORM OVERVIEW =================
+        // ================= TOP: PHASE METER + STACKED WAVEFORM + COMPACT OVERVIEW (TITLE/ARTIST + DVS/LOAD) =================
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: 46
-            Layout.maximumHeight: 46
+            Layout.preferredHeight: topDeckCol.implicitHeight + 4
             color: "#111620"
             radius: 5
             border.color: (root.isRemoteSlave || trackLoadedControl.value > 0) ? Qt.rgba(root.deckAccent.r, root.deckAccent.g, root.deckAccent.b, 0.65) : "#283444"
@@ -113,144 +112,10 @@ Item {
             clip: true
 
             ColumnLayout {
+                id: topDeckCol
                 anchors.fill: parent
-                spacing: 0
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 28
-                    color: "#e60c0e13"
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 6
-                        anchors.rightMargin: 4
-                        spacing: 6
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignVCenter
-                            spacing: 0
-
-                            Text {
-                                Layout.fillWidth: true
-                                elide: Text.ElideRight
-                                font.bold: true
-                                font.pixelSize: 12
-                                color: "#ffffff"
-                                text: {
-                                    if (root.isRemoteSlave) {
-                                        const sTitle = Mixxx.DualDeck.slaveTitle || "";
-                                        return sTitle.length > 0 ? ("LINK • " + sTitle) : qsTr("LINK • Conectado al Maestro");
-                                    }
-                                    if (trackLoadedControl.value <= 0 || !root.currentTrack) {
-                                        return qsTr("Sin pista - Pulsa LOAD");
-                                    }
-                                    return root.currentTrack.title || qsTr("Pista cargada");
-                                }
-                            }
-
-                            Text {
-                                Layout.fillWidth: true
-                                elide: Text.ElideRight
-                                font.pixelSize: 10
-                                color: "#94a3b8"
-                                visible: text.length > 0
-                                text: {
-                                    if (root.isRemoteSlave) {
-                                        return Mixxx.DualDeck.slaveArtist || qsTr("Pulsa LOAD para elegir pista");
-                                    }
-                                    if (trackLoadedControl.value <= 0 || !root.currentTrack) {
-                                        return "";
-                                    }
-                                    return root.currentTrack.artist || "";
-                                }
-                            }
-                        }
-
-                        Rectangle {
-                            visible: root.isLinkPairActive
-                            Layout.preferredWidth: stackLabel.implicitWidth + 10
-                            Layout.preferredHeight: 20
-                            Layout.alignment: Qt.AlignVCenter
-                            radius: 3
-                            color: root.showStackedMaster ? "#113244" : "#1a1e24"
-                            border.color: root.showStackedMaster ? "#00e5ff" : "#323946"
-                            border.width: 1
-
-                            Text {
-                                id: stackLabel
-                                anchors.centerIn: parent
-                                text: "STACK"
-                                font.bold: true
-                                font.pixelSize: 8
-                                color: root.showStackedMaster ? "#80deea" : "#78909c"
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                onClicked: root.showStackedMaster = !root.showStackedMaster
-                            }
-                        }
-
-                        Rectangle {
-                            Layout.preferredWidth: dvsLabel.implicitWidth + 8
-                            Layout.preferredHeight: 20
-                            Layout.alignment: Qt.AlignVCenter
-                            radius: 3
-                            color: vinyl.on ? Qt.darker(vinyl.statusColor, 1.5) : "#1a1e24"
-                            border.color: vinyl.on ? "#ffffff" : (vinyl.routed ? "#00e5ff" : "#323946")
-                            border.width: 1
-
-                            Text {
-                                id: dvsLabel
-                                anchors.centerIn: parent
-                                text: vinyl.on ? "DVS " + vinyl.modeName : "DVS"
-                                font.bold: true
-                                font.pixelSize: 8
-                                color: vinyl.on ? "#ffffff" : (vinyl.routed ? "#80deea" : "#78909c")
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                onClicked: dvsModeMenu.open()
-                                onPressAndHold: vinyl.toggle()
-                            }
-                        }
-
-                        Rectangle {
-                            Layout.preferredWidth: 42
-                            Layout.preferredHeight: 20
-                            Layout.alignment: Qt.AlignVCenter
-                            radius: 3
-                            color: Qt.darker(root.deckAccent, 1.7)
-                            border.color: root.deckAccent
-                            border.width: 1
-
-                            Text {
-                                anchors.centerIn: parent
-                                text: "LOAD"
-                                color: "#ffffff"
-                                font.bold: true
-                                font.pixelSize: 8
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                onClicked: {
-                                    if (Mixxx.ControllerLearning.active) {
-                                        Mixxx.ControllerLearning.tapUiControl(root.group, "LoadSelectedTrack");
-                                        return;
-                                    }
-                                    if (root.isRemoteSlave && Window.window && Window.window.skinItem && typeof Window.window.skinItem.openDualDeckLink === "function") {
-                                        Window.window.skinItem.openDualDeckLink();
-                                        return;
-                                    }
-                                    if (Window.window && Window.window.skinItem && typeof Window.window.skinItem.openQuickLoad === "function") {
-                                        Window.window.skinItem.openQuickLoad(root.group);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+                anchors.margins: 2
+                spacing: 2
 
                 // CDJ-3000 Phase Meter (Master top row vs Current Deck bottom row)
                 DeckComponent.PhaseMeter {
@@ -294,10 +159,139 @@ Item {
                     }
                 }
 
-                Skin.WaveformOverview {
+                // Merged Row: WaveformOverview (with Title/Artist overlay) + STACK / DVS / LOAD
+                RowLayout {
                     Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    group: root.group
+                    Layout.preferredHeight: 32
+                    spacing: 4
+
+                    Item {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+
+                        Skin.WaveformOverview {
+                            anchors.fill: parent
+                            group: root.group
+                        }
+
+                        // Compact Title / Artist badge overlaid cleanly over the overview
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.top: parent.top
+                            anchors.margins: 2
+                            width: Math.min(parent.width - 4, trackOverlayLbl.implicitWidth + 10)
+                            height: 15
+                            radius: 3
+                            color: "#b80b0e14"
+
+                            Text {
+                                id: trackOverlayLbl
+                                anchors.fill: parent
+                                anchors.leftMargin: 5
+                                anchors.rightMargin: 5
+                                verticalAlignment: Text.AlignVCenter
+                                elide: Text.ElideRight
+                                font.bold: true
+                                font.pixelSize: 9
+                                color: "#ffffff"
+                                text: {
+                                    if (root.isRemoteSlave) {
+                                        const sTitle = Mixxx.DualDeck.slaveTitle || "";
+                                        const sArtist = Mixxx.DualDeck.slaveArtist || "";
+                                        return sTitle.length > 0 ? (sArtist ? (sArtist + " - " + sTitle) : sTitle) : qsTr("LINK • Maestro");
+                                    }
+                                    if (trackLoadedControl.value <= 0 || !root.currentTrack) {
+                                        return qsTr("Sin pista - Pulsa LOAD");
+                                    }
+                                    const t = root.currentTrack.title || qsTr("Pista cargada");
+                                    const a = root.currentTrack.artist || "";
+                                    return a.length > 0 ? (a + " - " + t) : t;
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        visible: root.isLinkPairActive
+                        Layout.preferredWidth: stackLabel.implicitWidth + 8
+                        Layout.preferredHeight: 24
+                        Layout.alignment: Qt.AlignVCenter
+                        radius: 3
+                        color: root.showStackedMaster ? "#113244" : "#1a1e24"
+                        border.color: root.showStackedMaster ? "#00e5ff" : "#323946"
+                        border.width: 1
+
+                        Text {
+                            id: stackLabel
+                            anchors.centerIn: parent
+                            text: "STACK"
+                            font.bold: true
+                            font.pixelSize: 8
+                            color: root.showStackedMaster ? "#80deea" : "#78909c"
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: root.showStackedMaster = !root.showStackedMaster
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.preferredWidth: dvsLabel.implicitWidth + 8
+                        Layout.preferredHeight: 24
+                        Layout.alignment: Qt.AlignVCenter
+                        radius: 3
+                        color: vinyl.on ? Qt.darker(vinyl.statusColor, 1.5) : "#1a1e24"
+                        border.color: vinyl.on ? "#ffffff" : (vinyl.routed ? "#00e5ff" : "#323946")
+                        border.width: 1
+
+                        Text {
+                            id: dvsLabel
+                            anchors.centerIn: parent
+                            text: vinyl.on ? "DVS " + vinyl.modeName : "DVS"
+                            font.bold: true
+                            font.pixelSize: 8
+                            color: vinyl.on ? "#ffffff" : (vinyl.routed ? "#80deea" : "#78909c")
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: dvsModeMenu.open()
+                            onPressAndHold: vinyl.toggle()
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.preferredWidth: 40
+                        Layout.preferredHeight: 24
+                        Layout.alignment: Qt.AlignVCenter
+                        radius: 3
+                        color: Qt.darker(root.deckAccent, 1.7)
+                        border.color: root.deckAccent
+                        border.width: 1
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "LOAD"
+                            color: "#ffffff"
+                            font.bold: true
+                            font.pixelSize: 8
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                if (Mixxx.ControllerLearning.active) {
+                                    Mixxx.ControllerLearning.tapUiControl(root.group, "LoadSelectedTrack");
+                                    return;
+                                }
+                                if (root.isRemoteSlave && Window.window && Window.window.skinItem && typeof Window.window.skinItem.openDualDeckLink === "function") {
+                                    Window.window.skinItem.openDualDeckLink();
+                                    return;
+                                }
+                                if (Window.window && Window.window.skinItem && typeof Window.window.skinItem.openQuickLoad === "function") {
+                                    Window.window.skinItem.openQuickLoad(root.group);
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -1198,47 +1192,51 @@ Item {
                         }
                     }
 
-                    // INNER DATA HUB (BPM, PITCH %, RANGE, ELAPSED, REMAINING)
+                    // INNER DATA HUB (BPM, PITCH %, RANGE, ELAPSED / REMAINING - no clipping)
                     Rectangle {
                         anchors.centerIn: parent
-                        width: platterCircle.width * 0.72
-                        height: platterCircle.height * 0.72
+                        width: platterCircle.width * 0.78
+                        height: platterCircle.height * 0.78
                         radius: width / 2
                         color: "#cc0e1016"
                         border.color: "#262c38"
                         border.width: 1
+                        clip: true
 
                         ColumnLayout {
                             anchors.centerIn: parent
                             width: parent.width - 8
-                            spacing: 0
+                            spacing: -1
 
                             Text {
-                                Layout.alignment: Qt.AlignHCenter
+                                Layout.fillWidth: true
+                                horizontalAlignment: Text.AlignHCenter
                                 text: root.isRemoteSlave
                                       ? (Mixxx.DualDeck.slaveBpm > 0 ? Mixxx.DualDeck.slaveBpm.toFixed(1) : "--.-")
                                       : (trackLoadedControl.value > 0 ? bpmControl.value.toFixed(1) : "--.-")
                                 color: "#ffffff"
                                 font.bold: true
-                                font.pixelSize: Math.max(10, platterCircle.width * 0.13)
+                                font.pixelSize: Math.max(9, Math.round(platterCircle.width * 0.12))
+                                fontSizeMode: Text.HorizontalFit
+                                minimumPixelSize: 8
                             }
 
                             RowLayout {
                                 Layout.alignment: Qt.AlignHCenter
-                                spacing: 4
+                                spacing: 3
 
                                 Text {
                                     readonly property double pct: root.isRemoteSlave ? Mixxx.DualDeck.slavePitch : (rateControl.value * rateRangeControl.value * 100)
                                     text: (pct >= 0 ? "+" : "") + pct.toFixed(1) + "%"
                                     color: "#80deea"
                                     font.bold: true
-                                    font.pixelSize: 8
+                                    font.pixelSize: Math.max(7, Math.round(platterCircle.width * 0.08))
                                 }
                                 Text {
                                     text: "±" + Math.round(rateRangeControl.value * 100) + "%"
                                     color: "#ffcc80"
                                     font.bold: true
-                                    font.pixelSize: 8
+                                    font.pixelSize: Math.max(7, Math.round(platterCircle.width * 0.08))
                                     MouseArea {
                                         anchors.fill: parent
                                         anchors.margins: -3
@@ -1248,24 +1246,30 @@ Item {
                             }
 
                             Text {
-                                Layout.alignment: Qt.AlignHCenter
+                                Layout.fillWidth: true
+                                horizontalAlignment: Text.AlignHCenter
                                 readonly property double elapsedSec: root.isRemoteSlave ? (Mixxx.DualDeck.slavePositionMs / 1000.0) : (durationControl.value * playPositionControl.value)
                                 text: (root.isRemoteSlave ? Mixxx.DualDeck.slaveDurationMs > 0 : trackLoadedControl.value > 0)
                                       ? Mixxx.DurationFormatter.format(Math.max(0, elapsedSec), DeckComponent.TrackTime.Mode.Traditional)
                                       : "00:00"
                                 color: "#cfd8dc"
-                                font.pixelSize: 8
+                                font.pixelSize: Math.max(7, Math.round(platterCircle.width * 0.075))
+                                fontSizeMode: Text.HorizontalFit
+                                minimumPixelSize: 6
                             }
 
                             Text {
-                                Layout.alignment: Qt.AlignHCenter
+                                Layout.fillWidth: true
+                                horizontalAlignment: Text.AlignHCenter
                                 readonly property double remSec: root.isRemoteSlave ? ((Mixxx.DualDeck.slaveDurationMs - Mixxx.DualDeck.slavePositionMs) / 1000.0) : (durationControl.value * (1 - playPositionControl.value))
                                 text: (root.isRemoteSlave ? Mixxx.DualDeck.slaveDurationMs > 0 : trackLoadedControl.value > 0)
                                       ? "-" + Mixxx.DurationFormatter.format(Math.max(0, remSec), DeckComponent.TrackTime.Mode.Traditional)
                                       : "-00:00"
                                 color: "#ff8a65"
                                 font.bold: true
-                                font.pixelSize: 8
+                                font.pixelSize: Math.max(7, Math.round(platterCircle.width * 0.075))
+                                fontSizeMode: Text.HorizontalFit
+                                minimumPixelSize: 6
                             }
                         }
                     }

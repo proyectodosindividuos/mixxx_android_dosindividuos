@@ -22,10 +22,7 @@ Rectangle {
     property color buttonColor: "#1c222d"
     property color accentColor: "#ff9100"
 
-    // 0: Bank A (1..8), 1: Bank B (9..16)
-    property int activeBank: 0
-    // "trigger" (retrigger hit), "gate" (play while pressed), "toggle" (tap play/stop)
-    property string playMode: "trigger"
+    // "trigger" (retrigger hit), "hold" (play while pressed), "toggle" (tap play/stop)
     property string statusMessage: ""
     property bool statusIsError: false
 
@@ -41,23 +38,15 @@ Rectangle {
         "#69f0ae", "#00e5ff", "#448aff", "#b388ff", "#ff4081"
     ]
 
-    property int playingMaskA: 0
-    property int playingMaskB: 0
+    property int playingMask: 0
     property int loadedMask: 0
     property int loadedCount: 0
 
-    readonly property bool bankAPlaying: playingMaskA !== 0
-    readonly property bool bankBPlaying: playingMaskB !== 0
-    readonly property bool anyPlaying: bankAPlaying || bankBPlaying
+    readonly property bool anyPlaying: playingMask !== 0
 
     function updateSlotFlags(slotIndex, isPlaying, isLoaded) {
-        const bankBit = (1 << (slotIndex % 8));
-        if (slotIndex < 8) {
-            playingMaskA = isPlaying ? (playingMaskA | bankBit) : (playingMaskA & ~bankBit);
-        } else {
-            playingMaskB = isPlaying ? (playingMaskB | bankBit) : (playingMaskB & ~bankBit);
-        }
         const slotBit = (1 << slotIndex);
+        playingMask = isPlaying ? (playingMask | slotBit) : (playingMask & ~slotBit);
         loadedMask = isLoaded ? (loadedMask | slotBit) : (loadedMask & ~slotBit);
         let count = 0;
         let m = loadedMask;
@@ -66,6 +55,17 @@ Rectangle {
             count += 1;
         }
         loadedCount = count;
+    }
+
+    function formatPreciseTime(seconds) {
+        if (!seconds || seconds <= 0 || isNaN(seconds)) {
+            return "0:00.0";
+        }
+        const mins = Math.floor(seconds / 60);
+        const rem = seconds - mins * 60;
+        const whole = Math.floor(rem);
+        const tenths = Math.floor((rem - whole) * 10);
+        return mins + ":" + (whole < 10 ? "0" + whole : whole) + "." + tenths;
     }
 
     function formatDuration(seconds) {
@@ -117,12 +117,12 @@ Rectangle {
         onTriggered: root.statusMessage = ""
     }
 
-    // Track state across all 16 samplers even when the other bank is displayed.
+    // Track state across the 8 active sampler slots.
     Item {
         visible: false
         Repeater {
             id: stateRepeater
-            model: 16
+            model: 8
             delegate: Item {
                 id: stateSlot
                 required property int index
@@ -237,6 +237,10 @@ Rectangle {
 
         property string customLabel: ""
         property string customColor: ""
+        property string padPlayMode: "trigger"
+        property double trimStart: 0.0
+        property double trimEnd: 1.0
+        readonly property bool hasTrim: trimStart > 0.005 || trimEnd < 0.995
 
         readonly property bool loaded: trackLoadedControl.value > 0
         readonly property bool playing: playControl.value > 0
@@ -279,9 +283,23 @@ Rectangle {
         }
 
         function reloadMeta() {
-            const meta = Mixxx.MobileLibrary.samplerPadMeta(pad.samplerNumber);
-            pad.customLabel = meta.label ?? "";
-            pad.customColor = meta.color ?? "";
+            const cfg = Mixxx.MobileLibrary.samplerBankPad(
+                            Mixxx.MobileLibrary.activeSamplerBankIndex, pad.samplerNumber - 1);
+            pad.customLabel = cfg.label ?? "";
+            pad.customColor = cfg.color ?? "";
+            pad.padPlayMode = cfg.playMode ?? "trigger";
+            pad.trimStart = cfg.trimStart !== undefined ? cfg.trimStart : 0.0;
+            pad.trimEnd = cfg.trimEnd !== undefined ? cfg.trimEnd : 1.0;
+        }
+
+        function cyclePlayMode() {
+            const nextMode = padPlayMode === "trigger"
+                             ? "toggle"
+                             : (padPlayMode === "toggle" ? "hold" : "trigger");
+            Mixxx.MobileLibrary.setSamplerBankPad(
+                        Mixxx.MobileLibrary.activeSamplerBankIndex,
+                        pad.samplerNumber - 1,
+                        { playMode: nextMode });
         }
 
         Component.onCompleted: reloadMeta()
@@ -294,10 +312,28 @@ Rectangle {
                     pad.reloadMeta();
                 }
             }
+            function onSamplerBanksChanged() {
+                pad.reloadMeta();
+            }
         }
 
         Mixxx.ControlProxy { id: trackLoadedControl; group: pad.group; key: "track_loaded" }
         Mixxx.ControlProxy { id: playControl; group: pad.group; key: "play" }
+        Mixxx.ControlProxy {
+            id: playposControl
+            group: pad.group
+            key: "playposition"
+            onValueChanged: {
+                if (pad.playing && pad.trimEnd < 0.999 && value >= pad.trimEnd) {
+                    if (pad.looping) {
+                        playposControl.value = pad.trimStart;
+                    } else {
+                        playControl.value = 0;
+                        playposControl.value = pad.trimStart;
+                    }
+                }
+            }
+        }
         Mixxx.ControlProxy { id: cuePlayControl; group: pad.group; key: "cue_gotoandplay" }
         Mixxx.ControlProxy { id: repeatControl; group: pad.group; key: "repeat" }
         Mixxx.ControlProxy { id: pflControl; group: pad.group; key: "pfl" }
@@ -472,7 +508,51 @@ Rectangle {
                     }
                 }
 
-                // Pad options (load/customize/eject)
+                // Per-pad launcher mode badge (TRG / TGL / HLD)
+                Rectangle {
+                    width: 28
+                    height: topRow.height - 2
+                    radius: 3
+                    color: pad.padPlayMode === "toggle"
+                           ? "#123828"
+                           : (pad.padPlayMode === "hold" ? "#3b2c0a" : "#0e2b38")
+                    border.color: pad.padPlayMode === "toggle"
+                                  ? "#69f0ae"
+                                  : (pad.padPlayMode === "hold" ? "#ffd740" : "#00e5ff")
+                    border.width: 1
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: pad.padPlayMode === "toggle" ? "TGL" : (pad.padPlayMode === "hold" ? "HLD" : "TRG")
+                        color: "#ffffff"
+                        font.bold: true
+                        font.pixelSize: 8
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: pad.cyclePlayMode()
+                    }
+                }
+
+                // Trim active badge
+                Rectangle {
+                    width: 18
+                    height: topRow.height - 2
+                    radius: 3
+                    visible: pad.loaded && pad.hasTrim
+                    color: "#2a1b3d"
+                    border.color: "#b388ff"
+                    border.width: 1
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "✂"
+                        color: "#e1bee7"
+                        font.pixelSize: 9
+                    }
+                }
+
+                // Pad options (load/customize/trim/eject)
                 Rectangle {
                     width: topRow.height
                     height: topRow.height - 2
@@ -544,28 +624,28 @@ Rectangle {
                     if (!pad.loaded) {
                         return;
                     }
-                    if (root.playMode === "toggle") {
+                    if (pad.padPlayMode === "toggle") {
                         if (pad.playing) {
                             playControl.value = 0;
                         } else {
-                            cuePlayControl.value = 1;
+                            playposControl.value = pad.trimStart;
+                            playControl.value = 1;
                         }
                     } else {
-                        cuePlayControl.value = 1;
+                        playposControl.value = pad.trimStart;
+                        playControl.value = 1;
                     }
                 }
                 onReleased: mouse => {
                     if (!pad.loaded) {
                         return;
                     }
-                    cuePlayControl.value = 0;
-                    if (root.playMode === "gate") {
+                    if (pad.padPlayMode === "hold") {
                         playControl.value = 0;
                     }
                 }
                 onCanceled: {
-                    cuePlayControl.value = 0;
-                    if (pad.loaded && root.playMode === "gate") {
+                    if (pad.loaded && pad.padPlayMode === "hold") {
                         playControl.value = 0;
                     }
                 }
@@ -575,8 +655,8 @@ Rectangle {
                     }
                 }
                 onPressAndHold: {
-                    if (root.playMode !== "gate") {
-                        cuePlayControl.value = 0;
+                    if (pad.padPlayMode !== "hold") {
+                        playControl.value = 0;
                         padMenuPopup.openForPad(pad.samplerNumber, pad.loaded, pad.customLabel, pad.customColor, pad.resolvedTrackTitle);
                     }
                 }
@@ -657,7 +737,19 @@ Rectangle {
                         applyPos(mouse.x);
                     }
                 }
-                onDoubleClicked: pregainControl.reset()
+                onReleased: {
+                    Mixxx.MobileLibrary.setSamplerBankPad(
+                                Mixxx.MobileLibrary.activeSamplerBankIndex,
+                                pad.samplerNumber - 1,
+                                { gain: pregainControl.value });
+                }
+                onDoubleClicked: {
+                    pregainControl.reset();
+                    Mixxx.MobileLibrary.setSamplerBankPad(
+                                Mixxx.MobileLibrary.activeSamplerBankIndex,
+                                pad.samplerNumber - 1,
+                                { gain: 1.0 });
+                }
             }
         }
     }
@@ -684,10 +776,10 @@ Rectangle {
                 spacing: 6
 
                 Text {
-                    text: "SAMPLERS"
+                    text: "SAMPLERS PRO"
                     color: root.accentColor
                     font.bold: true
-                    font.pixelSize: 13
+                    font.pixelSize: 12
                     font.letterSpacing: 1
                     visible: !root.compactWidth
                 }
@@ -699,76 +791,74 @@ Rectangle {
                     color: "#1a202c"
                     border.color: "#2c3648"
                     border.width: 1
-                    visible: !root.compactWidth
 
                     Text {
                         id: countLbl
                         anchors.centerIn: parent
-                        text: root.loadedCount + "/16"
+                        text: root.loadedCount + "/8"
                         color: "#90a4ae"
                         font.bold: true
                         font.pixelSize: 10
                     }
                 }
 
-                StationButton {
+                // Master Samplers Gain (0%..100%)
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: 220
+                    Layout.minimumWidth: 110
                     Layout.fillHeight: true
-                    Layout.topMargin: 4
-                    Layout.bottomMargin: 4
-                    Layout.preferredWidth: root.compactWidth ? 68 : 96
-                    active: root.activeBank === 0
-                    activeColor: root.accentColor
-                    indicatorDot: root.bankAPlaying && root.activeBank !== 0
-                    text: root.compactWidth ? "A · 1-8" : "BANK A · 1-8"
-                    onClicked: root.activeBank = 0
-                }
+                    Layout.topMargin: 5
+                    Layout.bottomMargin: 5
+                    radius: 4
+                    color: "#0e131b"
+                    border.color: "#263244"
+                    border.width: 1
 
-                StationButton {
-                    Layout.fillHeight: true
-                    Layout.topMargin: 4
-                    Layout.bottomMargin: 4
-                    Layout.preferredWidth: root.compactWidth ? 68 : 96
-                    active: root.activeBank === 1
-                    activeColor: root.accentColor
-                    indicatorDot: root.bankBPlaying && root.activeBank !== 1
-                    text: root.compactWidth ? "B · 9-16" : "BANK B · 9-16"
-                    onClicked: root.activeBank = 1
+                    Rectangle {
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        anchors.left: parent.left
+                        anchors.margins: 1
+                        radius: 3
+                        width: Math.max(0, (parent.width - 2) * Mixxx.MobileLibrary.samplerMasterGain)
+                        color: Qt.rgba(root.accentColor.r, root.accentColor.g, root.accentColor.b, 0.35)
+                    }
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
+
+                        Text {
+                            text: "MASTER"
+                            color: "#90a4ae"
+                            font.bold: true
+                            font.pixelSize: 9
+                        }
+                        Item { Layout.fillWidth: true }
+                        Text {
+                            text: Math.round(Mixxx.MobileLibrary.samplerMasterGain * 100) + "%"
+                            color: "#ffffff"
+                            font.bold: true
+                            font.pixelSize: 10
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        preventStealing: true
+                        function applyMaster(xPos) {
+                            if (width <= 0) return;
+                            Mixxx.MobileLibrary.setSamplerMasterGain(Math.max(0, Math.min(1, xPos / width)));
+                        }
+                        onPressed: mouse => applyMaster(mouse.x)
+                        onPositionChanged: mouse => { if (pressed) applyMaster(mouse.x); }
+                        onDoubleClicked: Mixxx.MobileLibrary.setSamplerMasterGain(1.0)
+                    }
                 }
 
                 Item { Layout.fillWidth: true }
-
-                // Play Mode Segmented Control
-                Row {
-                    Layout.fillHeight: true
-                    Layout.topMargin: 4
-                    Layout.bottomMargin: 4
-                    spacing: 2
-
-                    StationButton {
-                        height: parent.height
-                        width: root.compactWidth ? 36 : 46
-                        active: root.playMode === "trigger"
-                        activeColor: "#00e5ff"
-                        text: "HIT"
-                        onClicked: root.playMode = "trigger"
-                    }
-                    StationButton {
-                        height: parent.height
-                        width: root.compactWidth ? 40 : 50
-                        active: root.playMode === "gate"
-                        activeColor: "#ffd740"
-                        text: "GATE"
-                        onClicked: root.playMode = "gate"
-                    }
-                    StationButton {
-                        height: parent.height
-                        width: root.compactWidth ? 48 : 62
-                        active: root.playMode === "toggle"
-                        activeColor: "#69f0ae"
-                        text: "PLAY/ST"
-                        onClicked: root.playMode = "toggle"
-                    }
-                }
 
                 StationButton {
                     Layout.fillHeight: true
@@ -793,6 +883,101 @@ Rectangle {
             }
         }
 
+        // Thematic Banks Strip (up to 20 banks)
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: root.compactHeight ? 28 : 32
+            color: "#10141c"
+            border.color: root.borderColor
+            border.width: 1
+            radius: 5
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 6
+                anchors.rightMargin: 6
+                spacing: 6
+
+                Flickable {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    clip: true
+                    contentWidth: banksRow.implicitWidth
+                    contentHeight: height
+                    flickableDirection: Flickable.HorizontalFlick
+                    boundsBehavior: Flickable.StopAtBounds
+
+                    Row {
+                        id: banksRow
+                        height: parent.height
+                        spacing: 4
+
+                        Repeater {
+                            model: Mixxx.MobileLibrary.samplerBanks
+
+                            Rectangle {
+                                id: bankPill
+                                required property int index
+                                required property var modelData
+                                readonly property bool isActive: bankPill.index === Mixxx.MobileLibrary.activeSamplerBankIndex
+
+                                anchors.verticalCenter: parent.verticalCenter
+                                height: banksRow.height - 6
+                                width: bankText.implicitWidth + (bankPill.isActive ? 34 : 16)
+                                radius: 4
+                                color: bankPill.isActive ? Qt.rgba(root.accentColor.r, root.accentColor.g, root.accentColor.b, 0.22) : "#1a202c"
+                                border.color: bankPill.isActive ? root.accentColor : "#2d3748"
+                                border.width: bankPill.isActive ? 2 : 1
+
+                                Text {
+                                    id: bankText
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 8
+                                    text: (bankPill.index + 1) + ". " + (bankPill.modelData.name ?? ("Banco " + (bankPill.index + 1)))
+                                    color: bankPill.isActive ? "#ffffff" : "#90a4ae"
+                                    font.bold: bankPill.isActive
+                                    font.pixelSize: 10
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: Mixxx.MobileLibrary.selectSamplerBank(bankPill.index)
+                                    onPressAndHold: bankModalPopup.openRename(bankPill.index, bankPill.modelData.name ?? "")
+                                }
+
+                                Text {
+                                    visible: bankPill.isActive
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: 6
+                                    text: "✎"
+                                    color: root.accentColor
+                                    font.pixelSize: 11
+
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        anchors.margins: -4
+                                        onClicked: bankModalPopup.openRename(bankPill.index, bankPill.modelData.name ?? "")
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                StationButton {
+                    Layout.preferredHeight: parent.height - 6
+                    Layout.preferredWidth: 74
+                    visible: Mixxx.MobileLibrary.samplerBanks.length < 20
+                    active: true
+                    activeColor: "#69f0ae"
+                    text: "+ BANCO"
+                    onClicked: bankModalPopup.openCreate()
+                }
+            }
+        }
+
         // 8-Pad Grid (4x2 on tablet/landscape, 2x4 on narrow portrait)
         GridLayout {
             Layout.fillWidth: true
@@ -809,7 +994,7 @@ Rectangle {
 
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    samplerNumber: root.activeBank * 8 + index + 1
+                    samplerNumber: index + 1
                 }
             }
         }
@@ -837,7 +1022,7 @@ Rectangle {
         }
     }
 
-    // ---- Pad Configure / Load Popup ----
+    // ---- Pad Configure / Load / Trim Popup ----
     Popup {
         id: padMenuPopup
 
@@ -845,21 +1030,48 @@ Rectangle {
         property bool padLoaded: false
         property string selectedColor: ""
         property string trackTitle: ""
+        property string selectedPlayMode: "trigger"
+        property double trimStart: 0.0
+        property double trimEnd: 1.0
+        readonly property string padGroup: "[Sampler" + padNumber + "]"
+        readonly property var padPlayer: Mixxx.PlayerManager.getPlayer(padGroup)
+        readonly property double totalDuration: padPlayer?.currentTrack?.duration ?? 0
 
         function openForPad(num, loaded, label, color, loadedTitle) {
             padNumber = num;
             padLoaded = loaded;
-            selectedColor = color ?? "";
             trackTitle = loadedTitle ?? "";
-            customNameField.text = label ?? "";
+            const cfg = Mixxx.MobileLibrary.samplerBankPad(
+                            Mixxx.MobileLibrary.activeSamplerBankIndex, num - 1);
+            selectedColor = color ?? (cfg.color ?? "");
+            customNameField.text = label ?? (cfg.label ?? "");
+            selectedPlayMode = cfg.playMode ?? "trigger";
+            trimStart = cfg.trimStart !== undefined ? cfg.trimStart : 0.0;
+            trimEnd = cfg.trimEnd !== undefined ? cfg.trimEnd : 1.0;
             syncControlProxy.group = "[Sampler" + num + "]";
             gainControlProxy.group = "[Sampler" + num + "]";
+            previewPlayProxy.group = "[Sampler" + num + "]";
+            previewPosProxy.group = "[Sampler" + num + "]";
             open();
+        }
+
+        function savePadConfig() {
+            Mixxx.MobileLibrary.setSamplerBankPad(
+                        Mixxx.MobileLibrary.activeSamplerBankIndex,
+                        padNumber - 1,
+                        {
+                            label: customNameField.text,
+                            color: selectedColor,
+                            playMode: selectedPlayMode,
+                            trimStart: trimStart,
+                            trimEnd: trimEnd,
+                            gain: gainControlProxy.value
+                        });
         }
 
         parent: root
         anchors.centerIn: parent
-        width: Math.min(430, root.width - 20)
+        width: Math.min(480, root.width - 20)
         height: Math.min(popupContentCol.implicitHeight + 24, root.height - 16)
         modal: true
         focus: true
@@ -875,6 +1087,23 @@ Rectangle {
             id: gainControlProxy
             group: "[Sampler1]"
             key: "pregain"
+        }
+        Mixxx.ControlProxy {
+            id: previewPlayProxy
+            group: "[Sampler1]"
+            key: "play"
+        }
+        Mixxx.ControlProxy {
+            id: previewPosProxy
+            group: "[Sampler1]"
+            key: "playposition"
+            onValueChanged: {
+                if (padMenuPopup.opened && previewPlayProxy.value > 0 &&
+                        padMenuPopup.trimEnd < 0.999 && value >= padMenuPopup.trimEnd) {
+                    previewPlayProxy.value = 0;
+                    previewPosProxy.value = padMenuPopup.trimStart;
+                }
+            }
         }
 
         background: Rectangle {
@@ -925,10 +1154,10 @@ Rectangle {
 
                     StationButton {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 40
+                        Layout.preferredHeight: 38
                         active: true
                         activeColor: "#ff9100"
-                        text: qsTr("📂 DEVICE FILE")
+                        text: qsTr("📂 AUDIO / VIDEO")
                         onClicked: {
                             const target = padMenuPopup.padNumber;
                             padMenuPopup.close();
@@ -938,14 +1167,267 @@ Rectangle {
 
                     StationButton {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 40
+                        Layout.preferredHeight: 38
                         active: true
                         activeColor: "#00e5ff"
-                        text: qsTr("🎵 MIXXX LIBRARY")
+                        text: qsTr("🎵 BIBLIOTECA MIXXX")
                         onClicked: {
                             const target = padMenuPopup.padNumber;
                             padMenuPopup.close();
                             root.pickLibraryForSampler(target);
+                        }
+                    }
+                }
+
+                // Visual AudioWave Trim Editor (shown when pad has audio loaded)
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 4
+                    visible: padMenuPopup.padLoaded
+
+                    RowLayout {
+                        Layout.fillWidth: true
+
+                        Text {
+                            text: qsTr("RECORTE DE AUDIO (INICIO - FIN)")
+                            color: "#90a4ae"
+                            font.bold: true
+                            font.pixelSize: 10
+                        }
+                        Item { Layout.fillWidth: true }
+                        Text {
+                            text: root.formatPreciseTime(padMenuPopup.totalDuration * padMenuPopup.trimStart) +
+                                  " → " +
+                                  root.formatPreciseTime(padMenuPopup.totalDuration * padMenuPopup.trimEnd) +
+                                  " (" + root.formatPreciseTime(padMenuPopup.totalDuration * (padMenuPopup.trimEnd - padMenuPopup.trimStart)) + ")"
+                            color: "#00e5ff"
+                            font.bold: true
+                            font.pixelSize: 10
+                        }
+                    }
+
+                    Rectangle {
+                        id: trimWaveBox
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 68
+                        radius: 5
+                        color: "#0b0f17"
+                        border.color: "#2b3648"
+                        border.width: 1
+                        clip: true
+
+                        Skin.WaveformOverview {
+                            anchors.fill: parent
+                            anchors.margins: 2
+                            group: padMenuPopup.padGroup
+                        }
+
+                        // Dimmed left excluded region
+                        Rectangle {
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            anchors.left: parent.left
+                            width: Math.max(0, trimWaveBox.width * padMenuPopup.trimStart)
+                            color: "#aa070a10"
+                        }
+
+                        // Dimmed right excluded region
+                        Rectangle {
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            anchors.right: parent.right
+                            width: Math.max(0, trimWaveBox.width * (1.0 - padMenuPopup.trimEnd))
+                            color: "#aa070a10"
+                        }
+
+                        // Active window highlight border
+                        Rectangle {
+                            x: trimWaveBox.width * padMenuPopup.trimStart
+                            width: Math.max(4, trimWaveBox.width * (padMenuPopup.trimEnd - padMenuPopup.trimStart))
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            color: "transparent"
+                            border.color: "#00e5ff"
+                            border.width: 1
+                        }
+
+                        // Live playhead cursor
+                        Rectangle {
+                            visible: previewPlayProxy.value > 0
+                            x: Math.max(0, Math.min(trimWaveBox.width - 2, trimWaveBox.width * previewPosProxy.value))
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            width: 2
+                            color: "#ffffff"
+                        }
+
+                        // Start handle (Cyan)
+                        Rectangle {
+                            id: startHandle
+                            x: Math.max(0, Math.min(trimWaveBox.width - width, trimWaveBox.width * padMenuPopup.trimStart - width / 2))
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            width: 16
+                            color: "transparent"
+
+                            Rectangle {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                anchors.top: parent.top
+                                anchors.bottom: parent.bottom
+                                width: 3
+                                color: "#00e5ff"
+                            }
+                            Rectangle {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                anchors.top: parent.top
+                                width: 14
+                                height: 14
+                                radius: 3
+                                color: "#00e5ff"
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "I"
+                                    color: "#000000"
+                                    font.bold: true
+                                    font.pixelSize: 9
+                                }
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                preventStealing: true
+                                onPositionChanged: mouse => {
+                                    if (!pressed || trimWaveBox.width <= 0) return;
+                                    const pt = mapToItem(trimWaveBox, mouse.x, mouse.y);
+                                    const next = Math.max(0.0, Math.min(padMenuPopup.trimEnd - 0.02, pt.x / trimWaveBox.width));
+                                    padMenuPopup.trimStart = next;
+                                }
+                                onReleased: padMenuPopup.savePadConfig()
+                            }
+                        }
+
+                        // End handle (Amber)
+                        Rectangle {
+                            id: endHandle
+                            x: Math.max(0, Math.min(trimWaveBox.width - width, trimWaveBox.width * padMenuPopup.trimEnd - width / 2))
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            width: 16
+                            color: "transparent"
+
+                            Rectangle {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                anchors.top: parent.top
+                                anchors.bottom: parent.bottom
+                                width: 3
+                                color: "#ffd740"
+                            }
+                            Rectangle {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                anchors.bottom: parent.bottom
+                                width: 14
+                                height: 14
+                                radius: 3
+                                color: "#ffd740"
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "F"
+                                    color: "#000000"
+                                    font.bold: true
+                                    font.pixelSize: 9
+                                }
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                preventStealing: true
+                                onPositionChanged: mouse => {
+                                    if (!pressed || trimWaveBox.width <= 0) return;
+                                    const pt = mapToItem(trimWaveBox, mouse.x, mouse.y);
+                                    const next = Math.min(1.0, Math.max(padMenuPopup.trimStart + 0.02, pt.x / trimWaveBox.width));
+                                    padMenuPopup.trimEnd = next;
+                                }
+                                onReleased: padMenuPopup.savePadConfig()
+                            }
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 6
+
+                        StationButton {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 30
+                            active: previewPlayProxy.value > 0
+                            activeColor: "#69f0ae"
+                            text: previewPlayProxy.value > 0 ? "■ DETENER" : "▶ PROBAR RECORTE"
+                            onClicked: {
+                                if (previewPlayProxy.value > 0) {
+                                    previewPlayProxy.value = 0;
+                                } else {
+                                    previewPosProxy.value = padMenuPopup.trimStart;
+                                    previewPlayProxy.value = 1;
+                                }
+                            }
+                        }
+
+                        StationButton {
+                            Layout.preferredWidth: 110
+                            Layout.preferredHeight: 30
+                            text: "↺ RESTABLECER"
+                            onClicked: {
+                                padMenuPopup.trimStart = 0.0;
+                                padMenuPopup.trimEnd = 1.0;
+                                padMenuPopup.savePadConfig();
+                            }
+                        }
+                    }
+                }
+
+                // Per-Pad Launcher Mode
+                Text {
+                    text: qsTr("Modo de lanzador del pad")
+                    color: "#90a4ae"
+                    font.bold: true
+                    font.pixelSize: 11
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 6
+
+                    StationButton {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 32
+                        active: padMenuPopup.selectedPlayMode === "trigger"
+                        activeColor: "#00e5ff"
+                        text: "TRIGGER"
+                        onClicked: {
+                            padMenuPopup.selectedPlayMode = "trigger";
+                            padMenuPopup.savePadConfig();
+                        }
+                    }
+                    StationButton {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 32
+                        active: padMenuPopup.selectedPlayMode === "toggle"
+                        activeColor: "#69f0ae"
+                        text: "TOGGLE"
+                        onClicked: {
+                            padMenuPopup.selectedPlayMode = "toggle";
+                            padMenuPopup.savePadConfig();
+                        }
+                    }
+                    StationButton {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 32
+                        active: padMenuPopup.selectedPlayMode === "hold"
+                        activeColor: "#ffd740"
+                        text: "HOLD"
+                        onClicked: {
+                            padMenuPopup.selectedPlayMode = "hold";
+                            padMenuPopup.savePadConfig();
                         }
                     }
                 }
@@ -975,7 +1457,7 @@ Rectangle {
                         font.pixelSize: 13
                         placeholderText: qsTr("Auto (use track filename/title)")
                         onAccepted: {
-                            Mixxx.MobileLibrary.setSamplerPadMeta(padMenuPopup.padNumber, customNameField.text, padMenuPopup.selectedColor);
+                            padMenuPopup.savePadConfig();
                             padMenuPopup.close();
                         }
                     }
@@ -987,7 +1469,7 @@ Rectangle {
                         activeColor: "#69f0ae"
                         text: qsTr("SAVE")
                         onClicked: {
-                            Mixxx.MobileLibrary.setSamplerPadMeta(padMenuPopup.padNumber, customNameField.text, padMenuPopup.selectedColor);
+                            padMenuPopup.savePadConfig();
                             padMenuPopup.close();
                         }
                     }
@@ -1032,7 +1514,7 @@ Rectangle {
                                 anchors.fill: parent
                                 onClicked: {
                                     padMenuPopup.selectedColor = swatchRect.modelData;
-                                    Mixxx.MobileLibrary.setSamplerPadMeta(padMenuPopup.padNumber, customNameField.text, swatchRect.modelData);
+                                    padMenuPopup.savePadConfig();
                                 }
                             }
                         }
@@ -1058,7 +1540,10 @@ Rectangle {
                         Layout.preferredHeight: 34
                         text: "GAIN 100%"
                         enabledLook: padMenuPopup.padLoaded
-                        onClicked: gainControlProxy.reset()
+                        onClicked: {
+                            gainControlProxy.reset();
+                            padMenuPopup.savePadConfig();
+                        }
                     }
 
                     StationButton {
@@ -1072,6 +1557,119 @@ Rectangle {
                             Mixxx.MobileLibrary.ejectSampler(padMenuPopup.padNumber);
                             padMenuPopup.close();
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    // ---- Create / Rename / Delete Thematic Bank Modal ----
+    Popup {
+        id: bankModalPopup
+
+        property bool isCreateMode: true
+        property int targetBankIndex: 0
+
+        function openCreate() {
+            isCreateMode = true;
+            bankNameField.text = qsTr("Banco %1").arg(Mixxx.MobileLibrary.samplerBanks.length + 1);
+            open();
+            bankNameField.forceActiveFocus();
+            bankNameField.selectAll();
+        }
+
+        function openRename(idx, currentName) {
+            isCreateMode = false;
+            targetBankIndex = idx;
+            bankNameField.text = currentName;
+            open();
+            bankNameField.forceActiveFocus();
+            bankNameField.selectAll();
+        }
+
+        parent: root
+        anchors.centerIn: parent
+        width: Math.min(360, root.width - 24)
+        height: bankModalCol.implicitHeight + 24
+        modal: true
+        focus: true
+        padding: 12
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+        background: Rectangle {
+            color: "#141922"
+            border.color: root.accentColor
+            border.width: 2
+            radius: 8
+        }
+
+        Overlay.modal: Rectangle {
+            color: "#99000000"
+        }
+
+        contentItem: ColumnLayout {
+            id: bankModalCol
+            spacing: 10
+
+            RowLayout {
+                Layout.fillWidth: true
+                Text {
+                    Layout.fillWidth: true
+                    text: bankModalPopup.isCreateMode ? qsTr("Nuevo banco temático") : qsTr("Editar banco")
+                    color: "#ffffff"
+                    font.bold: true
+                    font.pixelSize: 14
+                }
+                StationButton {
+                    Layout.preferredWidth: 28
+                    Layout.preferredHeight: 26
+                    text: "✕"
+                    onClicked: bankModalPopup.close()
+                }
+            }
+
+            Skin.TextField {
+                id: bankNameField
+                Layout.fillWidth: true
+                Layout.preferredHeight: 38
+                font.pixelSize: 13
+                placeholderText: qsTr("Ej: Animación, Reggaetón, Efectos...")
+                onAccepted: bankConfirmBtn.clicked()
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                StationButton {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 36
+                    visible: !bankModalPopup.isCreateMode && Mixxx.MobileLibrary.samplerBanks.length > 1
+                    active: true
+                    activeColor: "#ff5252"
+                    text: qsTr("ELIMINAR")
+                    onClicked: {
+                        Mixxx.MobileLibrary.deleteSamplerBank(bankModalPopup.targetBankIndex);
+                        bankModalPopup.close();
+                    }
+                }
+
+                StationButton {
+                    id: bankConfirmBtn
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 36
+                    active: true
+                    activeColor: "#69f0ae"
+                    text: bankModalPopup.isCreateMode ? qsTr("CREAR BANCO") : qsTr("GUARDAR")
+                    onClicked: {
+                        const name = bankNameField.text.trim();
+                        if (name.length === 0) return;
+                        if (bankModalPopup.isCreateMode) {
+                            Mixxx.MobileLibrary.createSamplerBank(name);
+                        } else {
+                            Mixxx.MobileLibrary.renameSamplerBank(bankModalPopup.targetBankIndex, name);
+                        }
+                        bankModalPopup.close();
                     }
                 }
             }

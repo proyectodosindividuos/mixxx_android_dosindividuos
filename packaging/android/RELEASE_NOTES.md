@@ -1,3 +1,10 @@
+### Novedades y mejoras (`v2.2.0-m1.9`)
+- **Samplers Pro (8 pads + hasta 20 bancos temáticos):** nueva barra superior de bancos temáticos (`+ BANCO`, renombrar y eliminar) con persistencia independiente en `sampler_banks.json`, **Master Gain** general de samplers (`0%–100%`) y ganancia individual por pad (`0%–200%`).
+- **Audio desde video + Lanzador por pad (`TRG` / `TGL` / `HLD`):** ahora puedes cargar pistas de audio, canciones de la librería o extraer automáticamente el audio de archivos de video (`.mp4`, `.mov`, `.mkv`, `.webm`, `.3gp`, `.m4v`, `.avi`) mediante `SamplerAudioExtractor` (`MediaExtractor` + `MediaCodec`), y elegir el modo de disparo (`TRIGGER`, `TOGGLE` o `HOLD`) individualmente por pad.
+- **Editor visual de recorte (`audiowave`):** editor en el menú de cada pad con forma de onda completa y manejadores táctiles de **Inicio** y **Fin**, botón **▶ Probar recorte** y **↺ Restablecer** para lanzar fragmentos exactos sin modificar el archivo original.
+- **Rediseño compacto del Deck (`SeratoHardwareDeck`):** corregido el recorte de BPM, Pitch %, rango ± y Tiempo dentro del círculo del plato; eliminada la barra redundante fusionando Título/Artista sobre la vista previa de onda junto a `STACK`, `DVS` y `LOAD`.
+- **LINK Hub en vivo:** los mini platos de los Esclavos ahora giran en tiempo real en la pantalla del Maestro y se eliminó el botón duplicado `Go Mixxx` dejando únicamente `✕ Cerrar`.
+
 ### Novedades y mejoras (`v2.1.5-m1.9`)
 - **Franja de cámara frontal 100% aprovechada (`ExpandedClientAreaHint` + tema XML):** habilitado `Qt.ExpandedClientAreaHint` en `+android/main.qml`, tema `MixxxFullscreenTheme` (`shortEdges` / `always`) y reaplicación de `systemBars` en `MainActivity.onWindowFocusChanged()`, con margen seguro de `38` px en `topBar` para librar el lente frontal.
 - **Ondas apiladas en modo LINK (70% propia / 30% otro deck):** `+android/MainWindow.qml` ahora muestra ambas ondas alineadas en la línea de tiempo para mezclar al compás igual que Pioneer Pro DJ Link cuando `showStackedWaveform` está activo.

@@ -1448,6 +1448,11 @@ void QmlDualDeckProxy::onBroadcastTick() {
     for (const QVariant& v : localMap) {
         deckMapArr.append(QJsonObject::fromVariantMap(v.toMap()));
     }
+    const QByteArray mapBytes = QJsonDocument(deckMapArr).toJson(QJsonDocument::Compact);
+    if (mapBytes != m_lastDeckMapDigest) {
+        m_lastDeckMapDigest = mapBytes;
+        emit telemetryChanged();
+    }
 
     const auto readCueLoopState = [](const QString& grp) -> QJsonObject {
         TrackPointer pCueTrack = PlayerInfo::instance().getTrackInfo(grp);
