@@ -79,7 +79,7 @@ class BrowseFeature : public LibraryFeature {
     // Caution: Make sure this is reset whenever the library tree is updated,
     // so that the internalPointer() does not become dangling
     QModelIndex m_lastRightClickedIndex;
-    TreeItem* m_pQuickLinkItem;
+    TreeItem* m_pQuickLinkItem = nullptr;
     QStringList m_quickLinkList;
     QPointer<WLibrarySidebar> m_pSidebarWidget;
 };

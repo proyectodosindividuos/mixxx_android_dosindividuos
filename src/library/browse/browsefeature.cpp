@@ -182,12 +182,14 @@ BrowseFeature::BrowseFeature(
     // Once the TreeItem objects are inserted to models, the models take care of their
     // deletion.
 
-    loadQuickLinks();
+    if (m_pQuickLinkItem) {
+        loadQuickLinks();
 
-    for (const QString& quickLinkPath : std::as_const(m_quickLinkList)) {
-        QString name = extractNameFromPath(quickLinkPath);
-        qDebug() << "Appending Quick Link: " << name << "---" << quickLinkPath;
-        m_pQuickLinkItem->appendChild(name, quickLinkPath);
+        for (const QString& quickLinkPath : std::as_const(m_quickLinkList)) {
+            QString name = extractNameFromPath(quickLinkPath);
+            qDebug() << "Appending Quick Link: " << name << "---" << quickLinkPath;
+            m_pQuickLinkItem->appendChild(name, quickLinkPath);
+        }
     }
 
     // initialize the model

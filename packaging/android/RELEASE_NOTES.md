@@ -1,4 +1,5 @@
 ### Novedades y mejoras
+- **Fix crítico de arranque:** corregido cierre inmediato al iniciar la app causado por puntero nulo en `BrowseFeature` al omitir Enlaces rápidos en Android.
 - **LINK Multi-Deck fluido (60 fps) y Hub USB-Ethernet:** reproducción local silenciada en el Esclavo con corrección suave de deriva y telemetría a 60 Hz (`TCP_NODELAY`) para eliminar saltos en la onda; prioridad automática de **LAN USB** sobre Wi-Fi con indicador en vivo y descubrimiento multi-interfaz sin depender de Wi-Fi.
 - **Stacked Waveforms (CDJ-3000) bidireccional:** tanto el Maestro como el Esclavo muestran la onda apilada del otro reproductor en red junto con el **Phase Meter**, con botón rápido **`STACK`** para activar o ocultar al instante.
 - **Biblioteca reorganizada y más rápida:** ocultados Streaming/Deezer/ARL y Caché; panel lateral limpio para DJ móvil con distinción clara entre **Cajas (colecciones)** y **Listas (orden de set)** más botones **`+ Caja`**, **`+ Lista`** y **`+ Smart`**.
