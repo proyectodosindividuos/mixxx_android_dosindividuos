@@ -57,10 +57,10 @@ Rectangle {
                     font.bold: true
                     font.pixelSize: 11
                     text: Mixxx.DualDeck.isMaster
-                          ? qsTr("MAESTRO (%1 esclavos)").arg(Mixxx.DualDeck.connectedSlavesCount)
+                          ? qsTr("MAESTRO · %1").arg(Mixxx.DualDeck.connectedSlavesCount)
                           : (Mixxx.DualDeck.isSlave
-                             ? qsTr("ESCLAVO DECK %1").arg(Mixxx.DualDeck.assignedDeck)
-                             : qsTr("STANDALONE"))
+                             ? qsTr("ESCLAVO D%1").arg(Mixxx.DualDeck.assignedDeck)
+                             : qsTr("LIBRE"))
                 }
             }
 
@@ -114,12 +114,8 @@ Rectangle {
                 }
             }
 
-            Text {
+            Item {
                 Layout.fillWidth: true
-                color: "#90a4ae"
-                elide: Text.ElideRight
-                font.pixelSize: 11
-                text: Mixxx.DualDeck.statusText
             }
 
             Skin.Button {
@@ -177,7 +173,7 @@ Rectangle {
                             color: "#cfd8dc"
                             font.pixelSize: 11
                             text: Mixxx.DualDeck.isMaster
-                                  ? qsTr("Activo · %1 · %2 esclavos").arg(Mixxx.DualDeck.localAddress).arg(Mixxx.DualDeck.connectedSlavesCount)
+                                  ? qsTr("Servidor activo · Listo para recibir esclavos.")
                                   : qsTr("Inicia el servidor para conectar otros teléfonos.")
                         }
 
@@ -560,8 +556,9 @@ Rectangle {
                         Layout.fillWidth: true
                         spacing: 6
 
-                        // Latency badge + Ping button
+                        // Latency badge + Ping button (only when Slave is connected; transport is already in header)
                         Rectangle {
+                            visible: Mixxx.DualDeck.isSlave && Mixxx.DualDeck.connected
                             Layout.preferredHeight: 28
                             Layout.preferredWidth: latLbl.implicitWidth + 14
                             radius: 4
@@ -573,9 +570,7 @@ Rectangle {
                                 font.bold: true
                                 font.pixelSize: 10
                                 color: Mixxx.DualDeck.latencyMs >= 0 && Mixxx.DualDeck.latencyMs <= 12 ? "#69f0ae" : (Mixxx.DualDeck.latencyMs > 12 ? "#fde047" : "#94a3b8")
-                                text: Mixxx.DualDeck.isSlave && Mixxx.DualDeck.connected
-                                      ? (Mixxx.DualDeck.latencyMs >= 0 ? (Mixxx.DualDeck.latencyMs + " ms") : "... ms")
-                                      : Mixxx.DualDeck.networkTransport
+                                text: Mixxx.DualDeck.latencyMs >= 0 ? (Mixxx.DualDeck.latencyMs + " ms") : "... ms"
                             }
                         }
 

@@ -137,19 +137,22 @@ void SoundManagerAndroid::autoRouteToController() {
         }
     }
 
-    // Prioritize Numark Scratch: auto-configure outputs + DVS REL inputs (48 kHz)
+    // Prioritize Numark Scratch: auto-configure External Mixer outputs (Deck 1/2) + DVS REL inputs (48 kHz)
     if (pScratch) {
         const bool alreadyOut = isConfiguredOutput(config, pScratch);
         const bool hasVinylIn = !config.getInputs().isEmpty();
         if (!alreadyOut || !hasVinylIn) {
-            qInfo() << "Numark Scratch detected, auto-configuring audio & DVS (REL, 48 kHz) on"
+            qInfo() << "Numark Scratch detected, auto-configuring External Mixer (Deck 1/2) & DVS (REL, 48 kHz) on"
                     << pScratch->getDisplayName();
             config.clearOutputs();
-            config.addOutput(pScratch->getDeviceId(),
-                    AudioOutput(AudioPathType::Main, 0, mixxx::audio::ChannelCount::stereo(), 0));
             if (pScratch->getNumOutputChannels() >= 4) {
                 config.addOutput(pScratch->getDeviceId(),
-                        AudioOutput(AudioPathType::Headphones, 2, mixxx::audio::ChannelCount::stereo(), 0));
+                        AudioOutput(AudioPathType::Deck, 0, mixxx::audio::ChannelCount::stereo(), 0));
+                config.addOutput(pScratch->getDeviceId(),
+                        AudioOutput(AudioPathType::Deck, 2, mixxx::audio::ChannelCount::stereo(), 1));
+            } else {
+                config.addOutput(pScratch->getDeviceId(),
+                        AudioOutput(AudioPathType::Main, 0, mixxx::audio::ChannelCount::stereo(), 0));
             }
             if (pScratch->getNumInputChannels() >= 2) {
                 config.clearInputs();

@@ -274,8 +274,8 @@ Item {
 
             Flickable {
                 anchors.fill: parent
-                anchors.leftMargin: 6
-                anchors.rightMargin: 6
+                anchors.leftMargin: root.applicationWindow.isMobile ? 22 : 6
+                anchors.rightMargin: root.applicationWindow.isMobile ? 22 : 6
                 clip: true
                 flickableDirection: Flickable.HorizontalFlick
                 boundsBehavior: Flickable.StopAtBounds
@@ -394,6 +394,7 @@ Item {
                 Flickable {
                     id: toolbarFlickable
                     Layout.fillWidth: true
+                    Layout.minimumWidth: 0
                     Layout.fillHeight: true
                     contentWidth: toolbarRow.implicitWidth
                     flickableDirection: Flickable.HorizontalFlick

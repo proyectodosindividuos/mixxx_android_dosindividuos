@@ -216,8 +216,11 @@ class EngineBuffer : public EngineObject {
         }
     }
 
-    constexpr static KeylockEngine defaultKeylockEngine() {
+    static KeylockEngine defaultKeylockEngine() {
 #ifdef __RUBBERBAND__
+        if (EngineBufferScaleRubberBand::isEngineFinerAvailable()) {
+            return KeylockEngine::RubberBandR3ShortWindow;
+        }
         return KeylockEngine::RubberBandFaster;
 #else
         return KeylockEngine::SoundTouch;

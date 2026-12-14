@@ -1,3 +1,8 @@
+### Novedades y mejoras (`v2.1.4-m1.9`)
+- **Pantalla completa Edge-to-Edge y fin del recorte derecho:** habilitado `LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES` con barras del sistema ocultas en `MainActivity` y `viewport` ajustado en `+android/main.qml`, aprovechando la zona de la cámara frontal sin recortar la parte derecha en teléfonos de alta resolución y dejando margen seguro en los botones de los extremos de la barra superior.
+- **LINK Multi-Deck sin redundancias:** eliminada la IP del Master duplicada en la tarjeta Maestro, compactado el badge de rol (`MAESTRO · X` / `ESCLAVO D#` / `LIBRE`), retirado el `statusText` repetido del header y oculto el badge duplicado de transporte en la barra inferior.
+- **Audio/DSP optimizado para eventos (Numark Scratch + PA):** auto-ruteo automático en **Mezcla Externa** (`Deck 1 -> CH 1-2`, `Deck 2 -> CH 3-4` a `48 kHz`) al detectar **Numark Scratch**, y motor **Keylock `RubberBand R3`** (`RubberBandR3ShortWindow`) por defecto.
+
 ### Novedades y mejoras (`v2.1.3-m1.9`)
 - **Pads siempre iluminados al pulsar `SHIFT`:** Reloop Ready y RP-8000 MK2 ahora pintan también la capa `SHIFT` para ver siempre los Hotcues antes de borrarlos.
 - **Quantize (`Q`) general y sincronizado en LINK:** eliminado el botón `Q` por deck; el `Q` superior gobierna los 4 decks y se sincroniza bidireccionalmente entre Maestro y Esclavo.

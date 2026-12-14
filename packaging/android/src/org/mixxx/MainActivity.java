@@ -30,17 +30,20 @@ public class MainActivity extends QtActivityBase {
             getWindow().setPreferMinimalPostProcessing(true);
         }
 
-        // Disable drawing over cutout - isn't working
+        // Allow drawing into the camera cutout on short edges (portrait & landscape)
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         WindowManager.LayoutParams lp = this.getWindow().getAttributes();
-        lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER;
+        lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         this.getWindow().setAttributes(lp);
 
-        // Disable system and navigation bar to prevent accidental back or app switch
+        // Hide system bars (status + navigation) to use full screen and avoid accidental swipes
         WindowInsetsControllerCompat windowInsetsController =
             WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-        windowInsetsController.setSystemBarsBehavior(
-            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-        windowInsetsController.hide(WindowInsetsCompat.Type.navigationBars());
+        if (windowInsetsController != null) {
+            windowInsetsController.setSystemBarsBehavior(
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            windowInsetsController.hide(WindowInsetsCompat.Type.systemBars());
+        }
 
         Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_DISPLAY);
 
