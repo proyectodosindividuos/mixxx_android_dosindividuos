@@ -10,13 +10,6 @@
 #if defined(__EXTRA_METADATA__)
 #include <uniquefileidentifierframe.h>
 #endif // __EXTRA_METADATA__
-#if !defined(__EXTRA_METADATA__)
-    const TagLib::ID3v2::FrameList recordLabelFrames(tag.frameListMap()["TPUB"]);
-    if (!recordLabelFrames.isEmpty() || resetMissingTagMetadata) {
-        pTrackMetadata->refAlbumInfo().setRecordLabel(
-                firstNonEmptyFrameToQString(recordLabelFrames));
-    }
-#endif // !__EXTRA_METADATA__
 
 #include "track/taglib/trackmetadata_common.h"
 #include "track/tracknumbers.h"
@@ -320,13 +313,6 @@ QByteArray readFirstUniqueFileIdentifierFrame(
     return QByteArray(pFrame->identifier().data(), pFrame->identifier().size());
 }
 #endif // __EXTRA_METADATA__
-#if !defined(__EXTRA_METADATA__)
-    const TagLib::ID3v2::FrameList recordLabelFrames(tag.frameListMap()["TPUB"]);
-    if (!recordLabelFrames.isEmpty() || resetMissingTagMetadata) {
-        pTrackMetadata->refAlbumInfo().setRecordLabel(
-                firstNonEmptyFrameToQString(recordLabelFrames));
-    }
-#endif // !__EXTRA_METADATA__
 
 // Finds the first GEOB frame that with a matching description (case-insensitive).
 // If multiple GEOB frames with matching descriptions exist prefer the first
@@ -557,13 +543,6 @@ void writeUniqueFileIdentifierFrame(
     }
 }
 #endif // __EXTRA_METADATA__
-#if !defined(__EXTRA_METADATA__)
-    const TagLib::ID3v2::FrameList recordLabelFrames(tag.frameListMap()["TPUB"]);
-    if (!recordLabelFrames.isEmpty() || resetMissingTagMetadata) {
-        pTrackMetadata->refAlbumInfo().setRecordLabel(
-                firstNonEmptyFrameToQString(recordLabelFrames));
-    }
-#endif // !__EXTRA_METADATA__
 
 void writeGeneralEncapsulatedObjectFrame(
         TagLib::ID3v2::Tag* pTag,
@@ -812,13 +791,6 @@ void importTrackMetadataFromTag(
         pTrackMetadata->refTrackInfo().setGrouping(appleGrouping);
     }
 #endif // __EXTRA_METADATA__
-#if !defined(__EXTRA_METADATA__)
-    const TagLib::ID3v2::FrameList recordLabelFrames(tag.frameListMap()["TPUB"]);
-    if (!recordLabelFrames.isEmpty() || resetMissingTagMetadata) {
-        pTrackMetadata->refAlbumInfo().setRecordLabel(
-                firstNonEmptyFrameToQString(recordLabelFrames));
-    }
-#endif // !__EXTRA_METADATA__
 
     // ID3v2.4.0: TDRC replaces TYER + TDAT
     const QString recordingTime(
@@ -879,13 +851,6 @@ void importTrackMetadataFromTag(
         pTrackMetadata->refTrackInfo().setDiscTotal(QString{});
     }
 #endif // __EXTRA_METADATA__
-#if !defined(__EXTRA_METADATA__)
-    const TagLib::ID3v2::FrameList recordLabelFrames(tag.frameListMap()["TPUB"]);
-    if (!recordLabelFrames.isEmpty() || resetMissingTagMetadata) {
-        pTrackMetadata->refAlbumInfo().setRecordLabel(
-                firstNonEmptyFrameToQString(recordLabelFrames));
-    }
-#endif // !__EXTRA_METADATA__
 
     const TagLib::ID3v2::FrameList bpmFrames(tag.frameListMap()["TBPM"]);
     if (!bpmFrames.isEmpty() || resetMissingTagMetadata) {
@@ -1242,13 +1207,6 @@ bool exportTrackMetadataIntoTag(TagLib::ID3v2::Tag* pTag,
                 trackMetadata.getTrackInfo().getGrouping());
     }
 #endif // __EXTRA_METADATA__
-#if !defined(__EXTRA_METADATA__)
-    const TagLib::ID3v2::FrameList recordLabelFrames(tag.frameListMap()["TPUB"]);
-    if (!recordLabelFrames.isEmpty() || resetMissingTagMetadata) {
-        pTrackMetadata->refAlbumInfo().setRecordLabel(
-                firstNonEmptyFrameToQString(recordLabelFrames));
-    }
-#endif // !__EXTRA_METADATA__
 
     // According to the specification "The 'TBPM' frame contains the number
     // of beats per minute in the mainpart of the audio. The BPM is an
@@ -1383,13 +1341,6 @@ bool exportTrackMetadataIntoTag(TagLib::ID3v2::Tag* pTag,
             "TSSE",
             trackMetadata.getTrackInfo().getEncoderSettings());
 #endif // __EXTRA_METADATA__
-#if !defined(__EXTRA_METADATA__)
-    const TagLib::ID3v2::FrameList recordLabelFrames(tag.frameListMap()["TPUB"]);
-    if (!recordLabelFrames.isEmpty() || resetMissingTagMetadata) {
-        pTrackMetadata->refAlbumInfo().setRecordLabel(
-                firstNonEmptyFrameToQString(recordLabelFrames));
-    }
-#endif // !__EXTRA_METADATA__
 
     // Export of Serato markers is disabled, because Mixxx
     // does not modify them.
