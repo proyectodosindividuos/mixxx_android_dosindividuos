@@ -132,10 +132,10 @@ Reloop_Ready.refreshOutputs = function () {
 // platter scratches. Mixxx has no control for the combination, so it
 // is assembled here.
 
-Reloop_Ready.JOG_TICKS = 1024;   // ticks per revolution
+Reloop_Ready.JOG_TICKS = 256;    // ticks per revolution (calibrado 1:1 para Reloop Ready)
 Reloop_Ready.JOG_RPM = 33.3333;
-Reloop_Ready.JOG_ALPHA = 0.125;
-Reloop_Ready.JOG_BETA = 0.00390625;
+Reloop_Ready.JOG_ALPHA = 0.5;      // 0.5 para respuesta directa 1:1 sin retardo de filtrado
+Reloop_Ready.JOG_BETA = 0.015625;  // ALPHA / 32
 
 // VINYL arms the touch sensor. It is a mode the mapping holds, not a
 // Mixxx control, so its LED is driven from here.

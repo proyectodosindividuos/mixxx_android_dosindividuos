@@ -21,7 +21,9 @@
 #include "mixer/playerinfo.h"
 #include "moc_qmldualdeckproxy.cpp"
 #include "qml/qmlconfigproxy.h"
+#include "track/cue.h"
 #include "track/track.h"
+#include "util/color/rgbcolor.h"
 
 namespace mixxx {
 namespace qml {
@@ -1406,16 +1408,24 @@ void QmlDualDeckProxy::onBroadcastTick() {
     }
 
     const auto readCueLoopState = [](const QString& grp) -> QJsonObject {
+        TrackPointer pCueTrack = PlayerInfo::instance().getTrackInfo(grp);
         QJsonArray cues;
         for (int hc = 1; hc <= 8; ++hc) {
             const double status = ControlObject::get(ConfigKey(grp, QStringLiteral("hotcue_%1_status").arg(hc)));
             const double pos = ControlObject::get(ConfigKey(grp, QStringLiteral("hotcue_%1_position").arg(hc)));
             const double col = ControlObject::get(ConfigKey(grp, QStringLiteral("hotcue_%1_color").arg(hc)));
+            QString label;
+            if (pCueTrack) {
+                if (CuePointer pCue = pCueTrack->findHotcueByIndex(hc - 1)) {
+                    label = pCue->getLabel();
+                }
+            }
             cues.append(QJsonObject{
                     {QStringLiteral("n"), hc},
                     {QStringLiteral("s"), status > 0.0 ? 1 : 0},
                     {QStringLiteral("p"), pos},
                     {QStringLiteral("c"), col},
+                    {QStringLiteral("l"), label},
             });
         }
         return QJsonObject{
@@ -1625,6 +1635,7 @@ void QmlDualDeckProxy::handleMasterJson(const QJsonObject& obj) {
                     ControlObject::set(ConfigKey(group, QStringLiteral("reloop_toggle")), 1.0);
                 }
 
+                TrackPointer pLocalTrack = PlayerInfo::instance().getTrackInfo(group);
                 const QJsonArray cues = cueLoop.value(QStringLiteral("cues")).toArray();
                 for (const QJsonValue& cv : cues) {
                     const QJsonObject cObj = cv.toObject();
@@ -1632,17 +1643,55 @@ void QmlDualDeckProxy::handleMasterJson(const QJsonObject& obj) {
                     const int status = cObj.value(QStringLiteral("s")).toInt();
                     const double pos = cObj.value(QStringLiteral("p")).toDouble(-1.0);
                     const double col = cObj.value(QStringLiteral("c")).toDouble(-1.0);
+                    const QString label = cObj.value(QStringLiteral("l")).toString();
                     if (hc < 1 || hc > 8) {
                         continue;
                     }
-                    const double localPosHc = ControlObject::get(ConfigKey(group, QStringLiteral("hotcue_%1_position").arg(hc)));
-                    const double localStatusHc = ControlObject::get(ConfigKey(group, QStringLiteral("hotcue_%1_status").arg(hc)));
-                    if (status == 0 && localStatusHc > 0.0) {
-                        ControlObject::set(ConfigKey(group, QStringLiteral("hotcue_%1_clear").arg(hc)), 1.0);
-                    } else if (status > 0 && std::abs(localPosHc - pos) > 0.5) {
-                        ControlObject::set(ConfigKey(group, QStringLiteral("hotcue_%1_position").arg(hc)), pos);
-                        if (col >= 0.0) {
-                            ControlObject::set(ConfigKey(group, QStringLiteral("hotcue_%1_color").arg(hc)), col);
+                    const int idx = hc - 1;
+                    if (pLocalTrack) {
+                        CuePointer pCue = pLocalTrack->findHotcueByIndex(idx);
+                        if (status == 0) {
+                            if (pCue) {
+                                pLocalTrack->removeCue(pCue);
+                            }
+                        } else if (pos >= 0.0) {
+                            const mixxx::RgbColor cueColor = col >= 0.0
+                                    ? mixxx::RgbColor(static_cast<mixxx::RgbColor::code_t>(col))
+                                    : mixxx::PredefinedColorPalettes::kDefaultCueColor;
+                            const auto framePos = mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(pos);
+                            if (!pCue) {
+                                pCue = pLocalTrack->createAndAddCue(
+                                        mixxx::CueType::HotCue,
+                                        idx,
+                                        framePos,
+                                        mixxx::audio::kInvalidFramePos,
+                                        cueColor);
+                                if (pCue && !label.isEmpty()) {
+                                    pCue->setLabel(label);
+                                }
+                            } else {
+                                if (!pCue->getPosition().isValid() ||
+                                        std::abs(pCue->getPosition().toEngineSamplePos() - pos) > 0.5) {
+                                    pCue->setStartPosition(framePos);
+                                }
+                                if (col >= 0.0 && pCue->getColor() != cueColor) {
+                                    pCue->setColor(cueColor);
+                                }
+                                if (pCue->getLabel() != label) {
+                                    pCue->setLabel(label);
+                                }
+                            }
+                        }
+                    } else {
+                        const double localPosHc = ControlObject::get(ConfigKey(group, QStringLiteral("hotcue_%1_position").arg(hc)));
+                        const double localStatusHc = ControlObject::get(ConfigKey(group, QStringLiteral("hotcue_%1_status").arg(hc)));
+                        if (status == 0 && localStatusHc > 0.0) {
+                            ControlObject::set(ConfigKey(group, QStringLiteral("hotcue_%1_clear").arg(hc)), 1.0);
+                        } else if (status > 0 && std::abs(localPosHc - pos) > 0.5) {
+                            ControlObject::set(ConfigKey(group, QStringLiteral("hotcue_%1_position").arg(hc)), pos);
+                            if (col >= 0.0) {
+                                ControlObject::set(ConfigKey(group, QStringLiteral("hotcue_%1_color").arg(hc)), col);
+                            }
                         }
                     }
                 }
