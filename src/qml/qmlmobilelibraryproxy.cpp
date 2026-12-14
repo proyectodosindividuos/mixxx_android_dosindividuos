@@ -1520,15 +1520,18 @@ int QmlMobileLibraryProxy::addCollectionToAutoDj(const QString& sourceName, bool
                 }
             }
         }
-    } else if (const auto crateOpt = pCollection->crates().readCrateByName(trimmedName)) {
-        QSqlQuery query(pCollection->database());
-        query.prepare(QStringLiteral("SELECT track_id FROM crate_tracks WHERE crate_id = :cid"));
-        query.bindValue(QStringLiteral(":cid"), crateOpt->getId().toVariant());
-        if (query.exec()) {
-            while (query.next()) {
-                const TrackId tid(query.value(0));
-                if (tid.isValid()) {
-                    ids.append(tid);
+    } else {
+        Crate crate;
+        if (pCollection->crates().readCrateByName(trimmedName, &crate)) {
+            QSqlQuery query(pCollection->database());
+            query.prepare(QStringLiteral("SELECT track_id FROM crate_tracks WHERE crate_id = :cid"));
+            query.bindValue(QStringLiteral(":cid"), crate.getId().toVariant());
+            if (query.exec()) {
+                while (query.next()) {
+                    const TrackId tid(query.value(0));
+                    if (tid.isValid()) {
+                        ids.append(tid);
+                    }
                 }
             }
         }
