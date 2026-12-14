@@ -69,6 +69,12 @@ public class MainActivity extends QtActivityBase {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        applyImmersiveCutoutMode();
+    }
+
+    @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) {

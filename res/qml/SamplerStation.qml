@@ -41,6 +41,7 @@ Rectangle {
     property int playingMask: 0
     property int loadedMask: 0
     property int loadedCount: 0
+    property int importingPadsMask: 0
 
     readonly property bool anyPlaying: playingMask !== 0
 
@@ -173,8 +174,21 @@ Rectangle {
             const res = Mixxx.MobileLibrary.importSampleFileToSampler(selectedFile, targetSampler, false);
             if (!res.ok) {
                 root.showStatus(res.message || qsTr("Could not load sample."), true);
+            } else if (res.pending) {
+                root.importingPadsMask = root.importingPadsMask | (1 << (targetSampler - 1));
+                root.showStatus(qsTr("Extrayendo / importando audio para Pad %1...").arg(targetSampler), false);
             } else {
                 root.showStatus(qsTr("Sample loaded into Pad %1").arg(targetSampler), false);
+            }
+        }
+    }
+
+    Connections {
+        target: Mixxx.MobileLibrary
+        function onSampleImportFinished(samplerNumber, ok, message) {
+            root.importingPadsMask = root.importingPadsMask & ~(1 << (samplerNumber - 1));
+            if (message && message.length > 0) {
+                root.showStatus(message, !ok);
             }
         }
     }
@@ -240,6 +254,7 @@ Rectangle {
         property string padPlayMode: "trigger"
         property double trimStart: 0.0
         property double trimEnd: 1.0
+        readonly property bool isImporting: (root.importingPadsMask & (1 << (samplerNumber - 1))) !== 0
         readonly property bool hasTrim: trimStart > 0.005 || trimEnd < 0.995
 
         readonly property bool loaded: trackLoadedControl.value > 0
@@ -595,8 +610,8 @@ Rectangle {
                 Text {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: pad.loaded ? pad.displayName : qsTr("+ SAMPLE")
-                    color: pad.loaded ? "#ffffff" : "#78909c"
+                    text: pad.isImporting ? qsTr("⏳ Procesando...") : (pad.loaded ? pad.displayName : qsTr("+ SAMPLE"))
+                    color: pad.isImporting ? "#ffd740" : (pad.loaded ? "#ffffff" : "#78909c")
                     font.bold: true
                     font.pixelSize: root.compactHeight ? 11 : (pad.loaded ? 13 : 12)
                     elide: Text.ElideRight

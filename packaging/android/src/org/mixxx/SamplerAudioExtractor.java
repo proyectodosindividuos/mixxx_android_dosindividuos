@@ -6,7 +6,9 @@ import android.media.MediaExtractor;
 import android.media.MediaFormat;
 import android.net.Uri;
 import android.os.ParcelFileDescriptor;
+import java.io.BufferedOutputStream;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.nio.ByteBuffer;
@@ -22,7 +24,7 @@ public final class SamplerAudioExtractor {
         MediaExtractor extractor = new MediaExtractor();
         MediaCodec codec = null;
         ParcelFileDescriptor pfd = null;
-        RandomAccessFile wavFile = null;
+        BufferedOutputStream wavOut = null;
         try {
             if (sourceUriOrPath.startsWith("content://") && context != null) {
                 pfd = context.getContentResolver().openFileDescriptor(Uri.parse(sourceUriOrPath), "r");
@@ -64,9 +66,8 @@ public final class SamplerAudioExtractor {
             if (parent != null && !parent.exists()) {
                 parent.mkdirs();
             }
-            wavFile = new RandomAccessFile(outFile, "rw");
-            wavFile.setLength(0);
-            writeWavHeader(wavFile, sampleRate, channels, 0);
+            wavOut = new BufferedOutputStream(new FileOutputStream(outFile, false), 65536);
+            wavOut.write(buildWavHeader(sampleRate, channels, 0));
 
             codec = MediaCodec.createDecoderByType(mime);
             codec.configure(audioFormat, null, null, 0);
@@ -76,7 +77,9 @@ public final class SamplerAudioExtractor {
             boolean sawInputEOS = false;
             boolean sawOutputEOS = false;
             long totalPcmBytes = 0;
+            int idleIterations = 0;
             final long kMaxPcmBytes = 80L * 1024L * 1024L; // 80 MB safety cap (~7.5 min stereo 44.1kHz)
+            final int kMaxIdleAfterInputEos = 200; // ~2s guard if codec drops EOS
 
             while (!sawOutputEOS && totalPcmBytes < kMaxPcmBytes) {
                 if (!sawInputEOS) {
@@ -96,6 +99,7 @@ public final class SamplerAudioExtractor {
 
                 int outIdx = codec.dequeueOutputBuffer(info, 10000);
                 if (outIdx >= 0) {
+                    idleIterations = 0;
                     if ((info.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
                         sawOutputEOS = true;
                     }
@@ -106,12 +110,13 @@ public final class SamplerAudioExtractor {
                             outBuf.position(info.offset);
                             outBuf.limit(info.offset + info.size);
                             outBuf.get(chunk);
-                            wavFile.write(chunk);
+                            wavOut.write(chunk);
                             totalPcmBytes += chunk.length;
                         }
                     }
                     codec.releaseOutputBuffer(outIdx, false);
                 } else if (outIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                    idleIterations = 0;
                     MediaFormat newFmt = codec.getOutputFormat();
                     if (newFmt.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
                         sampleRate = newFmt.getInteger(MediaFormat.KEY_SAMPLE_RATE);
@@ -119,12 +124,23 @@ public final class SamplerAudioExtractor {
                     if (newFmt.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
                         channels = newFmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT);
                     }
+                } else if (sawInputEOS) {
+                    idleIterations++;
+                    if (idleIterations >= kMaxIdleAfterInputEos) {
+                        break;
+                    }
                 }
             }
 
+            wavOut.flush();
+            wavOut.close();
+            wavOut = null;
+
             // Rewrite final WAV header with actual sampleRate, channels and PCM size
-            wavFile.seek(0);
-            writeWavHeader(wavFile, sampleRate, channels, totalPcmBytes);
+            try (RandomAccessFile raf = new RandomAccessFile(outFile, "rw")) {
+                raf.seek(0);
+                raf.write(buildWavHeader(sampleRate, channels, totalPcmBytes));
+            }
             return totalPcmBytes > 0;
         } catch (Throwable t) {
             return false;
@@ -134,8 +150,8 @@ public final class SamplerAudioExtractor {
                 try { codec.release(); } catch (Throwable ignored) {}
             }
             try { extractor.release(); } catch (Throwable ignored) {}
-            if (wavFile != null) {
-                try { wavFile.close(); } catch (Throwable ignored) {}
+            if (wavOut != null) {
+                try { wavOut.close(); } catch (Throwable ignored) {}
             }
             if (pfd != null) {
                 try { pfd.close(); } catch (Throwable ignored) {}
@@ -143,7 +159,7 @@ public final class SamplerAudioExtractor {
         }
     }
 
-    private static void writeWavHeader(RandomAccessFile out, int sampleRate, int channels, long pcmDataBytes) throws IOException {
+    private static byte[] buildWavHeader(int sampleRate, int channels, long pcmDataBytes) throws IOException {
         int byteRate = sampleRate * channels * 2;
         int blockAlign = channels * 2;
         ByteBuffer hdr = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN);
@@ -160,6 +176,6 @@ public final class SamplerAudioExtractor {
         hdr.putShort((short) 16);
         hdr.put("data".getBytes("US-ASCII"));
         hdr.putInt((int) pcmDataBytes);
-        out.write(hdr.array());
+        return hdr.array();
     }
 }

@@ -1118,38 +1118,86 @@ QVariantMap QmlMobileLibraryProxy::importSampleFileToSampler(
         return result(false, tr("Invalid sampler pad %1.").arg(samplerNumber));
     }
 
-    QString location;
     if (fileUrl.scheme() == QLatin1String("content")) {
-        const QVariantMap copyResult = copyUriToSamplersDir(fileUrl, samplerNumber);
-        if (!copyResult.value(QStringLiteral("ok")).toBool()) {
-            return copyResult;
-        }
-        location = copyResult.value(QStringLiteral("location")).toString();
-    } else if (fileUrl.isLocalFile()) {
-        location = fileUrl.toLocalFile();
-        if (location.isEmpty()) {
-            return result(false, tr("Empty audio file path."));
-        }
-        bool isUsbVirtual = false;
-#ifdef __ANDROID_USB_DRIVE__
-        isUsbVirtual = mixxx::usbdrive::isOnDrive(location);
-#endif
-        if (!isUsbVirtual && !QFileInfo::exists(location)) {
-            return result(false, tr("File does not exist: %1").arg(location));
-        }
-        if (isVideoFileName(location)) {
-            const QVariantMap extractResult = extractVideoAudioToSamplersDir(
-                    location, QFileInfo(location).fileName(), samplerNumber);
-            if (!extractResult.value(QStringLiteral("ok")).toBool()) {
-                return extractResult;
+        QPointer<QmlMobileLibraryProxy> self(this);
+        (void)QtConcurrent::run([self, fileUrl, samplerNumber, play]() {
+            const QVariantMap prepResult = copyUriToSamplersDir(fileUrl, samplerNumber);
+            if (!self) {
+                return;
             }
-            location = extractResult.value(QStringLiteral("location")).toString();
-        } else if (!SoundSourceProxy::isFileNameSupported(location)) {
-            return result(false,
-                    tr("Unsupported audio format: %1").arg(QFileInfo(location).fileName()));
-        }
-    } else {
+            QMetaObject::invokeMethod(
+                    self,
+                    [self, samplerNumber, prepResult, play]() {
+                        if (self) {
+                            self->finishSampleImport(samplerNumber, prepResult, play);
+                        }
+                    },
+                    Qt::QueuedConnection);
+        });
+        QVariantMap pendingRes = result(true, QString());
+        pendingRes.insert(QStringLiteral("pending"), true);
+        return pendingRes;
+    }
+
+    if (!fileUrl.isLocalFile()) {
         return result(false, tr("Unsupported file URL: %1").arg(fileUrl.toString()));
+    }
+
+    const QString location = fileUrl.toLocalFile();
+    if (location.isEmpty()) {
+        return result(false, tr("Empty audio file path."));
+    }
+    bool isUsbVirtual = false;
+#ifdef __ANDROID_USB_DRIVE__
+    isUsbVirtual = mixxx::usbdrive::isOnDrive(location);
+#endif
+    if (!isUsbVirtual && !QFileInfo::exists(location)) {
+        return result(false, tr("File does not exist: %1").arg(location));
+    }
+    if (isVideoFileName(location)) {
+        QPointer<QmlMobileLibraryProxy> self(this);
+        (void)QtConcurrent::run([self, location, samplerNumber, play]() {
+            const QVariantMap prepResult = extractVideoAudioToSamplersDir(
+                    location, QFileInfo(location).fileName(), samplerNumber);
+            if (!self) {
+                return;
+            }
+            QMetaObject::invokeMethod(
+                    self,
+                    [self, samplerNumber, prepResult, play]() {
+                        if (self) {
+                            self->finishSampleImport(samplerNumber, prepResult, play);
+                        }
+                    },
+                    Qt::QueuedConnection);
+        });
+        QVariantMap pendingRes = result(true, QString());
+        pendingRes.insert(QStringLiteral("pending"), true);
+        return pendingRes;
+    }
+    if (!SoundSourceProxy::isFileNameSupported(location)) {
+        return result(false,
+                tr("Unsupported audio format: %1").arg(QFileInfo(location).fileName()));
+    }
+
+    QVariantMap immediate = result(true, QString());
+    immediate.insert(QStringLiteral("location"), location);
+    finishSampleImport(samplerNumber, immediate, play);
+    return immediate;
+}
+
+void QmlMobileLibraryProxy::finishSampleImport(
+        int samplerNumber, const QVariantMap& prepResult, bool play) {
+    if (!prepResult.value(QStringLiteral("ok")).toBool()) {
+        emit sampleImportFinished(samplerNumber,
+                false,
+                prepResult.value(QStringLiteral("message")).toString());
+        return;
+    }
+    const QString location = prepResult.value(QStringLiteral("location")).toString();
+    if (!s_pPlayerManager || location.isEmpty()) {
+        emit sampleImportFinished(samplerNumber, false, tr("Player manager is not ready."));
+        return;
     }
 
     ensureSamplerAutoSaveWatch(samplerNumber);
@@ -1178,9 +1226,8 @@ QVariantMap QmlMobileLibraryProxy::importSampleFileToSampler(
                 QVariantMap{{QStringLiteral("location"), location}});
     }
 
-    QVariantMap okResult = result(true, QString());
-    okResult.insert(QStringLiteral("location"), location);
-    return okResult;
+    emit sampleImportFinished(
+            samplerNumber, true, tr("Sample loaded into Pad %1").arg(samplerNumber));
 }
 
 bool QmlMobileLibraryProxy::loadUrlToSampler(

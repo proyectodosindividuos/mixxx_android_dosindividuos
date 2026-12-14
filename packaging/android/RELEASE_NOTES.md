@@ -1,3 +1,7 @@
+### Novedades y mejoras (`v2.2.1-m1.9`)
+- **Importación asíncrona de audio y video en Samplers (sin congelamientos):** la copia de archivos `content://` y la extracción de audio desde video (`SamplerAudioExtractor.java`) ahora corren en segundo plano (`QtConcurrent::run`), con buffer de escritura de `64 KB`, protección contra cuelgues de códec (`idleIterations`) e indicador `⏳ Procesando...` en el pad sin bloquear la interfaz.
+- **Pantalla completa 100% sobre la zona de la cámara (`Qt 6.10 SafeArea`):** `ApplicationWindow` en `+android/main.qml` ahora fija `padding: 0` para que el fondo y las ondas cubran la franja del lente frontal sin bordes negros, y `topBar` ajusta su margen dinámico (`safeLeft` / `safeRight`) solo en el lado donde se ubica la cámara.
+
 ### Novedades y mejoras (`v2.2.0-m1.9`)
 - **Samplers Pro (8 pads + hasta 20 bancos temáticos):** nueva barra superior de bancos temáticos (`+ BANCO`, renombrar y eliminar) con persistencia independiente en `sampler_banks.json`, **Master Gain** general de samplers (`0%–100%`) y ganancia individual por pad (`0%–200%`).
 - **Audio desde video + Lanzador por pad (`TRG` / `TGL` / `HLD`):** ahora puedes cargar pistas de audio, canciones de la librería o extraer automáticamente el audio de archivos de video (`.mp4`, `.mov`, `.mkv`, `.webm`, `.3gp`, `.m4v`, `.avi`) mediante `SamplerAudioExtractor` (`MediaExtractor` + `MediaCodec`), y elegir el modo de disparo (`TRIGGER`, `TOGGLE` o `HOLD`) individualmente por pad.

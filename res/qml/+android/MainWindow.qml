@@ -276,8 +276,8 @@ Item {
 
             Flickable {
                 anchors.fill: parent
-                anchors.leftMargin: root.applicationWindow.isMobile ? 38 : 6
-                anchors.rightMargin: root.applicationWindow.isMobile ? 38 : 6
+                anchors.leftMargin: root.applicationWindow.isMobile ? Math.max(6, root.applicationWindow.safeLeft + 4) : 6
+                anchors.rightMargin: root.applicationWindow.isMobile ? Math.max(6, root.applicationWindow.safeRight + 4) : 6
                 clip: true
                 flickableDirection: Flickable.HorizontalFlick
                 boundsBehavior: Flickable.StopAtBounds
