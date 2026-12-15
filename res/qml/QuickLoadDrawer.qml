@@ -62,15 +62,34 @@ Popup {
     contentItem: Item {
         anchors.fill: parent
 
-        Skin.Library {
+        Label {
+            anchors.centerIn: parent
+            visible: quickLoadLibraryLoader.status === Loader.Loading
+            text: qsTr("Cargando pistas...")
+            color: "#cfd8dc"
+            font.bold: true
+            font.pixelSize: 13
+        }
+
+        Loader {
+            id: quickLoadLibraryLoader
+
             anchors.fill: parent
             anchors.margins: 4
-            isQuickLoad: true
-            loadTarget: root.targetDeck
-            onCloseRequested: root.close()
-            onSwitchDeckRequested: {
-                if (!root.isSampler) {
-                    root.targetDeck = root.isDeck1 ? "[Channel2]" : "[Channel1]";
+            active: root.opened
+            asynchronous: true
+
+            sourceComponent: Component {
+                Skin.Library {
+                    anchors.fill: parent
+                    isQuickLoad: true
+                    loadTarget: root.targetDeck
+                    onCloseRequested: root.close()
+                    onSwitchDeckRequested: {
+                        if (!root.isSampler) {
+                            root.targetDeck = root.isDeck1 ? "[Channel2]" : "[Channel1]";
+                        }
+                    }
                 }
             }
         }

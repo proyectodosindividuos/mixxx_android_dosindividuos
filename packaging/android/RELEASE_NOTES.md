@@ -1,3 +1,6 @@
+### Novedades (v2.3.1-m1.9)
+- **Carga rápida de pistas sin congelamiento:** Corregido el relayout síncrono al pulsar LOAD y activada la carga asíncrona bajo demanda del selector de pistas.
+
 ### Novedades (v2.3.0-m1.9)
 - **Nueva skin DI DJ Mobile (HandSketch):** Skin seleccionable en Ajustes con papel texturizado, perillas rotatorias a tinta, caps de fader, botones achurados y jogwheels dibujados giratorios en las 3 vistas.
 

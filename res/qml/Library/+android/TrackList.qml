@@ -310,8 +310,11 @@ Rectangle {
         anchors.top: horizontalHeader.bottom
         clip: true
         columnWidthProvider: function (column) {
+            if (!view.model || !view.model.columns || column < 0 || column >= view.model.columns.length) {
+                return 80;
+            }
             const columnDef = view.model.columns[column];
-            if (columnDef.hidden) {
+            if (!columnDef || columnDef.hidden) {
                 return 0;
             }
             if (columnDef.autoHideWidth > 0 && columnDef.autoHideWidth > view.width) {
@@ -410,7 +413,11 @@ Rectangle {
             id: relayoutTimer
 
             interval: 150
-            onTriggered: view.forceLayout()
+            onTriggered: {
+                if (root.visible && view.width > 0 && view.height > 0) {
+                    view.forceLayout();
+                }
+            }
         }
 
         selectionModel: ItemSelectionModel {
@@ -454,8 +461,7 @@ Rectangle {
         onHeightChanged: relayoutTimer.restart()
         onWidthChanged: {
             if (view.updateColumnSize()) {
-                // forceLayout is costly - only invoke if there was a change in the column layouts
-                view.forceLayout();
+                relayoutTimer.restart();
             }
         }
     }
