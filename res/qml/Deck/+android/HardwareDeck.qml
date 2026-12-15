@@ -403,6 +403,15 @@ Item {
                         readonly property real padSide4x2: Math.max(16, Math.min((width - 9) / 4, (height - 3) / 2))
                         readonly property real padSide2x2: Math.max(22, Math.min((width - 4) / 2, (height - 4) / 2))
 
+                        Rectangle {
+                            anchors.fill: parent
+                            visible: Theme.padTrayColor !== "transparent"
+                            color: Theme.padTrayColor
+                            radius: 6
+                            border.color: "#2D3036"
+                            border.width: 1
+                        }
+
                 // MODE 0: HOTCUES 1-8
                 GridLayout {
                     anchors.centerIn: parent
@@ -883,14 +892,17 @@ Item {
                             anchors.fill: parent
                             active: cueControl.value > 0
                             pressed: cueMouse.pressed
-                            activeColor: "#ff9800"
+                            activeColor: Theme.cueActiveColor
+                            customSource: Theme.imgCueButton
+                            customPressedSource: Theme.imgCueButtonPressed
+                            circular: Theme.imgCueButton !== ""
                             showLedEdge: true
                         }
 
-                        Skin.ButtonPulse { id: cuePulse; targetScaleItem: cueRect; pulseColor: "#ff9800" }
+                        Skin.ButtonPulse { id: cuePulse; targetScaleItem: cueRect; pulseColor: Theme.cueActiveColor }
                         Connections {
                             target: cueControl
-                            function onValueChanged() { if (cueControl.value > 0) cuePulse.trigger("#ff9800"); }
+                            function onValueChanged() { if (cueControl.value > 0) cuePulse.trigger(Theme.cueActiveColor); }
                         }
 
                         Text {
@@ -944,14 +956,17 @@ Item {
                             anchors.fill: parent
                             active: playRect.isPlaying
                             pressed: playMouse.pressed
-                            activeColor: "#00e676"
+                            activeColor: Theme.playActiveColor
+                            customSource: Theme.imgPlayButton
+                            customPressedSource: Theme.imgPlayButtonPressed
+                            circular: Theme.imgPlayButton !== ""
                             showLedEdge: true
                         }
 
-                        Skin.ButtonPulse { id: playPulse; targetScaleItem: playRect; pulseColor: "#69f0ae" }
+                        Skin.ButtonPulse { id: playPulse; targetScaleItem: playRect; pulseColor: Theme.playActiveColor }
                         Connections {
                             target: playControl
-                            function onValueChanged() { playPulse.trigger("#69f0ae"); }
+                            function onValueChanged() { playPulse.trigger(Theme.playActiveColor); }
                         }
 
                         Row {

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20" viewBox="0 0 40 20">
+  <defs>
+    <linearGradient id="fCap" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#C8C7C0" />
+    </linearGradient>
+  </defs>
+  <rect x="1" y="2" width="38" height="17" rx="3" fill="#7D807A" />
+  <rect x="1" y="1" width="38" height="16" rx="3" fill="url(#fCap)" stroke="#8E918B" stroke-width="1" />
+  <line x1="6" y1="9" x2="34" y2="9" stroke="#1B1F26" stroke-width="1.5" />
+</svg>

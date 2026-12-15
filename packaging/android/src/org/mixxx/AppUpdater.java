@@ -95,7 +95,12 @@ public class AppUpdater {
             DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
             request.setTitle(title);
             request.setMimeType(APK_MIME_TYPE);
-            request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
+            try {
+                request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_HIDDEN);
+            } catch (SecurityException ignored) {
+                request.setNotificationVisibility(
+                        DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            }
             request.setDestinationInExternalFilesDir(context, null, UPDATES_DIR + "/" + fileName);
             return manager.enqueue(request);
         } catch (IllegalArgumentException | IllegalStateException | SecurityException e) {

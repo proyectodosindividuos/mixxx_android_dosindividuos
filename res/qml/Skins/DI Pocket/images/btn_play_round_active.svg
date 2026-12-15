@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="playGA" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4ADE80" />
+      <stop offset="100%" stop-color="#22C55E" />
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="33" r="28" fill="#14532D" />
+  <circle cx="32" cy="32" r="28" fill="url(#playGA)" stroke="#166534" stroke-width="2" />
+  <circle cx="32" cy="32" r="25" fill="none" stroke="#DCFCE7" stroke-opacity="0.8" stroke-width="1.5" />
+</svg>

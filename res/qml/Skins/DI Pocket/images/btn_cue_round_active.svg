@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="cueRA" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F87171" />
+      <stop offset="100%" stop-color="#EF4444" />
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="33" r="28" fill="#7F1D1D" />
+  <circle cx="32" cy="32" r="28" fill="url(#cueRA)" stroke="#991B1B" stroke-width="2" />
+  <circle cx="32" cy="32" r="25" fill="none" stroke="#FEE2E2" stroke-opacity="0.8" stroke-width="1.5" />
+</svg>

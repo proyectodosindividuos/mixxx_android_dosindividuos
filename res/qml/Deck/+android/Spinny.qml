@@ -71,8 +71,18 @@ Item {
                 height: spinnyIndicator.height
                 width: spinnyIndicator.width
 
+                Image {
+                    anchors.fill: parent
+                    anchors.margins: 2
+                    visible: Theme.imgJogwheel !== ""
+                    source: Theme.imgJogwheel !== "" ? Qt.resolvedUrl("../" + Theme.imgJogwheel) : ""
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                }
+
                 Rectangle {
                     id: tick
+                    visible: Theme.imgJogwheel === ""
 
                     color: root.deckAccentColor
                     height: spinner.height / 2 - 12

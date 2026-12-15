@@ -1,3 +1,6 @@
+### Novedades (v2.3.3-m1.9)
+- **Descarga silenciosa de actualizaciones:** Silenciado el sonido repetitivo de notificación del sistema mientras se descarga una nueva versión desde la app.
+
 ### Novedades (v2.3.2-m1.9)
 - **LOAD instantáneo sin congelamiento:** Eliminada la librería duplicada en modal; al pulsar LOAD se abre directamente la librería única con cambio de Deck y cierre rápido.
 
