@@ -49,9 +49,17 @@ Item {
     property var dvsDiagState: ({captureActive: false, deviceName: "", peakCh12: 0, peakCh34: 0, deck1Enabled: false, deck2Enabled: false})
     property string currentClockText: Qt.formatTime(new Date(), "HH:mm")
 
+    property string quickLoadTarget: ""
+    property bool quickLoadActive: false
+    property int quickLoadReturnView: 1
+
     function openQuickLoad(group) {
-        quickLoadDrawer.targetDeck = (group && group.length > 0) ? group : "[Channel1]";
-        quickLoadDrawer.open();
+        if (root.viewMode !== 2 && root.viewMode !== 0) {
+            root.quickLoadReturnView = root.viewMode;
+        }
+        root.quickLoadTarget = (group && group.length > 0) ? group : "[Channel1]";
+        root.quickLoadActive = true;
+        root.viewMode = 2;
     }
 
     function toggleSeratoCrates() {
@@ -1320,6 +1328,20 @@ Item {
                         Skin.Library {
                             anchors.fill: parent
                             acceptsController: !quickLoadDrawer.opened && !settingsPopup.opened
+                            isQuickLoad: root.quickLoadActive
+                            loadTarget: root.quickLoadTarget
+                            onCloseRequested: {
+                                root.quickLoadActive = false;
+                                root.quickLoadTarget = "";
+                                root.viewMode = root.quickLoadReturnView;
+                            }
+                            onSwitchDeckRequested: {
+                                if (root.quickLoadTarget === "[Channel1]") {
+                                    root.quickLoadTarget = "[Channel2]";
+                                } else if (root.quickLoadTarget === "[Channel2]") {
+                                    root.quickLoadTarget = "[Channel1]";
+                                }
+                            }
                         }
                     }
                     states: [
@@ -1552,13 +1574,13 @@ Item {
         }
     }
 
-    Skin.QuickLoadDrawer {
+    // Single-library QuickLoad: avoid instantiating a duplicate Skin.Library
+    // inside a modal Popup, which froze the UI when tapping LOAD.
+    QtObject {
         id: quickLoadDrawer
-
-        height: root.applicationWindow.isMobile ? parent.height : Math.min(840, parent.height)
-        width: root.applicationWindow.isMobile ? parent.width : Math.min(1400, parent.width)
-        x: root.applicationWindow.isMobile ? 0 : Math.round((parent.width - width) / 2)
-        y: root.applicationWindow.isMobile ? 0 : Math.round((parent.height - height) / 2)
+        readonly property bool opened: false
+        function open() {}
+        function close() {}
     }
 
     // The queue of the stem separation and its notices

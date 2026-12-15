@@ -722,11 +722,17 @@ Item {
             }
         }
 
-        // Streaming Hub oculto por el momento (código conservado)
-        StreamingComponent.StreamingHub {
+        // Streaming Hub bajo demanda (no se instancia hasta activarlo)
+        Loader {
             id: streamingHubArea
             anchors.fill: parent
-            visible: false
+            active: root.librarySourceMode === 1
+            visible: active
+            sourceComponent: Component {
+                StreamingComponent.StreamingHub {
+                    anchors.fill: parent
+                }
+            }
         }
     }
 

@@ -1,3 +1,6 @@
+### Novedades (v2.3.2-m1.9)
+- **LOAD instantáneo sin congelamiento:** Eliminada la librería duplicada en modal; al pulsar LOAD se abre directamente la librería única con cambio de Deck y cierre rápido.
+
 ### Novedades (v2.3.1-m1.9)
 - **Carga rápida de pistas sin congelamiento:** Corregido el relayout síncrono al pulsar LOAD y activada la carga asíncrona bajo demanda del selector de pistas.
 
