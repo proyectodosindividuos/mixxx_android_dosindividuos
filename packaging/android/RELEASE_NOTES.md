@@ -1,3 +1,7 @@
+### Novedades (v2.2.2-m1.9)
+- **Estética orgánica unificada en 1 Deck y 2 Decks sin Mixer:** Botones, pads, paneles y chasis reconstruidos con las texturas hardware reales del skin Classic de Mixxx Android.
+- **Nombres propios limpios:** Eliminadas referencias a marcas de terceros en vistas y títulos internos.
+
 ### Novedades (v2.2.1-m1.9)
 - **Samplers sin congelamiento:** La carga de audio y extracción desde video ahora se procesan en segundo plano sin bloquear la app.
 - **Pantalla completa sobre cámara:** La interfaz cubre el 100% de la pantalla alrededor del lente frontal, ajustando solo la barra superior.

@@ -3,6 +3,7 @@ import Mixxx 1.0 as Mixxx
 import QtQuick 2.12
 import QtQuick.Controls 2.12
 import QtQuick.Layouts
+import QtQuick.Shapes
 import QtQuick.Window
 import "../Theme"
 import "." as DeckComponent
@@ -88,12 +89,15 @@ Item {
 
     Skin.VinylDeckState { id: vinyl; group: root.group }
 
+    Skin.SectionBackground {
+        anchors.fill: parent
+    }
     Rectangle {
         anchors.fill: parent
-        color: "#0a0d14"
+        color: "transparent"
         border.color: (root.isRemoteSlave || trackLoadedControl.value > 0) ? Qt.rgba(root.deckAccent.r, root.deckAccent.g, root.deckAccent.b, 0.45) : "#222b38"
         border.width: 1
-        radius: 6
+        radius: 4
     }
 
     ColumnLayout {
@@ -102,14 +106,21 @@ Item {
         spacing: 4
 
         // ================= TOP: PHASE METER + STACKED WAVEFORM + COMPACT OVERVIEW (TITLE/ARTIST + DVS/LOAD) =================
-        Rectangle {
+        Item {
             Layout.fillWidth: true
-            Layout.preferredHeight: topDeckCol.implicitHeight + 4
-            color: "#111620"
-            radius: 5
-            border.color: (root.isRemoteSlave || trackLoadedControl.value > 0) ? Qt.rgba(root.deckAccent.r, root.deckAccent.g, root.deckAccent.b, 0.65) : "#283444"
-            border.width: 1
+            Layout.preferredHeight: topDeckCol.implicitHeight + 6
             clip: true
+
+            Skin.SectionBackground {
+                anchors.fill: parent
+            }
+            Rectangle {
+                anchors.fill: parent
+                color: "transparent"
+                radius: 4
+                border.color: (root.isRemoteSlave || trackLoadedControl.value > 0) ? Qt.rgba(root.deckAccent.r, root.deckAccent.g, root.deckAccent.b, 0.55) : "transparent"
+                border.width: 1
+            }
 
             ColumnLayout {
                 id: topDeckCol
@@ -211,63 +222,74 @@ Item {
                         }
                     }
 
-                    Rectangle {
+                    Item {
                         visible: root.isLinkPairActive
-                        Layout.preferredWidth: stackLabel.implicitWidth + 8
+                        Layout.preferredWidth: stackLabel.implicitWidth + 10
                         Layout.preferredHeight: 24
                         Layout.alignment: Qt.AlignVCenter
-                        radius: 3
-                        color: root.showStackedMaster ? "#113244" : "#1a1e24"
-                        border.color: root.showStackedMaster ? "#00e5ff" : "#323946"
-                        border.width: 1
 
+                        Skin.HardwareButtonBg {
+                            anchors.fill: parent
+                            active: root.showStackedMaster
+                            pressed: stackMouse.pressed
+                            activeColor: "#00e5ff"
+                            showLedEdge: true
+                        }
                         Text {
                             id: stackLabel
                             anchors.centerIn: parent
                             text: "STACK"
                             font.bold: true
                             font.pixelSize: 8
-                            color: root.showStackedMaster ? "#80deea" : "#78909c"
+                            color: root.showStackedMaster ? "#ffffff" : "#90a4ae"
                         }
                         MouseArea {
+                            id: stackMouse
                             anchors.fill: parent
                             onClicked: root.showStackedMaster = !root.showStackedMaster
                         }
                     }
 
-                    Rectangle {
-                        Layout.preferredWidth: dvsLabel.implicitWidth + 8
+                    Item {
+                        Layout.preferredWidth: dvsLabel.implicitWidth + 10
                         Layout.preferredHeight: 24
                         Layout.alignment: Qt.AlignVCenter
-                        radius: 3
-                        color: vinyl.on ? Qt.darker(vinyl.statusColor, 1.5) : "#1a1e24"
-                        border.color: vinyl.on ? "#ffffff" : (vinyl.routed ? "#00e5ff" : "#323946")
-                        border.width: 1
 
+                        Skin.HardwareButtonBg {
+                            anchors.fill: parent
+                            active: vinyl.on
+                            pressed: topDvsMouse.pressed
+                            activeColor: vinyl.on ? vinyl.statusColor : (vinyl.routed ? "#00e5ff" : "#546e7a")
+                            showLedEdge: vinyl.routed
+                        }
                         Text {
                             id: dvsLabel
                             anchors.centerIn: parent
                             text: vinyl.on ? "DVS " + vinyl.modeName : "DVS"
                             font.bold: true
                             font.pixelSize: 8
-                            color: vinyl.on ? "#ffffff" : (vinyl.routed ? "#80deea" : "#78909c")
+                            color: vinyl.on ? "#ffffff" : (vinyl.routed ? "#80deea" : "#90a4ae")
                         }
                         MouseArea {
+                            id: topDvsMouse
                             anchors.fill: parent
                             onClicked: dvsModeMenu.open()
                             onPressAndHold: vinyl.toggle()
                         }
                     }
 
-                    Rectangle {
-                        Layout.preferredWidth: 40
+                    Item {
+                        Layout.preferredWidth: 42
                         Layout.preferredHeight: 24
                         Layout.alignment: Qt.AlignVCenter
-                        radius: 3
-                        color: Qt.darker(root.deckAccent, 1.7)
-                        border.color: root.deckAccent
-                        border.width: 1
 
+                        Skin.HardwareButtonBg {
+                            anchors.fill: parent
+                            active: true
+                            pressed: loadMouse.pressed
+                            activeColor: root.deckAccent
+                            showLedEdge: true
+                        }
                         Text {
                             anchors.centerIn: parent
                             text: "LOAD"
@@ -276,6 +298,7 @@ Item {
                             font.pixelSize: 8
                         }
                         MouseArea {
+                            id: loadMouse
                             anchors.fill: parent
                             onClicked: {
                                 if (Mixxx.ControllerLearning.active) {
@@ -332,23 +355,27 @@ Item {
                             { label: "GRD", mode: 3, color: "#ffa726" }
                         ]
 
-                        Rectangle {
+                        Item {
                             required property var modelData
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            radius: 3
-                            color: root.padMode === modelData.mode ? modelData.color : "#171a21"
-                            border.color: root.padMode === modelData.mode ? "#ffffff" : "#2b3240"
-                            border.width: 1
 
+                            Skin.HardwareButtonBg {
+                                anchors.fill: parent
+                                active: root.padMode === modelData.mode
+                                pressed: tabMouse.pressed
+                                activeColor: modelData.color
+                                showLedEdge: true
+                            }
                             Text {
                                 anchors.centerIn: parent
                                 text: modelData.label
-                                color: root.padMode === modelData.mode ? "#0b0d11" : "#90a4ae"
+                                color: root.padMode === modelData.mode ? "#ffffff" : "#90a4ae"
                                 font.bold: true
                                 font.pixelSize: 8
                             }
                             MouseArea {
+                                id: tabMouse
                                 anchors.fill: parent
                                 onClicked: root.padMode = modelData.mode
                             }
@@ -409,13 +436,17 @@ Item {
                             }
                             Skin.HotcuePopup { id: padPopup; hotcue: hotcue }
 
-                            Rectangle {
+                            Item {
                                 id: hcRect
                                 anchors.fill: parent
-                                radius: 3
-                                color: hotcue.isSet ? hotcue.color : (padMouse.pressed ? "#323846" : "#181c24")
-                                border.color: hotcue.isSet ? "#ffffff" : "#2c3340"
-                                border.width: 1
+
+                                Skin.HardwareButtonBg {
+                                    anchors.fill: parent
+                                    active: hotcue.isSet
+                                    pressed: padMouse.pressed
+                                    activeColor: hotcue.isSet ? hotcue.color : root.deckAccent
+                                    showLedEdge: hotcue.isSet
+                                }
 
                                 Skin.ButtonPulse { id: hcPulse; targetScaleItem: hcRect }
 
@@ -674,14 +705,17 @@ Item {
                         spacing: 3
 
                         // RVR (CENSOR / REVERSE ROLL)
-                        Rectangle {
+                        Item {
                             id: rvrRect
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            radius: 3
-                            color: reverserollControl.value > 0 ? "#c62828" : "#171a21"
-                            border.color: reverserollControl.value > 0 ? "#ff8a80" : "#2b3240"
-                            border.width: 1
+
+                            Skin.HardwareButtonBg {
+                                anchors.fill: parent
+                                active: reverserollControl.value > 0
+                                pressed: rvrMouse.pressed
+                                activeColor: "#ff5252"
+                            }
 
                             Skin.ButtonPulse { id: rvrPulse; targetScaleItem: rvrRect; pulseColor: "#ff5252" }
                             Connections {
@@ -697,6 +731,7 @@ Item {
                                 font.pixelSize: 8
                             }
                             MouseArea {
+                                id: rvrMouse
                                 anchors.fill: parent
                                 onPressed: {
                                     if (Mixxx.ControllerLearning.active) {
@@ -730,14 +765,17 @@ Item {
                         }
 
                         // DVS MODE QUICK MENU (OFF / ABS / REL / CONST)
-                        Rectangle {
+                        Item {
                             id: lateralDvsButton
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            radius: 3
-                            color: vinyl.on ? "#1b5e20" : "#171a21"
-                            border.color: vinyl.on ? "#69f0ae" : "#2b3240"
-                            border.width: 1
+
+                            Skin.HardwareButtonBg {
+                                anchors.fill: parent
+                                active: vinyl.on
+                                pressed: latDvsMouse.pressed
+                                activeColor: "#69f0ae"
+                            }
 
                             Text {
                                 anchors.centerIn: parent
@@ -747,6 +785,7 @@ Item {
                                 font.pixelSize: 8
                             }
                             MouseArea {
+                                id: latDvsMouse
                                 anchors.fill: parent
                                 onClicked: dvsModeMenu.open()
                                 onPressAndHold: vinyl.toggle()
@@ -775,14 +814,17 @@ Item {
                         }
 
                         // PFL (HEADPHONE CUE)
-                        Rectangle {
+                        Item {
                             id: pflRect
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            radius: 3
-                            color: pflControl.value > 0 ? "#00838f" : "#171a21"
-                            border.color: pflControl.value > 0 ? "#80deea" : "#2b3240"
-                            border.width: 1
+
+                            Skin.HardwareButtonBg {
+                                anchors.fill: parent
+                                active: pflControl.value > 0
+                                pressed: pflMouse.pressed
+                                activeColor: "#00e5ff"
+                            }
 
                             Skin.ButtonPulse { id: pflPulse; targetScaleItem: pflRect; pulseColor: "#00e5ff" }
                             Connections {
@@ -798,6 +840,7 @@ Item {
                                 font.pixelSize: 8
                             }
                             MouseArea {
+                                id: pflMouse
                                 anchors.fill: parent
                                 onClicked: {
                                     if (Mixxx.ControllerLearning.active) {
@@ -831,14 +874,18 @@ Item {
                     Layout.preferredHeight: 28
                     spacing: 3
 
-                    Rectangle {
+                    Item {
                         id: cueRect
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        radius: 3
-                        color: (cueMouse.pressed || cueControl.value > 0) ? "#ef6c00" : "#1b2029"
-                        border.color: "#ff9800"
-                        border.width: 1
+
+                        Skin.HardwareButtonBg {
+                            anchors.fill: parent
+                            active: cueControl.value > 0
+                            pressed: cueMouse.pressed
+                            activeColor: "#ff9800"
+                            showLedEdge: true
+                        }
 
                         Skin.ButtonPulse { id: cuePulse; targetScaleItem: cueRect; pulseColor: "#ff9800" }
                         Connections {
@@ -849,7 +896,7 @@ Item {
                         Text {
                             anchors.centerIn: parent
                             text: "CUE"
-                            color: "#ffffff"
+                            color: (cueMouse.pressed || cueControl.value > 0) ? "#ffb74d" : "#ffffff"
                             font.bold: true
                             font.pixelSize: 10
                         }
@@ -887,15 +934,19 @@ Item {
                         }
                     }
 
-                    Rectangle {
+                    Item {
                         id: playRect
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        radius: 3
                         readonly property bool isPlaying: root.isRemoteSlave ? Mixxx.DualDeck.slavePlaying : (playControl.value > 0)
-                        color: isPlaying ? "#2e7d32" : "#1b2029"
-                        border.color: isPlaying ? "#69f0ae" : "#455a64"
-                        border.width: 1
+
+                        Skin.HardwareButtonBg {
+                            anchors.fill: parent
+                            active: playRect.isPlaying
+                            pressed: playMouse.pressed
+                            activeColor: "#00e676"
+                            showLedEdge: true
+                        }
 
                         Skin.ButtonPulse { id: playPulse; targetScaleItem: playRect; pulseColor: "#69f0ae" }
                         Connections {
@@ -903,14 +954,33 @@ Item {
                             function onValueChanged() { playPulse.trigger("#69f0ae"); }
                         }
 
-                        Text {
+                        Row {
                             anchors.centerIn: parent
-                            text: "PLAY"
-                            color: "#ffffff"
-                            font.bold: true
-                            font.pixelSize: 10
+                            spacing: 4
+                            Shape {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 10
+                                height: 12
+                                antialiasing: true
+                                ShapePath {
+                                    fillColor: playRect.isPlaying ? "#69f0ae" : "#ffffff"
+                                    strokeColor: "transparent"
+                                    startX: 1; startY: 1
+                                    PathLine { x: 10; y: 6 }
+                                    PathLine { x: 1; y: 11 }
+                                    PathLine { x: 1; y: 1 }
+                                }
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "PLAY"
+                                color: playRect.isPlaying ? "#69f0ae" : "#ffffff"
+                                font.bold: true
+                                font.pixelSize: 10
+                            }
                         }
                         MouseArea {
+                            id: playMouse
                             anchors.fill: parent
                             onClicked: {
                                 if (Mixxx.ControllerLearning.active) {
@@ -1277,17 +1347,20 @@ Item {
 
                 // 4 ESQUINAS ALREDEDOR DEL PLATO: SYNC, KEY, SLIP, EJECT (^)
                 // 1. TOP-INNER CORNER: SYNC
-                Rectangle {
+                Item {
                     id: syncRect
                     anchors.top: parent.top
                     anchors.left: root.mirrored ? undefined : parent.left
                     anchors.right: root.mirrored ? parent.right : undefined
                     width: 38
-                    height: 16
-                    radius: 3
-                    color: syncEnabledControl.value > 0 ? "#0088cc" : "#171a21"
-                    border.color: syncEnabledControl.value > 0 ? "#80d8ff" : "#323946"
-                    border.width: 1
+                    height: 18
+
+                    Skin.HardwareButtonBg {
+                        anchors.fill: parent
+                        active: syncEnabledControl.value > 0
+                        pressed: syncMouse.pressed
+                        activeColor: "#00b0ff"
+                    }
 
                     Skin.ButtonPulse { id: syncPulse; targetScaleItem: syncRect; pulseColor: "#80d8ff" }
                     Connections {
@@ -1303,6 +1376,7 @@ Item {
                         font.pixelSize: 8
                     }
                     MouseArea {
+                        id: syncMouse
                         anchors.fill: parent
                         onClicked: {
                             if (Mixxx.ControllerLearning.active) {
@@ -1320,17 +1394,20 @@ Item {
                 }
 
                 // 2. TOP-OUTER CORNER: KEYLOCK
-                Rectangle {
+                Item {
                     id: keyRect
                     anchors.top: parent.top
                     anchors.right: root.mirrored ? undefined : parent.right
                     anchors.left: root.mirrored ? parent.left : undefined
                     width: 34
-                    height: 16
-                    radius: 3
-                    color: keylockControl.value > 0 ? "#7c3aed" : "#171a21"
-                    border.color: keylockControl.value > 0 ? "#c4b5fd" : "#323946"
-                    border.width: 1
+                    height: 18
+
+                    Skin.HardwareButtonBg {
+                        anchors.fill: parent
+                        active: keylockControl.value > 0
+                        pressed: keyMouse.pressed
+                        activeColor: "#9c27b0"
+                    }
 
                     Skin.ButtonPulse { id: keyPulse; targetScaleItem: keyRect; pulseColor: "#c4b5fd" }
                     Connections {
@@ -1346,6 +1423,7 @@ Item {
                         font.pixelSize: 8
                     }
                     MouseArea {
+                        id: keyMouse
                         anchors.fill: parent
                         onClicked: {
                             if (Mixxx.ControllerLearning.active) {
@@ -1363,18 +1441,21 @@ Item {
                 }
 
                 // 3. BOTTOM-INNER CORNER: SLIP
-                Rectangle {
+                Item {
                     id: slipRect
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: 20
                     anchors.left: root.mirrored ? undefined : parent.left
                     anchors.right: root.mirrored ? parent.right : undefined
                     width: 34
-                    height: 16
-                    radius: 3
-                    color: slipControl.value > 0 ? "#d97706" : "#171a21"
-                    border.color: slipControl.value > 0 ? "#fde68a" : "#323946"
-                    border.width: 1
+                    height: 18
+
+                    Skin.HardwareButtonBg {
+                        anchors.fill: parent
+                        active: slipControl.value > 0
+                        pressed: slipMouse.pressed
+                        activeColor: "#ff9800"
+                    }
 
                     Skin.ButtonPulse { id: slipPulse; targetScaleItem: slipRect; pulseColor: "#fde68a" }
                     Connections {
@@ -1390,6 +1471,7 @@ Item {
                         font.pixelSize: 8
                     }
                     MouseArea {
+                        id: slipMouse
                         anchors.fill: parent
                         onClicked: {
                             if (Mixxx.ControllerLearning.active) {
@@ -1402,18 +1484,20 @@ Item {
                 }
 
                 // 4. BOTTOM-OUTER CORNER: EJECT (^)
-                Rectangle {
+                Item {
                     id: ejectRect
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: 20
                     anchors.right: root.mirrored ? undefined : parent.right
                     anchors.left: root.mirrored ? parent.left : undefined
-                    width: 20
+                    width: 22
                     height: 18
-                    radius: 9
-                    color: "#1c2029"
-                    border.color: "#455a64"
-                    border.width: 1
+
+                    Skin.HardwareButtonBg {
+                        anchors.fill: parent
+                        pressed: ejectMouse.pressed
+                        activeColor: "#00e5ff"
+                    }
 
                     Skin.ButtonPulse { id: ejectPulse; targetScaleItem: ejectRect; pulseColor: "#00e5ff" }
                     Connections {
@@ -1429,6 +1513,7 @@ Item {
                         font.pixelSize: 9
                     }
                     MouseArea {
+                        id: ejectMouse
                         anchors.fill: parent
                         onClicked: {
                             if (Mixxx.ControllerLearning.active) {
@@ -1451,7 +1536,7 @@ Item {
 
                     Repeater {
                         model: [1, 2, 3, 4]
-                        delegate: Rectangle {
+                        delegate: Item {
                             required property int modelData
                             readonly property string unitGroup: "[EffectRack1_EffectUnit" + modelData + "]"
                             readonly property string assignKey: "group_" + root.group + "_enable"
@@ -1459,10 +1544,13 @@ Item {
 
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            radius: 3
-                            color: fxOn ? "#4a148c" : "#151922"
-                            border.color: fxOn ? "#e040fb" : "#2c3442"
-                            border.width: 1
+
+                            Skin.HardwareButtonBg {
+                                anchors.fill: parent
+                                active: fxOn
+                                pressed: fxMouse.pressed
+                                activeColor: "#e040fb"
+                            }
 
                             Mixxx.ControlProxy {
                                 id: fxEnableProxy
@@ -1479,6 +1567,7 @@ Item {
                             }
 
                             MouseArea {
+                                id: fxMouse
                                 anchors.fill: parent
                                 onClicked: {
                                     if (Mixxx.ControllerLearning.active) {

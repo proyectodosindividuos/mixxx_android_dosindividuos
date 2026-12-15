@@ -474,14 +474,14 @@ Item {
         }
     }
     Loader {
-        id: seratoHardwareLoader
+        id: hardwareDeckLoader
 
         anchors.fill: parent
         active: !root.minimized && root.hardwareMode
         visible: active
 
         sourceComponent: Component {
-            DeckComponent.SeratoHardwareDeck {
+            DeckComponent.HardwareDeck {
                 currentTrack: root.currentTrack
                 group: root.group
             }

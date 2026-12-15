@@ -37,7 +37,7 @@ Rectangle {
                 color: "#ffffff"
                 font.bold: true
                 font.pixelSize: 16
-                text: qsTr("📦 Serato Crates & Flip — DriveSync")
+                text: qsTr("📦 Crates & Flip — DriveSync")
             }
 
             Rectangle {
