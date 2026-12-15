@@ -1250,7 +1250,17 @@ Item {
                             width: platterSpinny.width
                             height: platterSpinny.height
 
+                            Image {
+                                anchors.fill: parent
+                                anchors.margins: 2
+                                visible: Theme.imgJogwheel !== ""
+                                source: Theme.imgJogwheel !== "" ? Qt.resolvedUrl("../../" + Theme.imgJogwheel) : ""
+                                fillMode: Image.PreserveAspectFit
+                                smooth: true
+                            }
+
                             Rectangle {
+                                visible: Theme.imgJogwheel === ""
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 anchors.top: parent.top
                                 anchors.topMargin: 3

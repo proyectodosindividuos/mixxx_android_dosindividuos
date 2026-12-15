@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <!-- Outer cassette shell -->
+  <path d="M14,14 Q160,11 306,14 Q309,100 306,186 Q160,189 14,186 Q11,100 14,14 Z" fill="#f2f1eb" stroke="#1b1f26" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Inner label frame -->
+  <path d="M28,28 Q160,26 292,28 L290,136 L30,136 Z" fill="#e5e3da" stroke="#1b1f26" stroke-width="1.8" stroke-linejoin="round"/>
+  <!-- Tape window -->
+  <rect x="82" y="64" width="156" height="52" rx="8" fill="#faf9f5" stroke="#1b1f26" stroke-width="2"/>
+  <!-- Center tape window cutout -->
+  <rect x="134" y="75" width="52" height="30" rx="3" fill="#2b2f38" stroke="#1b1f26" stroke-width="1.8"/>
+  <!-- Bottom trapezoid -->
+  <path d="M64,186 L78,144 L242,144 L256,186" fill="#dfddd4" stroke="#1b1f26" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Guide holes & screws -->
+  <circle cx="24" cy="24" r="4" fill="none" stroke="#1b1f26" stroke-width="1.5"/>
+  <circle cx="296" cy="24" r="4" fill="none" stroke="#1b1f26" stroke-width="1.5"/>
+  <circle cx="24" cy="176" r="4" fill="none" stroke="#1b1f26" stroke-width="1.5"/>
+  <circle cx="296" cy="176" r="4" fill="none" stroke="#1b1f26" stroke-width="1.5"/>
+  <circle cx="102" cy="166" r="6" fill="#1b1f26"/>
+  <circle cx="218" cy="166" r="6" fill="#1b1f26"/>
+  <circle cx="132" cy="170" r="4" fill="none" stroke="#1b1f26" stroke-width="1.8"/>
+  <circle cx="188" cy="170" r="4" fill="none" stroke="#1b1f26" stroke-width="1.8"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 72">
+  <polygon points="24,33 37,41 37,56 24,64 11,56 11,41" fill="#f5f4ee" stroke="#1b1f26" stroke-width="2"/>
+  <circle cx="24" cy="48.5" r="7" fill="#1b1f26" stroke="#1b1f26" stroke-width="1.8"/>
+  <!-- Lever pointing up (ON) -->
+  <path d="M21,46 L18,14 Q24,8 30,14 L27,46 Z" fill="#d3d1c9" stroke="#1b1f26" stroke-width="2.2" stroke-linejoin="round"/>
+</svg>

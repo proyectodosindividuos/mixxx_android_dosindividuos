@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Sketch shadow -->
+  <ellipse cx="66" cy="68" rx="37" ry="37" fill="#1b1f26" opacity="0.16"/>
+  <!-- Outer hand-drawn knob circle -->
+  <path d="M64,25 C86,24.5 103.5,42 103,64 C103.5,86 85.5,103.5 64,103 C42,103.5 24.5,85.5 25,64 C24.5,42.5 42.5,25.5 64,25 Z" fill="#f5f4ee" stroke="#1b1f26" stroke-width="2.8" stroke-linecap="round"/>
+  <!-- Inner sketchy ring -->
+  <path d="M64,31 C82,31.5 96.5,46 96.5,64 C96.5,82 82,96.5 64,96.5 C46,96.5 31.5,82 31.5,64 C31.5,46 46,31 64,31 Z" fill="none" stroke="#1b1f26" stroke-width="1.3" stroke-dasharray="18,4,8,3" opacity="0.7"/>
+  <!-- Pointer line -->
+  <path d="M64,27 L64,53" stroke="#1b1f26" stroke-width="3.6" stroke-linecap="round"/>
+</svg>

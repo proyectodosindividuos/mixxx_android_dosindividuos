@@ -1,3 +1,6 @@
+### Novedades (v2.3.0-m1.9)
+- **Nueva skin DI DJ Mobile (HandSketch):** Skin seleccionable en Ajustes con papel texturizado, perillas rotatorias a tinta, caps de fader, botones achurados y jogwheels dibujados giratorios en las 3 vistas.
+
 ### Novedades (v2.2.2-m1.9)
 - **Estética orgánica unificada en 1 Deck y 2 Decks sin Mixer:** Botones, pads, paneles y chasis reconstruidos con las texturas hardware reales del skin Classic de Mixxx Android.
 - **Nombres propios limpios:** Eliminadas referencias a marcas de terceros en vistas y títulos internos.
