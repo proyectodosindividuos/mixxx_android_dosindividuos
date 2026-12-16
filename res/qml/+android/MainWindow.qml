@@ -1093,11 +1093,13 @@ Item {
             Item {
                 id: lowerSection
 
-                readonly property real targetDeckHeight: (root.viewMode === 2 || root.maximizeLibrary) ? 70 : (root.hideMixerForHardware ? Math.max(150, Math.round(mixer.height * 0.82)) : mixer.height)
+                id: deckRow
+                readonly property real maxDeckRowHeight: Math.max(150, Math.round(splitView.height * 0.72))
+                readonly property real targetDeckHeight: (root.viewMode === 2 || root.maximizeLibrary) ? 70 : mixer.height
 
                 SplitView.fillHeight: root.viewMode === 0 || root.viewMode === 2 || root.maximizeLibrary || (root.viewMode === 1 && library.visible)
                 SplitView.minimumHeight: (root.viewMode === 1 && !root.maximizeLibrary) ? Math.min(targetDeckHeight, Math.round(splitView.height * 0.68)) : 60
-                SplitView.preferredHeight: (root.viewMode === 1 && !library.visible) ? Math.min(targetDeckHeight, Math.round(splitView.height * 0.72)) : Math.round(splitView.height * 0.68)
+                SplitView.preferredHeight: (root.viewMode === 1 && !library.visible) ? Math.min(targetDeckHeight, deckRow.maxDeckRowHeight) : Math.round(splitView.height * 0.68)
                 visible: root.viewMode !== 3
 
                 Deck {
@@ -1106,7 +1108,7 @@ Item {
                     editMode: root.editDeck
                     group: "[Channel1]"
                     hardwareMode: root.hideMixerForHardware || root.singleDeckLinkMode
-                    height: (root.viewMode === 2 || root.maximizeLibrary) ? 70 : root.show4decks ? mixer.height / 2 : (root.hideMixerForHardware ? Math.max(150, Math.round(mixer.height * 0.82)) : mixer.height)
+                    height: (root.viewMode === 2 || root.maximizeLibrary) ? 70 : root.show4decks ? mixer.height / 2 : mixer.height
                     minimized: root.viewMode === 2 || root.maximizeLibrary
                     visible: (root.viewMode === 1 || root.viewMode === 2) && (!root.singleDeckLinkMode || root.singleDeckNumber === 1)
 
@@ -1155,7 +1157,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.top: parent.top
                     groups: [deck1.group, deck2.group, deck3.group, deck4.group]
-                    height: (parent.height > 0 && !root.show4decks) ? Math.min(implicitHeight, parent.height) : implicitHeight
+                    height: (!root.show4decks && deckRow.maxDeckRowHeight > 0) ? Math.min(implicitHeight, deckRow.maxDeckRowHeight) : implicitHeight
                     show4decks: root.show4decks
                     visible: root.viewMode === 1 && !root.maximizeLibrary && !root.hideMixerForHardware && !root.singleDeckLinkMode
                     width: implicitWidth
@@ -1194,7 +1196,7 @@ Item {
                     editMode: root.editDeck
                     group: "[Channel2]"
                     hardwareMode: root.hideMixerForHardware || root.singleDeckLinkMode
-                    height: (root.viewMode === 2 || root.maximizeLibrary) ? 70 : root.show4decks ? mixer.height / 2 : (root.hideMixerForHardware ? Math.max(150, Math.round(mixer.height * 0.82)) : mixer.height)
+                    height: (root.viewMode === 2 || root.maximizeLibrary) ? 70 : root.show4decks ? mixer.height / 2 : mixer.height
                     minimized: root.viewMode === 2 || root.maximizeLibrary
                     visible: (root.viewMode === 1 || root.viewMode === 2) && (!root.singleDeckLinkMode || root.singleDeckNumber === 2)
 

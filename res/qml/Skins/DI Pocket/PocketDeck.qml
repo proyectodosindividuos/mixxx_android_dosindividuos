@@ -557,9 +557,11 @@ Rectangle {
                             // Top-down 90-degree 3D keycap with dynamic ColorOverlay when assigned
                             Image {
                                 id: keycapBaseImg
-                                anchors.fill: parent
+                                anchors.centerIn: parent
+                                width: Math.max(24, Math.min(parent.width, parent.height))
+                                height: width
                                 source: Qt.resolvedUrl("../../" + Theme.imgButton)
-                                fillMode: Image.Stretch
+                                fillMode: Image.PreserveAspectFit
                                 smooth: true
                                 opacity: padMa.pressed ? 0.85 : 1.0
                             }
