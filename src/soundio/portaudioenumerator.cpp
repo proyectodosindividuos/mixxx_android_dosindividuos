@@ -168,9 +168,14 @@ void PortAudioEnumerator::initialize() {
                 // usual DJ rates, before falling back to the first one listed.
                 auto sampleRates = device->callMethod<QJniArray<jint>>("getSampleRates");
                 int sampleRate = defaultNativeSampleRate;
+                const bool isBluetoothDevice = (type == 8 || type == 26 || type == 27);
                 if (!sampleRates.isEmpty()) {
                     const QList<jint> rates(sampleRates.cbegin(), sampleRates.cend());
-                    if (!rates.contains(defaultNativeSampleRate)) {
+                    if (type == 8 && rates.contains(44100)) {
+                        sampleRate = 44100;
+                    } else if (isBluetoothDevice && rates.contains(48000)) {
+                        sampleRate = 48000;
+                    } else if (!rates.contains(defaultNativeSampleRate)) {
                         if (rates.contains(48000)) {
                             sampleRate = 48000;
                         } else if (rates.contains(44100)) {

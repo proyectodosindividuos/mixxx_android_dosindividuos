@@ -1,3 +1,6 @@
+Novedades (v2.3.21-m1.9)
+• Audio Bluetooth A2DP estable a velocidad real 1.0x: configurado modo Oboe multimedia con buffer de 2048 frames y frecuencia nativa 44.1 kHz / 48 kHz para que el audio salga por el radio del auto sin desviarse al parlante del teléfono ni acelerarse.
+
 Novedades (v2.3.20-m1.9)
 • Bluetooth a velocidad real y respaldo estable: restaurado el modo de reloj Oboe estándar para evitar reproducción acelerada por Bluetooth, y mejorado el respaldo automático de salida para conservar Bluetooth si un controlador USB conectado por hub no abre audio.
 

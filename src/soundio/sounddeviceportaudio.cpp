@@ -252,6 +252,16 @@ SoundDeviceStatus SoundDevicePortAudio::open(bool isClkRefDevice, int syncBuffer
     // Fill out the rest of the info.
     m_outputParams.device = m_deviceId.deviceIndex;
     m_outputParams.sampleFormat = paFloat32;
+#ifdef PA_USE_OBOE
+    const bool isBluetoothOboe = (m_deviceTypeId == PaHostApiTypeId::paOboe) &&
+            getDisplayName().contains(QStringLiteral("Bluetooth"), Qt::CaseInsensitive);
+    if (isBluetoothOboe && framesPerBuffer < 2048) {
+        framesPerBuffer = 2048;
+        bufferMSec = framesPerBuffer / m_sampleRate.toDouble() * 1000;
+        qDebug() << "Bluetooth Oboe: using media buffer framesPerBuffer =" << framesPerBuffer
+                 << "(" << bufferMSec << "ms)";
+    }
+#endif
     m_outputParams.suggestedLatency = bufferMSec / 1000.0;
 #ifdef PA_USE_OBOE
     PaOboeStreamInfo obeoStreamInfo;
@@ -259,7 +269,9 @@ SoundDeviceStatus SoundDevicePortAudio::open(bool isClkRefDevice, int syncBuffer
         PaOboe_InitializeStreamInfo(&obeoStreamInfo);
         obeoStreamInfo.androidOutputUsage = PaOboe_Usage::Media;
         obeoStreamInfo.androidInputPreset = PaOboe_InputPreset::Generic;
-        obeoStreamInfo.performanceMode = PaOboe_PerformanceMode::LowLatency;
+        obeoStreamInfo.performanceMode = isBluetoothOboe
+                ? PaOboe_PerformanceMode::None
+                : PaOboe_PerformanceMode::LowLatency;
         obeoStreamInfo.sharingMode = PaOboe_SharingMode::Shared;
         obeoStreamInfo.contentType = PaOboe_ContentType::Music;
         obeoStreamInfo.packageName = ANDROID_PACKAGE_NAME;
@@ -386,6 +398,26 @@ SoundDeviceStatus SoundDevicePortAudio::open(bool isClkRefDevice, int syncBuffer
             paClipOff, // Stream flags
             pCallback,
             (void*)this); // pointer passed to the callback function
+
+#ifdef PA_USE_OBOE
+    if (err != paNoError && isBluetoothOboe) {
+        const double altRate = (m_sampleRate == mixxx::audio::SampleRate(44100)) ? 48000.0 : 44100.0;
+        qWarning() << "Bluetooth Oboe Pa_OpenStream failed at" << m_sampleRate
+                   << "Hz, retrying at" << altRate << "Hz";
+        m_outputParams.suggestedLatency = (framesPerBuffer / altRate);
+        err = Pa_OpenStream(&pStream,
+                pInputParams,
+                pOutputParams,
+                altRate,
+                framesPerBuffer,
+                paClipOff,
+                pCallback,
+                (void*)this);
+        if (err == paNoError) {
+            m_sampleRate = mixxx::audio::SampleRate::fromDouble(altRate);
+        }
+    }
+#endif
 
     if (err != paNoError) {
         qWarning() << "Error opening stream:" << Pa_GetErrorText(err);
