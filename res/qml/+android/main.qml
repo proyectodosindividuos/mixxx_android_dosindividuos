@@ -91,25 +91,11 @@ ApplicationWindow {
         }
         return Qt.resolvedUrl("Skins/" + skin + "/MainWindow.qml");
     }
-    // The values of the Theme singleton before any skin changed them
-    property var themeDefaults: null
-
     // A skin can change the shared colors (Theme) through a skinTheme
-    // property of its main window, e.g. {"accentColor": "#1e5fb4"}. The
-    // values of the previous skin are undone first.
+    // property of its main window, e.g. {"accentColor": "#1e5fb4"}. Always
+    // restore Classic defaults deterministically first via Theme.resetToDefaults().
     function applySkinTheme(skinTheme) {
-        if (root.themeDefaults === null) {
-            const defaults = {};
-            for (const key in Theme) {
-                if (key !== "objectName" && typeof Theme[key] !== "function") {
-                    defaults[key] = Theme[key];
-                }
-            }
-            root.themeDefaults = defaults;
-        }
-        for (const key in root.themeDefaults) {
-            Theme[key] = root.themeDefaults[key];
-        }
+        Theme.resetToDefaults();
         const protectedKeys = {
             "darkGray": true,
             "darkGray2": true,
@@ -128,10 +114,14 @@ ApplicationWindow {
             if (protectedKeys[key] || key.startsWith("library")) {
                 continue;
             }
-            if (key in root.themeDefaults) {
-                Theme[key] = skinTheme[key];
-            } else {
-                console.warn("Unknown Theme property in the skin:", key);
+            try {
+                if (Theme[key] !== undefined) {
+                    Theme[key] = skinTheme[key];
+                } else {
+                    console.warn("Unknown Theme property in the skin:", key);
+                }
+            } catch (e) {
+                console.warn("Failed to apply Theme property:", key, e);
             }
         }
     }
@@ -139,9 +129,7 @@ ApplicationWindow {
         if (!Mixxx.Core.ready) {
             return;
         }
-        if (root.themeDefaults !== null) {
-            root.applySkinTheme(null);
-        }
+        Theme.resetToDefaults();
         content.loadStarted = Date.now();
         content.setSource(root.skinSource(Mixxx.MobileApp.skin), {
             "applicationWindow": root
@@ -162,6 +150,7 @@ ApplicationWindow {
     Connections {
         target: Mixxx.MobileApp
         function onSkinChanged() {
+            Theme.resetToDefaults();
             content.source = "";
             skinSwitchTimer.restart();
         }

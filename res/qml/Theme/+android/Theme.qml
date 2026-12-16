@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick 2.12
 
 QtObject {
+    property bool dayMode: false
     property color accentColor: "#3a60be"
     property color backgroundColor: "#1e1e20"
     property color blue: "#01dcfc"
@@ -130,4 +131,49 @@ QtObject {
     property color libraryKeyHarmonicBackground: "#00b0ff22"
     property color libraryBackgroundColor: "#1e1e20"
     property color librarySunkenBackgroundColor: "#0C0C0C"
+
+    // Deterministic reset back to Classic defaults (prevents light/custom skin
+    // backgrounds or assets from leaking into Classic on Qt 6 QML singletons).
+    function resetToDefaults() {
+        dayMode = false;
+        accentColor = "#3a60be";
+        backgroundColor = "#1e1e20";
+        toolbarBackgroundColor = "#2e2e2e";
+        toolbarActiveColor = "#D9D9D9";
+        deckBackgroundColor = "#0f0f0f";
+        deckInfoBarBackgroundColor = "#0e0e0e";
+        deckLineColor = "#2e2e2e";
+        deckActiveColor = "#D9D9D9";
+        deckTextColor = "#b0b0b0";
+        sunkenBackgroundColor = "#0C0C0C";
+        padTrayColor = "transparent";
+        panelSplitterBackground = "#1e1e20";
+        buttonNormalColor = "#696969";
+        buttonActiveColor = "#D9D9D9";
+        playActiveColor = "#00e676";
+        cueActiveColor = "#ff9800";
+        knobBackgroundColor = "#262626";
+        pflActiveButtonColor = "#01dcfc";
+        customDeckUrl = "";
+        customMixerUrl = "";
+        imgPaperBackground = "";
+        imgSectionBackground = "images/section.svg";
+        imgButton = "images/button.svg";
+        imgButtonPressed = "images/button_pressed.svg";
+        imgPopupBackground = "images/button.svg";
+        imgPlayButton = "";
+        imgPlayButtonPressed = "";
+        imgCueButton = "";
+        imgCueButtonPressed = "";
+        imgJogwheel = "";
+        imgKnob = "images/knob.svg";
+        imgKnobShadow = "images/knob_shadow.svg";
+        imgKnobMini = "images/miniknob.svg";
+        imgKnobMiniShadow = "images/miniknob_shadow.svg";
+        imgSliderHandle = "images/slider_handle.svg";
+        imgCrossfaderHandle = "images/slider_handle_crossfader.svg";
+        imgBpmSliderBackground = "images/slider_bpm.svg";
+        imgVolumeSliderBackground = "images/slider_volume.svg";
+        imgCrossfaderBackground = "images/slider_crossfader.svg";
+    }
 }

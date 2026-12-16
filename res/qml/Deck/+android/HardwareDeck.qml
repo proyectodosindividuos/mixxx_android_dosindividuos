@@ -405,7 +405,7 @@ Item {
 
                         Rectangle {
                             anchors.fill: parent
-                            visible: Theme.padTrayColor !== "transparent"
+                            visible: Theme.padTrayColor.a > 0.01
                             color: Theme.padTrayColor
                             radius: 6
                             border.color: "#2D3036"
