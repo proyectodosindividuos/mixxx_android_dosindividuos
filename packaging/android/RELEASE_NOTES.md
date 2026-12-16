@@ -1,3 +1,6 @@
+Novedades (v2.3.11-m1.9)
+• Proporciones finales en DI Pocket: cabezas de faders a escala real, Pad Bank de 8 pads visible, aro blanco del Jogwheel permanente y todos los controles inferiores (SYNC/CUE/PLAY y Crossfader) completos en pantalla.
+
 Novedades (v2.3.10-m1.9)
 • Proporciones exactas en DI Pocket: bloqueadas las alturas de InfoBar, barra de utilidades, CUE y Crossfader para que toda la interfaz quepa completa en pantalla sin estirarse.
 

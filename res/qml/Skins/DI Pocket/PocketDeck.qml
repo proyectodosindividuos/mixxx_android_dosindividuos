@@ -263,7 +263,8 @@ Rectangle {
             Rectangle {
                 Layout.fillHeight: true
                 Layout.fillWidth: true
-                Layout.preferredWidth: 160
+                Layout.preferredWidth: 150
+                Layout.minimumWidth: 110
                 color: "#C5C7C3"
                 radius: 8
                 border.color: "#8A8C88"
@@ -290,10 +291,17 @@ Rectangle {
                         Rectangle {
                             id: platterCircle
                             anchors.centerIn: parent
-                            width: Math.max(84, Math.min(parent.width, parent.height) - 2)
+                            width: Math.max(72, Math.min(parent.width, parent.height) - 2)
                             height: width
                             radius: width / 2
                             color: "#1C1E21"
+
+                            Image {
+                                anchors.fill: parent
+                                source: Theme.imgJogwheel !== "" ? Qt.resolvedUrl("../../" + Theme.imgJogwheel) : ""
+                                fillMode: Image.PreserveAspectFit
+                                smooth: true
+                            }
 
                             DeckComponent.TouchSpinny {
                                 id: platterSpinny
@@ -304,11 +312,14 @@ Rectangle {
                                 indicator: Item {
                                     width: platterSpinny.width
                                     height: platterSpinny.height
-                                    Image {
-                                        anchors.fill: parent
-                                        source: Theme.imgJogwheel !== "" ? Qt.resolvedUrl("../../" + Theme.imgJogwheel) : ""
-                                        fillMode: Image.PreserveAspectFit
-                                        smooth: true
+                                    Rectangle {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        anchors.top: parent.top
+                                        anchors.topMargin: 4
+                                        width: 4
+                                        height: 12
+                                        radius: 2
+                                        color: root.deckAccent
                                     }
                                 }
                             }
@@ -389,9 +400,9 @@ Rectangle {
                     RowLayout {
                         Layout.fillWidth: true
                         Layout.fillHeight: false
-                        Layout.preferredHeight: 32
-                        Layout.minimumHeight: 32
-                        Layout.maximumHeight: 32
+                        Layout.preferredHeight: 30
+                        Layout.minimumHeight: 30
+                        Layout.maximumHeight: 30
                         spacing: 4
 
                         // SYNC KEYCAP
@@ -501,6 +512,8 @@ Rectangle {
             // B. BRUSHED METALLIC PAD BANK (No plain black background)
             Rectangle {
                 Layout.fillWidth: true
+                Layout.preferredWidth: 130
+                Layout.minimumWidth: 100
                 Layout.fillHeight: true
                 color: "#A4A6A2"
                 radius: 8
@@ -606,6 +619,7 @@ Rectangle {
                             required property var modelData
                             Layout.fillWidth: true
                             Layout.fillHeight: true
+                            Layout.preferredHeight: 20
                             Mixxx.ControlProxy { id: stemMute; group: "[Channel" + root.deckNum + "_Stem" + modelData.stemIdx + "]"; key: "mute" }
                             Rectangle {
                                 anchors.fill: parent
@@ -692,6 +706,7 @@ Rectangle {
                             required property var modelData
                             Layout.fillWidth: true
                             Layout.fillHeight: true
+                            Layout.preferredHeight: 20
                             Skin.HardwareButtonBg { anchors.fill: parent; pressed: bgMa.pressed; activeColor: "#E86825" }
                             Text { anchors.centerIn: parent; text: modelData.label; font.bold: true; font.pixelSize: 9; color: "#1B1F26" }
                             MouseArea { id: bgMa; anchors.fill: parent; onClicked: modelData.proxy.trigger() }
@@ -703,7 +718,10 @@ Rectangle {
             // C. QUICK CONTROLS (RVR / DVS / PFL / KEY / QNT) + TEMPO FADER
             RowLayout {
                 Layout.fillHeight: true
-                Layout.preferredWidth: 58
+                Layout.fillWidth: false
+                Layout.preferredWidth: 54
+                Layout.minimumWidth: 54
+                Layout.maximumWidth: 54
                 spacing: 2
 
                 ColumnLayout {
@@ -723,6 +741,7 @@ Rectangle {
                             required property var modelData
                             Layout.fillWidth: true
                             Layout.fillHeight: true
+                            Layout.preferredHeight: 20
                             Mixxx.ControlProxy { id: qCtrl; group: root.group; key: modelData.key }
                             Skin.HardwareButtonBg {
                                 anchors.fill: parent
@@ -755,10 +774,14 @@ Rectangle {
                 // TEMPO FADER
                 Skin.ControlFader {
                     Layout.fillHeight: true
-                    Layout.preferredWidth: 22
+                    Layout.preferredWidth: 24
+                    Layout.minimumWidth: 24
+                    Layout.maximumWidth: 24
                     group: root.group
                     key: "rate"
                     bar.enabled: false
+                    handleImage.width: 22
+                    handleImage.height: 14
                 }
             }
         }
