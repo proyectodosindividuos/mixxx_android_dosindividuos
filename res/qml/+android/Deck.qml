@@ -480,7 +480,7 @@ Item {
         active: !root.minimized && (root.hardwareMode || Theme.customDeckUrl !== "")
         visible: active
 
-        source: Theme.customDeckUrl !== "" ? Qt.resolvedUrl("../" + Theme.customDeckUrl) : ""
+        source: Theme.customDeckUrl !== "" ? Qt.resolvedUrl(Theme.customDeckUrl) : ""
         sourceComponent: Theme.customDeckUrl === "" ? defaultHardwareDeckComponent : null
 
         onLoaded: {

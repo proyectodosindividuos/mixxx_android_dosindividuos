@@ -157,8 +157,11 @@ ComboBox {
             const globalPos = root.mapToItem(null, 0, root.height);
             if (!globalPos) return root.height + 2;
             const winHeight = root.Window.window.height;
-            if (globalPos.y + height > winHeight - 10 && globalPos.y - height - root.height >= 10) {
-                return -height - 2;
+            if (globalPos.y + height > winHeight - 10) {
+                if (globalPos.y - height - root.height >= 10) {
+                    return -height - 2;
+                }
+                return Math.max(-globalPos.y + 8, winHeight - 8 - globalPos.y - height);
             }
             return root.height + 2;
         }

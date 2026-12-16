@@ -29,7 +29,7 @@ Item {
         anchors.fill: parent
         active: Theme.customMixerUrl !== ""
         visible: active
-        source: Theme.customMixerUrl !== "" ? Qt.resolvedUrl("../" + Theme.customMixerUrl) : ""
+        source: Theme.customMixerUrl !== "" ? Qt.resolvedUrl(Theme.customMixerUrl) : ""
         onLoaded: {
             if (item) {
                 item.groups = Qt.binding(() => root.groups);

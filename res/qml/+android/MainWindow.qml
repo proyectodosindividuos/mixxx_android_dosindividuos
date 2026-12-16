@@ -261,7 +261,7 @@ Item {
     Image {
         anchors.fill: parent
         visible: Theme.imgPaperBackground !== ""
-        source: Theme.imgPaperBackground !== "" ? Qt.resolvedUrl("../" + Theme.imgPaperBackground) : ""
+        source: Theme.imgPaperBackground !== "" ? Qt.resolvedUrl(Theme.imgPaperBackground) : ""
         fillMode: Image.PreserveAspectCrop
         z: -1
     }

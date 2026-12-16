@@ -1,9 +1,17 @@
+### Novedades (v2.3.8-m1.9)
+- **Carga completa de DI Pocket en Android:** Corregidas las rutas QML (`assets:/qml/Skins/DI Pocket/...`) en `Deck.qml`, `Mixer.qml` y `MainWindow.qml` para que `PocketDeck`, `PocketMixer` y la textura metálica `chassis_bg.png` carguen al instante sin errores.
+- **Lista de skins sin recortes:** Ajustado el posicionamiento vertical de `ComboBox.qml` en pantallas horizontales para que todas las skins (`Classic`, `Booth`, `DI DJ Mobile`, `DI Pocket`, `Lite`) se muestren completas sin cortarse.
+
 ### Novedades (v2.3.7-m1.9)
 - **Assets 3D de DI Pocket incluidos en el APK:** Agregados los 13 recursos PNG 3D de `DI Pocket` (`chassis_bg.png`, `mixer_perforated_bg.png`, perillas 3D, faders estudio, keycaps 3D, botones Play/Cue y jogwheel blanco mate) que habían sido omitidos por `.gitignore`.
 - **Legibilidad total en Preferencias y Selector de Skins:** Corregido el contraste de texto en `ComboBox.qml` y en `DI Pocket` (`Theme.white` / `textColor`) para que todos los textos y la lista de skins (`Classic`, `DI Pocket`, `DI DJ Mobile`, `Booth`, `Lite`) sean 100% legibles.
 
 ### Novedades (v2.3.6-m1.9)
 - **Corrección definitiva del congelamiento al cargar pistas:** Activada la migración SQLite v41 (`record_label`), corregida la recuperación de pistas existentes en `track_locations` y eliminado el auto-deadlock en `GlobalTrackCache` al fallar una consulta.
+
+### Novedades (v2.3.8-m1.9)
+- **Carga completa de DI Pocket en Android:** Corregidas las rutas QML (`assets:/qml/Skins/DI Pocket/...`) en `Deck.qml`, `Mixer.qml` y `MainWindow.qml` para que `PocketDeck`, `PocketMixer` y la textura metálica `chassis_bg.png` carguen al instante sin errores.
+- **Lista de skins sin recortes:** Ajustado el posicionamiento vertical de `ComboBox.qml` en pantallas horizontales para que todas las skins (`Classic`, `Booth`, `DI DJ Mobile`, `DI Pocket`, `Lite`) se muestren completas sin cortarse.
 
 ### Novedades (v2.3.7-m1.9)
 - **Assets 3D de DI Pocket incluidos en el APK:** Agregados los 13 recursos PNG 3D de `DI Pocket` (`chassis_bg.png`, `mixer_perforated_bg.png`, perillas 3D, faders estudio, keycaps 3D, botones Play/Cue y jogwheel blanco mate) que habían sido omitidos por `.gitignore`.
