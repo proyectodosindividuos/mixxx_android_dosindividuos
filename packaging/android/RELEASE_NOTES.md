@@ -1,6 +1,9 @@
 ### Novedades (v2.3.6-m1.9)
 - **Corrección definitiva del congelamiento al cargar pistas:** Activada la migración SQLite v41 (`record_label`), corregida la recuperación de pistas existentes en `track_locations` y eliminado el auto-deadlock en `GlobalTrackCache` al fallar una consulta.
 
+### Novedades (v2.3.6-m1.9)
+- **Corrección de carga en DI Pocket:** Corregida la instanciación QML de `PocketDeck` y `PocketMixer` (`Loader`, `backgroundSource`, `fg`/`bg`, `InfoBar`, `DualDeck.slaveDecks`) para renderizar la skin completa en los 4 modos (`MIX`, `2D`, `1D1`, `1D2`).
+
 ### Novedades (v2.3.5-m1.9)
 - **Nueva skin DI Pocket (Hardware Metálico 3D):** Chasis en aluminio cepillado metalizado, Mixer perforado con perillas negras 3D, perilla `FILTER` grande plateada/naranja, faders estilo estudio con pista fina (`2px`) y cabezas neutras, vúmetro OLED segmentado de 4 zonas (`Cyan/Verde/Amarillo/Rojo`), botones circulares `CUE` rojo / `PLAY` verde en orden `SYNC - CUE - PLAY`, Hotcues 3D en vista superior 90° y botones de pre-escucha `🎧 CUE`.
 - **Vista 1 Deck Manual (sin requerir LINK):** El botón `MIX` de la barra superior ahora cicla entre `MIX` → `2D` → `1D1` → `1D2` en todas las skins, mostrando el Deck activo a ancho completo con waveforms apiladas al 70% / 30%.

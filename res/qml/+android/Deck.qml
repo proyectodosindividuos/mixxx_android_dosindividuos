@@ -446,7 +446,7 @@ Item {
 
         anchors.fill: parent
         anchors.margins: 4
-        visible: !root.minimized && !root.hardwareMode
+        visible: !root.minimized && !root.hardwareMode && Theme.customDeckUrl === ""
 
         FadeBehavior on visible {
             fadeTarget: grid

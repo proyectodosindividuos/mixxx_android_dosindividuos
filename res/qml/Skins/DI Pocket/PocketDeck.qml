@@ -1,6 +1,5 @@
 import "../.." as Skin
 import "../../Deck" as DeckComponent
-import "../../Deck/+android" as AndroidDeck
 import Mixxx 1.0 as Mixxx
 import QtQuick 2.12
 import QtQuick.Controls 2.12
@@ -15,7 +14,7 @@ import "../../Theme"
 Rectangle {
     id: root
 
-    required property string group
+    property string group: "[Channel1]"
     property var currentTrack: null
     property int padMode: 0 // 0: Hotcue, 1: Stems, 2: Loop, 3: Beatgrid
 
@@ -24,7 +23,7 @@ Rectangle {
     readonly property bool mirrored: false
     readonly property color deckAccent: isDeck1 ? "#E86825" : (isDeck2 ? "#0284C7" : (group === "[Channel3]" ? "#16A34A" : "#9333EA"))
     readonly property int deckNum: isDeck1 ? 1 : (isDeck2 ? 2 : (group === "[Channel3]" ? 3 : 4))
-    readonly property bool isRemoteSlave: Mixxx.DualDeck.isMaster && Mixxx.DualDeck.isSlaveDeck(deckNum)
+    readonly property bool isRemoteSlave: Mixxx.DualDeck.isMaster && ((Mixxx.DualDeck.slaveDecks || []).indexOf(deckNum) !== -1)
     readonly property int beatjumpBars: Math.max(1, Math.round(beatjumpSizeControl.value || 4))
 
     color: "#B4B6B2"
@@ -83,7 +82,7 @@ Rectangle {
         spacing: 3
 
         // 1. OLED INFOBAR (Title, Key, BPM, Time, PFL)
-        AndroidDeck.InfoBar {
+        DeckComponent.InfoBar {
             Layout.fillWidth: true
             Layout.preferredHeight: 38
             group: root.group

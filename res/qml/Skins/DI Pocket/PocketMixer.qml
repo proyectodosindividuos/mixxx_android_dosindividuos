@@ -10,7 +10,7 @@ import "../../Theme"
 Rectangle {
     id: root
 
-    required property var groups
+    property var groups: ["[Channel1]", "[Channel2]"]
     property bool show4decks: false
 
     implicitWidth: 196
@@ -48,27 +48,27 @@ Rectangle {
             columnSpacing: 2
 
             // GAIN
-            Skin.ControlKnob { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; group: root.g1; key: "pregain"; color: "#0284C7"; image: Qt.resolvedUrl("images/knob_black_3d.png") }
+            Skin.ControlKnob { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; group: root.g1; key: "pregain"; color: "#0284C7"; backgroundSource: Qt.resolvedUrl("images/knob_black_3d.png") }
             Text { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: "GAIN"; font.bold: true; font.pixelSize: 8; color: "#1B1F26" }
-            Skin.ControlKnob { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; group: root.g2; key: "pregain"; color: "#0284C7"; image: Qt.resolvedUrl("images/knob_black_3d.png") }
+            Skin.ControlKnob { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; group: root.g2; key: "pregain"; color: "#0284C7"; backgroundSource: Qt.resolvedUrl("images/knob_black_3d.png") }
 
             // HI
-            Skin.EqKnob { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; knob.color: "#FFFFFF"; knob.image: Qt.resolvedUrl("images/knob_black_3d.png"); knob.group: "[EqualizerRack1_" + root.g1 + "_Effect1]"; knob.key: "parameter3"; statusKey: "button_parameter3" }
+            Skin.EqKnob { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; knob.color: "#FFFFFF"; knob.backgroundSource: Qt.resolvedUrl("images/knob_black_3d.png"); knob.group: "[EqualizerRack1_" + root.g1 + "_Effect1]"; knob.key: "parameter3"; statusKey: "button_parameter3" }
             Text { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: "HI"; font.bold: true; font.pixelSize: 8; color: "#1B1F26" }
-            Skin.EqKnob { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; knob.color: "#FFFFFF"; knob.image: Qt.resolvedUrl("images/knob_black_3d.png"); knob.group: "[EqualizerRack1_" + root.g2 + "_Effect1]"; knob.key: "parameter3"; statusKey: "button_parameter3" }
+            Skin.EqKnob { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; knob.color: "#FFFFFF"; knob.backgroundSource: Qt.resolvedUrl("images/knob_black_3d.png"); knob.group: "[EqualizerRack1_" + root.g2 + "_Effect1]"; knob.key: "parameter3"; statusKey: "button_parameter3" }
 
             // MID
-            Skin.EqKnob { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; knob.color: "#FFFFFF"; knob.image: Qt.resolvedUrl("images/knob_black_3d.png"); knob.group: "[EqualizerRack1_" + root.g1 + "_Effect1]"; knob.key: "parameter2"; statusKey: "button_parameter2" }
+            Skin.EqKnob { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; knob.color: "#FFFFFF"; knob.backgroundSource: Qt.resolvedUrl("images/knob_black_3d.png"); knob.group: "[EqualizerRack1_" + root.g1 + "_Effect1]"; knob.key: "parameter2"; statusKey: "button_parameter2" }
             Text { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: "MID"; font.bold: true; font.pixelSize: 8; color: "#1B1F26" }
-            Skin.EqKnob { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; knob.color: "#FFFFFF"; knob.image: Qt.resolvedUrl("images/knob_black_3d.png"); knob.group: "[EqualizerRack1_" + root.g2 + "_Effect1]"; knob.key: "parameter2"; statusKey: "button_parameter2" }
+            Skin.EqKnob { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; knob.color: "#FFFFFF"; knob.backgroundSource: Qt.resolvedUrl("images/knob_black_3d.png"); knob.group: "[EqualizerRack1_" + root.g2 + "_Effect1]"; knob.key: "parameter2"; statusKey: "button_parameter2" }
 
             // LOW
-            Skin.EqKnob { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; knob.color: "#FFFFFF"; knob.image: Qt.resolvedUrl("images/knob_black_3d.png"); knob.group: "[EqualizerRack1_" + root.g1 + "_Effect1]"; knob.key: "parameter1"; statusKey: "button_parameter1" }
+            Skin.EqKnob { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; knob.color: "#FFFFFF"; knob.backgroundSource: Qt.resolvedUrl("images/knob_black_3d.png"); knob.group: "[EqualizerRack1_" + root.g1 + "_Effect1]"; knob.key: "parameter1"; statusKey: "button_parameter1" }
             Text { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: "LOW"; font.bold: true; font.pixelSize: 8; color: "#1B1F26" }
-            Skin.EqKnob { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; knob.color: "#FFFFFF"; knob.image: Qt.resolvedUrl("images/knob_black_3d.png"); knob.group: "[EqualizerRack1_" + root.g2 + "_Effect1]"; knob.key: "parameter1"; statusKey: "button_parameter1" }
+            Skin.EqKnob { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; knob.color: "#FFFFFF"; knob.backgroundSource: Qt.resolvedUrl("images/knob_black_3d.png"); knob.group: "[EqualizerRack1_" + root.g2 + "_Effect1]"; knob.key: "parameter1"; statusKey: "button_parameter1" }
 
             // LARGER FILTER KNOB (~30% bigger, silver/dark-ring + orange mark)
-            Skin.QuickFxKnob { Layout.alignment: Qt.AlignHCenter; width: 32; height: 32; group: "[QuickEffectRack1_" + root.g1 + "]"; knob.color: "#E86825"; knob.image: Qt.resolvedUrl("images/knob_filter_large.png") }
+            Skin.QuickFxKnob { Layout.alignment: Qt.AlignHCenter; width: 32; height: 32; group: "[QuickEffectRack1_" + root.g1 + "]"; knob.color: "#E86825"; knob.backgroundSource: Qt.resolvedUrl("images/knob_filter_large.png") }
             Rectangle {
                 Layout.alignment: Qt.AlignHCenter
                 width: 34
@@ -77,7 +77,7 @@ Rectangle {
                 color: "#E86825"
                 Text { anchors.centerIn: parent; text: "FILT"; font.bold: true; font.pixelSize: 8; color: "#FFFFFF" }
             }
-            Skin.QuickFxKnob { Layout.alignment: Qt.AlignHCenter; width: 32; height: 32; group: "[QuickEffectRack1_" + root.g2 + "]"; knob.color: "#E86825"; knob.image: Qt.resolvedUrl("images/knob_filter_large.png") }
+            Skin.QuickFxKnob { Layout.alignment: Qt.AlignHCenter; width: 32; height: 32; group: "[QuickEffectRack1_" + root.g2 + "]"; knob.color: "#E86825"; knob.backgroundSource: Qt.resolvedUrl("images/knob_filter_large.png") }
         }
 
         // 2. PFL ROW
@@ -114,7 +114,7 @@ Rectangle {
                 group: root.g1
                 key: "volume"
                 bar.enabled: false
-                handle: Qt.resolvedUrl("images/fader_cap_studio_white.png")
+                fg: Qt.resolvedUrl("images/fader_cap_studio_white.png")
             }
 
             // Segmented 4-Zone OLED Stereo LED VU Meter (Cyan -> Green -> Yellow -> Red)
@@ -156,7 +156,6 @@ Rectangle {
                     Column {
                         width: 4
                         height: parent.height
-                        justifyContent: undefined
                         Text { width: 4; horizontalAlignment: Text.AlignHCenter; text: "+4"; font.pixelSize: 5; color: "#EF4444" }
                         Item { width: 1; height: Math.max(1, (parent.height - 24) / 3) }
                         Text { width: 4; horizontalAlignment: Text.AlignHCenter; text: "0"; font.pixelSize: 5; color: "#67E8F9" }
@@ -193,7 +192,7 @@ Rectangle {
                 group: root.g2
                 key: "volume"
                 bar.enabled: false
-                handle: Qt.resolvedUrl("images/fader_cap_studio_white.png")
+                fg: Qt.resolvedUrl("images/fader_cap_studio_white.png")
             }
         }
 
@@ -205,8 +204,8 @@ Rectangle {
             group: "[Master]"
             key: "crossfader"
             bar.enabled: false
-            background: Theme.imgCrossfaderBackground
-            handle: Qt.resolvedUrl("images/xfader_cap_studio.png")
+            bg: Theme.imgCrossfaderBackground
+            fg: Qt.resolvedUrl("images/xfader_cap_studio.png")
         }
     }
 }
