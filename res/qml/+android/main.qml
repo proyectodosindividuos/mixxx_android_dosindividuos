@@ -110,7 +110,24 @@ ApplicationWindow {
         for (const key in root.themeDefaults) {
             Theme[key] = root.themeDefaults[key];
         }
+        const protectedKeys = {
+            "darkGray": true,
+            "darkGray2": true,
+            "darkGray3": true,
+            "darkGray4": true,
+            "white": true,
+            "textColor": true,
+            "lightGray": true,
+            "lightGray2": true,
+            "lightGray3": true,
+            "midGray": true,
+            "midGray2": true,
+            "midGray3": true
+        };
         for (const key in (skinTheme || {})) {
+            if (protectedKeys[key] || key.startsWith("library")) {
+                continue;
+            }
             if (key in root.themeDefaults) {
                 Theme[key] = skinTheme[key];
             } else {
@@ -121,6 +138,9 @@ ApplicationWindow {
     function loadSkin() {
         if (!Mixxx.Core.ready) {
             return;
+        }
+        if (root.themeDefaults !== null) {
+            root.applySkinTheme(null);
         }
         content.loadStarted = Date.now();
         content.setSource(root.skinSource(Mixxx.MobileApp.skin), {

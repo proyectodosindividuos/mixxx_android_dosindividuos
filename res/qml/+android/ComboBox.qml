@@ -126,44 +126,43 @@ ComboBox {
     popup: Popup {
         id: popupItem
 
+        parent: Overlay.overlay
         modal: true
         dim: false
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
         focus: true
 
-        width: root.width
-        height: Math.min(
-            root.itemHeight * Math.min(root.popupMaxItem, Math.max(root.count, 1)) + 16 + (root.footerItems.length > 0 ? root.itemHeight * root.footerItems.length : 0),
-            root.Window.window ? root.Window.window.height * 0.75 : 450
-        )
+        width: {
+            if (!Overlay.overlay) return root.width;
+            const p0 = root.mapToItem(Overlay.overlay, 0, 0);
+            const p1 = root.mapToItem(Overlay.overlay, root.width, 0);
+            return Math.max(120, Math.round(p1.x - p0.x));
+        }
+        height: {
+            const maxH = Overlay.overlay ? (Overlay.overlay.height - 16) : (root.Window.window ? root.Window.window.height * 0.75 : 450);
+            const idealH = root.itemHeight * Math.min(root.popupMaxItem, Math.max(root.count, 1)) + 16 + (root.footerItems.length > 0 ? root.itemHeight * root.footerItems.length : 0);
+            return Math.min(idealH, maxH);
+        }
         padding: 0
 
         x: {
-            if (!root.Window.window) return (root.width - width) / 2;
-            const globalPos = root.mapToItem(null, 0, 0);
-            if (!globalPos) return (root.width - width) / 2;
-            if (globalPos.x + (root.width - width) / 2 < 8) {
-                return -globalPos.x + 8;
-            }
-            const winWidth = root.Window.window.width;
-            if (globalPos.x + (root.width + width) / 2 > winWidth - 8) {
-                return winWidth - 8 - globalPos.x - width;
-            }
-            return (root.width - width) / 2;
+            if (!Overlay.overlay) return (root.width - width) / 2;
+            const pos = root.mapToItem(Overlay.overlay, 0, 0);
+            return Math.max(8, Math.min(pos.x, Overlay.overlay.width - width - 8));
         }
 
         y: {
-            if (!root.Window.window) return root.height + 2;
-            const globalPos = root.mapToItem(null, 0, root.height);
-            if (!globalPos) return root.height + 2;
-            const winHeight = root.Window.window.height;
-            if (globalPos.y + height > winHeight - 10) {
-                if (globalPos.y - height - root.height >= 10) {
-                    return -height - 2;
-                }
-                return Math.max(-globalPos.y + 8, winHeight - 8 - globalPos.y - height);
+            if (!Overlay.overlay) return root.height + 2;
+            const posBelow = root.mapToItem(Overlay.overlay, 0, root.height);
+            const posAbove = root.mapToItem(Overlay.overlay, 0, 0);
+            const maxY = Overlay.overlay.height - height - 8;
+            if (posBelow.y + 2 <= maxY) {
+                return posBelow.y + 2;
             }
-            return root.height + 2;
+            if (posAbove.y - height - 2 >= 8) {
+                return posAbove.y - height - 2;
+            }
+            return Math.max(8, Math.min(posBelow.y + 2, maxY));
         }
 
         onOpened: Qt.callLater(() => popupListView.positionViewAtIndex(Math.max(0, root.currentIndex), ListView.Contain))

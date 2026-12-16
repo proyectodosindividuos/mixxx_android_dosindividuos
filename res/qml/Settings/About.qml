@@ -519,13 +519,12 @@ Category {
 
                             Text {
                                 Layout.fillWidth: true
-                                text: Mixxx.AppUpdate.releaseNotes
-                                textFormat: Text.MarkdownText
-                                font.pixelSize: 11
+                                text: (Mixxx.AppUpdate.releaseNotes || "").replace(/`/g, "").replace(/\*\*/g, "").replace(/^###\s*/gm, "")
+                                textFormat: Text.PlainText
+                                font.pixelSize: 12
+                                lineHeight: 1.25
                                 color: "#cfd8dc"
-                                linkColor: "#80deea"
-                                wrapMode: Text.WordWrap
-                                onLinkActivated: link => Qt.openUrlExternally(link)
+                                wrapMode: Text.Wrap
                             }
                         }
                     }

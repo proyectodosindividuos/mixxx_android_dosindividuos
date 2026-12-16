@@ -477,11 +477,19 @@ Item {
         id: hardwareDeckLoader
 
         anchors.fill: parent
-        active: !root.minimized && (root.hardwareMode || Theme.customDeckUrl !== "")
+        active: !root.minimized && root.hardwareMode && Theme.customDeckUrl === ""
+        visible: active
+
+        sourceComponent: defaultHardwareDeckComponent
+    }
+    Loader {
+        id: customDeckLoader
+
+        anchors.fill: parent
+        active: !root.minimized && Theme.customDeckUrl !== ""
         visible: active
 
         source: Theme.customDeckUrl !== "" ? Qt.resolvedUrl(Theme.customDeckUrl) : ""
-        sourceComponent: Theme.customDeckUrl === "" ? defaultHardwareDeckComponent : null
 
         onLoaded: {
             if (item) {

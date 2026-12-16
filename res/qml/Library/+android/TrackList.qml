@@ -219,6 +219,14 @@ Rectangle {
                     preventStealing: true
 
                     onPressed: mouse => {
+                        if (view.model && view.model.columns) {
+                            for (let c = 0; c < view.model.columns.length; c++) {
+                                const col = view.model.columns[c];
+                                if (c !== index && col && !col.hidden && !(col.autoHideWidth > 0 && col.autoHideWidth > view.width) && col.preferredWidth < 0) {
+                                    col.preferredWidth = Math.round(Math.max(36, view.columnWidthProvider(c)));
+                                }
+                            }
+                        }
                         startX = mapToItem(horizontalHeader, mouse.x, 0).x;
                         startWidth = column.width;
                         mouse.accepted = true;

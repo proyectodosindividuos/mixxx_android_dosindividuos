@@ -256,7 +256,8 @@ Rectangle {
             // A. BRUSHED METALLIC JOGWHEEL MODULE
             Rectangle {
                 Layout.fillHeight: true
-                Layout.preferredWidth: Math.round(parent.width * 0.44)
+                Layout.fillWidth: true
+                Layout.preferredWidth: 160
                 color: "#C5C7C3"
                 radius: 8
                 border.color: "#8A8C88"

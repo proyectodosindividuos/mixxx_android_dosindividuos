@@ -16,7 +16,6 @@ Item {
     property alias menuBar: baseWindow.menuBar
 
     readonly property var skinTheme: ({
-            "dayMode": true,
             "accentColor": "#E86825",
             "backgroundColor": "#B4B6B2",
             "toolbarBackgroundColor": "#A9ABA7",
@@ -24,13 +23,7 @@ Item {
             "deckInfoBarBackgroundColor": "#15171A",
             "sunkenBackgroundColor": "#A4A6A2",
             "padTrayColor": "#A4A6A2",
-            "darkGray": "#B4B6B2",
-            "darkGray2": "#9C9E9A",
-            "darkGray3": "#7E807C",
-            "darkGray4": "#ECECE6",
             "deckTextColor": "#1B1F26",
-            "textColor": "#F1F5F9",
-            "white": "#F1F5F9",
             "buttonNormalColor": "#1B1F26",
             "buttonActiveColor": "#E86825",
             "playActiveColor": "#22C55E",

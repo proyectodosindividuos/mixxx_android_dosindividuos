@@ -70,20 +70,22 @@ Popup {
                 }
 
                 ScrollView {
+                    id: installNotesScroll
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
+                    ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+                    contentWidth: availableWidth
 
                     Text {
                         id: installNotesText
-                        width: parent.width - 8
-                        text: Mixxx.AppUpdate.releaseNotes
-                        textFormat: Text.MarkdownText
-                        font.pixelSize: 11
+                        width: Math.max(100, installNotesScroll.availableWidth - 8)
+                        text: (Mixxx.AppUpdate.releaseNotes || "").replace(/`/g, "").replace(/\*\*/g, "").replace(/^###\s*/gm, "")
+                        textFormat: Text.PlainText
+                        font.pixelSize: 12
+                        lineHeight: 1.25
                         color: "#cfd8dc"
-                        linkColor: "#80deea"
-                        wrapMode: Text.WordWrap
-                        onLinkActivated: link => Qt.openUrlExternally(link)
+                        wrapMode: Text.Wrap
                     }
                 }
             }
@@ -105,6 +107,7 @@ Popup {
             Skin.Button {
                 Layout.preferredHeight: 44
                 Layout.preferredWidth: 140
+                normalColor: "#f1f5f9"
                 text: qsTr("Cancel")
                 onClicked: root.close()
             }

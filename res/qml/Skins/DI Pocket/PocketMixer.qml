@@ -200,7 +200,6 @@ Rectangle {
         Skin.ControlFader {
             Layout.fillWidth: true
             Layout.preferredHeight: 30
-            horizontal: true
             group: "[Master]"
             key: "crossfader"
             bar.enabled: false
