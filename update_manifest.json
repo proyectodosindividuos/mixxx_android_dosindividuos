@@ -1,10 +1,10 @@
 {
-  "version_code": 95,
-  "version_name": "2.3.9-m1.9",
-  "apk_name": "mixxx-android-v2.3.9-m1.9-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.3.9-m1.9/mixxx-android-v2.3.9-m1.9-signed.apk",
+  "version_code": 96,
+  "version_name": "2.3.10-m1.9",
+  "apk_name": "mixxx-android-v2.3.10-m1.9-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.3.10-m1.9/mixxx-android-v2.3.10-m1.9-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
   "size": 318377688,
-  "sha256": "a65e0fb472501cec3c871dd763a88dd8d883ad5d3d7bd3ace1f7606116e1b391",
-  "notes": "Novedades (v2.3.9-m1.9)\n• Skin DI Pocket corregida: ahora carga completos los Decks, el Mixer metálico 3D y sus controles en todos los modos (MIX, 2D, 1D1, 1D2).\n• Preferencias y Biblioteca aisladas: la skin solo se aplica a la interfaz DJ; Configuración y Biblioteca conservan siempre el diseño oscuro Classic.\n• Selector de skins completo: la lista desplegable muestra todas las skins sin recortarse desde cualquier skin.\n• Columnas de Biblioteca independientes: al cambiar el ancho de una columna (Artista, Álbum, Género, etc.) las demás mantienen su tamaño.\n• Notas de versión ordenadas: tipografía uniforme y desplazamiento únicamente vertical.\n\nNovedades (v2.3.8-m1.9)\n• Ajustes de rutas y posicionamiento inicial para DI Pocket y selector de skins.\n\nNovedades (v2.3.7-m1.9)\n• Recursos 3D de DI Pocket incluidos en el APK y mejoras de contraste en menús.\n\nNovedades (v2.3.6-m1.9)\n• Corrección del congelamiento al cargar pistas en DECK 1 y DECK 2.\n\nNovedades (v2.3.5-m1.9)\n• Nueva skin DI Pocket con estética industrial metálica 3D y vista manual de 1 Deck (MIX → 2D → 1D1 → 1D2)."
+  "sha256": "38f717f94687ec0d0b3cdd80949692d5a3bc00c72ce8960d3f6ecd042f4bfb4b",
+  "notes": "Novedades (v2.3.10-m1.9)\n• Proporciones exactas en DI Pocket: bloqueadas las alturas de InfoBar, barra de utilidades, CUE y Crossfader para que toda la interfaz quepa completa en pantalla sin estirarse.\n\nNovedades (v2.3.9-m1.9)\n• Skin DI Pocket corregida: ahora carga completos los Decks, el Mixer metálico 3D y sus controles en todos los modos (MIX, 2D, 1D1, 1D2).\n• Preferencias y Biblioteca aisladas: la skin solo se aplica a la interfaz DJ; Configuración y Biblioteca conservan siempre el diseño oscuro Classic.\n• Selector de skins completo: la lista desplegable muestra todas las skins sin recortarse desde cualquier skin.\n• Columnas de Biblioteca independientes: al cambiar el ancho de una columna (Artista, Álbum, Género, etc.) las demás mantienen su tamaño.\n• Notas de versión ordenadas: tipografía uniforme y desplazamiento únicamente vertical.\n\nNovedades (v2.3.8-m1.9)\n• Ajustes de rutas y posicionamiento inicial para DI Pocket y selector de skins.\n\nNovedades (v2.3.7-m1.9)\n• Recursos 3D de DI Pocket incluidos en el APK y mejoras de contraste en menús.\n\nNovedades (v2.3.6-m1.9)\n• Corrección del congelamiento al cargar pistas en DECK 1 y DECK 2.\n\nNovedades (v2.3.5-m1.9)\n• Nueva skin DI Pocket con estética industrial metálica 3D y vista manual de 1 Deck (MIX → 2D → 1D1 → 1D2)."
 }
