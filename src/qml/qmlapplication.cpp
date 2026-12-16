@@ -54,10 +54,12 @@
 #include "controllers/android.h"
 #include "library/trackcollectionmanager.h"
 #include "mixer/basetrackplayer.h"
+#include "mixer/playerinfo.h"
 #include "mixer/previewdeck.h"
 #include "mixer/sampler.h"
 #include "control/pollingcontrolproxy.h"
 #include "recording/recordingmanager.h"
+#include "track/track.h"
 #include "util/androidpermissions.h"
 #endif
 
@@ -229,6 +231,8 @@ void keepRunningWhilePlaying(QObject* pParent) {
         std::vector<std::unique_ptr<PollingControlProxy>> deckPlay;
         bool running = false;
         int idleSeconds = 0;
+        QString lastTitle;
+        QString lastArtist;
     };
     auto pState = std::make_shared<State>();
     auto* pTimer = new QTimer(pParent);
@@ -247,20 +251,33 @@ void keepRunningWhilePlaying(QObject* pParent) {
         }
         if (playing) {
             pState->idleSeconds = 0;
-            if (pState->running) {
+            QString title = QStringLiteral("Mixxx");
+            QString artist = QStringLiteral("Mixxx DJ");
+            if (TrackPointer pTrack = PlayerInfo::instance().getCurrentPlayingTrack()) {
+                if (!pTrack->getTitle().isEmpty()) {
+                    title = pTrack->getTitle();
+                }
+                if (!pTrack->getArtist().isEmpty()) {
+                    artist = pTrack->getArtist();
+                }
+            }
+            if (pState->running && title == pState->lastTitle && artist == pState->lastArtist) {
                 return;
             }
             pState->running = true;
-            const QString title = QStringLiteral("Mixxx");
+            pState->lastTitle = title;
+            pState->lastArtist = artist;
             const QString text = QCoreApplication::translate(
                     "QmlApplication", "Playing. Tap to open Mixxx.");
-            QNativeInterface::QAndroidApplication::runOnAndroidMainThread([title, text]() {
+            QNativeInterface::QAndroidApplication::runOnAndroidMainThread([title, text, artist]() {
                 QJniObject::callStaticMethod<void>("org/mixxx/PlaybackService",
                         "start",
-                        "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V",
+                        "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)V",
                         QNativeInterface::QAndroidApplication::context().object<jobject>(),
                         QJniObject::fromString(title).object<jstring>(),
-                        QJniObject::fromString(text).object<jstring>());
+                        QJniObject::fromString(text).object<jstring>(),
+                        QJniObject::fromString(artist).object<jstring>(),
+                        static_cast<jboolean>(true));
             });
             return;
         }
@@ -272,6 +289,8 @@ void keepRunningWhilePlaying(QObject* pParent) {
             return;
         }
         pState->running = false;
+        pState->lastTitle.clear();
+        pState->lastArtist.clear();
         QNativeInterface::QAndroidApplication::runOnAndroidMainThread([]() {
             QJniObject::callStaticMethod<void>("org/mixxx/PlaybackService",
                     "stop",

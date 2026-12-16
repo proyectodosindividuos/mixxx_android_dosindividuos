@@ -23,6 +23,12 @@ int addDevicesChangedListener(std::function<void()> callback);
 void removeDevicesChangedListener(int id);
 void notifyDevicesChanged();
 
+/// Registers a function called when an Android Bluetooth or wired audio output
+/// device is added or removed.
+int addAudioDevicesChangedListener(std::function<void()> callback);
+void removeAudioDevicesChangedListener(int id);
+void notifyAudioDevicesChanged();
+
 /// What has to be saved before the process ends, called on the main thread
 /// when the activity closes (see MainActivity.onDestroy()). Empty to unset.
 void setSaveBeforeExit(std::function<void()> save);

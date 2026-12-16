@@ -48,11 +48,17 @@ class SoundManagerAndroid : public QObject {
     /// Reconfigures the audio when a directly driven USB sound card is
     /// plugged in or out
     void slotUsbDevicesChanged();
+    /// Reconfigures the audio when a Bluetooth or wired audio device is
+    /// connected or disconnected
+    void slotAudioDevicesChanged();
 
   private:
     /// Routes the outputs to a connected DJ controller sound card, see
     /// kAutoRouteControllerKey. Modifies and saves the SoundManagerConfig.
     void autoRouteToController();
+    /// Routes Main output to a connected Bluetooth (or fallback Speaker)
+    /// device when no USB controller is active. Returns true if config changed.
+    bool autoRouteBluetoothOrFallback();
     /// Opens the built-in speaker (or any other output) if no physical
     /// output could be opened, so Mixxx never ends up without sound
     void openFallbackOutput(const std::vector<SoundDevicePointer>& devices,
@@ -64,4 +70,7 @@ class SoundManagerAndroid : public QObject {
     /// Debounces USB hotplug notifications
     QTimer* m_pUsbTimer = nullptr;
     int m_usbListenerId = 0;
+    /// Debounces Bluetooth / wired audio hotplug notifications
+    QTimer* m_pAudioTimer = nullptr;
+    int m_audioListenerId = 0;
 };

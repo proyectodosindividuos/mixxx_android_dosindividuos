@@ -177,6 +177,31 @@ void notifyDevicesChanged() {
 }
 
 namespace {
+std::mutex s_audioDevicesChangedLock;
+std::map<int, std::function<void()>> s_audioDevicesChangedListeners;
+int s_nextAudioListenerId = 1;
+} // namespace
+
+int addAudioDevicesChangedListener(std::function<void()> callback) {
+    std::lock_guard lock(s_audioDevicesChangedLock);
+    const int id = s_nextAudioListenerId++;
+    s_audioDevicesChangedListeners.emplace(id, std::move(callback));
+    return id;
+}
+
+void removeAudioDevicesChangedListener(int id) {
+    std::lock_guard lock(s_audioDevicesChangedLock);
+    s_audioDevicesChangedListeners.erase(id);
+}
+
+void notifyAudioDevicesChanged() {
+    std::lock_guard lock(s_audioDevicesChangedLock);
+    for (const auto& [id, callback] : s_audioDevicesChangedListeners) {
+        callback();
+    }
+}
+
+namespace {
 std::mutex s_saveBeforeExitLock;
 std::function<void()> s_saveBeforeExit;
 // Long enough to write the settings and a few tracks, finish a recording and
@@ -222,6 +247,7 @@ void saveBeforeExit() {
 Q_DECLARE_JNI_CLASS(UsbPermissionClass, "org/mixxx/UsbPermission")
 Q_DECLARE_JNI_CLASS(MidiHelperClass, "org/mixxx/MidiHelper")
 Q_DECLARE_JNI_CLASS(MainActivityClass, "org/mixxx/MainActivity")
+Q_DECLARE_JNI_CLASS(AudioHelperClass, "org/mixxx/AudioHelper")
 
 void usbDeviceAccessResult(JNIEnv*, jclass, jobject device, jboolean granted) {
     mixxx::android::usbDeviceAccessResult(device, granted);
@@ -243,6 +269,11 @@ void saveBeforeExit(JNIEnv*, jclass) {
 }
 Q_DECLARE_JNI_NATIVE_METHOD(saveBeforeExit)
 
+void audioDevicesChanged(JNIEnv*, jclass) {
+    mixxx::android::notifyAudioDevicesChanged();
+}
+Q_DECLARE_JNI_NATIVE_METHOD(audioDevicesChanged)
+
 JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM*, void*) {
     QJniEnvironment env;
     env.registerNativeMethods<QtJniTypes::UsbPermissionClass>({
@@ -254,6 +285,9 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM*, void*) {
     });
     env.registerNativeMethods<QtJniTypes::MainActivityClass>({
             Q_JNI_NATIVE_METHOD(saveBeforeExit),
+    });
+    env.registerNativeMethods<QtJniTypes::AudioHelperClass>({
+            Q_JNI_NATIVE_METHOD(audioDevicesChanged),
     });
     return JNI_VERSION_1_6;
 }

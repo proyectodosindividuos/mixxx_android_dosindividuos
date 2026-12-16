@@ -53,12 +53,56 @@ SoundManagerAndroid::SoundManagerAndroid(SoundManager* pSoundManager)
                 this, [this]() { m_pUsbTimer->start(); }, Qt::QueuedConnection);
     });
 #endif
+
+    m_pAudioTimer = new QTimer(this);
+    m_pAudioTimer->setSingleShot(true);
+    m_pAudioTimer->setInterval(800);
+    connect(m_pAudioTimer,
+            &QTimer::timeout,
+            this,
+            &SoundManagerAndroid::slotAudioDevicesChanged);
+    m_audioListenerId = mixxx::android::addAudioDevicesChangedListener([this]() {
+        QMetaObject::invokeMethod(
+                this, [this]() { m_pAudioTimer->start(); }, Qt::QueuedConnection);
+    });
+    QNativeInterface::QAndroidApplication::runOnAndroidMainThread([]() {
+        QJniObject context = QNativeInterface::QAndroidApplication::context();
+        QJniObject::callStaticMethod<void>("org/mixxx/AudioHelper",
+                "registerAudioDeviceCallback",
+                "(Landroid/content/Context;)V",
+                context.object<jobject>());
+    });
 }
 
 SoundManagerAndroid::~SoundManagerAndroid() {
+    mixxx::android::removeAudioDevicesChangedListener(m_audioListenerId);
 #ifdef __ANDROID_USB_AUDIO__
     mixxx::android::removeDevicesChangedListener(m_usbListenerId);
 #endif
+}
+
+void SoundManagerAndroid::slotAudioDevicesChanged() {
+    SoundManagerConfig& config = m_pSoundManager->m_config;
+    for (const auto& pDevice : m_pSoundManager->m_pEnumerator->queryDevices()) {
+        if (!pDevice || !isConfiguredOutput(config, pDevice)) {
+            continue;
+        }
+        const QString name = pDevice->getDisplayName();
+        const bool isUsb = name.endsWith(QStringLiteral(": USB")) ||
+                name.contains(QStringLiteral("Direct USB"), Qt::CaseInsensitive)
+#ifdef __ANDROID_USB_AUDIO__
+                || dynamic_cast<const SoundDeviceAndroidUsb*>(pDevice.data()) != nullptr
+#endif
+                ;
+        if (isUsb) {
+            return;
+        }
+    }
+
+    qInfo() << "Bluetooth/wired audio route changed, refreshing Android audio devices";
+    m_pSoundManager->clearAndQueryDevices();
+    autoRouteBluetoothOrFallback();
+    m_pSoundManager->setupDevices();
 }
 
 void SoundManagerAndroid::slotUsbDevicesChanged() {
@@ -224,6 +268,7 @@ void SoundManagerAndroid::prepareSetup() {
         config.writeToDisk();
     }
     autoRouteToController();
+    autoRouteBluetoothOrFallback();
 #ifdef __ANDROID_USB_AUDIO__
     // A USB sound card driven directly by Mixxx only plays at the rates it
     // supports (e.g. 44.1 kHz for the DDJ-400), there is no resampling
@@ -378,17 +423,27 @@ void SoundManagerAndroid::openFallbackOutput(const std::vector<SoundDevicePointe
     qWarning() << "SoundManager on Android: No physical output device opened! "
                   "Forcing first available output device...";
     SoundDevicePointer targetDevice;
+    SoundDevicePointer wiredDevice;
+    SoundDevicePointer speakerDevice;
     for (const auto& pDevice : devices) {
         if (pDevice && pDevice->getNumOutputChannels() > 0 &&
                 pDevice->getDeviceId().name != kNetworkDeviceInternalName) {
-            if (pDevice->getDisplayName().contains(QStringLiteral("earpiece"), Qt::CaseInsensitive)) {
+            const QString name = pDevice->getDisplayName();
+            if (name.contains(QStringLiteral("earpiece"), Qt::CaseInsensitive)) {
                 continue;
             }
             if (pDevice->getHostAPI().contains(QStringLiteral("Oboe"), Qt::CaseInsensitive)) {
-                // Prefer the built-in speaker, which is always present
-                if (pDevice->getDisplayName().contains(QStringLiteral("Speaker"))) {
+                if (name.endsWith(QStringLiteral(": Bluetooth")) ||
+                        name.contains(QStringLiteral("Bluetooth"), Qt::CaseInsensitive)) {
                     targetDevice = pDevice;
                     break;
+                }
+                if (!wiredDevice && name.contains(QStringLiteral("Wired"), Qt::CaseInsensitive)) {
+                    wiredDevice = pDevice;
+                } else if (!speakerDevice &&
+                        (name.contains(QStringLiteral("Speaker"), Qt::CaseInsensitive) ||
+                                name.contains(QStringLiteral("Altavoz"), Qt::CaseInsensitive))) {
+                    speakerDevice = pDevice;
                 }
                 if (!targetDevice || !targetDevice->getHostAPI().contains(QStringLiteral("Oboe"), Qt::CaseInsensitive)) {
                     targetDevice = pDevice;
@@ -398,6 +453,14 @@ void SoundManagerAndroid::openFallbackOutput(const std::vector<SoundDevicePointe
             if (!targetDevice) {
                 targetDevice = pDevice;
             }
+        }
+    }
+    if (!targetDevice ||
+            (!targetDevice->getDisplayName().contains(QStringLiteral("Bluetooth"), Qt::CaseInsensitive))) {
+        if (wiredDevice) {
+            targetDevice = wiredDevice;
+        } else if (speakerDevice) {
+            targetDevice = speakerDevice;
         }
     }
     if (!targetDevice) {
@@ -428,4 +491,81 @@ void SoundManagerAndroid::openFallbackOutput(const std::vector<SoundDevicePointe
         qInfo() << "Successfully opened fallback Android audio device:"
                 << targetDevice->getDisplayName();
     }
+}
+
+bool SoundManagerAndroid::autoRouteBluetoothOrFallback() {
+    SoundManagerConfig& config = m_pSoundManager->m_config;
+    const auto devices = m_pSoundManager->m_pEnumerator->queryDevices();
+
+    bool configuredPresent = false;
+    bool configuredIsSpeaker = false;
+    for (const auto& pDevice : devices) {
+        if (!pDevice || pDevice->getNumOutputChannels() <= 0 ||
+                !isConfiguredOutput(config, pDevice)) {
+            continue;
+        }
+        const QString name = pDevice->getDisplayName();
+        if (name.endsWith(QStringLiteral(": USB")) ||
+                name.contains(QStringLiteral("Direct USB"), Qt::CaseInsensitive)
+#ifdef __ANDROID_USB_AUDIO__
+                || dynamic_cast<const SoundDeviceAndroidUsb*>(pDevice.data()) != nullptr
+#endif
+        ) {
+            return false;
+        }
+        configuredPresent = true;
+        if (name.contains(QStringLiteral("Speaker"), Qt::CaseInsensitive) ||
+                name.contains(QStringLiteral("Altavoz"), Qt::CaseInsensitive)) {
+            configuredIsSpeaker = true;
+        }
+    }
+
+    SoundDevicePointer pBluetooth;
+    SoundDevicePointer pWired;
+    SoundDevicePointer pSpeaker;
+    for (const auto& pDevice : devices) {
+        if (!pDevice || pDevice->getNumOutputChannels() <= 0 ||
+                pDevice->getDeviceId().name == kNetworkDeviceInternalName ||
+                !pDevice->getHostAPI().contains(QStringLiteral("Oboe"), Qt::CaseInsensitive)) {
+            continue;
+        }
+        const QString name = pDevice->getDisplayName();
+        if (name.contains(QStringLiteral("earpiece"), Qt::CaseInsensitive)) {
+            continue;
+        }
+        if (!pBluetooth && name.contains(QStringLiteral("Bluetooth"), Qt::CaseInsensitive)) {
+            pBluetooth = pDevice;
+        } else if (!pWired && name.contains(QStringLiteral("Wired"), Qt::CaseInsensitive)) {
+            pWired = pDevice;
+        } else if (!pSpeaker &&
+                (name.contains(QStringLiteral("Speaker"), Qt::CaseInsensitive) ||
+                        name.contains(QStringLiteral("Altavoz"), Qt::CaseInsensitive))) {
+            pSpeaker = pDevice;
+        }
+    }
+
+    SoundDevicePointer pTarget;
+    if (pBluetooth && (!configuredPresent || configuredIsSpeaker)) {
+        pTarget = pBluetooth;
+    } else if (!configuredPresent) {
+        pTarget = pWired ? pWired : pSpeaker;
+    }
+
+    if (!pTarget || isConfiguredOutput(config, pTarget)) {
+        return false;
+    }
+
+    qInfo() << "Auto-routing Android Main output to" << pTarget->getDisplayName();
+    config.clearOutputs();
+    const auto channelCount = pTarget->getNumOutputChannels() >= 2
+            ? mixxx::audio::ChannelCount::stereo()
+            : mixxx::audio::ChannelCount::mono();
+    config.addOutput(pTarget->getDeviceId(),
+            AudioOutput(AudioPathType::Main, 0, channelCount, 0));
+    const auto sampleRate = pTarget->getDefaultSampleRate();
+    if (sampleRate.isValid()) {
+        config.setSampleRate(sampleRate);
+    }
+    config.writeToDisk();
+    return true;
 }

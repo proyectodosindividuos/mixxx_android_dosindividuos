@@ -9,27 +9,45 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
+import android.media.MediaMetadata;
+import android.media.session.MediaSession;
+import android.media.session.PlaybackState;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
 import android.util.Log;
 
 /// Keeps Mixxx running while it plays: a foreground service with a
-/// notification and a partial wake lock, so that Android doesn't slow down or
-/// end the app when the screen turns off, during a call or in another app
-/// (above all with Mixxx' own USB audio driver, which Android doesn't see as
-/// playing). Started and stopped by the native code (see QmlApplication).
+/// notification, an active MediaSession (so Bluetooth car stereos and Android
+/// recognize Mixxx as multimedia audio), media AudioFocus, and a partial wake
+/// lock. Started and stopped by the native code (see QmlApplication).
 public class PlaybackService extends Service {
     private static final String TAG = "MixxxPlayback";
     private static final String CHANNEL_ID = "playback";
     private static final int NOTIFICATION_ID = 7422;
+    private static final String EXTRA_ARTIST = "org.mixxx.EXTRA_ARTIST";
+    private static final String EXTRA_PLAYING = "org.mixxx.EXTRA_PLAYING";
 
     private PowerManager.WakeLock mWakeLock;
+    private MediaSession mMediaSession;
+    private AudioManager mAudioManager;
+    private AudioFocusRequest mAudioFocusRequest;
+    private boolean mHasAudioFocus = false;
 
     public static void start(Context context, String title, String text) {
+        start(context, title, text, "", true);
+    }
+
+    public static void start(
+            Context context, String title, String text, String artist, boolean playing) {
         Intent intent = new Intent(context, PlaybackService.class);
         intent.putExtra(Intent.EXTRA_TITLE, title);
         intent.putExtra(Intent.EXTRA_TEXT, text);
+        intent.putExtra(EXTRA_ARTIST, artist);
+        intent.putExtra(EXTRA_PLAYING, playing);
         try {
             context.startForegroundService(intent);
         } catch (RuntimeException e) {
@@ -54,13 +72,27 @@ public class PlaybackService extends Service {
         }
         String title = intent != null ? intent.getStringExtra(Intent.EXTRA_TITLE) : null;
         String text = intent != null ? intent.getStringExtra(Intent.EXTRA_TEXT) : null;
+        String artist = intent != null ? intent.getStringExtra(EXTRA_ARTIST) : null;
+        boolean playing = intent == null || intent.getBooleanExtra(EXTRA_PLAYING, true);
+
+        ensureMediaSession();
+        updateMediaSession(title, artist, playing);
+        if (playing) {
+            requestMediaAudioFocus();
+        }
+
         Notification.Builder builder = new Notification.Builder(this, CHANNEL_ID)
-                .setContentTitle(title != null ? title : "Mixxx")
+                .setContentTitle(title != null && !title.isEmpty() ? title : "Mixxx")
                 .setContentText(text != null ? text : "")
                 .setSmallIcon(getApplicationInfo().icon)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setCategory(Notification.CATEGORY_TRANSPORT);
+        if (mMediaSession != null) {
+            builder.setStyle(new Notification.MediaStyle()
+                    .setMediaSession(mMediaSession.getSessionToken()));
+        }
         Intent openApp = getPackageManager().getLaunchIntentForPackage(getPackageName());
         if (openApp != null) {
             builder.setContentIntent(PendingIntent.getActivity(this, 0, openApp,
@@ -88,8 +120,87 @@ public class PlaybackService extends Service {
         return START_NOT_STICKY;
     }
 
+    private void ensureMediaSession() {
+        if (mMediaSession != null) {
+            return;
+        }
+        mMediaSession = new MediaSession(this, "MixxxMediaSession");
+        mMediaSession.setCallback(new MediaSession.Callback() {
+            @Override
+            public void onPlay() {
+                Log.d(TAG, "MediaSession onPlay");
+            }
+
+            @Override
+            public void onPause() {
+                Log.d(TAG, "MediaSession onPause");
+            }
+        });
+        mMediaSession.setActive(true);
+    }
+
+    private void updateMediaSession(String title, String artist, boolean playing) {
+        if (mMediaSession == null) {
+            return;
+        }
+        String safeTitle = (title != null && !title.isEmpty()) ? title : "Mixxx";
+        String safeArtist = (artist != null && !artist.isEmpty()) ? artist : "Mixxx DJ";
+        MediaMetadata metadata = new MediaMetadata.Builder()
+                .putString(MediaMetadata.METADATA_KEY_TITLE, safeTitle)
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, safeArtist)
+                .build();
+        mMediaSession.setMetadata(metadata);
+
+        long actions = PlaybackState.ACTION_PLAY
+                | PlaybackState.ACTION_PAUSE
+                | PlaybackState.ACTION_PLAY_PAUSE
+                | PlaybackState.ACTION_STOP;
+        int state = playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED;
+        PlaybackState playbackState = new PlaybackState.Builder()
+                .setActions(actions)
+                .setState(state, PlaybackState.PLAYBACK_POSITION_UNKNOWN, playing ? 1.0f : 0.0f)
+                .build();
+        mMediaSession.setPlaybackState(playbackState);
+    }
+
+    private void requestMediaAudioFocus() {
+        if (mAudioManager == null) {
+            mAudioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        }
+        if (mAudioManager == null || mHasAudioFocus) {
+            return;
+        }
+        AudioAttributes attrs = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .build();
+        mAudioFocusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                .setAudioAttributes(attrs)
+                .setAcceptsDelayedFocusGain(true)
+                .setOnAudioFocusChangeListener(focusChange ->
+                        Log.d(TAG, "AudioFocus changed: " + focusChange))
+                .build();
+        int res = mAudioManager.requestAudioFocus(mAudioFocusRequest);
+        mHasAudioFocus = (res == AudioManager.AUDIOFOCUS_REQUEST_GRANTED);
+        Log.i(TAG, "Requested media AudioFocus: " + res);
+    }
+
     @Override
     public void onDestroy() {
+        if (mAudioManager != null && mAudioFocusRequest != null) {
+            mAudioManager.abandonAudioFocusRequest(mAudioFocusRequest);
+            mAudioFocusRequest = null;
+            mHasAudioFocus = false;
+        }
+        if (mMediaSession != null) {
+            PlaybackState stopped = new PlaybackState.Builder()
+                    .setState(PlaybackState.STATE_STOPPED, 0, 0.0f)
+                    .build();
+            mMediaSession.setPlaybackState(stopped);
+            mMediaSession.setActive(false);
+            mMediaSession.release();
+            mMediaSession = null;
+        }
         if (mWakeLock != null && mWakeLock.isHeld()) {
             mWakeLock.release();
         }

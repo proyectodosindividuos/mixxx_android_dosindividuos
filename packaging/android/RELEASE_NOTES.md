@@ -1,3 +1,6 @@
+Novedades (v2.3.19-m1.9)
+• Audio multimedia por Bluetooth para radio de auto: agregada MediaSession activa con metadatos de pista, foco de audio multimedia y detección automática en caliente de salidas Bluetooth A2DP con modo Oboe estándar.
+
 Novedades (v2.3.18-m1.9)
 • Mixer íntegro en Reloop (arquitectura de 4 columnas estilo Classic): perillas HIGH, MID, LOW, FILTER (plateada con aro cian) y GAIN con escalado 1:1 limpio sin solapamientos, selector QuickFX, faders de volumen altos con VU LED vertical, botones 🎧 CUE y crossfader completo con asignación 1/2.
 
