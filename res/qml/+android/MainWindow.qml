@@ -1003,6 +1003,12 @@ Item {
                     fadeTarget: waveforms
                 }
 
+                Rectangle {
+                    anchors.fill: parent
+                    color: "#0B0D10"
+                    z: -1
+                }
+
                 Loader {
                     id: deck3waveform
 
@@ -1090,8 +1096,8 @@ Item {
                 readonly property real targetDeckHeight: (root.viewMode === 2 || root.maximizeLibrary) ? 70 : (root.hideMixerForHardware ? Math.max(150, Math.round(mixer.height * 0.82)) : mixer.height)
 
                 SplitView.fillHeight: root.viewMode === 0 || root.viewMode === 2 || root.maximizeLibrary || (root.viewMode === 1 && library.visible)
-                SplitView.minimumHeight: (root.viewMode === 1 && !root.maximizeLibrary) ? targetDeckHeight : 60
-                SplitView.preferredHeight: (root.viewMode === 1 && !library.visible) ? targetDeckHeight : Math.round(splitView.height * 0.68)
+                SplitView.minimumHeight: (root.viewMode === 1 && !root.maximizeLibrary) ? Math.min(targetDeckHeight, Math.round(splitView.height * 0.68)) : 60
+                SplitView.preferredHeight: (root.viewMode === 1 && !library.visible) ? Math.min(targetDeckHeight, Math.round(splitView.height * 0.72)) : Math.round(splitView.height * 0.68)
                 visible: root.viewMode !== 3
 
                 Deck {
@@ -1149,7 +1155,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.top: parent.top
                     groups: [deck1.group, deck2.group, deck3.group, deck4.group]
-                    height: implicitHeight
+                    height: (parent.height > 0 && !root.show4decks) ? Math.min(implicitHeight, parent.height) : implicitHeight
                     show4decks: root.show4decks
                     visible: root.viewMode === 1 && !root.maximizeLibrary && !root.hideMixerForHardware && !root.singleDeckLinkMode
                     width: implicitWidth

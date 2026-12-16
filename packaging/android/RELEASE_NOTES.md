@@ -1,3 +1,8 @@
+Novedades (v2.3.12-m1.9)
+• Ajuste multi-resolución: DI Pocket ahora se adapta automáticamente a la altura de cada pantalla sin estirarse ni recortar controles inferiores.
+• Contraste garantizado en Biblioteca y Ondas: la lista de canciones y el fondo de las waveforms permanecen siempre en oscuro de alto contraste en cualquier skin.
+• Líneas de recorrido en faders: visibles las pistas de 2 px detrás de los faders de volumen, tempo y crossfader.
+
 Novedades (v2.3.11-m1.9)
 • Proporciones finales en DI Pocket: cabezas de faders a escala real, Pad Bank de 8 pads visible, aro blanco del Jogwheel permanente y todos los controles inferiores (SYNC/CUE/PLAY y Crossfader) completos en pantalla.
 

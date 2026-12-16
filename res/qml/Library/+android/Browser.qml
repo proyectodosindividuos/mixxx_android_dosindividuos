@@ -111,7 +111,7 @@ Rectangle {
         }
     }
 
-    color: Theme.backgroundColor
+    color: Theme.libraryBackgroundColor
     border.color: Theme.accentColor
     border.width: highlighted ? 2 : 0
 
@@ -122,7 +122,7 @@ Rectangle {
     Rectangle {
         anchors.fill: parent
         anchors.margins: 2
-        color: Theme.sunkenBackgroundColor
+        color: Theme.librarySunkenBackgroundColor
 
         ColumnLayout {
             anchors.fill: parent
@@ -282,7 +282,7 @@ Rectangle {
                                             orientation: Gradient.Horizontal
 
                                             GradientStop {
-                                                color: Theme.sunkenBackgroundColor
+                                                color: Theme.librarySunkenBackgroundColor
                                                 position: 1
                                             }
                                             GradientStop {

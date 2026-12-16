@@ -14,7 +14,7 @@ Rectangle {
     property bool show4decks: false
 
     implicitWidth: 196
-    implicitHeight: 360
+    implicitHeight: 256
     color: "#9C9E9A"
     radius: 8
     border.color: "#727470"
@@ -119,6 +119,8 @@ Rectangle {
                 group: root.g1
                 key: "volume"
                 bar.enabled: false
+                backgroundMargin: 0
+                bg: Qt.resolvedUrl("images/fader_track_v.svg")
                 fg: Qt.resolvedUrl("images/fader_cap_studio_white.png")
                 handleImage.width: 28
                 handleImage.height: 15
@@ -199,6 +201,8 @@ Rectangle {
                 group: root.g2
                 key: "volume"
                 bar.enabled: false
+                backgroundMargin: 0
+                bg: Qt.resolvedUrl("images/fader_track_v.svg")
                 fg: Qt.resolvedUrl("images/fader_cap_studio_white.png")
                 handleImage.width: 28
                 handleImage.height: 15
@@ -215,7 +219,8 @@ Rectangle {
             group: "[Master]"
             key: "crossfader"
             bar.enabled: false
-            bg: Theme.imgCrossfaderBackground
+            backgroundMargin: 0
+            bg: Qt.resolvedUrl("images/fader_track_h.svg")
             fg: Qt.resolvedUrl("images/xfader_cap_studio.png")
             handleImage.width: 15
             handleImage.height: 22

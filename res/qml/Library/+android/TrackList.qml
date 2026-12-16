@@ -487,7 +487,7 @@ Rectangle {
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        color: Theme.sunkenBackgroundColor
+        color: Theme.librarySunkenBackgroundColor
         height: 48
         border.color: Theme.panelSplitterBackground
         border.width: 1

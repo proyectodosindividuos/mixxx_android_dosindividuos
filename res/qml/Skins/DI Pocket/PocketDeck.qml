@@ -85,9 +85,9 @@ Rectangle {
         DeckComponent.InfoBar {
             Layout.fillWidth: true
             Layout.fillHeight: false
-            Layout.preferredHeight: 36
-            Layout.minimumHeight: 36
-            Layout.maximumHeight: 36
+            Layout.preferredHeight: 34
+            Layout.minimumHeight: 34
+            Layout.maximumHeight: 34
             group: root.group
             rightColumnWidth: 72
         }
@@ -400,9 +400,9 @@ Rectangle {
                     RowLayout {
                         Layout.fillWidth: true
                         Layout.fillHeight: false
-                        Layout.preferredHeight: 30
-                        Layout.minimumHeight: 30
-                        Layout.maximumHeight: 30
+                        Layout.preferredHeight: 28
+                        Layout.minimumHeight: 28
+                        Layout.maximumHeight: 28
                         spacing: 4
 
                         // SYNC KEYCAP
@@ -780,6 +780,9 @@ Rectangle {
                     group: root.group
                     key: "rate"
                     bar.enabled: false
+                    backgroundMargin: 0
+                    bg: Qt.resolvedUrl("images/fader_track_v.svg")
+                    fg: Qt.resolvedUrl("images/fader_cap_studio_white.png")
                     handleImage.width: 22
                     handleImage.height: 14
                 }

@@ -128,4 +128,6 @@ QtObject {
     property color libraryKeyHarmonicColor: "#00b0ff"
     property color libraryKeyHarmonicText: "#00e5ff"
     property color libraryKeyHarmonicBackground: "#00b0ff22"
+    property color libraryBackgroundColor: "#1e1e20"
+    property color librarySunkenBackgroundColor: "#0C0C0C"
 }
