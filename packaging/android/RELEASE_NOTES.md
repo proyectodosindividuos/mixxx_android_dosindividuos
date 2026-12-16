@@ -1,3 +1,6 @@
+Novedades (v2.3.18-m1.9)
+• Mixer íntegro en Reloop (arquitectura de 4 columnas estilo Classic): perillas HIGH, MID, LOW, FILTER (plateada con aro cian) y GAIN con escalado 1:1 limpio sin solapamientos, selector QuickFX, faders de volumen altos con VU LED vertical, botones 🎧 CUE y crossfader completo con asignación 1/2.
+
 Novedades (v2.3.14-m1.9)
 • Corrección definitiva al volver a Classic desde DI Pocket (o cualquier otra skin): agregado `Theme.resetToDefaults()` determinista para restaurar siempre los fondos oscuros originales de pantalla, TopBar, Decks y Mixer sin que queden fondos claros ni recuadros residuales.
 
