@@ -43,47 +43,52 @@ Rectangle {
         // 1. 3D BLACK KNOBS (GAIN, HI, MID, LOW) + LARGER SILVER/ORANGE FILTER KNOB
         GridLayout {
             Layout.fillWidth: true
+            Layout.fillHeight: false
+            Layout.maximumHeight: 122
             columns: 3
             rowSpacing: 2
             columnSpacing: 2
 
             // GAIN
-            Skin.ControlKnob { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; group: root.g1; key: "pregain"; color: "#0284C7"; backgroundSource: Qt.resolvedUrl("images/knob_black_3d.png") }
+            Skin.ControlKnob { Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 22; Layout.preferredHeight: 22; Layout.maximumWidth: 22; Layout.maximumHeight: 22; group: root.g1; key: "pregain"; color: "#0284C7"; backgroundSource: Qt.resolvedUrl("images/knob_black_3d.png") }
             Text { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: "GAIN"; font.bold: true; font.pixelSize: 8; color: "#1B1F26" }
-            Skin.ControlKnob { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; group: root.g2; key: "pregain"; color: "#0284C7"; backgroundSource: Qt.resolvedUrl("images/knob_black_3d.png") }
+            Skin.ControlKnob { Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 22; Layout.preferredHeight: 22; Layout.maximumWidth: 22; Layout.maximumHeight: 22; group: root.g2; key: "pregain"; color: "#0284C7"; backgroundSource: Qt.resolvedUrl("images/knob_black_3d.png") }
 
             // HI
-            Skin.EqKnob { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; knob.color: "#FFFFFF"; knob.backgroundSource: Qt.resolvedUrl("images/knob_black_3d.png"); knob.group: "[EqualizerRack1_" + root.g1 + "_Effect1]"; knob.key: "parameter3"; statusKey: "button_parameter3" }
+            Skin.EqKnob { Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 22; Layout.preferredHeight: 22; Layout.maximumWidth: 22; Layout.maximumHeight: 22; knob.color: "#FFFFFF"; knob.backgroundSource: Qt.resolvedUrl("images/knob_black_3d.png"); knob.group: "[EqualizerRack1_" + root.g1 + "_Effect1]"; knob.key: "parameter3"; statusKey: "button_parameter3" }
             Text { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: "HI"; font.bold: true; font.pixelSize: 8; color: "#1B1F26" }
-            Skin.EqKnob { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; knob.color: "#FFFFFF"; knob.backgroundSource: Qt.resolvedUrl("images/knob_black_3d.png"); knob.group: "[EqualizerRack1_" + root.g2 + "_Effect1]"; knob.key: "parameter3"; statusKey: "button_parameter3" }
+            Skin.EqKnob { Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 22; Layout.preferredHeight: 22; Layout.maximumWidth: 22; Layout.maximumHeight: 22; knob.color: "#FFFFFF"; knob.backgroundSource: Qt.resolvedUrl("images/knob_black_3d.png"); knob.group: "[EqualizerRack1_" + root.g2 + "_Effect1]"; knob.key: "parameter3"; statusKey: "button_parameter3" }
 
             // MID
-            Skin.EqKnob { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; knob.color: "#FFFFFF"; knob.backgroundSource: Qt.resolvedUrl("images/knob_black_3d.png"); knob.group: "[EqualizerRack1_" + root.g1 + "_Effect1]"; knob.key: "parameter2"; statusKey: "button_parameter2" }
+            Skin.EqKnob { Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 22; Layout.preferredHeight: 22; Layout.maximumWidth: 22; Layout.maximumHeight: 22; knob.color: "#FFFFFF"; knob.backgroundSource: Qt.resolvedUrl("images/knob_black_3d.png"); knob.group: "[EqualizerRack1_" + root.g1 + "_Effect1]"; knob.key: "parameter2"; statusKey: "button_parameter2" }
             Text { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: "MID"; font.bold: true; font.pixelSize: 8; color: "#1B1F26" }
-            Skin.EqKnob { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; knob.color: "#FFFFFF"; knob.backgroundSource: Qt.resolvedUrl("images/knob_black_3d.png"); knob.group: "[EqualizerRack1_" + root.g2 + "_Effect1]"; knob.key: "parameter2"; statusKey: "button_parameter2" }
+            Skin.EqKnob { Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 22; Layout.preferredHeight: 22; Layout.maximumWidth: 22; Layout.maximumHeight: 22; knob.color: "#FFFFFF"; knob.backgroundSource: Qt.resolvedUrl("images/knob_black_3d.png"); knob.group: "[EqualizerRack1_" + root.g2 + "_Effect1]"; knob.key: "parameter2"; statusKey: "button_parameter2" }
 
             // LOW
-            Skin.EqKnob { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; knob.color: "#FFFFFF"; knob.backgroundSource: Qt.resolvedUrl("images/knob_black_3d.png"); knob.group: "[EqualizerRack1_" + root.g1 + "_Effect1]"; knob.key: "parameter1"; statusKey: "button_parameter1" }
+            Skin.EqKnob { Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 22; Layout.preferredHeight: 22; Layout.maximumWidth: 22; Layout.maximumHeight: 22; knob.color: "#FFFFFF"; knob.backgroundSource: Qt.resolvedUrl("images/knob_black_3d.png"); knob.group: "[EqualizerRack1_" + root.g1 + "_Effect1]"; knob.key: "parameter1"; statusKey: "button_parameter1" }
             Text { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: "LOW"; font.bold: true; font.pixelSize: 8; color: "#1B1F26" }
-            Skin.EqKnob { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; knob.color: "#FFFFFF"; knob.backgroundSource: Qt.resolvedUrl("images/knob_black_3d.png"); knob.group: "[EqualizerRack1_" + root.g2 + "_Effect1]"; knob.key: "parameter1"; statusKey: "button_parameter1" }
+            Skin.EqKnob { Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 22; Layout.preferredHeight: 22; Layout.maximumWidth: 22; Layout.maximumHeight: 22; knob.color: "#FFFFFF"; knob.backgroundSource: Qt.resolvedUrl("images/knob_black_3d.png"); knob.group: "[EqualizerRack1_" + root.g2 + "_Effect1]"; knob.key: "parameter1"; statusKey: "button_parameter1" }
 
-            // LARGER FILTER KNOB (~30% bigger, silver/dark-ring + orange mark)
-            Skin.QuickFxKnob { Layout.alignment: Qt.AlignHCenter; width: 32; height: 32; group: "[QuickEffectRack1_" + root.g1 + "]"; knob.color: "#E86825"; knob.backgroundSource: Qt.resolvedUrl("images/knob_filter_large.png") }
+            // LARGER FILTER KNOB (~27% bigger, silver/dark-ring + orange mark)
+            Skin.QuickFxKnob { Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 28; Layout.preferredHeight: 28; Layout.maximumWidth: 28; Layout.maximumHeight: 28; group: "[QuickEffectRack1_" + root.g1 + "]"; knob.color: "#E86825"; knob.backgroundSource: Qt.resolvedUrl("images/knob_filter_large.png") }
             Rectangle {
                 Layout.alignment: Qt.AlignHCenter
-                width: 34
-                height: 14
+                Layout.preferredWidth: 34
+                Layout.preferredHeight: 14
                 radius: 3
                 color: "#E86825"
                 Text { anchors.centerIn: parent; text: "FILT"; font.bold: true; font.pixelSize: 8; color: "#FFFFFF" }
             }
-            Skin.QuickFxKnob { Layout.alignment: Qt.AlignHCenter; width: 32; height: 32; group: "[QuickEffectRack1_" + root.g2 + "]"; knob.color: "#E86825"; knob.backgroundSource: Qt.resolvedUrl("images/knob_filter_large.png") }
+            Skin.QuickFxKnob { Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 28; Layout.preferredHeight: 28; Layout.maximumWidth: 28; Layout.maximumHeight: 28; group: "[QuickEffectRack1_" + root.g2 + "]"; knob.color: "#E86825"; knob.backgroundSource: Qt.resolvedUrl("images/knob_filter_large.png") }
         }
 
         // 2. PFL ROW
         RowLayout {
             Layout.fillWidth: true
-            Layout.preferredHeight: 22
+            Layout.fillHeight: false
+            Layout.preferredHeight: 20
+            Layout.minimumHeight: 20
+            Layout.maximumHeight: 20
             spacing: 4
 
             Item {
@@ -199,7 +204,10 @@ Rectangle {
         // 4. WIDE STUDIO CROSSFADER
         Skin.ControlFader {
             Layout.fillWidth: true
-            Layout.preferredHeight: 30
+            Layout.fillHeight: false
+            Layout.preferredHeight: 26
+            Layout.minimumHeight: 26
+            Layout.maximumHeight: 26
             group: "[Master]"
             key: "crossfader"
             bar.enabled: false

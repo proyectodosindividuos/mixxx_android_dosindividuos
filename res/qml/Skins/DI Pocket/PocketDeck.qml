@@ -84,7 +84,10 @@ Rectangle {
         // 1. OLED INFOBAR (Title, Key, BPM, Time, PFL)
         DeckComponent.InfoBar {
             Layout.fillWidth: true
-            Layout.preferredHeight: 38
+            Layout.fillHeight: false
+            Layout.preferredHeight: 36
+            Layout.minimumHeight: 36
+            Layout.maximumHeight: 36
             group: root.group
             rightColumnWidth: 72
         }
@@ -92,7 +95,10 @@ Rectangle {
         // 2. COMPACT BENTO UTILITY STRIP (SLIP, EJECT, BEATJUMP, PAD MODES)
         RowLayout {
             Layout.fillWidth: true
-            Layout.preferredHeight: 24
+            Layout.fillHeight: false
+            Layout.preferredHeight: 22
+            Layout.minimumHeight: 22
+            Layout.maximumHeight: 22
             LayoutMirroring.enabled: root.mirrored
             LayoutMirroring.childrenInherit: false
             spacing: 2
@@ -382,7 +388,10 @@ Rectangle {
                     // TRANSPORT ROW: SYNC - CUE (RED 1:1) - PLAY (GREEN 1:1)
                     RowLayout {
                         Layout.fillWidth: true
+                        Layout.fillHeight: false
                         Layout.preferredHeight: 32
+                        Layout.minimumHeight: 32
+                        Layout.maximumHeight: 32
                         spacing: 4
 
                         // SYNC KEYCAP

@@ -1,3 +1,6 @@
+Novedades (v2.3.10-m1.9)
+• Proporciones exactas en DI Pocket: bloqueadas las alturas de InfoBar, barra de utilidades, CUE y Crossfader para que toda la interfaz quepa completa en pantalla sin estirarse.
+
 Novedades (v2.3.9-m1.9)
 • Skin DI Pocket corregida: ahora carga completos los Decks, el Mixer metálico 3D y sus controles en todos los modos (MIX, 2D, 1D1, 1D2).
 • Preferencias y Biblioteca aisladas: la skin solo se aplica a la interfaz DJ; Configuración y Biblioteca conservan siempre el diseño oscuro Classic.
