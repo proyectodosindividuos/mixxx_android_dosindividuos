@@ -6,11 +6,12 @@ import QtQuick 2.12
 import QtQuick.Controls 2.12
 import QtQuick.Layouts
 import QtQuick.Shapes
+import Qt5Compat.GraphicalEffects
 import "../../Theme"
 
-// DI Pocket: Bento-Box Deck with 100% Classic feature parity
-// (InfoBar + PFL, SLIP, Eject, Beatjump, 4 Pad Modes, RVR/DVS/PFL/KEY/QNT,
-// Tempo Fader, 1:1 Jogwheel with high-legibility OLED hub, circular Play/Cue).
+// DI Pocket: Bento-Box Metallic Deck with 100% Classic feature parity
+// (No mirroring: identical left-to-right layout on Deck 1 and Deck 2,
+// SYNC - CUE - PLAY transport, 3D top-down Hotcues with ColorOverlay).
 Rectangle {
     id: root
 
@@ -20,17 +21,24 @@ Rectangle {
 
     readonly property bool isDeck1: group === "[Channel1]"
     readonly property bool isDeck2: group === "[Channel2]"
-    readonly property bool mirrored: isDeck2
+    readonly property bool mirrored: false
     readonly property color deckAccent: isDeck1 ? "#E86825" : (isDeck2 ? "#0284C7" : (group === "[Channel3]" ? "#16A34A" : "#9333EA"))
     readonly property int deckNum: isDeck1 ? 1 : (isDeck2 ? 2 : (group === "[Channel3]" ? 3 : 4))
     readonly property bool isRemoteSlave: Mixxx.DualDeck.isMaster && Mixxx.DualDeck.isSlaveDeck(deckNum)
     readonly property int beatjumpBars: Math.max(1, Math.round(beatjumpSizeControl.value || 4))
 
-    color: "#D8D7D1"
+    color: "#B4B6B2"
     radius: 8
-    border.color: "#B5B5AD"
+    border.color: "#8A8C88"
     border.width: 1
     clip: true
+
+    Image {
+        anchors.fill: parent
+        source: "images/chassis_bg.png"
+        fillMode: Image.Tile
+        opacity: 0.92
+    }
 
     // Core Mixxx Controls
     Mixxx.ControlProxy { id: trackLoadedControl; group: root.group; key: "track_loaded" }
@@ -246,14 +254,22 @@ Rectangle {
             LayoutMirroring.childrenInherit: false
             spacing: 3
 
-            // A. MATTE WHITE JOGWHEEL MODULE (#F2F1EC)
+            // A. BRUSHED METALLIC JOGWHEEL MODULE
             Rectangle {
                 Layout.fillHeight: true
-                Layout.preferredWidth: Math.round(parent.width * 0.48)
-                color: "#F2F1EC"
+                Layout.preferredWidth: Math.round(parent.width * 0.44)
+                color: "#C5C7C3"
                 radius: 8
-                border.color: "#C9C8C0"
+                border.color: "#8A8C88"
                 border.width: 1
+                clip: true
+
+                Image {
+                    anchors.fill: parent
+                    source: "images/chassis_bg.png"
+                    fillMode: Image.Tile
+                    opacity: 0.85
+                }
 
                 ColumnLayout {
                     anchors.fill: parent
@@ -363,11 +379,38 @@ Rectangle {
                         }
                     }
 
-                    // TRANSPORT ROW: CUE (RED 1:1) + PLAY (GREEN 1:1) + SYNC
+                    // TRANSPORT ROW: SYNC - CUE (RED 1:1) - PLAY (GREEN 1:1)
                     RowLayout {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 32
                         spacing: 4
+
+                        // SYNC KEYCAP
+                        Item {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            Skin.HardwareButtonBg {
+                                anchors.fill: parent
+                                active: syncControl.value > 0
+                                pressed: syncMa.pressed
+                                activeColor: "#E86825"
+                            }
+                            Text {
+                                anchors.centerIn: parent
+                                text: "SYNC"
+                                font.bold: true
+                                font.pixelSize: 9
+                                color: syncControl.value > 0 ? "#FFFFFF" : "#1B1F26"
+                            }
+                            MouseArea {
+                                id: syncMa
+                                anchors.fill: parent
+                                onClicked: {
+                                    if (Mixxx.ControllerLearning.active) { Mixxx.ControllerLearning.tapUiControl(root.group, "sync_enabled"); return; }
+                                    syncControl.value = syncControl.value > 0 ? 0 : 1;
+                                }
+                            }
+                        }
 
                         // CUE (1:1 Red Circle)
                         Item {
@@ -442,45 +485,26 @@ Rectangle {
                                 }
                             }
                         }
-
-                        // SYNC KEYCAP
-                        Item {
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            Skin.HardwareButtonBg {
-                                anchors.fill: parent
-                                active: syncControl.value > 0
-                                pressed: syncMa.pressed
-                                activeColor: "#E86825"
-                            }
-                            Text {
-                                anchors.centerIn: parent
-                                text: "SYNC"
-                                font.bold: true
-                                font.pixelSize: 9
-                                color: syncControl.value > 0 ? "#FFFFFF" : "#1B1F26"
-                            }
-                            MouseArea {
-                                id: syncMa
-                                anchors.fill: parent
-                                onClicked: {
-                                    if (Mixxx.ControllerLearning.active) { Mixxx.ControllerLearning.tapUiControl(root.group, "sync_enabled"); return; }
-                                    syncControl.value = syncControl.value > 0 ? 0 : 1;
-                                }
-                            }
-                        }
                     }
                 }
             }
 
-            // B. DARK OLED PAD BANK (#16181B)
+            // B. BRUSHED METALLIC PAD BANK (No plain black background)
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                color: "#16181B"
+                color: "#A4A6A2"
                 radius: 8
-                border.color: "#2D3036"
+                border.color: "#7E807C"
                 border.width: 1
+                clip: true
+
+                Image {
+                    anchors.fill: parent
+                    source: "images/chassis_bg.png"
+                    fillMode: Image.Tile
+                    opacity: 0.78
+                }
 
                 // MODE 0: HOTCUES 1-8 (Full color when assigned, matte white when empty)
                 GridLayout {
@@ -508,21 +532,20 @@ Rectangle {
                             }
                             Skin.HotcuePopup { id: padPopup; hotcue: hotcue }
 
-                            // Full-color sculpted keycap when set, matte white keycap when empty
-                            BorderImage {
+                            // Top-down 90-degree 3D keycap with dynamic ColorOverlay when assigned
+                            Image {
+                                id: keycapBaseImg
                                 anchors.fill: parent
-                                visible: !hotcue.isSet
-                                source: padMa.pressed ? Qt.resolvedUrl("../../" + Theme.imgButtonPressed) : Qt.resolvedUrl("../../" + Theme.imgButton)
-                                border { top: 6; left: 6; right: 6; bottom: 6 }
+                                source: Qt.resolvedUrl("../../" + Theme.imgButton)
+                                fillMode: Image.Stretch
+                                smooth: true
+                                opacity: padMa.pressed ? 0.85 : 1.0
                             }
-                            Rectangle {
-                                anchors.fill: parent
+                            ColorOverlay {
+                                anchors.fill: keycapBaseImg
+                                source: keycapBaseImg
                                 visible: hotcue.isSet
-                                radius: 5
-                                color: hotcue.color
-                                border.color: Qt.darker(hotcue.color, 1.35)
-                                border.width: 1
-                                opacity: padMa.pressed ? 0.8 : 1.0
+                                color: Qt.rgba(hotcue.color.r, hotcue.color.g, hotcue.color.b, 0.72)
                             }
                             Text {
                                 anchors.centerIn: parent
@@ -683,7 +706,7 @@ Rectangle {
                         model: [
                             { label: "RVR", key: "reverseroll", col: "#E86825", momentary: true },
                             { label: "DVS", key: "vinylcontrol_enabled", col: "#06B6D4", momentary: false },
-                            { label: "PFL", key: "pfl", col: "#E86825", momentary: false },
+                            { label: "🎧",  key: "pfl", col: "#E86825", momentary: false },
                             { label: "KEY", key: "keylock", col: "#22C55E", momentary: false },
                             { label: "QNT", key: "quantize", col: "#E86825", momentary: false }
                         ]
@@ -726,7 +749,7 @@ Rectangle {
                     Layout.preferredWidth: 22
                     group: root.group
                     key: "rate"
-                    barColor: root.deckAccent
+                    bar.enabled: false
                 }
             }
         }

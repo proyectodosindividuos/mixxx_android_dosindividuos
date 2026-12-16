@@ -1,3 +1,7 @@
+### Novedades (v2.3.5-m1.9)
+- **Nueva skin DI Pocket (Hardware Metálico 3D):** Chasis en aluminio cepillado metalizado, Mixer perforado con perillas negras 3D, perilla `FILTER` grande plateada/naranja, faders estilo estudio con pista fina (`2px`) y cabezas neutras, vúmetro OLED segmentado de 4 zonas (`Cyan/Verde/Amarillo/Rojo`), botones circulares `CUE` rojo / `PLAY` verde en orden `SYNC - CUE - PLAY`, Hotcues 3D en vista superior 90° y botones de pre-escucha `🎧 CUE`.
+- **Vista 1 Deck Manual (sin requerir LINK):** El botón `MIX` de la barra superior ahora cicla entre `MIX` → `2D` → `1D1` → `1D2` en todas las skins, mostrando el Deck activo a ancho completo con waveforms apiladas al 70% / 30%.
+
 ### Novedades (v2.3.4-m1.9)
 - **Carga fluida en DECK 1 y DECK 2:** Al tocar DECK 1 o DECK 2 dentro de la biblioteca se carga la pista sin congelarse y regresa automáticamente al Deck.
 - **Jogwheels en skins personalizadas:** Corregida la ruta de imágenes de los platos en DI DJ Mobile y DI Pocket.

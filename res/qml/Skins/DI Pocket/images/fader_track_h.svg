@@ -1,5 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="24" viewBox="0 0 128 24">
-  <rect x="4" y="9" width="120" height="6" rx="3" fill="#1B1F26" />
-  <line x1="64" y1="3" x2="64" y2="7" stroke="#E86825" stroke-width="1.5" />
-  <line x1="64" y1="17" x2="64" y2="21" stroke="#E86825" stroke-width="1.5" />
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="32" viewBox="0 0 128 32">
+  <rect x="4" y="15" width="120" height="2" rx="1" fill="#141619" />
+  <g stroke="#1B1F26" stroke-opacity="0.55" stroke-width="1">
+    <line x1="16" y1="6" x2="16" y2="11" /><line x1="16" y1="21" x2="16" y2="26" />
+    <line x1="40" y1="8" x2="40" y2="11" /><line x1="40" y1="21" x2="40" y2="24" />
+    <line x1="64" y1="4" x2="64" y2="11" stroke="#E86825" stroke-opacity="0.95" stroke-width="1.5" />
+    <line x1="64" y1="21" x2="64" y2="28" stroke="#E86825" stroke-opacity="0.95" stroke-width="1.5" />
+    <line x1="88" y1="8" x2="88" y2="11" /><line x1="88" y1="21" x2="88" y2="24" />
+    <line x1="112" y1="6" x2="112" y2="11" /><line x1="112" y1="21" x2="112" y2="26" />
+  </g>
 </svg>
