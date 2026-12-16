@@ -1,3 +1,7 @@
+### Novedades (v2.3.4-m1.9)
+- **Carga fluida en DECK 1 y DECK 2:** Al tocar DECK 1 o DECK 2 dentro de la biblioteca se carga la pista sin congelarse y regresa automáticamente al Deck.
+- **Jogwheels en skins personalizadas:** Corregida la ruta de imágenes de los platos en DI DJ Mobile y DI Pocket.
+
 ### Novedades (v2.3.3-m1.9)
 - **Descarga silenciosa de actualizaciones:** Silenciado el sonido repetitivo de notificación del sistema mientras se descarga una nueva versión desde la app.
 

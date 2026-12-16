@@ -156,11 +156,13 @@ Item {
     property bool hideMixerForHardware: Mixxx.MobileApp.hideMixerForHardware
     onHideMixerForHardwareChanged: Mixxx.MobileApp.hideMixerForHardware = hideMixerForHardware
 
+    property int manualSingleDeck: 0 // 0: off, 1: Deck 1, 2: Deck 2
     readonly property bool dualLinkSlaveActive: Mixxx.DualDeck.isSlave && Mixxx.DualDeck.connected
     readonly property bool dualLinkMasterActive: Mixxx.DualDeck.isMaster && Mixxx.DualDeck.connectedSlavesCount > 0
-    readonly property bool singleDeckLinkMode: dualLinkSlaveActive || dualLinkMasterActive
-    readonly property bool stackedLinkWaveforms: singleDeckLinkMode && Mixxx.DualDeck.showStackedWaveform
-    readonly property bool hideOtherWaveformInLink: singleDeckLinkMode && !Mixxx.DualDeck.showStackedWaveform
+    readonly property bool manualSingleDeckMode: !dualLinkSlaveActive && !dualLinkMasterActive && manualSingleDeck > 0
+    readonly property bool singleDeckLinkMode: dualLinkSlaveActive || dualLinkMasterActive || manualSingleDeckMode
+    readonly property bool stackedLinkWaveforms: (dualLinkSlaveActive || dualLinkMasterActive) ? Mixxx.DualDeck.showStackedWaveform : manualSingleDeckMode
+    readonly property bool hideOtherWaveformInLink: singleDeckLinkMode && !stackedLinkWaveforms
     readonly property int singleDeckNumber: {
         if (dualLinkSlaveActive) {
             return Math.max(1, Math.min(2, Mixxx.DualDeck.assignedDeck));
@@ -168,6 +170,9 @@ Item {
         if (dualLinkMasterActive) {
             const slaves = Mixxx.DualDeck.slaveDecks || [];
             return (slaves.indexOf(1) !== -1 && slaves.indexOf(2) === -1) ? 2 : 1;
+        }
+        if (manualSingleDeckMode) {
+            return manualSingleDeck;
         }
         return 1;
     }
@@ -393,17 +398,31 @@ Item {
                     Skin.Button {
                         id: mixerToggleButton
                         Layout.preferredHeight: 28
-                        Layout.preferredWidth: 36
-                        activeColor: "#22c55e"
-                        backgroundColor: !root.hideMixerForHardware ? "#14532d" : (Theme.dayMode ? "#dbe2ec" : "#181d27")
-                        normalColor: !root.hideMixerForHardware ? "#ffffff" : (Theme.dayMode ? "#1e293b" : "#b0bec5")
-                        checkable: true
-                        checked: !root.hideMixerForHardware
-                        text: "MIX"
+                        Layout.preferredWidth: 38
+                        activeColor: root.manualSingleDeckMode ? "#f97316" : "#22c55e"
+                        backgroundColor: root.manualSingleDeckMode ? "#7c2d12" : (!root.hideMixerForHardware ? "#14532d" : (Theme.dayMode ? "#dbe2ec" : "#181d27"))
+                        normalColor: (root.manualSingleDeckMode || !root.hideMixerForHardware) ? "#ffffff" : (Theme.dayMode ? "#1e293b" : "#b0bec5")
+                        checkable: false
+                        checked: !root.hideMixerForHardware || root.manualSingleDeckMode
+                        text: root.manualSingleDeck === 1 ? "1D1" : (root.manualSingleDeck === 2 ? "1D2" : (root.hideMixerForHardware ? "2D" : "MIX"))
                         font.bold: true
                         font.pixelSize: 10
                         onClicked: {
-                            root.hideMixerForHardware = !root.hideMixerForHardware;
+                            if (root.dualLinkSlaveActive || root.dualLinkMasterActive) {
+                                root.hideMixerForHardware = !root.hideMixerForHardware;
+                                return;
+                            }
+                            if (!root.hideMixerForHardware && root.manualSingleDeck === 0) {
+                                root.hideMixerForHardware = true;
+                                root.manualSingleDeck = 0;
+                            } else if (root.hideMixerForHardware && root.manualSingleDeck === 0) {
+                                root.manualSingleDeck = 1;
+                            } else if (root.manualSingleDeck === 1) {
+                                root.manualSingleDeck = 2;
+                            } else {
+                                root.manualSingleDeck = 0;
+                                root.hideMixerForHardware = false;
+                            }
                         }
                     }
                 }

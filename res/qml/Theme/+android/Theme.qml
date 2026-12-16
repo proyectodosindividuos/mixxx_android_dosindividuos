@@ -58,6 +58,8 @@ QtObject {
     property string imgSliderHandle: "images/slider_handle.svg"
     property string imgVolumeSliderBackground: "images/slider_volume.svg"
     property color cueActiveColor: "#ff9800"
+    property string customDeckUrl: ""
+    property string customMixerUrl: ""
     property color padTrayColor: "transparent"
     property color playActiveColor: "#00e676"
     property color knobBackgroundColor: "#262626"

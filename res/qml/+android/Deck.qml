@@ -477,14 +477,24 @@ Item {
         id: hardwareDeckLoader
 
         anchors.fill: parent
-        active: !root.minimized && root.hardwareMode
+        active: !root.minimized && (root.hardwareMode || Theme.customDeckUrl !== "")
         visible: active
 
-        sourceComponent: Component {
-            DeckComponent.HardwareDeck {
-                currentTrack: root.currentTrack
-                group: root.group
+        source: Theme.customDeckUrl !== "" ? Qt.resolvedUrl("../" + Theme.customDeckUrl) : ""
+        sourceComponent: Theme.customDeckUrl === "" ? defaultHardwareDeckComponent : null
+
+        onLoaded: {
+            if (item) {
+                item.currentTrack = Qt.binding(() => root.currentTrack);
+                item.group = Qt.binding(() => root.group);
             }
+        }
+    }
+    Component {
+        id: defaultHardwareDeckComponent
+        DeckComponent.HardwareDeck {
+            currentTrack: root.currentTrack
+            group: root.group
         }
     }
     Mixxx.PlayerDropArea {
