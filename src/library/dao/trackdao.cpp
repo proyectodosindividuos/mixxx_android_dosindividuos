@@ -769,7 +769,7 @@ TrackId TrackDAO::addTracksAddTrack(const TrackPointer& pTrack, bool unremove) {
         if (m_trackLocationIdColumn == UndefinedRecordIndex) {
             m_trackLocationIdColumn =
                     m_pQueryTrackLocationSelect->record().indexOf(
-                            LIBRARYTABLE_MIXXXDELETED);
+                            LIBRARYTABLE_ID);
         }
         DbId trackLocationId;
         while (m_pQueryTrackLocationSelect->next()) {
@@ -888,8 +888,12 @@ TrackPointer TrackDAO::addTracksAddFile(
         return nullptr;
     }
 
+    // Declare pTrack before cacheResolver so cacheResolver unlocks
+    // GlobalTrackCache::m_mutex BEFORE pTrack's destructor can run
+    // GlobalTrackCache::evictAndSaveCachedTrack() synchronously.
+    TrackPointer pTrack;
     auto cacheResolver = GlobalTrackCacheResolver(fileAccess);
-    TrackPointer pTrack = cacheResolver.getTrack();
+    pTrack = cacheResolver.getTrack();
     switch (cacheResolver.getLookupResult()) {
     case GlobalTrackCacheLookupResult::Hit: {
         VERIFY_OR_DEBUG_ASSERT(pTrack) {
