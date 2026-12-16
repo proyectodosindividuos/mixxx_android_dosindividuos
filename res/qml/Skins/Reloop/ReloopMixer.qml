@@ -18,7 +18,7 @@ Rectangle {
     property bool show4decks: false
 
     implicitWidth: 196
-    implicitHeight: 360
+    implicitHeight: 256
     color: "#101216"
     radius: 7
     border.color: "#2E343E"
@@ -51,7 +51,10 @@ Rectangle {
         // 0. TECHNICAL HEADER SILKSCREEN
         RowLayout {
             Layout.fillWidth: true
+            Layout.fillHeight: false
             Layout.preferredHeight: 12
+            Layout.minimumHeight: 12
+            Layout.maximumHeight: 12
             spacing: 2
             Text { text: "CH 1"; font.bold: true; font.pixelSize: 7; color: "#94A3B8"; Layout.fillWidth: true; horizontalAlignment: Text.AlignLeft }
             Text { text: "ELITE"; font.bold: true; font.pixelSize: 8; font.letterSpacing: 1.4; color: "#E2E8F0"; horizontalAlignment: Text.AlignHCenter }
@@ -62,7 +65,7 @@ Rectangle {
         GridLayout {
             Layout.fillWidth: true
             Layout.fillHeight: false
-            Layout.maximumHeight: 124
+            Layout.maximumHeight: 114
             columns: 3
             rowSpacing: 2
             columnSpacing: 2
@@ -70,16 +73,16 @@ Rectangle {
             // GAIN
             Skin.ControlKnob {
                 Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: 22; Layout.preferredHeight: 22
-                Layout.maximumWidth: 22; Layout.maximumHeight: 22
+                Layout.preferredWidth: 20; Layout.preferredHeight: 20
+                Layout.maximumWidth: 20; Layout.maximumHeight: 20
                 group: root.g1; key: "pregain"; color: root.cyanLed
                 backgroundSource: Qt.resolvedUrl("images/knob_elite_eq.png")
             }
             Text { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: "GAIN"; font.bold: true; font.pixelSize: 7; color: "#CBD5E1" }
             Skin.ControlKnob {
                 Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: 22; Layout.preferredHeight: 22
-                Layout.maximumWidth: 22; Layout.maximumHeight: 22
+                Layout.preferredWidth: 20; Layout.preferredHeight: 20
+                Layout.maximumWidth: 20; Layout.maximumHeight: 20
                 group: root.g2; key: "pregain"; color: root.cyanLed
                 backgroundSource: Qt.resolvedUrl("images/knob_elite_eq.png")
             }
@@ -87,8 +90,8 @@ Rectangle {
             // HIGH
             Skin.EqKnob {
                 Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: 22; Layout.preferredHeight: 22
-                Layout.maximumWidth: 22; Layout.maximumHeight: 22
+                Layout.preferredWidth: 20; Layout.preferredHeight: 20
+                Layout.maximumWidth: 20; Layout.maximumHeight: 20
                 knob.color: "#FFFFFF"
                 knob.backgroundSource: Qt.resolvedUrl("images/knob_elite_eq.png")
                 knob.group: "[EqualizerRack1_" + root.g1 + "_Effect1]"
@@ -97,8 +100,8 @@ Rectangle {
             Text { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: "HIGH"; font.bold: true; font.pixelSize: 7; color: "#CBD5E1" }
             Skin.EqKnob {
                 Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: 22; Layout.preferredHeight: 22
-                Layout.maximumWidth: 22; Layout.maximumHeight: 22
+                Layout.preferredWidth: 20; Layout.preferredHeight: 20
+                Layout.maximumWidth: 20; Layout.maximumHeight: 20
                 knob.color: "#FFFFFF"
                 knob.backgroundSource: Qt.resolvedUrl("images/knob_elite_eq.png")
                 knob.group: "[EqualizerRack1_" + root.g2 + "_Effect1]"
@@ -108,8 +111,8 @@ Rectangle {
             // MID
             Skin.EqKnob {
                 Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: 22; Layout.preferredHeight: 22
-                Layout.maximumWidth: 22; Layout.maximumHeight: 22
+                Layout.preferredWidth: 20; Layout.preferredHeight: 20
+                Layout.maximumWidth: 20; Layout.maximumHeight: 20
                 knob.color: "#FFFFFF"
                 knob.backgroundSource: Qt.resolvedUrl("images/knob_elite_eq.png")
                 knob.group: "[EqualizerRack1_" + root.g1 + "_Effect1]"
@@ -118,8 +121,8 @@ Rectangle {
             Text { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: "MID"; font.bold: true; font.pixelSize: 7; color: "#CBD5E1" }
             Skin.EqKnob {
                 Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: 22; Layout.preferredHeight: 22
-                Layout.maximumWidth: 22; Layout.maximumHeight: 22
+                Layout.preferredWidth: 20; Layout.preferredHeight: 20
+                Layout.maximumWidth: 20; Layout.maximumHeight: 20
                 knob.color: "#FFFFFF"
                 knob.backgroundSource: Qt.resolvedUrl("images/knob_elite_eq.png")
                 knob.group: "[EqualizerRack1_" + root.g2 + "_Effect1]"
@@ -129,8 +132,8 @@ Rectangle {
             // LOW
             Skin.EqKnob {
                 Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: 22; Layout.preferredHeight: 22
-                Layout.maximumWidth: 22; Layout.maximumHeight: 22
+                Layout.preferredWidth: 20; Layout.preferredHeight: 20
+                Layout.maximumWidth: 20; Layout.maximumHeight: 20
                 knob.color: "#FFFFFF"
                 knob.backgroundSource: Qt.resolvedUrl("images/knob_elite_eq.png")
                 knob.group: "[EqualizerRack1_" + root.g1 + "_Effect1]"
@@ -139,8 +142,8 @@ Rectangle {
             Text { Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; text: "LOW"; font.bold: true; font.pixelSize: 7; color: "#CBD5E1" }
             Skin.EqKnob {
                 Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: 22; Layout.preferredHeight: 22
-                Layout.maximumWidth: 22; Layout.maximumHeight: 22
+                Layout.preferredWidth: 20; Layout.preferredHeight: 20
+                Layout.maximumWidth: 20; Layout.maximumHeight: 20
                 knob.color: "#FFFFFF"
                 knob.backgroundSource: Qt.resolvedUrl("images/knob_elite_eq.png")
                 knob.group: "[EqualizerRack1_" + root.g2 + "_Effect1]"
@@ -150,8 +153,8 @@ Rectangle {
             // TWEAK FX (FILTER) — Brushed Silver Knob with Cyan LED Ring
             Skin.QuickFxKnob {
                 Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: 28; Layout.preferredHeight: 28
-                Layout.maximumWidth: 28; Layout.maximumHeight: 28
+                Layout.preferredWidth: 26; Layout.preferredHeight: 26
+                Layout.maximumWidth: 26; Layout.maximumHeight: 26
                 group: "[QuickEffectRack1_" + root.g1 + "]"
                 knob.color: root.cyanLed
                 knob.backgroundSource: Qt.resolvedUrl("images/knob_elite_filter_silver.png")
@@ -167,8 +170,8 @@ Rectangle {
             }
             Skin.QuickFxKnob {
                 Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: 28; Layout.preferredHeight: 28
-                Layout.maximumWidth: 28; Layout.maximumHeight: 28
+                Layout.preferredWidth: 26; Layout.preferredHeight: 26
+                Layout.maximumWidth: 26; Layout.maximumHeight: 26
                 group: "[QuickEffectRack1_" + root.g2 + "]"
                 knob.color: root.cyanLed
                 knob.backgroundSource: Qt.resolvedUrl("images/knob_elite_filter_silver.png")
@@ -179,9 +182,9 @@ Rectangle {
         RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: false
-            Layout.preferredHeight: 20
-            Layout.minimumHeight: 20
-            Layout.maximumHeight: 20
+            Layout.preferredHeight: 18
+            Layout.minimumHeight: 18
+            Layout.maximumHeight: 18
             spacing: 4
 
             Rectangle {
@@ -230,6 +233,7 @@ Rectangle {
                 group: root.g1
                 key: "volume"
                 bar.enabled: false
+                backgroundMargin: 0
                 bg: Qt.resolvedUrl("images/fader_track_v.svg")
                 fg: Qt.resolvedUrl("images/fader_cap_cyan_v.png")
                 handleImage.width: 28
@@ -301,6 +305,7 @@ Rectangle {
                 group: root.g2
                 key: "volume"
                 bar.enabled: false
+                backgroundMargin: 0
                 bg: Qt.resolvedUrl("images/fader_track_v.svg")
                 fg: Qt.resolvedUrl("images/fader_cap_cyan_v.png")
                 handleImage.width: 28
@@ -318,6 +323,7 @@ Rectangle {
             group: "[Master]"
             key: "crossfader"
             bar.enabled: false
+            backgroundMargin: 0
             bg: Qt.resolvedUrl("images/fader_track_h.svg")
             fg: Qt.resolvedUrl("images/fader_cap_cyan_h.png")
             handleImage.width: 15

@@ -317,7 +317,9 @@ Rectangle {
                         GridLayout {
                             Layout.fillWidth: true
                             Layout.fillHeight: false
-                            Layout.preferredHeight: 30
+                            Layout.preferredHeight: 28
+                            Layout.minimumHeight: 28
+                            Layout.maximumHeight: 28
                             columns: 2
                             rows: 2
                             columnSpacing: 2
@@ -366,6 +368,7 @@ Rectangle {
 
                             // MODE 0: 8 HOTCUES — STRICTLY 1:1 SQUARE RGB SILICONE PADS
                             Item {
+                                id: hotcueGridWrap
                                 anchors.fill: parent
                                 anchors.margins: 3
                                 visible: root.padMode === 0
@@ -376,13 +379,13 @@ Rectangle {
                                 Grid {
                                     anchors.centerIn: parent
                                     columns: 2
-                                    spacing: parent.padGap
+                                    spacing: hotcueGridWrap.padGap
 
                                     Repeater {
                                         model: 8
                                         Item {
                                             required property int index
-                                            width: padTray.width > 0 ? parent.parent.sqSize : 24
+                                            width: hotcueGridWrap.sqSize
                                             height: width
 
                                             Skin.Hotcue {
@@ -490,6 +493,7 @@ Rectangle {
 
                             // MODE 2: LOOPS (1/4 .. 16 + RELOOP) — 1:1 SQUARE PADS
                             Item {
+                                id: loopGridWrap
                                 anchors.fill: parent
                                 anchors.margins: 3
                                 visible: root.padMode === 2
@@ -500,13 +504,13 @@ Rectangle {
                                 Grid {
                                     anchors.centerIn: parent
                                     columns: 2
-                                    spacing: parent.padGap
+                                    spacing: loopGridWrap.padGap
 
                                     Repeater {
                                         model: [0.25, 0.5, 1, 2, 4, 8, 16, 0]
                                         ReloopBtn {
                                             required property real modelData
-                                            width: parent.parent.sqSize
+                                            width: loopGridWrap.sqSize
                                             height: width
                                             readonly property bool isReloop: modelData === 0
                                             Mixxx.ControlProxy { id: loopBtn; group: root.group; key: isReloop ? "reloop_toggle" : ("beatloop_" + modelData + "_toggle") }
@@ -564,6 +568,8 @@ Rectangle {
                     Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
+                        Layout.preferredWidth: 130
+                        Layout.minimumWidth: 96
                         clip: true
 
                         Item {
@@ -782,7 +788,10 @@ Rectangle {
                 // White 7-Segment LED BPM Display
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 22
+                    Layout.fillHeight: false
+                    Layout.preferredHeight: 20
+                    Layout.minimumHeight: 20
+                    Layout.maximumHeight: 20
                     radius: 3
                     color: "#06080B"
                     border.color: "#2C323C"
@@ -802,6 +811,10 @@ Rectangle {
                 // Pitch Percentage Readout
                 Text {
                     Layout.fillWidth: true
+                    Layout.fillHeight: false
+                    Layout.preferredHeight: 11
+                    Layout.minimumHeight: 11
+                    Layout.maximumHeight: 11
                     horizontalAlignment: Text.AlignHCenter
                     readonly property double pct: root.isRemoteSlave ? Mixxx.DualDeck.slavePitch : (rateControl.value * rateRangeControl.value * 100)
                     text: (pct >= 0 ? "+" : "") + pct.toFixed(1) + "%"
@@ -814,7 +827,10 @@ Rectangle {
                 // Pitch Range (+/-8 & +/-16/50)
                 RowLayout {
                     Layout.fillWidth: true
+                    Layout.fillHeight: false
                     Layout.preferredHeight: 16
+                    Layout.minimumHeight: 16
+                    Layout.maximumHeight: 16
                     spacing: 2
 
                     ReloopBtn {
@@ -863,16 +879,21 @@ Rectangle {
                         group: root.group
                         key: "rate"
                         bar.enabled: false
+                        backgroundMargin: 0
                         bg: Qt.resolvedUrl("images/fader_track_v.svg")
                         fg: Qt.resolvedUrl("images/fader_cap_cyan_v.png")
-                        handleImage.width: 28
-                        handleImage.height: 15
+                        handleImage.width: 22
+                        handleImage.height: 14
                     }
                 }
 
                 // Subtle Hardware Silkscreen
                 Text {
                     Layout.fillWidth: true
+                    Layout.fillHeight: false
+                    Layout.preferredHeight: 9
+                    Layout.minimumHeight: 9
+                    Layout.maximumHeight: 9
                     horizontalAlignment: Text.AlignHCenter
                     text: "RP-8000 MK2"
                     color: "#64748B"

@@ -1,3 +1,7 @@
+Novedades (v2.3.13-m1.9)
+• Nueva skin Reloop (RP-8000 MK2 + ELITE): chasis negro anodizado 3D, platos estroboscópicos cromados 1:1 en orientación de cabina real, 8 pads RGB cuadrados (1:1) en bloque vertical, display BPM LED blanco de 7 segmentos, perillas EQ negras con base blanca, perillas TWEAK FX plateadas con aro LED cian, VU de 4 columnas y faders con línea cian.
+• Endurecimiento multi-resolución en Reloop: todos los recursos PNG 3D (90° top-down) incluidos en el APK, alturas y anchos mínimos bloqueados para evitar recortes en cualquier pantalla y paridad 100% con Classic (SYNC, CUE, PLAY, DVS, SLIP, Q, KEY, Beatjump, Loop IN/OUT, PFL 🎧 CUE, Eject, LINK y MIDI Learn).
+
 Novedades (v2.3.12-m1.9)
 • Ajuste multi-resolución: DI Pocket ahora se adapta automáticamente a la altura de cada pantalla sin estirarse ni recortar controles inferiores.
 • Contraste garantizado en Biblioteca y Ondas: la lista de canciones y el fondo de las waveforms permanecen siempre en oscuro de alto contraste en cualquier skin.
