@@ -1093,13 +1093,12 @@ Item {
             Item {
                 id: lowerSection
 
-                id: deckRow
                 readonly property real maxDeckRowHeight: Math.max(150, Math.round(splitView.height * 0.72))
                 readonly property real targetDeckHeight: (root.viewMode === 2 || root.maximizeLibrary) ? 70 : mixer.height
 
                 SplitView.fillHeight: root.viewMode === 0 || root.viewMode === 2 || root.maximizeLibrary || (root.viewMode === 1 && library.visible)
                 SplitView.minimumHeight: (root.viewMode === 1 && !root.maximizeLibrary) ? Math.min(targetDeckHeight, Math.round(splitView.height * 0.68)) : 60
-                SplitView.preferredHeight: (root.viewMode === 1 && !library.visible) ? Math.min(targetDeckHeight, deckRow.maxDeckRowHeight) : Math.round(splitView.height * 0.68)
+                SplitView.preferredHeight: (root.viewMode === 1 && !library.visible) ? Math.min(targetDeckHeight, lowerSection.maxDeckRowHeight) : Math.round(splitView.height * 0.68)
                 visible: root.viewMode !== 3
 
                 Deck {
@@ -1157,7 +1156,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.top: parent.top
                     groups: [deck1.group, deck2.group, deck3.group, deck4.group]
-                    height: (!root.show4decks && deckRow.maxDeckRowHeight > 0) ? Math.min(implicitHeight, deckRow.maxDeckRowHeight) : implicitHeight
+                    height: (!root.show4decks && lowerSection.maxDeckRowHeight > 0) ? Math.min(implicitHeight, lowerSection.maxDeckRowHeight) : implicitHeight
                     show4decks: root.show4decks
                     visible: root.viewMode === 1 && !root.maximizeLibrary && !root.hideMixerForHardware && !root.singleDeckLinkMode
                     width: implicitWidth

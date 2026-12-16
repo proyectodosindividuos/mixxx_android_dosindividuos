@@ -1,9 +1,17 @@
 Novedades (v2.3.14-m1.9)
 • Corrección definitiva al volver a Classic desde DI Pocket (o cualquier otra skin): agregado `Theme.resetToDefaults()` determinista para restaurar siempre los fondos oscuros originales de pantalla, TopBar, Decks y Mixer sin que queden fondos claros ni recuadros residuales.
 
+Novedades (v2.3.16-m1.9)
+• Arranque seguro sin cierres: corregido identificador duplicado en MainWindow al iniciar la aplicación.
+• Incluye todas las mejoras de v2.3.15-m1.9 (knobs EQ/Filter limpios, cambio de vista estable MIX ↔ 2D ↔ 1D y pads cuadrados 1:1).
+
 Novedades (v2.3.15-m1.9)
 • Nueva skin Reloop (RP-8000 MK2 + ELITE): chasis negro anodizado 3D, platos estroboscópicos cromados 1:1 en orientación de cabina real, 8 pads RGB cuadrados (1:1) en bloque vertical, display BPM LED blanco de 7 segmentos, perillas EQ negras con base blanca, perillas TWEAK FX plateadas con aro LED cian, VU de 4 columnas y faders con línea cian.
 • Endurecimiento multi-resolución en Reloop: todos los recursos PNG 3D (90° top-down) incluidos en el APK, alturas y anchos mínimos bloqueados para evitar recortes en cualquier pantalla y paridad 100% con Classic (SYNC, CUE, PLAY, DVS, SLIP, Q, KEY, Beatjump, Loop IN/OUT, PFL 🎧 CUE, Eject, LINK y MIDI Learn).
+
+Novedades (v2.3.16-m1.9)
+• Arranque seguro sin cierres: corregido identificador duplicado en MainWindow al iniciar la aplicación.
+• Incluye todas las mejoras de v2.3.15-m1.9 (knobs EQ/Filter limpios, cambio de vista estable MIX ↔ 2D ↔ 1D y pads cuadrados 1:1).
 
 Novedades (v2.3.15-m1.9)
 • Knobs EQ y Filter limpios: ajustado el tamaño interno de las perillas HI, MID, LOW y FILT para evitar superposiciones en el Mixer.
