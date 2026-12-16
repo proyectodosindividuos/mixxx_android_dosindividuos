@@ -422,74 +422,85 @@ void SoundManagerAndroid::openFallbackOutput(const std::vector<SoundDevicePointe
 
     qWarning() << "SoundManager on Android: No physical output device opened! "
                   "Forcing first available output device...";
-    SoundDevicePointer targetDevice;
+    SoundDevicePointer bluetoothDevice;
     SoundDevicePointer wiredDevice;
     SoundDevicePointer speakerDevice;
+    SoundDevicePointer otherOboeDevice;
+    SoundDevicePointer otherDevice;
     for (const auto& pDevice : devices) {
-        if (pDevice && pDevice->getNumOutputChannels() > 0 &&
-                pDevice->getDeviceId().name != kNetworkDeviceInternalName) {
-            const QString name = pDevice->getDisplayName();
-            if (name.contains(QStringLiteral("earpiece"), Qt::CaseInsensitive)) {
-                continue;
+        if (!pDevice || pDevice->getNumOutputChannels() <= 0 ||
+                pDevice->getDeviceId().name == kNetworkDeviceInternalName) {
+            continue;
+        }
+        const QString name = pDevice->getDisplayName();
+        if (name.contains(QStringLiteral("earpiece"), Qt::CaseInsensitive)) {
+            continue;
+        }
+        if (pDevice->getHostAPI().contains(QStringLiteral("Oboe"), Qt::CaseInsensitive)) {
+            if (!bluetoothDevice &&
+                    (name.endsWith(QStringLiteral(": Bluetooth")) ||
+                            name.contains(QStringLiteral("Bluetooth"), Qt::CaseInsensitive))) {
+                bluetoothDevice = pDevice;
+            } else if (!wiredDevice && name.contains(QStringLiteral("Wired"), Qt::CaseInsensitive)) {
+                wiredDevice = pDevice;
+            } else if (!speakerDevice &&
+                    (name.contains(QStringLiteral("Speaker"), Qt::CaseInsensitive) ||
+                            name.contains(QStringLiteral("Altavoz"), Qt::CaseInsensitive))) {
+                speakerDevice = pDevice;
+            } else if (!otherOboeDevice) {
+                otherOboeDevice = pDevice;
             }
-            if (pDevice->getHostAPI().contains(QStringLiteral("Oboe"), Qt::CaseInsensitive)) {
-                if (name.endsWith(QStringLiteral(": Bluetooth")) ||
-                        name.contains(QStringLiteral("Bluetooth"), Qt::CaseInsensitive)) {
-                    targetDevice = pDevice;
-                    break;
-                }
-                if (!wiredDevice && name.contains(QStringLiteral("Wired"), Qt::CaseInsensitive)) {
-                    wiredDevice = pDevice;
-                } else if (!speakerDevice &&
-                        (name.contains(QStringLiteral("Speaker"), Qt::CaseInsensitive) ||
-                                name.contains(QStringLiteral("Altavoz"), Qt::CaseInsensitive))) {
-                    speakerDevice = pDevice;
-                }
-                if (!targetDevice || !targetDevice->getHostAPI().contains(QStringLiteral("Oboe"), Qt::CaseInsensitive)) {
-                    targetDevice = pDevice;
-                }
-                continue;
-            }
-            if (!targetDevice) {
-                targetDevice = pDevice;
-            }
+        } else if (!otherDevice) {
+            otherDevice = pDevice;
         }
     }
-    if (!targetDevice ||
-            (!targetDevice->getDisplayName().contains(QStringLiteral("Bluetooth"), Qt::CaseInsensitive))) {
-        if (wiredDevice) {
-            targetDevice = wiredDevice;
-        } else if (speakerDevice) {
-            targetDevice = speakerDevice;
+
+    QList<SoundDevicePointer> candidates;
+    for (const auto& pCandidate :
+            {bluetoothDevice, wiredDevice, speakerDevice, otherOboeDevice, otherDevice}) {
+        if (pCandidate && !candidates.contains(pCandidate)) {
+            candidates.append(pCandidate);
         }
     }
-    if (!targetDevice) {
+    if (candidates.isEmpty()) {
         return;
     }
 
-    const auto channelCount = targetDevice->getNumOutputChannels() >= 2
-            ? mixxx::audio::ChannelCount::stereo()
-            : mixxx::audio::ChannelCount::mono();
-    AudioOutput forcedOut(AudioPathType::Main, 0, channelCount, 0);
-    auto pSource = m_pSoundManager->m_registeredSources.value(forcedOut);
-    const CSAMPLE* pBuffer = pSource ? pSource->buffer(forcedOut).data() : nullptr;
-    if (!pBuffer) {
-        return;
-    }
-    targetDevice->clearOutputs();
-    AudioOutputBuffer aob(forcedOut, pBuffer);
-    targetDevice->addOutput(aob);
-    targetDevice->setSampleRate(config.getSampleRate());
-    targetDevice->setConfigFramesPerBuffer(config.getFramesPerBuffer());
-    if (targetDevice->open(true, config.getSyncBuffers()) == SoundDeviceStatus::Ok) {
-        *pMainClockRef = targetDevice;
-        ++*pOutputDevicesOpened;
-        pDevicesNotFound->remove(targetDevice->getDeviceId());
-        // Not saved to the configuration on purpose: the configured device
-        // (e.g. a DJ controller that isn't plugged in yet) must be used
-        // again next time.
-        qInfo() << "Successfully opened fallback Android audio device:"
-                << targetDevice->getDisplayName();
+    for (const auto& targetDevice : candidates) {
+        const auto channelCount = targetDevice->getNumOutputChannels() >= 2
+                ? mixxx::audio::ChannelCount::stereo()
+                : mixxx::audio::ChannelCount::mono();
+        AudioOutput forcedOut(AudioPathType::Main, 0, channelCount, 0);
+        auto pSource = m_pSoundManager->m_registeredSources.value(forcedOut);
+        const CSAMPLE* pBuffer = pSource ? pSource->buffer(forcedOut).data() : nullptr;
+        if (!pBuffer) {
+            continue;
+        }
+        targetDevice->clearOutputs();
+        AudioOutputBuffer aob(forcedOut, pBuffer);
+        targetDevice->addOutput(aob);
+        const auto preferredRate = targetDevice->getDefaultSampleRate().isValid()
+                ? targetDevice->getDefaultSampleRate()
+                : config.getSampleRate();
+        targetDevice->setSampleRate(preferredRate);
+        targetDevice->setConfigFramesPerBuffer(config.getFramesPerBuffer());
+        SoundDeviceStatus openStatus = targetDevice->open(true, config.getSyncBuffers());
+        if (openStatus != SoundDeviceStatus::Ok && preferredRate != config.getSampleRate()) {
+            targetDevice->setSampleRate(config.getSampleRate());
+            openStatus = targetDevice->open(true, config.getSyncBuffers());
+        }
+        if (openStatus == SoundDeviceStatus::Ok) {
+            *pMainClockRef = targetDevice;
+            ++*pOutputDevicesOpened;
+            pDevicesNotFound->remove(targetDevice->getDeviceId());
+            // Not saved to the configuration on purpose: the configured device
+            // (e.g. a DJ controller that isn't plugged in yet) must be used
+            // again next time.
+            qInfo() << "Successfully opened fallback Android audio device:"
+                    << targetDevice->getDisplayName();
+            return;
+        }
+        targetDevice->clearOutputs();
     }
 }
 

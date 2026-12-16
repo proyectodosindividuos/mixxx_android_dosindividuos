@@ -256,14 +256,10 @@ SoundDeviceStatus SoundDevicePortAudio::open(bool isClkRefDevice, int syncBuffer
 #ifdef PA_USE_OBOE
     PaOboeStreamInfo obeoStreamInfo;
     if (m_deviceTypeId == PaHostApiTypeId::paOboe) {
-        const bool isBluetooth = getDisplayName().contains(
-                QStringLiteral("Bluetooth"), Qt::CaseInsensitive);
         PaOboe_InitializeStreamInfo(&obeoStreamInfo);
         obeoStreamInfo.androidOutputUsage = PaOboe_Usage::Media;
         obeoStreamInfo.androidInputPreset = PaOboe_InputPreset::Generic;
-        obeoStreamInfo.performanceMode = isBluetooth
-                ? PaOboe_PerformanceMode::None
-                : PaOboe_PerformanceMode::LowLatency;
+        obeoStreamInfo.performanceMode = PaOboe_PerformanceMode::LowLatency;
         obeoStreamInfo.sharingMode = PaOboe_SharingMode::Shared;
         obeoStreamInfo.contentType = PaOboe_ContentType::Music;
         obeoStreamInfo.packageName = ANDROID_PACKAGE_NAME;

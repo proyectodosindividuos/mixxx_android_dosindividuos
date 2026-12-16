@@ -1,3 +1,6 @@
+Novedades (v2.3.20-m1.9)
+• Bluetooth a velocidad real y respaldo estable: restaurado el modo de reloj Oboe estándar para evitar reproducción acelerada por Bluetooth, y mejorado el respaldo automático de salida para conservar Bluetooth si un controlador USB conectado por hub no abre audio.
+
 Novedades (v2.3.19-m1.9)
 • Audio multimedia por Bluetooth para radio de auto: agregada MediaSession activa con metadatos de pista, foco de audio multimedia y detección automática en caliente de salidas Bluetooth A2DP con modo Oboe estándar.
 
