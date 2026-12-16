@@ -82,7 +82,7 @@ ComboBox {
     }
     contentItem: Text {
         clip: root.clip
-        color: Theme.deckTextColor
+        color: "#f1f5f9"
         elide: root.clip ? Text.ElideNone : Text.ElideRight
         font: root.font
         leftPadding: 5
@@ -107,7 +107,7 @@ ComboBox {
             radius: 4
         }
         contentItem: Text {
-            color: itemDlgt.highlighted ? "#ffffff" : Theme.deckTextColor
+            color: itemDlgt.highlighted ? "#ffffff" : "#cbd5e1"
             elide: Text.ElideRight
             font.pixelSize: Math.max(12, root.font.pixelSize)
             font.bold: itemDlgt.highlighted
