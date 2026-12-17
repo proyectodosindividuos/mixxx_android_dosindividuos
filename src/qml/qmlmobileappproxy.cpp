@@ -15,7 +15,10 @@
 namespace {
 
 const ConfigKey kSkinConfigKey(QStringLiteral("[Config]"), QStringLiteral("AndroidSkin"));
+const ConfigKey kSkinDefaultedVersionKey(
+        QStringLiteral("[Config]"), QStringLiteral("AndroidSkinDefaultedVersion"));
 const QString kClassicSkin = QStringLiteral("Classic");
+const QString kDefaultSkin = QStringLiteral("Reloop");
 const ConfigKey kHiddenTopBarItemsKey(
         QStringLiteral("[Skin]"), QStringLiteral("AndroidHiddenTopBarItems"));
 const ConfigKey kHideMixerForHardwareKey(
@@ -35,6 +38,23 @@ namespace qml {
 QmlMobileAppProxy::QmlMobileAppProxy(QObject* pParent)
         : QObject(pParent) {
 }
+
+namespace {
+void applyDefaultSkinOnNewBuild(const UserSettingsPointer& pConfig) {
+    if (!pConfig) {
+        return;
+    }
+    const QString currentVersion = QmlMobileAppProxy::installedVersion();
+    if (currentVersion.isEmpty()) {
+        return;
+    }
+    if (pConfig->getValue(kSkinDefaultedVersionKey, QString()) != currentVersion) {
+        pConfig->setValue(kSkinConfigKey, kDefaultSkin);
+        pConfig->setValue(kSkinDefaultedVersionKey, currentVersion);
+        pConfig->save();
+    }
+}
+} // namespace
 
 // static
 QmlMobileAppProxy* QmlMobileAppProxy::create(QQmlEngine* pQmlEngine, QJSEngine*) {
@@ -65,7 +85,8 @@ QString QmlMobileAppProxy::installedVersion() {
 
 QString QmlMobileAppProxy::skin() const {
     const UserSettingsPointer pConfig = QmlConfigProxy::get();
-    return pConfig ? pConfig->getValue(kSkinConfigKey, kClassicSkin) : kClassicSkin;
+    applyDefaultSkinOnNewBuild(pConfig);
+    return pConfig ? pConfig->getValue(kSkinConfigKey, kDefaultSkin) : kDefaultSkin;
 }
 
 void QmlMobileAppProxy::setSkin(const QString& skin) {

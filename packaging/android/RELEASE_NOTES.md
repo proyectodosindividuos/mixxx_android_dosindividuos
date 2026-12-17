@@ -1,3 +1,6 @@
+Novedades (v2.3.22-m1.9)
+• Tema Reloop por defecto al actualizar: en el primer inicio de cada nueva compilación se selecciona automáticamente la skin Reloop (respetando cambios manuales posteriores dentro de la misma versión).
+
 Novedades (v2.3.21-m1.9)
 • Audio Bluetooth A2DP estable a velocidad real 1.0x: configurado modo Oboe multimedia con buffer de 2048 frames y frecuencia nativa 44.1 kHz / 48 kHz para que el audio salga por el radio del auto sin desviarse al parlante del teléfono ni acelerarse.
 
