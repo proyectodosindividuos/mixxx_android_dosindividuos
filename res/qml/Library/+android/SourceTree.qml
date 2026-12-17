@@ -465,6 +465,14 @@ Mixxx.LibrarySourceTree {
         id: cell
 
         readonly property var caps: capabilities
+        readonly property bool isPlayedInSession: (typeof played_in_session !== "undefined" && played_in_session)
+
+        Rectangle {
+            anchors.fill: parent
+            z: -1
+            visible: !selected && cell.isPlayedInSession
+            color: "#22dc2626"
+        }
 
         LibraryComponent.Track {
             id: dragArea
@@ -491,7 +499,7 @@ Mixxx.LibrarySourceTree {
 
             anchors.fill: parent
             anchors.leftMargin: 15
-            color: (typeof played_in_session !== "undefined" && played_in_session) ? "#ef4444" : Theme.textColor
+            color: cell.isPlayedInSession ? "#dc2626" : Theme.textColor
             elide: Text.ElideRight
             font.pixelSize: 14
             text: display ?? ""
@@ -548,6 +556,14 @@ Mixxx.LibrarySourceTree {
         id: keyCell
 
         readonly property var caps: capabilities
+        readonly property bool isPlayedInSession: (typeof played_in_session !== "undefined" && played_in_session)
+
+        Rectangle {
+            anchors.fill: parent
+            z: -1
+            visible: !selected && cell.isPlayedInSession
+            color: "#22dc2626"
+        }
         readonly property int compat: root.checkCamelotCompatibility(display)
 
         LibraryComponent.Track {

@@ -1,3 +1,6 @@
+Novedades (v2.3.23-m1.9)
+• Pistas reproducidas en rojo sangre: corregido el enlace del rol de reproducción en la lista de biblioteca para que toda la fila ya reproducida se marque en rojo sangre (#dc2626) con fondo sutil rojizo y se limpie al restablecer el set.
+
 Novedades (v2.3.22-m1.9)
 • Tema Reloop por defecto al actualizar: en el primer inicio de cada nueva compilación se selecciona automáticamente la skin Reloop (respetando cambios manuales posteriores dentro de la misma versión).
 

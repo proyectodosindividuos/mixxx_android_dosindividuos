@@ -392,6 +392,7 @@ Rectangle {
             required property color decoration
             required property var display
             required property string file_url
+            required property bool played_in_session
             required property int row
             required property bool selected
 
@@ -405,6 +406,7 @@ Rectangle {
                 property color decoration: item.decoration
                 property var display: item.display
                 property url file_url: item.file_url
+                property bool played_in_session: item.played_in_session
                 property int row: item.row
                 property bool selected: item.selected
                 property var tableView: view

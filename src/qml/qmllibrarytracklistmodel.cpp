@@ -189,13 +189,26 @@ QVariant QmlLibraryTrackListModel::data(const QModelIndex& proxyIndex, int role)
         if (pTrackTableModel == nullptr) {
             return false;
         }
-        const int playedCol = pTrackTableModel->fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_PLAYED);
-        if (playedCol < 0) {
+        const QModelIndex srcIdx = QIdentityProxyModel::mapToSource(proxyIndex);
+        if (!srcIdx.isValid()) {
             return false;
         }
-        const QVariant val = QIdentityProxyModel::data(
-                proxyIndex.siblingAtColumn(playedCol), Qt::DisplayRole);
-        return val.toInt() > 0 || val.toBool();
+        const int playedCol = pTrackTableModel->fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_PLAYED);
+        if (playedCol >= 0) {
+            const QModelIndex playedIdx = srcIdx.siblingAtColumn(playedCol);
+            const QVariant val = pTrackTableModel->data(playedIdx, Qt::EditRole);
+            if (val.toBool() || val.toInt() > 0) {
+                return true;
+            }
+            const QVariant check = pTrackTableModel->data(playedIdx, Qt::CheckStateRole);
+            if (check.isValid() && check.toInt() == Qt::Checked) {
+                return true;
+            }
+        }
+        if (const TrackPointer pTrack = pTrackTableModel->getTrack(srcIdx)) {
+            return pTrack->getPlayCounter().isPlayed();
+        }
+        return false;
     }
     }
     if (pColumn->columnIdx() < 0) {
