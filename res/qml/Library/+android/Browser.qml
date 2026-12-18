@@ -111,9 +111,9 @@ Rectangle {
         }
     }
 
-    color: Theme.libraryBackgroundColor
-    border.color: Theme.accentColor
-    border.width: highlighted ? 2 : 0
+    color: "#11151D"
+    border.color: highlighted ? "#18C8FF" : "#242B38"
+    border.width: highlighted ? 2 : 1
 
     Component.onCompleted: {
         root.activate(root.model.index(0, 0));
@@ -122,7 +122,8 @@ Rectangle {
     Rectangle {
         anchors.fill: parent
         anchors.margins: 2
-        color: Theme.librarySunkenBackgroundColor
+        color: "#0D1016"
+        radius: 5
 
         ColumnLayout {
             anchors.fill: parent

@@ -86,6 +86,9 @@ ApplicationWindow {
     // The main window of the selected skin: "Classic" is MainWindow.qml
     // next to this file, the others are in Skins/<name>/MainWindow.qml
     function skinSource(skin) {
+        if (skin === "DI Pocket" || skin === "DI DJ Mobile") {
+            skin = "DI Platinum";
+        }
         if (skin === "Classic" || Mixxx.MobileApp.skinsIn(Qt.resolvedUrl("Skins/")).indexOf(skin) < 0) {
             return Qt.resolvedUrl("MainWindow.qml");
         }

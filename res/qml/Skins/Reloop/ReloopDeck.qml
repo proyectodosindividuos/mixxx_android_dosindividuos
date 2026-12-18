@@ -260,6 +260,10 @@ Rectangle {
                     id: loadMa
                     anchors.fill: parent
                     onClicked: {
+                        if (Mixxx.ControllerLearning.active) {
+                            Mixxx.ControllerLearning.tapUiControl(root.group, "LoadSelectedTrack");
+                            return;
+                        }
                         if (typeof root.Window?.window?.openQuickLoad === "function") {
                             root.Window.window.openQuickLoad(root.group);
                         }
@@ -392,6 +396,10 @@ Rectangle {
                 MouseArea {
                     anchors.fill: parent
                     onClicked: {
+                        if (Mixxx.ControllerLearning.active) {
+                            Mixxx.ControllerLearning.tapUiControl(root.group, "beatjump_size");
+                            return;
+                        }
                         const sizes = [0.25, 0.5, 1, 2, 4, 8, 16, 32];
                         const idx = sizes.indexOf(beatjumpSizeControl.value);
                         beatjumpSizeControl.value = sizes[(idx + 1) % sizes.length];
@@ -683,7 +691,13 @@ Rectangle {
                                         MouseArea {
                                             id: stMa
                                             anchors.fill: parent
-                                            onClicked: stemMute.value = stemMute.value > 0 ? 0 : 1
+                                            onClicked: {
+                                                if (Mixxx.ControllerLearning.active) {
+                                                    Mixxx.ControllerLearning.tapUiControl("[Channel" + root.deckNum + "_Stem" + modelData.stemIdx + "]", "mute");
+                                                    return;
+                                                }
+                                                stemMute.value = stemMute.value > 0 ? 0 : 1;
+                                            }
                                         }
                                     }
                                 }
@@ -726,7 +740,13 @@ Rectangle {
                                             MouseArea {
                                                 id: lpMa
                                                 anchors.fill: parent
-                                                onClicked: loopBtn.trigger()
+                                                onClicked: {
+                                                    if (Mixxx.ControllerLearning.active) {
+                                                        Mixxx.ControllerLearning.tapUiControl(root.group, isReloop ? "reloop_toggle" : ("beatloop_" + modelData + "_toggle"));
+                                                        return;
+                                                    }
+                                                    loopBtn.trigger();
+                                                }
                                             }
                                         }
                                     }
@@ -742,11 +762,11 @@ Rectangle {
 
                                 Repeater {
                                     model: [
-                                        { label: "SET",  proxy: beatGridTapControl },
-                                        { label: "◀ GR", proxy: beatGridLeftControl },
-                                        { label: "GR ▶", proxy: beatGridRightControl },
-                                        { label: "×2",   proxy: bpmDoubleControl },
-                                        { label: "÷2",   proxy: bpmHalveControl }
+                                        { label: "SET",  proxy: beatGridTapControl,   key: "beats_translate_curpos" },
+                                        { label: "◀ GR", proxy: beatGridLeftControl,  key: "beats_translate_earlier" },
+                                        { label: "GR ▶", proxy: beatGridRightControl, key: "beats_translate_later" },
+                                        { label: "×2",   proxy: bpmDoubleControl,     key: "bpm_double" },
+                                        { label: "÷2",   proxy: bpmHalveControl,      key: "bpm_halve" }
                                     ]
                                     ReloopBtn {
                                         required property var modelData
@@ -755,7 +775,17 @@ Rectangle {
                                         pressed: bgMa.pressed
                                         ledColor: root.cyanLed
                                         Text { anchors.centerIn: parent; text: modelData.label; font.bold: true; font.pixelSize: 8; color: "#E2E8F0" }
-                                        MouseArea { id: bgMa; anchors.fill: parent; onClicked: modelData.proxy.trigger() }
+                                        MouseArea {
+                                            id: bgMa
+                                            anchors.fill: parent
+                                            onClicked: {
+                                                if (Mixxx.ControllerLearning.active) {
+                                                    Mixxx.ControllerLearning.tapUiControl(root.group, modelData.key);
+                                                    return;
+                                                }
+                                                modelData.proxy.trigger();
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -826,6 +856,11 @@ Rectangle {
                                         smooth: true
                                     }
                                 }
+                            }
+
+                            TapHandler {
+                                enabled: Mixxx.ControllerLearning.active
+                                onTapped: Mixxx.ControllerLearning.tapUiControl(root.group, "jog")
                             }
                         }
 
@@ -1015,7 +1050,17 @@ Rectangle {
                         pressed: r8Ma.pressed
                         ledColor: root.cyanLed
                         Text { anchors.centerIn: parent; text: "±8"; font.bold: true; font.pixelSize: 7; color: parent.active ? "#E0F7FF" : "#94A3B8" }
-                        MouseArea { id: r8Ma; anchors.fill: parent; onClicked: rateRangeControl.value = 0.08 }
+                        MouseArea {
+                            id: r8Ma
+                            anchors.fill: parent
+                            onClicked: {
+                                if (Mixxx.ControllerLearning.active) {
+                                    Mixxx.ControllerLearning.tapUiControl(root.group, "rateRange");
+                                    return;
+                                }
+                                rateRangeControl.value = 0.08;
+                            }
+                        }
                     }
                     ReloopBtn {
                         Layout.fillWidth: true
@@ -1033,7 +1078,13 @@ Rectangle {
                         MouseArea {
                             id: r16Ma
                             anchors.fill: parent
-                            onClicked: rateRangeControl.value = (Math.abs(rateRangeControl.value - 0.16) < 0.01) ? 0.50 : 0.16
+                            onClicked: {
+                                if (Mixxx.ControllerLearning.active) {
+                                    Mixxx.ControllerLearning.tapUiControl(root.group, "rateRange");
+                                    return;
+                                }
+                                rateRangeControl.value = (Math.abs(rateRangeControl.value - 0.16) < 0.01) ? 0.50 : 0.16;
+                            }
                         }
                     }
                 }

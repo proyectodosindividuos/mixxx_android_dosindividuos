@@ -9,9 +9,19 @@ Item {
     readonly property bool expanded: expandedControl.value > 0
     readonly property string group: unit.group
     readonly property Mixxx.EffectUnitProxy unit: Mixxx.EffectsManager.getEffectUnit(unitNumber)
+    readonly property color unitAccent: (unitNumber % 2 === 1) ? "#18C8FF" : "#F97316"
     required property int unitNumber
 
-    implicitHeight: effectContainer.height
+    implicitHeight: effectContainer.height + 10
+
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: 2
+        color: "#101319"
+        radius: 6
+        border.color: "#263040"
+        border.width: 1
+    }
 
     Item {
         id: effectContainer
@@ -63,9 +73,11 @@ Item {
         anchors.margins: 5
         anchors.right: parent.right
         anchors.top: parent.top
-        color: Theme.knobBackgroundColor
+        color: "#0D1016"
+        border.color: "#263040"
+        border.width: 1
         radius: 5
-        width: 150
+        width: 158
 
         Column {
             anchors.fill: parent
@@ -73,40 +85,40 @@ Item {
             spacing: 5
 
             Row {
-                spacing: 5
+                spacing: 4
 
                 Skin.ControlButton {
-                    activeColor: Theme.effectUnitColor
+                    activeColor: root.unitAccent
                     group: root.group
                     height: 26
                     key: "show_parameters"
                     text: root.expanded ? "▲" : "▼"
                     toggleable: true
-                    width: 36
+                    width: 30
                 }
                 Skin.Button {
-                    activeColor: Theme.effectUnitColor
+                    activeColor: root.unitAccent
                     height: 26
-                    text: "FX " + root.unitNumber
-                    width: 56
+                    text: "FX " + root.unitNumber + " ▾"
+                    width: 58
 
                     onClicked: presetPopup.open()
                 }
                 Skin.ControlButton {
-                    activeColor: Theme.effectUnitColor
+                    activeColor: root.unitAccent
                     group: root.group
                     height: 26
                     key: "group_[Headphone]_enable"
-                    text: "PFL"
+                    text: "🎧 CUE"
                     toggleable: true
-                    width: 42
+                    width: 52
                 }
             }
             Row {
                 spacing: 5
 
                 Skin.ControlButton {
-                    activeColor: Theme.effectUnitColor
+                    activeColor: root.unitAccent
                     group: root.group
                     height: 30
                     key: "mix_mode"
@@ -116,7 +128,7 @@ Item {
                 }
                 Skin.ControlKnob {
                     arcStart: Skin.Knob.ArcStart.Minimum
-                    color: Theme.effectUnitColor
+                    color: root.unitAccent
                     group: root.group
                     height: 40
                     key: "mix"
@@ -124,7 +136,7 @@ Item {
                 }
                 Skin.ControlKnob {
                     arcStart: Skin.Knob.ArcStart.Minimum
-                    color: Theme.effectUnitColor
+                    color: root.unitAccent
                     group: root.group
                     height: 40
                     key: "super1"

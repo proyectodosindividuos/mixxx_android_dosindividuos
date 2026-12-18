@@ -61,8 +61,8 @@ Popup {
     }
 
     background: Rectangle {
-        color: "#14171f"
-        border.color: "#00b0ff"
+        color: "#101319"
+        border.color: "#18C8FF"
         border.width: 1
         radius: 8
     }
@@ -71,11 +71,18 @@ Popup {
         anchors.fill: parent
         spacing: 8
 
-        Text {
-            text: qsTr("Nueva Playlist Inteligente (estilo Serato)")
-            color: "#ffffff"
-            font.bold: true
-            font.pixelSize: 13
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 8
+            Rectangle { width: 8; height: 8; radius: 4; color: "#18C8FF" }
+            Text {
+                Layout.fillWidth: true
+                text: qsTr("NUEVA PLAYLIST INTELIGENTE")
+                color: "#FFFFFF"
+                font.bold: true
+                font.pixelSize: 13
+                font.letterSpacing: 0.6
+            }
         }
 
         RowLayout {

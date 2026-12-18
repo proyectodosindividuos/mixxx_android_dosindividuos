@@ -1,3 +1,9 @@
+Novedades (v2.4.10-m1.11.4)
+• Nueva skin DI Platinum (Aluminio Modular Color): chasis en aluminio anodizado mate, perillas 3D giratorias codificadas por color (HIGH azul, MID verde, LOW naranja, FILTER blanca, GAIN plata), plato grafito perforado giratorio con visor OLED grande de tiempo, 8 pads 1:1 cuadrados con domo táctil, faders neutros con línea blanca y paridad completa con Classic (reemplaza a DI Pocket y DI DJ Mobile con migración automática y aislamiento total de Preferencias/Librería).
+• AutoMix a pantalla completa sin ondas superiores: al entrar a AutoMix desde CTL, DJ o LIB se ocultan automáticamente las ondas RGB superiores para visualizar toda la cola y controles sin recortes, restaurándolas al volver a Biblioteca o Decks.
+• Skin Reloop 100% MIDI mapeable: todos los controles táctiles de ReloopDeck y ReloopMixer (LOAD, Beatjump Size, Stems 1–4, Loops 1–8, Beatgrid, plato Jog, rango de Pitch ±8/±16 y asignación 1/2 del Crossfader) ahora se mapean directamente desde MIDI Learn.
+• Sistema visual unificado en Preferencias, Librería, Efectos y AutoMix: tarjetas, botones, desplegables e iconos coherentes para uso táctil limpio en móvil y tablet.
+
 Novedades (v2.4.9-m1.11.4)
 • Módulo de pads rediseñado en skin Reloop: marco ajustado al milímetro a los 8 pads cuadrados 1:1 (eliminando el espacio negro vacío en CUE y LOOP) y botones de modo (`CUE`, `STEM`, `LOOP`, `GRID`) más altos y cómodos al tacto.
 

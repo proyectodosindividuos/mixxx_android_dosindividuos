@@ -77,9 +77,9 @@ Popup {
     padding: 16
 
     background: Rectangle {
-        color: "#14171f"
-        radius: 10
-        border.color: "#2a3648"
+        color: "#101319"
+        radius: 8
+        border.color: "#18C8FF"
         border.width: 1
     }
 
@@ -122,12 +122,45 @@ Popup {
             width: parent.width
             spacing: 10
 
-            Text {
+            RowLayout {
                 Layout.fillWidth: true
-                text: qsTr("🎚 Separate into stems")
-                color: "#ffffff"
-                font.bold: true
-                font.pixelSize: 15
+                spacing: 8
+
+                Rectangle {
+                    width: 8
+                    height: 8
+                    radius: 4
+                    color: "#18C8FF"
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: qsTr("SEPARAR EN STEMS")
+                    color: "#FFFFFF"
+                    font.bold: true
+                    font.pixelSize: 13
+                    font.letterSpacing: 0.6
+                }
+
+                Rectangle {
+                    width: 28
+                    height: 28
+                    radius: 5
+                    color: "#181D26"
+                    border.color: "#2E3848"
+                    border.width: 1
+                    Text {
+                        anchors.centerIn: parent
+                        text: "×"
+                        color: "#EEF2F7"
+                        font.bold: true
+                        font.pixelSize: 14
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: root.close()
+                    }
+                }
             }
 
             // What: the selected track or the whole list
@@ -139,43 +172,55 @@ Popup {
                 Skin.Button {
                     Layout.fillWidth: true
                     implicitHeight: 34
-                    activeColor: "#ffffff"
+                    activeColor: "#051018"
                     highlight: !root.allTracks
-                    backgroundColor: !root.allTracks ? "#1e3a5f" : "#222733"
-                    normalColor: "#ffffff"
+                    backgroundColor: !root.allTracks ? "#18C8FF" : "#181D26"
+                    normalColor: !root.allTracks ? "#051018" : "#EEF2F7"
                     font.bold: true
-                    text: qsTr("SELECTED TRACK")
+                    text: qsTr("PISTA SELECCIONADA")
                     onClicked: root.allTracks = false
                 }
                 Skin.Button {
                     Layout.fillWidth: true
                     implicitHeight: 34
-                    activeColor: "#ffffff"
+                    activeColor: "#051018"
                     highlight: root.allTracks
-                    backgroundColor: root.allTracks ? "#1e3a5f" : "#222733"
-                    normalColor: "#ffffff"
+                    backgroundColor: root.allTracks ? "#18C8FF" : "#181D26"
+                    normalColor: root.allTracks ? "#051018" : "#EEF2F7"
                     font.bold: true
-                    text: qsTr("WHOLE LIST")
+                    text: qsTr("TODA LA LISTA")
                     onClicked: root.allTracks = true
                 }
             }
 
-            Text {
+            Rectangle {
                 Layout.fillWidth: true
-                wrapMode: Text.WordWrap
-                color: "#cfd8dc"
-                font.pixelSize: 12
-                text: {
-                    if (!root.allTracks)
-                        return root.trackHasStems ? qsTr("%1 · already has stems").arg(root.trackName()) : root.trackName();
-                    return qsTr("%n track(s) in the list", "", root.stats.total) + ", " + qsTr("%n with stems", "", root.stats.withStems);
+                Layout.preferredHeight: trackSummaryText.implicitHeight + 16
+                radius: 6
+                color: "#090B0F"
+                border.color: "#242C3A"
+                border.width: 1
+
+                Text {
+                    id: trackSummaryText
+                    anchors.fill: parent
+                    anchors.margins: 8
+                    wrapMode: Text.WordWrap
+                    color: "#EEF2F7"
+                    font.pixelSize: 12
+                    text: {
+                        if (!root.allTracks)
+                            return root.trackHasStems ? qsTr("%1 · ya tiene stems").arg(root.trackName()) : root.trackName();
+                        return qsTr("%n pista(s) en la lista", "", root.stats.total) + ", " + qsTr("%n con stems", "", root.stats.withStems);
+                    }
                 }
             }
 
             // The model
             Text {
-                text: qsTr("Model")
-                color: "#90a4ae"
+                text: qsTr("Motor de separación")
+                color: "#98A2B3"
+                font.bold: true
                 font.pixelSize: 11
             }
 

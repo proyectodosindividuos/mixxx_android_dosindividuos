@@ -80,8 +80,8 @@ Category {
 
     ScrollView {
         id: scrollView
-        anchors.bottom: libraryAction.top
-        anchors.bottomMargin: 8
+        anchors.bottom: libraryAction.visible ? libraryAction.top : parent.bottom
+        anchors.bottomMargin: libraryAction.visible ? 8 : 0
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
@@ -90,74 +90,77 @@ Category {
 
         ColumnLayout {
             width: scrollView.availableWidth
-            spacing: 14
+            spacing: 12
 
             // ================= 1. CARPETAS DE MÚSICA LOCAL =================
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: localCol.implicitHeight + 24
-                color: Theme.darkGray3
+                color: "#1D2128"
                 radius: 8
-                border.color: "#303440"
+                border.color: "#323945"
                 border.width: 1
 
                 ColumnLayout {
                     id: localCol
                     anchors.fill: parent
                     anchors.margins: 12
-                    spacing: 12
+                    spacing: 10
 
                     // Header row
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 8
 
+                        Rectangle { width: 8; height: 8; radius: 4; color: "#12B76A" }
+
                         Text {
-                            text: qsTr("📁 Local music folders")
+                            text: qsTr("CARPETAS DE MÚSICA LOCAL")
                             font.bold: true
-                            font.pixelSize: 15
-                            color: Theme.white
+                            font.pixelSize: 12
+                            font.letterSpacing: 0.6
+                            color: "#EEF2F7"
                             Layout.fillWidth: true
                         }
 
                         Rectangle {
                             Layout.preferredHeight: 24
                             Layout.preferredWidth: scannerStatusText.implicitWidth + 16
-                            radius: 12
-                            color: root.isScanning ? "#ff910022" : "#00e67622"
-                            border.color: root.isScanning ? "#ff9100" : "#00e676"
+                            radius: 6
+                            color: root.isScanning ? "#3A2810" : "#122B20"
+                            border.color: root.isScanning ? "#FF6A1A" : "#12B76A"
                             border.width: 1
 
                             Text {
                                 id: scannerStatusText
                                 anchors.centerIn: parent
-                                font.pixelSize: 11
+                                font.pixelSize: 10
                                 font.bold: true
-                                color: root.isScanning ? "#ff9100" : "#00e676"
-                                text: root.isScanning ? qsTr("🔄 Scanning...") : qsTr("✔ Collection ready")
+                                color: root.isScanning ? "#FFB347" : "#34D399"
+                                text: root.isScanning ? qsTr("Escaneando...") : qsTr("✓ Colección lista")
                             }
                         }
                     }
 
                     Text {
-                        text: qsTr("Choose the folders on your device where you keep your music. Mixxx will watch them and index the tracks it finds automatically.")
+                        text: qsTr("Elige las carpetas de tu dispositivo donde guardas tu música. Mixxx las indexará automáticamente.")
                         font.pixelSize: 11
-                        color: "#90a4ae"
+                        color: "#98A2B3"
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                     }
 
-                    // Compact summary + single button to open the unified LibraryManagerPopup
+                    // Compact OLED summary + unified UiButton
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 10
 
                         Rectangle {
                             Layout.fillWidth: true
-                            Layout.preferredHeight: 44
-                            color: "#161b24"
+                            Layout.preferredHeight: 40
+                            color: "#0C0E12"
                             radius: 6
-                            border.color: root.hasStorageAccess ? "#283344" : "#ff9100"
+                            border.color: root.hasStorageAccess ? "#2A303A" : "#FF6A1A"
                             border.width: 1
 
                             RowLayout {
@@ -167,32 +170,30 @@ Category {
                                 spacing: 8
 
                                 Text {
-                                    text: root.hasStorageAccess ? "✔" : "⚠️"
-                                    font.pixelSize: 13
-                                    color: root.hasStorageAccess ? "#00e676" : "#ff9100"
+                                    text: root.hasStorageAccess ? "✓" : "!"
+                                    font.pixelSize: 12
+                                    font.bold: true
+                                    color: root.hasStorageAccess ? "#12B76A" : "#FF6A1A"
                                 }
 
                                 Text {
                                     Layout.fillWidth: true
                                     font.pixelSize: 11
-                                    color: "#e2e8f0"
+                                    font.family: "monospace"
+                                    color: "#EEF2F7"
                                     elide: Text.ElideRight
                                     text: root.hasStorageAccess
-                                          ? qsTr("%1 carpetas activas • %2 pistas indexadas").arg(root.sourcesList ? root.sourcesList.length : 0).arg(root.totalIndexedTracks())
-                                          : qsTr("Falta permiso 'Acceso a todos los archivos' • %1 carpetas").arg(root.sourcesList ? root.sourcesList.length : 0)
+                                          ? qsTr("%1 carpetas activas · %2 pistas indexadas").arg(root.sourcesList ? root.sourcesList.length : 0).arg(root.totalIndexedTracks())
+                                          : qsTr("Falta permiso 'Acceso a todos los archivos' · %1 carpetas").arg(root.sourcesList ? root.sourcesList.length : 0)
                                 }
                             }
                         }
 
-                        Skin.Button {
-                            Layout.preferredHeight: 44
-                            Layout.preferredWidth: 195
-                            activeColor: "#00e676"
-                            backgroundColor: "#103522"
-                            normalColor: "#69f0ae"
-                            font.bold: true
-                            font.pixelSize: 11
-                            text: qsTr("📁 Gestionar carpetas")
+                        SettingComponents.UiButton {
+                            Layout.preferredHeight: 40
+                            accentColor: "#12B76A"
+                            variant: "primary"
+                            text: qsTr("GESTIONAR CARPETAS")
                             onClicked: libraryManagerPopup.open()
                         }
                     }
@@ -420,9 +421,9 @@ Category {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: backupCol.implicitHeight + 24
-                color: Theme.darkGray3
+                color: "#1D2128"
                 radius: 8
-                border.color: "#303440"
+                border.color: "#323945"
                 border.width: 1
 
                 ColumnLayout {
@@ -431,18 +432,24 @@ Category {
                     anchors.margins: 12
                     spacing: 10
 
-                    Text {
-                        text: qsTr("💾 Library backup")
-                        font.bold: true
-                        font.pixelSize: 14
-                        color: "#00e5ff"
+                    RowLayout {
                         Layout.fillWidth: true
+                        spacing: 8
+                        Rectangle { width: 8; height: 8; radius: 4; color: "#3898EC" }
+                        Text {
+                            text: qsTr("COPIA DE SEGURIDAD DE LA LIBRERÍA")
+                            font.bold: true
+                            font.pixelSize: 12
+                            font.letterSpacing: 0.6
+                            color: "#EEF2F7"
+                            Layout.fillWidth: true
+                        }
                     }
 
                     Text {
-                        text: qsTr("Saves the library (tracks, BPM, key, cues, playlists, crates and history) and the settings to %1. That folder is kept when Mixxx is uninstalled or its data is cleared, so a backup can be restored afterwards.").arg(Mixxx.MobileLibrary.backupDirectory)
+                        text: qsTr("Guarda pistas, BPM, tonalidad, cues, playlists, cajas y ajustes en %1 para restaurar después.").arg(Mixxx.MobileLibrary.backupDirectory)
                         font.pixelSize: 11
-                        color: "#90a4ae"
+                        color: "#98A2B3"
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                     }
@@ -451,18 +458,15 @@ Category {
                         Layout.fillWidth: true
                         spacing: 12
 
-                        Skin.Button {
-                            Layout.preferredHeight: 40
-                            Layout.preferredWidth: 170
-                            activeColor: "#00e676"
-                            backgroundColor: "#1b3a2a"
-                            normalColor: "#69f0ae"
+                        SettingComponents.UiButton {
+                            Layout.preferredHeight: 38
+                            accentColor: "#12B76A"
+                            variant: "primary"
                             enabled: !Mixxx.MobileLibrary.backupRunning
-                            font.bold: true
-                            text: Mixxx.MobileLibrary.backupRunning ? qsTr("⏳ Backing up...") : qsTr("💾 Back up now")
+                            text: Mixxx.MobileLibrary.backupRunning ? qsTr("CREANDO COPIA...") : qsTr("HACER COPIA AHORA")
                             onClicked: {
                                 root.backupError = false;
-                                root.backupMessage = qsTr("Creating backup...");
+                                root.backupMessage = qsTr("Creando copia de seguridad...");
                                 Mixxx.MobileLibrary.startBackup();
                             }
                         }
@@ -834,15 +838,16 @@ Category {
         }
     }
 
-    // ================= BARRA INFERIOR FIJA: ACCIONES Y ESTADO =================
+    // ================= BARRA INFERIOR CONDICIONAL (SOLO SI HAY CAMBIOS) =================
     Rectangle {
         id: libraryAction
+        visible: root.dirty
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        height: 58
-        color: "#181b24"
-        border.color: "#282d3c"
+        height: visible ? 48 : 0
+        color: "#191C22"
+        border.color: "#323945"
         border.width: 1
         radius: 8
 

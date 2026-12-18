@@ -38,22 +38,23 @@ ComboBox {
         id: background
 
         anchors.fill: parent
-        anchors.margins: 4
-        border.color: root.popup.visible ? Theme.accentColor : "#3a3a3a"
+        anchors.margins: 2
+        border.color: root.popup.visible ? "#3898EC" : "#353B45"
         border.width: 1
-        color: "#232323"
-        radius: 4
+        color: "#181B20"
+        radius: 6
     }
     contentItem: Text {
         clip: root.clip
-        color: "#f1f5f9"
+        color: "#EEF2F7"
         elide: root.clip ? Text.ElideNone : Text.ElideRight
         font: root.font
-        leftPadding: 5
+        leftPadding: 8
+        rightPadding: 22
         text: root.displayText
         verticalAlignment: Text.AlignVCenter
     }
-    readonly property real itemHeight: Math.max(38, root.contentItem.height + 16)
+    readonly property real itemHeight: Math.max(40, root.contentItem.height + 16)
 
     delegate: ItemDelegate {
         id: itemDlgt
@@ -65,13 +66,13 @@ ComboBox {
         width: ListView.view ? ListView.view.width : root.popup.width
 
         background: Rectangle {
-            border.color: itemDlgt.highlighted ? "#00e5ff" : "transparent"
+            border.color: itemDlgt.highlighted ? "#3898EC" : "transparent"
             border.width: 1
-            color: itemDlgt.down ? "#37474f" : (itemDlgt.highlighted ? "#263238" : "transparent")
-            radius: 4
+            color: itemDlgt.down ? "#2B3340" : (itemDlgt.highlighted ? "#222936" : "transparent")
+            radius: 5
         }
         contentItem: Text {
-            color: itemDlgt.highlighted ? "#ffffff" : "#cbd5e1"
+            color: itemDlgt.highlighted ? "#FFFFFF" : "#CBD3DF"
             elide: Text.ElideRight
             font.pixelSize: Math.max(12, root.font.pixelSize)
             font.bold: itemDlgt.highlighted

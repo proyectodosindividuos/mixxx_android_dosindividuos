@@ -65,8 +65,8 @@ Category {
     ScrollView {
         id: scrollView
 
-        anchors.bottom: controllerAction.top
-        anchors.bottomMargin: 8
+        anchors.bottom: controllerAction.visible ? controllerAction.top : parent.bottom
+        anchors.bottomMargin: controllerAction.visible ? 8 : 0
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
@@ -74,42 +74,47 @@ Category {
         contentWidth: availableWidth
 
         ColumnLayout {
-            spacing: 16
+            spacing: 12
             width: scrollView.availableWidth
 
             // ================= SAVED MULTI-DEVICE MIDI PROFILES =================
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: profilesCol.implicitHeight + 20
-                color: "#161d2b"
-                radius: 12
-                border.color: "#2a4a6a"
+                Layout.preferredHeight: profilesCol.implicitHeight + 24
+                color: "#1D2128"
+                radius: 8
+                border.color: "#323945"
                 border.width: 1
 
                 ColumnLayout {
                     id: profilesCol
                     anchors.fill: parent
-                    anchors.margins: 10
+                    anchors.margins: 12
                     spacing: 8
 
                     RowLayout {
                         Layout.fillWidth: true
+                        spacing: 8
+                        Rectangle { width: 8; height: 8; radius: 4; color: "#3898EC" }
                         Text {
                             Layout.fillWidth: true
-                            text: qsTr("Perfiles MIDI Guardados (Multi-dispositivo)")
-                            color: "#80d8ff"
+                            text: qsTr("PERFILES MIDI GUARDADOS (MULTI-DISPOSITIVO)")
+                            color: "#EEF2F7"
                             font.bold: true
-                            font.pixelSize: 13
+                            font.pixelSize: 12
+                            font.letterSpacing: 0.6
                         }
                         Text {
                             visible: Mixxx.ControllerLearning.activeProfileName.length > 0
                             text: qsTr("Activo: %1").arg(Mixxx.ControllerLearning.activeProfileName)
-                            color: "#69f0ae"
+                            color: "#12B76A"
                             font.bold: true
                             font.pixelSize: 11
                         }
-                        Button {
+                        UiButton {
                             text: qsTr("Importar")
+                            variant: "secondary"
+                            Layout.preferredHeight: 30
                             onClicked: importSettingsProfileDialog.open()
                         }
                     }
@@ -118,7 +123,7 @@ Category {
                         Layout.fillWidth: true
                         visible: (Mixxx.ControllerLearning.savedProfiles || []).length === 0
                         text: qsTr("Sin perfiles guardados aún. Puedes importar un archivo .json recibido de otro teléfono o crear uno en modo MIDI.")
-                        color: "#94a3b8"
+                        color: "#98A2B3"
                         font.pixelSize: 11
                         wrapMode: Text.WordWrap
                     }
@@ -128,10 +133,10 @@ Category {
                         Rectangle {
                             required property var modelData
                             Layout.fillWidth: true
-                            Layout.preferredHeight: 44
+                            Layout.preferredHeight: 48
                             radius: 6
-                            color: Mixxx.ControllerLearning.activeProfileName === modelData.name ? "#122b3d" : "#1c2536"
-                            border.color: Mixxx.ControllerLearning.activeProfileName === modelData.name ? "#00e5ff" : "#283444"
+                            color: "#0C0E12"
+                            border.color: Mixxx.ControllerLearning.activeProfileName === modelData.name ? "#3898EC" : "#2A303A"
                             border.width: 1
 
                             RowLayout {
@@ -145,7 +150,7 @@ Category {
                                     Text {
                                         Layout.fillWidth: true
                                         text: modelData.name
-                                        color: "#ffffff"
+                                        color: "#EEF2F7"
                                         font.bold: true
                                         font.pixelSize: 12
                                         elide: Text.ElideRight
@@ -153,24 +158,32 @@ Category {
                                     Text {
                                         Layout.fillWidth: true
                                         text: qsTr("%1 disp: %2").arg(modelData.deviceCount).arg(modelData.devicesLabel || "-")
-                                        color: "#94a3b8"
+                                        color: "#8E98A8"
+                                        font.family: "monospace"
                                         font.pixelSize: 10
                                         elide: Text.ElideRight
                                     }
                                 }
 
-                                Button {
+                                UiButton {
                                     text: qsTr("Compartir")
+                                    variant: "secondary"
+                                    Layout.preferredHeight: 30
                                     onClicked: Mixxx.ControllerLearning.shareProfile(modelData.name)
                                 }
 
-                                Button {
+                                UiButton {
                                     text: qsTr("Cargar")
+                                    variant: "primary"
+                                    accentColor: "#3898EC"
+                                    Layout.preferredHeight: 30
                                     onClicked: Mixxx.ControllerLearning.loadNamedProfile(modelData.name)
                                 }
 
-                                Button {
+                                UiButton {
                                     text: qsTr("Borrar")
+                                    variant: "danger"
+                                    Layout.preferredHeight: 30
                                     onClicked: Mixxx.ControllerLearning.deleteNamedProfile(modelData.name)
                                 }
                             }
@@ -189,10 +202,10 @@ Category {
             // ================= TOP ACTION & STATUS BAR =================
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: topBarCol.implicitHeight + 20
-                color: "#1c202a"
-                radius: 12
-                border.color: "#2a364f"
+                Layout.preferredHeight: topBarCol.implicitHeight + 24
+                color: "#1D2128"
+                radius: 8
+                border.color: "#323945"
                 border.width: 1
                 visible: root.selectedController == null
 
@@ -207,19 +220,17 @@ Category {
                         spacing: 12
 
                         Rectangle {
-                            width: 38
-                            height: 38
-                            radius: 19
-                            color: "#0d47a1"
-                            border.color: "#1e88e5"
-                            border.width: 1
+                            width: 36
+                            height: 36
+                            radius: 6
+                            color: "#3898EC"
                             Text {
                                 anchors.centerIn: parent
                                 text: "USB"
                                 font.bold: true
+                                font.family: "monospace"
                                 font.pixelSize: 11
-                                font.letterSpacing: 1
-                                color: "#64b5f6"
+                                color: "#FFFFFF"
                             }
                         }
 
@@ -228,30 +239,30 @@ Category {
                             spacing: 2
 
                             Text {
-                                text: qsTr("DJ controllers & USB / MIDI devices")
-                                font.pixelSize: 16
+                                text: qsTr("Controladoras DJ y dispositivos USB / MIDI")
+                                font.pixelSize: 14
                                 font.bold: true
-                                color: "#ffffff"
+                                color: "#EEF2F7"
                             }
                             Text {
                                 text: root.activeDevices.length > 0
-                                      ? qsTr("✓ %1 controller(s) with a mapping").arg(root.activeDevices.length)
-                                        + (root.unmappedDevices.length > 0 ? qsTr(" · %1 without a mapping").arg(root.unmappedDevices.length) : "")
+                                      ? qsTr("✓ %1 controladora(s) con mapeo").arg(root.activeDevices.length)
+                                        + (root.unmappedDevices.length > 0 ? qsTr(" · %1 sin mapeo").arg(root.unmappedDevices.length) : "")
                                       : (root.unmappedDevices.length > 0
-                                         ? qsTr("%1 device(s) detected without a mapping").arg(root.unmappedDevices.length)
-                                         : qsTr("No USB controller is currently detected"))
-                                font.pixelSize: 12
-                                color: root.activeDevices.length > 0 ? "#4caf50" : (root.unmappedDevices.length > 0 ? "#ffb74d" : "#9e9e9e")
+                                         ? qsTr("%1 dispositivo(s) detectado(s) sin mapeo").arg(root.unmappedDevices.length)
+                                         : qsTr("No hay ninguna controladora USB detectada actualmente"))
+                                font.pixelSize: 11
+                                color: root.activeDevices.length > 0 ? "#12B76A" : (root.unmappedDevices.length > 0 ? "#FFB347" : "#98A2B3")
                             }
                         }
 
                         // Rescan Button
                         Rectangle {
-                            Layout.preferredWidth: 230
-                            Layout.preferredHeight: 38
-                            radius: 8
-                            color: rescanMouse.pressed ? "#1565c0" : (rescanMouse.containsMouse ? "#1e88e5" : "#0d47a1")
-                            border.color: "#64b5f6"
+                            Layout.preferredWidth: 215
+                            Layout.preferredHeight: 36
+                            radius: 6
+                            color: rescanMouse.pressed ? "#2779C6" : "#3898EC"
+                            border.color: "#60B2FF"
                             border.width: 1
 
                             RowLayout {
@@ -1001,15 +1012,16 @@ Category {
         }
     }
 
-    // ================= BARRA INFERIOR FIJA: ACCIONES Y ESTADO =================
+    // ================= BARRA INFERIOR CONDICIONAL (SOLO SI HAY CAMBIOS PENDIENTES) =================
     Rectangle {
         id: controllerAction
+        visible: root.dirty
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        height: 58
-        color: "#181b24"
-        border.color: "#282d3c"
+        height: visible ? 48 : 0
+        color: "#191C22"
+        border.color: "#323945"
         border.width: 1
         radius: 8
 

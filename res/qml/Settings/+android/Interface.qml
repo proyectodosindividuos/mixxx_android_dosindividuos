@@ -178,8 +178,8 @@ Category {
 
     // MAIN CONTENT CONTAINER
     Item {
-        anchors.bottom: buttonActions.top
-        anchors.bottomMargin: 8
+        anchors.bottom: buttonActions.visible ? buttonActions.top : parent.bottom
+        anchors.bottomMargin: buttonActions.visible ? 8 : 0
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
@@ -204,10 +204,10 @@ Category {
                     // CARD 1: APARIENCIA GENERAL
                     Rectangle {
                         Layout.fillWidth: true
-                        implicitHeight: card1Col.implicitHeight + 20
-                        color: "#181b24"
+                        implicitHeight: card1Col.implicitHeight + 24
+                        color: "#1D2128"
                         radius: 8
-                        border.color: "#282d3b"
+                        border.color: "#323945"
                         border.width: 1
 
                         ColumnLayout {
@@ -216,17 +216,32 @@ Category {
                             anchors.margins: 12
                             spacing: 10
 
-                            Text {
-                                text: qsTr("🎨 APPEARANCE & DISPLAY")
-                                font.bold: true
-                                font.pixelSize: 13
-                                color: "#00e5ff"
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 8
+                                Rectangle { width: 8; height: 8; radius: 4; color: "#A78BFA" }
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: qsTr("APARIENCIA Y PANTALLA")
+                                    font.bold: true
+                                    font.pixelSize: 12
+                                    font.letterSpacing: 0.6
+                                    color: "#EEF2F7"
+                                }
+                                SettingComponents.UiButton {
+                                    Layout.preferredHeight: 28
+                                    fontSize: 10
+                                    horizontalPadding: 10
+                                    variant: "secondary"
+                                    text: qsTr("↺ Restablecer")
+                                    onClicked: root.resetInterface()
+                                }
                             }
 
                             // Applied immediately, independently of the Save button
                             RowLayout {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Language"); color: Theme.white; font.pixelSize: 13 }
+                                Text { Layout.fillWidth: true; text: qsTr("Idioma"); color: "#EEF2F7"; font.pixelSize: 13 }
                                 Skin.ComboBox {
                                     id: languageInput
 
@@ -283,7 +298,7 @@ Category {
 
                             RowLayout {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Skin"); color: Theme.white; font.pixelSize: 13 }
+                                Text { Layout.fillWidth: true; text: qsTr("Skin / Piel visual"); color: "#EEF2F7"; font.pixelSize: 13 }
                                 // Applied immediately, like the language: the
                                 // interface is reloaded with the other skin
                                 Skin.ComboBox {
@@ -291,7 +306,7 @@ Category {
 
                                     readonly property var skins: Mixxx.MobileApp.skinsIn(Qt.resolvedUrl("../Skins/"))
 
-                                    Layout.preferredWidth: 180
+                                    Layout.preferredWidth: 220
                                     model: skins.map(skin => skin === "Classic" ? qsTr("Classic") : skin)
                                     currentIndex: Math.max(0, skins.indexOf(Mixxx.MobileApp.skin))
                                     onActivated: index => {
@@ -306,11 +321,12 @@ Category {
                                 columns: root.width < 520 ? 1 : 2
                                 columnSpacing: 8
                                 rowSpacing: 6
-                                Text { Layout.fillWidth: true; text: qsTr("Screen orientation"); color: Theme.white; font.pixelSize: 13 }
+                                Text { Layout.fillWidth: true; text: qsTr("Orientación de pantalla"); color: "#EEF2F7"; font.pixelSize: 13 }
                                 RatioChoice {
                                     Layout.alignment: root.width < 520 ? Qt.AlignLeft : Qt.AlignRight
+                                    accentColor: "#A78BFA"
                                     readonly property var orientationValues: ["auto", "landscape", "portrait"]
-                                    options: [qsTr("Auto"), qsTr("Landscape"), qsTr("Portrait")]
+                                    options: [qsTr("Auto"), qsTr("Horizontal"), qsTr("Vertical")]
                                     selected: options[Math.max(0, orientationValues.indexOf(Mixxx.MobileApp.screenOrientation))]
                                     onSelectedChanged: {
                                         const idx = options.indexOf(selected);
@@ -324,9 +340,10 @@ Category {
 
                                 RowLayout {
                                     Layout.fillWidth: true
-                                    Text { Layout.fillWidth: true; text: qsTr("Crossfader"); color: Theme.white; font.pixelSize: 13 }
+                                    Text { Layout.fillWidth: true; text: qsTr("Crossfader"); color: "#EEF2F7"; font.pixelSize: 13 }
                                     RatioChoice {
-                                        options: [qsTr("Enabled"), qsTr("Disabled")]
+                                        accentColor: "#A78BFA"
+                                        options: [qsTr("Activado"), qsTr("Desactivado")]
                                         selected: xfaderDisabledControl.value > 0 ? options[1] : options[0]
                                         onSelectedChanged: {
                                             const disabled = selected === options[1] ? 1 : 0;
@@ -377,11 +394,18 @@ Category {
 
                             RowLayout {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Keep screen on (screensaver)"); color: Theme.white; font.pixelSize: 13 }
+                                Text { Layout.fillWidth: true; text: qsTr("Mantener pantalla encendida"); color: "#EEF2F7"; font.pixelSize: 13 }
                                 RatioChoice {
                                     id: disableScreensaverInput
+                                    accentColor: "#A78BFA"
                                     options: ["no", "while running", "while playing"]
-                                    onSelectedChanged: themeColorTab.dirty = true
+                                    displayLabels: [qsTr("No"), qsTr("Siempre"), qsTr("Al reproducir")]
+                                    onSelectedChanged: {
+                                        const idx = options.indexOf(selected);
+                                        if (idx >= 0 && Mixxx.Config.libraryInhibitScreensaver !== idx) {
+                                            Mixxx.Config.libraryInhibitScreensaver = idx;
+                                        }
+                                    }
                                 }
                             }
 
@@ -1102,15 +1126,16 @@ Category {
         }
     }
 
-    // ================= BARRA INFERIOR FIJA: ACCIONES Y ESTADO =================
+    // ================= BARRA INFERIOR CONDICIONAL (SOLO SI HAY CAMBIOS PENDIENTES) =================
     Rectangle {
         id: buttonActions
+        visible: hasChanges
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        height: 58
-        color: "#181b24"
-        border.color: "#282d3c"
+        height: visible ? 48 : 0
+        color: "#191C22"
+        border.color: "#323945"
         border.width: 1
         radius: 8
 

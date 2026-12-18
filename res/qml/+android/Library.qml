@@ -313,16 +313,24 @@ Item {
         }
     }
 
-    // ================= SINGLE COMPACT TOP BAR =================
+    // ================= SINGLE COMPACT TOP BAR (UNIFIED ANODIZED + CYAN) =================
     Rectangle {
         id: sourceSelectorBar
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        height: root.compactDock ? 32 : 36
-        color: Theme.librarySourceBarBackground
-        border.color: Theme.librarySourceBarBorder
+        height: root.compactDock ? 34 : 38
+        color: "#131720"
+        border.color: "#263040"
         border.width: 1
+        clip: true
+
+        Image {
+            anchors.fill: parent
+            source: Qt.resolvedUrl("images/ui_icons/panel_header_striped_dark.png")
+            fillMode: Image.Stretch
+            opacity: 0.75
+        }
 
         RowLayout {
             anchors.fill: parent
@@ -332,9 +340,9 @@ Item {
             Rectangle {
                 Layout.fillHeight: true
                 Layout.preferredWidth: 36
-                radius: 4
-                color: root.showSidebar ? "#163554" : "#151a24"
-                border.color: root.showSidebar ? "#38bdf8" : "#2b3446"
+                radius: 5
+                color: root.showSidebar ? "#18C8FF" : "#1A202B"
+                border.color: root.showSidebar ? "#60DCFF" : "#2F3A4C"
                 border.width: 1
 
                 Image {
@@ -344,7 +352,7 @@ Item {
                     source: Qt.resolvedUrl("images/icons/tabler/layout-sidebar.svg")
                     sourceSize: Qt.size(18, 18)
                     smooth: true
-                    opacity: root.showSidebar ? 1.0 : 0.72
+                    opacity: root.showSidebar ? 1.0 : 0.8
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -352,16 +360,16 @@ Item {
                 }
             }
 
-            // Unified search bar
+            // Unified OLED search bar
             TextField {
                 id: searchField
                 visible: root.librarySourceMode === 0
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                color: "#edf3fc"
-                placeholderTextColor: "#7c8ba1"
+                color: "#EEF2F7"
+                placeholderTextColor: "#8E98A8"
                 placeholderText: root.searchAllLibrary
-                                 ? qsTr("Buscar en TODA la biblioteca...")
+                                 ? qsTr("Buscar en toda la biblioteca...")
                                  : qsTr("Buscar en esta playlist/carpeta...")
                 font.pixelSize: 11
                 leftPadding: 28
@@ -369,9 +377,9 @@ Item {
                 topPadding: 2
                 bottomPadding: 2
                 background: Rectangle {
-                    radius: 4
-                    color: "#0e131d"
-                    border.color: searchField.activeFocus ? "#2b92ff" : "#253042"
+                    radius: 5
+                    color: "#090B0F"
+                    border.color: searchField.activeFocus ? "#18C8FF" : "#2A3342"
                     border.width: 1
                 }
                 onTextChanged: searchDebounceTimer.restart()
@@ -430,10 +438,10 @@ Item {
             Rectangle {
                 visible: root.librarySourceMode === 0
                 Layout.fillHeight: true
-                Layout.preferredWidth: 84
-                radius: 4
-                color: "#0f131b"
-                border.color: "#2b3446"
+                Layout.preferredWidth: 90
+                radius: 5
+                color: "#090B0F"
+                border.color: "#263040"
                 border.width: 1
 
                 RowLayout {
@@ -444,13 +452,13 @@ Item {
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        radius: 3
-                        color: root.searchAllLibrary ? "#004d40" : "transparent"
+                        radius: 4
+                        color: root.searchAllLibrary ? "#18C8FF" : "transparent"
                         Text {
                             anchors.centerIn: parent
-                            text: qsTr("Todo")
-                            color: root.searchAllLibrary ? "#69f0ae" : "#78909c"
-                            font.bold: root.searchAllLibrary
+                            text: qsTr("TODA")
+                            color: root.searchAllLibrary ? "#051018" : "#8E98A8"
+                            font.bold: true
                             font.pixelSize: 9
                         }
                         MouseArea {
@@ -471,13 +479,13 @@ Item {
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        radius: 3
-                        color: !root.searchAllLibrary ? "#1a237e" : "transparent"
+                        radius: 4
+                        color: !root.searchAllLibrary ? "#18C8FF" : "transparent"
                         Text {
                             anchors.centerIn: parent
-                            text: qsTr("Lista")
-                            color: !root.searchAllLibrary ? "#82b1ff" : "#78909c"
-                            font.bold: !root.searchAllLibrary
+                            text: qsTr("LISTA")
+                            color: !root.searchAllLibrary ? "#051018" : "#8E98A8"
+                            font.bold: true
                             font.pixelSize: 9
                         }
                         MouseArea {
@@ -495,10 +503,10 @@ Item {
 
             Rectangle {
                 Layout.fillHeight: true
-                Layout.preferredWidth: 66
-                radius: 4
-                color: "#2d1215"
-                border.color: "#7f1d1d"
+                Layout.preferredWidth: 68
+                radius: 5
+                color: "#361A1D"
+                border.color: "#6E2D32"
                 border.width: 1
 
                 Row {

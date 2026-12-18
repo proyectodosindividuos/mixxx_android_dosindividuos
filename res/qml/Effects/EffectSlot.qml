@@ -15,9 +15,26 @@ Item {
     property real maxSelectorWidth: 300
     readonly property int maximumParametersPerType: 8
     property Mixxx.EffectSlotProxy slot: Mixxx.EffectsManager.getEffectSlot(unitNumber, effectNumber)
+    readonly property color unitAccent: (unitNumber % 2 === 1) ? "#18C8FF" : "#F97316"
     required property int unitNumber
 
     height: 50
+
+    Mixxx.ControlProxy {
+        id: slotEnabledProxy
+        group: root.group
+        key: "enabled"
+    }
+
+    // Recessed OLED slot frame (Reloop / ELYSIUM unified style)
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: 2
+        radius: 5
+        color: "#090B0F"
+        border.color: slotEnabledProxy.value > 0 ? root.unitAccent : "#232A36"
+        border.width: 1
+    }
 
     Item {
         id: selector
@@ -41,7 +58,7 @@ Item {
         Skin.ControlButton {
             id: effectEnableButton
 
-            activeColor: Theme.effectColor
+            activeColor: root.unitAccent
             anchors.bottom: parent.bottom
             anchors.left: focusButton.right
             anchors.margins: 5
@@ -50,7 +67,7 @@ Item {
             key: "enabled"
             text: "ON"
             toggleable: true
-            width: 40
+            width: 38
         }
         EffectSelector {
             id: effectSelector
@@ -70,7 +87,7 @@ Item {
             anchors.right: parent.right
             anchors.top: parent.top
             arcStart: Skin.Knob.ArcStart.Minimum
-            color: Theme.effectColor
+            color: root.unitAccent
             group: root.group
             key: "meta"
             width: 40

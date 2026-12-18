@@ -10,17 +10,26 @@ Item {
     id: root
 
     readonly property real cellSize: {
-        Math.max.apply(null, options.map(option => fontMetrics.advanceWidth(option))) + root.spacing * 2;
+        Math.max.apply(null, options.map((option, idx) => fontMetrics.advanceWidth(root.labelFor(option, idx)))) + root.spacing * 2;
     }
+    property color accentColor: "#3898EC"
     property alias content: contentList
-    property color inactiveColor: Theme.darkGray2
+    property var displayLabels: null
+    property color inactiveColor: "#12151A"
     property real maxWidth: 0
     property alias metric: fontMetrics
     property bool normalizedWidth: true
     required property list<string> options
     property var selected: options.length ? options[0] : null
-    property real spacing: 9
+    property real spacing: 10
     property list<var> tooltips: []
+
+    function labelFor(option, idx) {
+        if (root.displayLabels && idx !== undefined && idx >= 0 && idx < root.displayLabels.length && root.displayLabels[idx]) {
+            return root.displayLabels[idx];
+        }
+        return option;
+    }
 
     implicitHeight: (contentList.visible ? contentList.height : contentSpin.height) + dropRatio.radius * 2
     implicitWidth: (contentList.visible ? contentList.width : contentSpin.width) + dropRatio.radius * 2
@@ -32,27 +41,31 @@ Item {
     FontMetrics {
         id: fontMetrics
 
+        font.bold: true
         font.capitalization: Font.AllUppercase
-        font.pixelSize: 14
+        font.pixelSize: 11
     }
     Rectangle {
         id: contentList
 
         anchors.centerIn: parent
+        border.color: "#2F3642"
+        border.width: 1
         color: root.inactiveColor
-        height: 24
-        radius: height / 2
+        height: 30
+        radius: 6
         visible: root.maxWidth == 0 || root.maxWidth > root.cellSize * root.options.length
         width: {
             if (root.normalizedWidth) {
                 root.cellSize * root.options.length + root.spacing;
             } else {
-                options.reduce((acc, option) => acc + fontMetrics.advanceWidth(option) + root.spacing * 2, 0) + root.spacing;
+                options.reduce((acc, option, idx) => acc + fontMetrics.advanceWidth(root.labelFor(option, idx)) + root.spacing * 2, 0) + root.spacing;
             }
         }
 
         RowLayout {
             anchors.centerIn: parent
+            spacing: 2
 
             Repeater {
                 model: options
@@ -61,22 +74,22 @@ Item {
                     required property int index
                     required property var modelData
 
-                    height: contentList.height
-                    implicitWidth: root.normalizedWidth ? root.cellSize : fontMetrics.advanceWidth(modelData) + root.spacing * 2
+                    height: contentList.height - 4
+                    implicitWidth: root.normalizedWidth ? root.cellSize : fontMetrics.advanceWidth(root.labelFor(modelData, index)) + root.spacing * 2
 
                     Rectangle {
                         id: contentOption
 
                         anchors.fill: parent
-                        color: root.selected == modelData ? Theme.accentColor : 'transparent'
-                        radius: height / 2
+                        color: root.selected == modelData ? root.accentColor : "transparent"
+                        radius: 4
 
                         Text {
                             anchors.fill: parent
-                            color: Theme.white
+                            color: root.selected == modelData ? "#FFFFFF" : "#98A2B3"
                             font: fontMetrics.font
                             horizontalAlignment: Text.AlignHCenter
-                            text: modelData
+                            text: root.labelFor(modelData, index)
                             verticalAlignment: Text.AlignVCenter
                         }
                         MouseArea {
@@ -102,29 +115,11 @@ Item {
                     }
                     InnerShadow {
                         id: bottomOptionInnerEffect
-
-                        anchors.fill: parent
-                        color: "#0E2A54"
-                        horizontalOffset: -1
-                        radius: 8
-                        samples: 32
-                        source: contentOption
-                        spread: 0.4
-                        verticalOffset: -1
-                        visible: root.selected == modelData
+                        visible: false
                     }
                     InnerShadow {
                         id: topOptionInnerEffect
-
-                        anchors.fill: parent
-                        color: "#0E2A54"
-                        horizontalOffset: 1
-                        radius: 8
-                        samples: 32
-                        source: bottomOptionInnerEffect
-                        spread: 0.4
-                        verticalOffset: 1
-                        visible: root.selected == modelData
+                        visible: false
                     }
                 }
             }

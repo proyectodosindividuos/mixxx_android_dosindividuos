@@ -40,6 +40,7 @@ Item {
     onHiddenTopBarItemsChanged: root.leaveHiddenView()
     Component.onCompleted: root.leaveHiddenView()
     property bool maximizeLibrary: viewMode === 2
+    readonly property bool autoMixOpenInLibrary: !!(library.visible && library.item && library.item.showAutoMixView)
     readonly property int numDecks: 4
     readonly property int numPreviewDecks: 1
     readonly property int numSamplers: 16
@@ -772,15 +773,15 @@ Item {
                             Layout.preferredHeight: 28
                             Layout.preferredWidth: Mixxx.MobileLibrary.autoDjEnabled ? 54 : 44
                             activeColor: "#22c55e"
-                            backgroundColor: (Mixxx.MobileLibrary.autoDjEnabled || (root.viewMode === 0 && library.item && library.item.showAutoMixView)) ? "#14532d" : (Theme.dayMode ? "#dbe2ec" : "#181d27")
-                            normalColor: (Mixxx.MobileLibrary.autoDjEnabled || (root.viewMode === 0 && library.item && library.item.showAutoMixView)) ? "#86efac" : (Theme.dayMode ? "#1e293b" : "#b0bec5")
+                            backgroundColor: (Mixxx.MobileLibrary.autoDjEnabled || (root.viewMode === 2 && library.item && library.item.showAutoMixView)) ? "#14532d" : (Theme.dayMode ? "#dbe2ec" : "#181d27")
+                            normalColor: (Mixxx.MobileLibrary.autoDjEnabled || (root.viewMode === 2 && library.item && library.item.showAutoMixView)) ? "#86efac" : (Theme.dayMode ? "#1e293b" : "#b0bec5")
                             checkable: true
-                            checked: Mixxx.MobileLibrary.autoDjEnabled || (root.viewMode === 0 && library.item && library.item.showAutoMixView)
+                            checked: Mixxx.MobileLibrary.autoDjEnabled || (root.viewMode === 2 && library.item && library.item.showAutoMixView)
                             text: Mixxx.MobileLibrary.autoDjEnabled ? "● AUTO" : "AUTO"
                             font.bold: true
                             font.pixelSize: 10
                             onClicked: {
-                                if (root.viewMode === 0 && library.item && library.item.showAutoMixView) {
+                                if (root.viewMode === 2 && library.item && library.item.showAutoMixView) {
                                     root.viewMode = 1;
                                 } else {
                                     root.openAutoMixInLibrary();
@@ -1108,7 +1109,7 @@ Item {
 
         Skin.AutoMixMiniBar {
             id: autoMixMiniBar
-            visible: Mixxx.MobileLibrary.autoDjEnabled && root.viewMode !== 0 && !root.maximizeLibrary && !fxStationLoader.covering
+            visible: Mixxx.MobileLibrary.autoDjEnabled && root.viewMode !== 2 && !root.maximizeLibrary && !fxStationLoader.covering
             width: parent.width
             onOpenQueueRequested: root.openAutoMixInLibrary()
         }
@@ -1168,14 +1169,14 @@ Item {
                 readonly property real scrollingHeight: Math.max(0, height - waveDeckBarHeight)
 
                 SplitView.fillHeight: root.viewMode === 3 || (root.viewMode === 1 && !library.visible)
-                SplitView.minimumHeight: (root.viewMode === 1 && !root.maximizeLibrary) ? 80 : 0
+                SplitView.minimumHeight: (root.viewMode === 1 && !root.maximizeLibrary && !root.autoMixOpenInLibrary) ? 80 : 0
                 SplitView.preferredHeight: {
+                    if (root.viewMode === 2 || root.maximizeLibrary || root.autoMixOpenInLibrary) return 0;
                     if (root.viewMode === 3) return splitView.height;
                     if (root.viewMode === 0) return Math.round(splitView.height * 0.42);
-                    if (root.viewMode === 2 || root.maximizeLibrary) return 0;
                     return Math.max(80, Math.min(130, Math.round(splitView.height * 0.32)));
                 }
-                visible: root.viewMode !== 2 && !root.maximizeLibrary
+                visible: root.viewMode !== 2 && !root.maximizeLibrary && !root.autoMixOpenInLibrary
 
                 FadeBehavior on visible {
                     fadeTarget: waveforms
@@ -1618,8 +1619,7 @@ Item {
     function openAutoMixInLibrary() {
         root.quickLoadActive = false;
         root.quickLoadTarget = "";
-        root.maximizeLibrary = false;
-        root.viewMode = 0;
+        root.viewMode = 2;
         Qt.callLater(() => {
             if (library.item) {
                 library.item.librarySourceMode = 0;

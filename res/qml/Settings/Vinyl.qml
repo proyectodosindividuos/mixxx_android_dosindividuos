@@ -177,35 +177,48 @@ Category {
                     anchors.margins: 12
                     spacing: 8
 
-                    Text {
-                        text: qsTr("⚡ CONFIGURACIÓN RÁPIDA DVS (1 TOQUE)")
-                        font.bold: true
-                        font.pixelSize: 13
-                        color: "#00e676"
-                    }
-                    Text {
+                    RowLayout {
                         Layout.fillWidth: true
-                        wrapMode: Text.WordWrap
-                        color: "#cfd8dc"
-                        font.pixelSize: 11
-                        text: qsTr("Configura automáticamente Numark Scratch (USB Always, 48 kHz, Entradas 1-2 y 3-4, Serato CV02 33 RPM).")
+                        spacing: 8
+                        Rectangle { width: 8; height: 8; radius: 4; color: "#FF6A1A" }
+                        Text {
+                            Layout.fillWidth: true
+                            text: qsTr("CONFIGURACIÓN RÁPIDA DVS (1 TOQUE)")
+                            font.bold: true
+                            font.pixelSize: 12
+                            font.letterSpacing: 0.6
+                            color: "#EEF2F7"
+                        }
+                        Text {
+                            text: "48 kHz · USB Directo"
+                            font.family: "monospace"
+                            font.pixelSize: 10
+                            color: "#8E98A8"
+                        }
                     }
-                    Skin.Button {
+                    RowLayout {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 36
-                        activeColor: "#00e676"
-                        backgroundColor: "#103522"
-                        normalColor: "#ffffff"
-                        text: qsTr("⚡ Configurar Numark Scratch DVS ahora")
-                        font.bold: true
-                        font.pixelSize: 12
-                        onClicked: root.configureNumarkScratchDvs()
+                        spacing: 12
+                        Text {
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            color: "#98A2B3"
+                            font.pixelSize: 11
+                            text: qsTr("Configura automáticamente tu interfaz USB (Entradas 1-2 y 3-4, vinilo de código de tiempo 33 RPM).")
+                        }
+                        UiButton {
+                            Layout.preferredHeight: 36
+                            accentColor: "#FF6A1A"
+                            variant: "primary"
+                            text: qsTr("CONFIGURAR DVS AHORA")
+                            onClicked: root.configureNumarkScratchDvs()
+                        }
                     }
                     Text {
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                         visible: root.quickSetupStatus.length > 0
-                        color: root.quickSetupStatus.startsWith("✓") ? "#69f0ae" : "#ffb74d"
+                        color: root.quickSetupStatus.startsWith("✓") ? "#12B76A" : "#FFB347"
                         font.bold: true
                         font.pixelSize: 11
                         text: root.quickSetupStatus
@@ -213,10 +226,11 @@ Category {
                 }
             }
 
-            // ================= LIVE DVS DIAGNOSTIC =================
+            // ================= LIVE DVS DIAGNOSTIC (OLED TELEMETRY) =================
             Card {
                 id: dvsDiagCard
                 property var diag: ({})
+                property bool showRawDetails: false
 
                 Timer {
                     interval: 500
@@ -234,20 +248,189 @@ Category {
                 ColumnLayout {
                     anchors.fill: parent
                     anchors.margins: 12
-                    spacing: 6
+                    spacing: 8
 
-                    Text {
-                        text: qsTr("DIAGNÓSTICO DVS EN VIVO")
-                        font.bold: true
-                        font.pixelSize: 12
-                        color: "#00e5ff"
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 8
+                        Rectangle { width: 8; height: 8; radius: 4; color: "#3898EC" }
+                        Text {
+                            Layout.fillWidth: true
+                            text: qsTr("DIAGNÓSTICO DVS EN VIVO")
+                            font.bold: true
+                            font.pixelSize: 12
+                            font.letterSpacing: 0.6
+                            color: "#EEF2F7"
+                        }
+                        Text {
+                            text: {
+                                const d = dvsDiagCard.diag || {};
+                                return (d.api || "Oboe") + " · " + (d.rate || d.appSampleRate || 48000) + " Hz";
+                            }
+                            font.family: "monospace"
+                            font.pixelSize: 10
+                            color: "#8E98A8"
+                        }
+                        UiButton {
+                            Layout.preferredHeight: 26
+                            fontSize: 10
+                            horizontalPadding: 8
+                            variant: "secondary"
+                            text: dvsDiagCard.showRawDetails ? qsTr("Ocultar técnico") : qsTr("Ver técnico")
+                            onClicked: dvsDiagCard.showRawDetails = !dvsDiagCard.showRawDetails
+                        }
                     }
 
+                    // OLED Telemetry Container
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: oledRow.implicitHeight + 16
+                        color: "#0C0E12"
+                        radius: 6
+                        border.color: "#2A303A"
+                        border.width: 1
+
+                        RowLayout {
+                            id: oledRow
+                            anchors.fill: parent
+                            anchors.margins: 8
+                            spacing: 12
+
+                            // Col 1: USB status
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                Layout.preferredWidth: 140
+                                spacing: 2
+                                Text {
+                                    text: qsTr("USB DIRECTO")
+                                    color: "#8E98A8"
+                                    font.pixelSize: 9
+                                    font.bold: true
+                                }
+                                Text {
+                                    Layout.fillWidth: true
+                                    elide: Text.ElideRight
+                                    text: {
+                                        const d = dvsDiagCard.diag || {};
+                                        return (d.deviceName && d.deviceName.length > 0) ? d.deviceName : qsTr("Sin dispositivo");
+                                    }
+                                    color: (dvsDiagCard.diag && dvsDiagCard.diag.captureActive) ? "#12B76A" : "#FFB347"
+                                    font.family: "monospace"
+                                    font.bold: true
+                                    font.pixelSize: 11
+                                }
+                            }
+
+                            // Col 2: Micro-LED Signal Meters (Ch 1-2 & Ch 3-4)
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                Layout.preferredWidth: 160
+                                spacing: 4
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 4
+                                    Text { text: "Ch 1-2"; color: "#8E98A8"; font.pixelSize: 9; font.family: "monospace" }
+                                    Row {
+                                        Layout.fillWidth: true
+                                        spacing: 2
+                                        Repeater {
+                                            model: 8
+                                            Rectangle {
+                                                required property int index
+                                                readonly property real sig: (dvsDiagCard.diag && dvsDiagCard.diag.peakCh12) ? dvsDiagCard.diag.peakCh12 : 0
+                                                readonly property bool lit: sig >= ((index + 1) / 8.0)
+                                                width: 10
+                                                height: 5
+                                                radius: 2
+                                                color: lit ? (index >= 6 ? "#FF6A1A" : "#12B76A") : "#252B35"
+                                            }
+                                        }
+                                    }
+                                    Text {
+                                        text: Math.round(((dvsDiagCard.diag && dvsDiagCard.diag.peakCh12) || 0) * 100) + "%"
+                                        color: "#EEF2F7"
+                                        font.pixelSize: 9
+                                        font.family: "monospace"
+                                    }
+                                }
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 4
+                                    Text { text: "Ch 3-4"; color: "#8E98A8"; font.pixelSize: 9; font.family: "monospace" }
+                                    Row {
+                                        Layout.fillWidth: true
+                                        spacing: 2
+                                        Repeater {
+                                            model: 8
+                                            Rectangle {
+                                                required property int index
+                                                readonly property real sig: (dvsDiagCard.diag && dvsDiagCard.diag.peakCh34) ? dvsDiagCard.diag.peakCh34 : 0
+                                                readonly property bool lit: sig >= ((index + 1) / 8.0)
+                                                width: 10
+                                                height: 5
+                                                radius: 2
+                                                color: lit ? (index >= 6 ? "#FF6A1A" : "#12B76A") : "#252B35"
+                                            }
+                                        }
+                                    }
+                                    Text {
+                                        text: Math.round(((dvsDiagCard.diag && dvsDiagCard.diag.peakCh34) || 0) * 100) + "%"
+                                        color: "#EEF2F7"
+                                        font.pixelSize: 9
+                                        font.family: "monospace"
+                                    }
+                                }
+                            }
+
+                            // Col 3: Deck 1 / Deck 2 DVS Badges
+                            Row {
+                                spacing: 6
+                                Rectangle {
+                                    height: 24
+                                    width: d1Txt.implicitWidth + 14
+                                    radius: 4
+                                    color: (dvsDiagCard.diag && dvsDiagCard.diag.deck1Enabled) ? "#163325" : "#1E232C"
+                                    border.color: (dvsDiagCard.diag && dvsDiagCard.diag.deck1Enabled) ? "#12B76A" : "#343C4A"
+                                    Text {
+                                        id: d1Txt
+                                        anchors.centerIn: parent
+                                        text: (dvsDiagCard.diag && dvsDiagCard.diag.deck1Enabled) ? "D1: ON" : "D1: OFF"
+                                        color: (dvsDiagCard.diag && dvsDiagCard.diag.deck1Enabled) ? "#34D399" : "#98A2B3"
+                                        font.family: "monospace"
+                                        font.bold: true
+                                        font.pixelSize: 10
+                                    }
+                                }
+                                Rectangle {
+                                    height: 24
+                                    width: d2Txt.implicitWidth + 14
+                                    radius: 4
+                                    color: (dvsDiagCard.diag && dvsDiagCard.diag.deck2Enabled) ? "#163325" : "#1E232C"
+                                    border.color: (dvsDiagCard.diag && dvsDiagCard.diag.deck2Enabled) ? "#12B76A" : "#343C4A"
+                                    Text {
+                                        id: d2Txt
+                                        anchors.centerIn: parent
+                                        text: (dvsDiagCard.diag && dvsDiagCard.diag.deck2Enabled) ? "D2: ON" : "D2: OFF"
+                                        color: (dvsDiagCard.diag && dvsDiagCard.diag.deck2Enabled) ? "#34D399" : "#98A2B3"
+                                        font.family: "monospace"
+                                        font.bold: true
+                                        font.pixelSize: 10
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Collapsible raw debug telemetry (hidden by default in Simple Mode)
                     Text {
                         Layout.fillWidth: true
+                        visible: dvsDiagCard.showRawDetails
                         wrapMode: Text.WordWrap
-                        font.pixelSize: 11
-                        color: "#cfd8dc"
+                        font.pixelSize: 10
+                        font.family: "monospace"
+                        color: "#8E98A8"
                         text: {
                             const d = dvsDiagCard.diag || {};
                             const api = d.api || "?";
@@ -560,9 +743,9 @@ Category {
 
         Layout.fillWidth: true
         implicitHeight: (holder.children.length > 0 ? holder.children[0].implicitHeight : 0) + 24
-        color: "#181b24"
+        color: "#1D2128"
         radius: 8
-        border.color: "#282d3b"
+        border.color: "#323945"
         border.width: 1
 
         Item {

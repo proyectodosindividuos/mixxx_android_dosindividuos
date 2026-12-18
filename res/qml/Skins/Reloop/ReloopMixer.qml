@@ -81,7 +81,7 @@ Rectangle {
                 }
 
                 TapHandler {
-                    enabled: kCell.statusKey !== ""
+                    enabled: kCell.statusKey !== "" && !Mixxx.ControllerLearning.active
                     onDoubleTapped: stCtrl.value = stCtrl.value > 0 ? 0 : 1
                 }
             }
@@ -391,7 +391,16 @@ Rectangle {
                             border.width: 1
                             border.color: orientL.value > 0 ? root.cyanLed : "#303642"
                             Text { anchors.centerIn: parent; text: String(index + 1); font.bold: true; font.pixelSize: 7; color: orientL.value > 0 ? "#E0F7FF" : "#94A3B8" }
-                            MouseArea { anchors.fill: parent; onClicked: orientL.value = orientL.value > 0 ? 0 : 1 }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: {
+                                    if (Mixxx.ControllerLearning.active) {
+                                        Mixxx.ControllerLearning.tapUiControl("[Channel" + (index + 1) + "]", "orientation_left");
+                                        return;
+                                    }
+                                    orientL.value = orientL.value > 0 ? 0 : 1;
+                                }
+                            }
                         }
                     }
                 }
@@ -457,7 +466,16 @@ Rectangle {
                             border.width: 1
                             border.color: orientR.value > 0 ? root.cyanLed : "#303642"
                             Text { anchors.centerIn: parent; text: String(index + 1); font.bold: true; font.pixelSize: 7; color: orientR.value > 0 ? "#E0F7FF" : "#94A3B8" }
-                            MouseArea { anchors.fill: parent; onClicked: orientR.value = orientR.value > 0 ? 0 : 1 }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: {
+                                    if (Mixxx.ControllerLearning.active) {
+                                        Mixxx.ControllerLearning.tapUiControl("[Channel" + (index + 1) + "]", "orientation_right");
+                                        return;
+                                    }
+                                    orientR.value = orientR.value > 0 ? 0 : 1;
+                                }
+                            }
                         }
                     }
                 }

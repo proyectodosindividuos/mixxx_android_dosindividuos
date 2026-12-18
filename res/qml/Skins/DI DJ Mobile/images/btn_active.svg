@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 48">
-  <defs>
-    <pattern id="hatch" width="6" height="6" patternTransform="rotate(35)" patternUnits="userSpaceOnUse">
-      <line x1="0" y1="0" x2="0" y2="6" stroke="#1b1f26" stroke-width="1.1" opacity="0.28"/>
-    </pattern>
-  </defs>
-  <path d="M5,4 Q60,2.5 115,4.2 Q117,24 115.2,43.8 Q60,45.2 4.8,43.6 Q3,24 5,4 Z" fill="#d3d1c9" stroke="#1b1f26" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M6,5 L114,5 L114,43 L6,43 Z" fill="url(#hatch)"/>
-</svg>

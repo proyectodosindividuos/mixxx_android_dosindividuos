@@ -43,7 +43,7 @@ Rectangle {
         anchors.margins: 8
         spacing: 6
 
-        // Row 1: Single clean action bar (no orphan buttons)
+        // Row 1: Single clean action bar with VACIAR always pinned on the right (zero overflow)
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 40
@@ -51,30 +51,102 @@ Rectangle {
             color: "#121824"
             border.color: "#273247"
             border.width: 1
+            clip: true
 
             RowLayout {
                 anchors.fill: parent
                 anchors.leftMargin: 6
                 anchors.rightMargin: 6
-                spacing: 6
+                spacing: 5
 
-                Skin.Button {
-                    Layout.preferredHeight: 30
-                    Layout.preferredWidth: Math.max(138, implicitWidth + 14)
-                    activeColor: Mixxx.MobileLibrary.autoDjEnabled ? "#ef4444" : "#22c55e"
-                    backgroundColor: Mixxx.MobileLibrary.autoDjEnabled ? "#7f1d1d" : "#15803d"
-                    normalColor: "#ffffff"
-                    font.bold: true
-                    font.pixelSize: 10
-                    text: Mixxx.MobileLibrary.autoDjEnabled
-                            ? qsTr("DETENER AUTOMIX")
-                            : qsTr("ACTIVAR EN VISTA DJ")
-                    onClicked: {
-                        if (Mixxx.MobileLibrary.autoDjEnabled) {
-                            Mixxx.MobileLibrary.toggleAutoDj(false);
-                        } else {
-                            if (Mixxx.MobileLibrary.toggleAutoDj(true)) {
-                                root.activateInDjRequested();
+                Flickable {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    contentWidth: actionButtonsRow.implicitWidth
+                    contentHeight: height
+                    flickableDirection: Flickable.HorizontalFlick
+                    boundsBehavior: Flickable.StopAtBounds
+                    clip: true
+
+                    RowLayout {
+                        id: actionButtonsRow
+                        height: parent.height
+                        spacing: 5
+
+                        Skin.Button {
+                            Layout.preferredHeight: 30
+                            Layout.preferredWidth: Math.max(122, implicitWidth + 10)
+                            activeColor: Mixxx.MobileLibrary.autoDjEnabled ? "#ef4444" : "#22c55e"
+                            backgroundColor: Mixxx.MobileLibrary.autoDjEnabled ? "#7f1d1d" : "#15803d"
+                            normalColor: "#ffffff"
+                            font.bold: true
+                            font.pixelSize: 10
+                            text: Mixxx.MobileLibrary.autoDjEnabled
+                                    ? qsTr("DETENER")
+                                    : qsTr("ACTIVAR EN DJ")
+                            onClicked: {
+                                if (Mixxx.MobileLibrary.autoDjEnabled) {
+                                    Mixxx.MobileLibrary.toggleAutoDj(false);
+                                } else {
+                                    if (Mixxx.MobileLibrary.toggleAutoDj(true)) {
+                                        root.activateInDjRequested();
+                                    }
+                                }
+                            }
+                        }
+
+                        Skin.Button {
+                            Layout.preferredHeight: 30
+                            Layout.preferredWidth: Math.max(70, implicitWidth + 10)
+                            enabled: Mixxx.MobileLibrary.autoDjEnabled
+                            activeColor: "#38bdf8"
+                            backgroundColor: "#1a2333"
+                            normalColor: enabled ? "#e2e8f0" : "#64748b"
+                            font.bold: true
+                            font.pixelSize: 10
+                            text: qsTr("MEZCLAR")
+                            onClicked: Mixxx.MobileLibrary.fadeAutoDjNow()
+                        }
+
+                        Skin.Button {
+                            Layout.preferredHeight: 30
+                            Layout.preferredWidth: Math.max(60, implicitWidth + 10)
+                            enabled: Mixxx.MobileLibrary.autoDjQueueCount > 0
+                            activeColor: "#38bdf8"
+                            backgroundColor: "#1a2333"
+                            normalColor: enabled ? "#e2e8f0" : "#64748b"
+                            font.bold: true
+                            font.pixelSize: 10
+                            text: qsTr("SALTAR")
+                            onClicked: Mixxx.MobileLibrary.skipAutoDjNext()
+                        }
+
+                        Skin.Button {
+                            Layout.preferredHeight: 30
+                            Layout.preferredWidth: Math.max(72, implicitWidth + 10)
+                            enabled: Mixxx.MobileLibrary.autoDjQueueCount > 1
+                            activeColor: "#38bdf8"
+                            backgroundColor: "#1a2333"
+                            normalColor: enabled ? "#e2e8f0" : "#64748b"
+                            font.bold: true
+                            font.pixelSize: 10
+                            text: qsTr("ALEATORIO")
+                            onClicked: Mixxx.MobileLibrary.shuffleAutoDjQueue()
+                        }
+
+                        Skin.Button {
+                            Layout.preferredHeight: 30
+                            Layout.preferredWidth: Math.max(78, implicitWidth + 10)
+                            enabled: Mixxx.MobileLibrary.autoDjQueueCount > 2
+                            activeColor: "#38bdf8"
+                            backgroundColor: "#102836"
+                            normalColor: enabled ? "#7dd3fc" : "#64748b"
+                            font.bold: true
+                            font.pixelSize: 10
+                            text: qsTr("FLOW SORT")
+                            onClicked: {
+                                const n = Mixxx.MobileLibrary.sortAutoDjByHarmony();
+                                root.flowStatus = n > 0 ? qsTr("Ordenado por armonía (%1)").arg(n) : "";
                             }
                         }
                     }
@@ -82,72 +154,7 @@ Rectangle {
 
                 Skin.Button {
                     Layout.preferredHeight: 30
-                    Layout.preferredWidth: Math.max(76, implicitWidth + 10)
-                    enabled: Mixxx.MobileLibrary.autoDjEnabled
-                    activeColor: "#38bdf8"
-                    backgroundColor: "#1a2333"
-                    normalColor: enabled ? "#e2e8f0" : "#64748b"
-                    font.bold: true
-                    font.pixelSize: 10
-                    text: qsTr("MEZCLAR")
-                    onClicked: Mixxx.MobileLibrary.fadeAutoDjNow()
-                }
-
-                Skin.Button {
-                    Layout.preferredHeight: 30
-                    Layout.preferredWidth: Math.max(66, implicitWidth + 10)
-                    enabled: Mixxx.MobileLibrary.autoDjQueueCount > 0
-                    activeColor: "#38bdf8"
-                    backgroundColor: "#1a2333"
-                    normalColor: enabled ? "#e2e8f0" : "#64748b"
-                    font.bold: true
-                    font.pixelSize: 10
-                    text: qsTr("SALTAR")
-                    onClicked: Mixxx.MobileLibrary.skipAutoDjNext()
-                }
-
-                Skin.Button {
-                    Layout.preferredHeight: 30
-                    Layout.preferredWidth: Math.max(78, implicitWidth + 10)
-                    enabled: Mixxx.MobileLibrary.autoDjQueueCount > 1
-                    activeColor: "#38bdf8"
-                    backgroundColor: "#1a2333"
-                    normalColor: enabled ? "#e2e8f0" : "#64748b"
-                    font.bold: true
-                    font.pixelSize: 10
-                    text: qsTr("ALEATORIO")
-                    onClicked: Mixxx.MobileLibrary.shuffleAutoDjQueue()
-                }
-
-                Skin.Button {
-                    Layout.preferredHeight: 30
-                    Layout.preferredWidth: Math.max(84, implicitWidth + 10)
-                    enabled: Mixxx.MobileLibrary.autoDjQueueCount > 2
-                    activeColor: "#38bdf8"
-                    backgroundColor: "#102836"
-                    normalColor: enabled ? "#7dd3fc" : "#64748b"
-                    font.bold: true
-                    font.pixelSize: 10
-                    text: qsTr("FLOW SORT")
-                    onClicked: {
-                        const n = Mixxx.MobileLibrary.sortAutoDjByHarmony();
-                        root.flowStatus = n > 0 ? qsTr("Ordenado por armonía (%1)").arg(n) : "";
-                    }
-                }
-
-                Item { Layout.fillWidth: true }
-
-                Text {
-                    color: "#94a3b8"
-                    font.pixelSize: 10
-                    text: Mixxx.MobileLibrary.autoDjQueueCount > 200
-                            ? qsTr("%1 pistas (mostrando 200)").arg(Mixxx.MobileLibrary.autoDjQueueCount)
-                            : qsTr("%1 pista(s)").arg(Mixxx.MobileLibrary.autoDjQueueCount)
-                }
-
-                Skin.Button {
-                    Layout.preferredHeight: 30
-                    Layout.preferredWidth: Math.max(62, implicitWidth + 10)
+                    Layout.preferredWidth: 64
                     enabled: Mixxx.MobileLibrary.autoDjQueueCount > 0
                     activeColor: "#ef4444"
                     backgroundColor: "#3b1219"

@@ -14,7 +14,7 @@ Rectangle {
 
     required property var model
 
-    color: Theme.darkGray
+    color: "#0B0E14"
 
     // Shows that the controller's browse knob moves through this list
     property bool highlighted: false
@@ -88,8 +88,8 @@ Rectangle {
         Qt.callLater(root.applyPendingMove);
     }
 
-    border.color: Theme.accentColor
-    border.width: highlighted ? 2 : 0
+    border.color: highlighted ? "#18C8FF" : "#242B38"
+    border.width: highlighted ? 2 : 1
     HorizontalHeaderView {
         id: horizontalHeader
 
@@ -520,7 +520,7 @@ Rectangle {
                 Layout.fillHeight: true
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
-                color: Theme.darkGray3
+                color: "#0B0E14"3
                 radius: 4
 
                 RowLayout {
@@ -809,7 +809,7 @@ Rectangle {
         padding: 10
 
         background: Rectangle {
-            color: Theme.darkGray2
+            color: "#0B0E14"2
             border.color: Theme.darkGray3
             radius: 8
         }
@@ -953,7 +953,7 @@ Rectangle {
         padding: 12
 
         background: Rectangle {
-            color: Theme.darkGray2
+            color: "#0B0E14"2
             border.color: Theme.darkGray3
             radius: 8
         }
