@@ -90,7 +90,11 @@ Category {
             plan.message = qsTr("Main output through: %1").arg(dev.displayName);
         } else if (presetType === "splitter") {
             // Mixxx's head split mode: left = CUE (mono), right = Master (mono)
-            let dev = k.wired || k.speaker || k.other;
+            // A USB-C to 3.5mm dongle (the only jack many phones have, e.g.
+            // with a DJControl Mix) shows up as a stereo USB device, not as
+            // wired headphones: without it the splitter silently went to
+            // the phone speaker and cue was unusable.
+            let dev = k.wired || (k.usb && k.usb.channelCount <= 2 ? k.usb : null) || k.speaker || k.other;
             if (!dev) {
                 plan.error = true;
                 plan.message = qsTr("The headphone output of the tablet was not found.");
@@ -232,6 +236,7 @@ Category {
 
             let mainDev = mainDevs.length === 1 ? mainDevs[0] : null;
             const k = outputDeviceKinds();
+            const savedPreset = Mixxx.MobileAudio.getAudioPreset();
             if (deckOutputs === 2 && deckDevs[0] && deckDevs[1] && deckDevs[0].displayName !== deckDevs[1].displayName &&
                     !mainDev && !headDev && isUsbDevice(deckDevs[0]) && isUsbDevice(deckDevs[1])) {
                 detected = "decks";
@@ -242,9 +247,19 @@ Category {
             } else if (!mainDev && headDev && headSplit.value > 0) {
                 detected = "splitter";
             } else if (mainDev && !headDev) {
-                detected = isUsbDevice(mainDev) ? "controller" : "single";
-            } else if (mainDev && headDev && isUsbDevice(headDev) && headChannel >= 2) {
-                detected = mainDev === headDev ? "controller" : "hybrid";
+                // Keep "hybrid" if the USB cue card is temporarily unplugged
+                if (!isUsbDevice(mainDev) && savedPreset === "hybrid") {
+                    detected = "hybrid";
+                } else {
+                    detected = isUsbDevice(mainDev) ? "controller" : "single";
+                }
+            } else if (mainDev && headDev && headChannel >= 2) {
+                const sameDevice = mainDev.displayName === headDev.displayName;
+                if (sameDevice && isUsbDevice(headDev)) {
+                    detected = "controller";
+                } else if (!sameDevice && (isUsbDevice(headDev) || savedPreset === "hybrid")) {
+                    detected = "hybrid";
+                }
             } else if (!mainDev && !headDev) {
                 detected = "";
             }
@@ -304,9 +319,11 @@ Category {
             // The full matrix, like the desktop: outputs and inputs as chosen
             soundMatrix.apply(manager);
             Mixxx.MobileAudio.setAutoRouteController(false);
+            Mixxx.MobileAudio.setAudioPreset("custom");
         } else if (root.presetChosen) {
             // Only the controller preset follows the controller automatically
             Mixxx.MobileAudio.setAutoRouteController(root.activePreset === "controller");
+            Mixxx.MobileAudio.setAudioPreset(root.activePreset);
             let plan = presetPlan(root.activePreset);
             if (!plan.error) {
                 manager.clearOutputs();
@@ -896,6 +913,7 @@ Category {
                                 Layout.fillWidth: true
                                 Text {
                                     Layout.fillWidth: true
+                                    elide: Text.ElideRight
                                     color: Theme.white
                                     font.pixelSize: 13
                                     text: qsTr("Sample rate")

@@ -165,6 +165,18 @@ Item {
                 }
 
                 Skin.Button {
+                    width: 108
+                    height: 38
+                    enabled: Mixxx.MobileLibrary.autoDjQueueCount > 2
+                    backgroundColor: "#142a3a"
+                    normalColor: enabled ? "#64ffda" : "#546e7a"
+                    font.bold: true
+                    font.pixelSize: 11
+                    text: qsTr("✨ FLOW SORT")
+                    onClicked: Mixxx.MobileLibrary.sortAutoDjByHarmony()
+                }
+
+                Skin.Button {
                     width: 100
                     height: 38
                     font.bold: true
@@ -236,6 +248,7 @@ Item {
 
                     Repeater {
                         model: [
+                            {label: qsTr("Sections"), mode: 5},
                             {label: "Intro/Outro", mode: 0},
                             {label: "Outro", mode: 1},
                             {label: qsTr("Fixed"), mode: 2},

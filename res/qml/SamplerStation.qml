@@ -333,7 +333,16 @@ Rectangle {
         }
 
         Mixxx.ControlProxy { id: trackLoadedControl; group: pad.group; key: "track_loaded" }
-        Mixxx.ControlProxy { id: playControl; group: pad.group; key: "play" }
+        Mixxx.ControlProxy {
+            id: playControl
+            group: pad.group
+            key: "play"
+            Component.onDestruction: {
+                if (root.playMode === "gate") {
+                    value = 0;
+                }
+            }
+        }
         Mixxx.ControlProxy {
             id: playposControl
             group: pad.group
@@ -349,7 +358,12 @@ Rectangle {
                 }
             }
         }
-        Mixxx.ControlProxy { id: cuePlayControl; group: pad.group; key: "cue_gotoandplay" }
+        Mixxx.ControlProxy {
+            id: cuePlayControl
+            group: pad.group
+            key: "cue_gotoandplay"
+            Component.onDestruction: value = 0
+        }
         Mixxx.ControlProxy { id: repeatControl; group: pad.group; key: "repeat" }
         Mixxx.ControlProxy { id: pflControl; group: pad.group; key: "pfl" }
         Mixxx.ControlProxy { id: syncControl; group: pad.group; key: "sync_enabled" }
@@ -892,7 +906,7 @@ Rectangle {
                     Layout.topMargin: 4
                     Layout.bottomMargin: 4
                     Layout.preferredWidth: 32
-                    text: "✕"
+                    text: "×"
                     onClicked: root.closeRequested()
                 }
             }
@@ -1157,7 +1171,7 @@ Rectangle {
                     StationButton {
                         Layout.preferredWidth: 30
                         Layout.preferredHeight: 28
-                        text: "✕"
+                        text: "×"
                         onClicked: padMenuPopup.close()
                     }
                 }
