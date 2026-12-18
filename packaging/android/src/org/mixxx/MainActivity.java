@@ -37,6 +37,7 @@ public class MainActivity extends QtActivityBase {
     public void onResume() {
         super.onResume();
         UsbPermission.onActivityResumed(this);
+        applyImmersiveCutoutMode();
     }
 
     @Override
@@ -102,12 +103,6 @@ public class MainActivity extends QtActivityBase {
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
             windowInsetsController.hide(WindowInsetsCompat.Type.systemBars());
         }
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        applyImmersiveCutoutMode();
     }
 
     @Override
