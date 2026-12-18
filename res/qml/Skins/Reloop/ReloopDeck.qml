@@ -6,6 +6,7 @@ import QtQuick.Controls 2.12
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
 import "../../Theme"
+import "../../CamelotUtils.js" as CamelotUtils
 
 // Reloop RP-8000 MK2 Hybrid Turntable Deck
 // - Authentic identical left-to-right orientation on Deck 1 and Deck 2
@@ -27,7 +28,8 @@ Rectangle {
     readonly property bool isRemoteSlave: Mixxx.DualDeck.isMaster && ((Mixxx.DualDeck.slaveDecks || []).indexOf(deckNum) !== -1)
     readonly property var deckPlayer: Mixxx.PlayerManager.getPlayer(group)
     readonly property var activeTrack: currentTrack ? currentTrack : (deckPlayer ? deckPlayer.currentTrack : null)
-    readonly property string musicalKeyText: (activeTrack && activeTrack.keyText && activeTrack.keyText.length > 0) ? activeTrack.keyText : "--"
+    readonly property string musicalKeyText: CamelotUtils.toCamelot(keyControl.value, (activeTrack && activeTrack.keyText) ? activeTrack.keyText : "", Mixxx.KeyUtils)
+    readonly property color musicalKeyColor: CamelotUtils.camelotColor(musicalKeyText)
     readonly property color cyanLed: "#18C8FF"
     readonly property color amberLed: "#F5B427"
     readonly property color coralLed: "#FB7185"
@@ -183,22 +185,22 @@ Rectangle {
                 }
             }
 
-            // Key Badge (formatted musical key, e.g. 8A / Cm — never raw numeric enum)
+            // Key Badge (real-time Camelot 1A-12B with harmonic wheel color)
             Rectangle {
                 Layout.fillWidth: false
                 Layout.fillHeight: true
-                Layout.preferredWidth: 34
+                Layout.preferredWidth: 36
                 radius: 4
-                color: "#0B131A"
+                color: Qt.rgba(root.musicalKeyColor.r, root.musicalKeyColor.g, root.musicalKeyColor.b, root.musicalKeyText === "--" ? 0.08 : 0.18)
                 border.width: 1
-                border.color: "#1D3547"
+                border.color: root.musicalKeyText === "--" ? "#1D3547" : root.musicalKeyColor
 
                 Text {
                     anchors.centerIn: parent
                     text: root.musicalKeyText
-                    color: "#38BDF8"
+                    color: root.musicalKeyText === "--" ? "#64748B" : root.musicalKeyColor
                     font.bold: true
-                    font.pixelSize: 9
+                    font.pixelSize: 10
                 }
             }
 
@@ -1034,56 +1036,34 @@ Rectangle {
                 Layout.maximumWidth: 54
                 spacing: 2
 
-                // Pitch Range (+/-8 & +/-16/50)
-                RowLayout {
+                // Single Pitch Range Cycle Button (±8% -> ±16% -> ±50% -> ±8%)
+                ReloopBtn {
                     Layout.fillWidth: true
                     Layout.fillHeight: false
-                    Layout.preferredHeight: 16
-                    Layout.minimumHeight: 16
-                    Layout.maximumHeight: 16
-                    spacing: 2
+                    Layout.preferredHeight: 20
+                    Layout.minimumHeight: 20
+                    Layout.maximumHeight: 20
+                    active: true
+                    pressed: pitchRangeMa.pressed
+                    ledColor: CamelotUtils.pitchRangeColor(rateRangeControl.value)
 
-                    ReloopBtn {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        active: Math.abs(rateRangeControl.value - 0.08) < 0.01
-                        pressed: r8Ma.pressed
-                        ledColor: root.cyanLed
-                        Text { anchors.centerIn: parent; text: "±8"; font.bold: true; font.pixelSize: 7; color: parent.active ? "#E0F7FF" : "#94A3B8" }
-                        MouseArea {
-                            id: r8Ma
-                            anchors.fill: parent
-                            onClicked: {
-                                if (Mixxx.ControllerLearning.active) {
-                                    Mixxx.ControllerLearning.tapUiControl(root.group, "rateRange");
-                                    return;
-                                }
-                                rateRangeControl.value = 0.08;
-                            }
-                        }
+                    Text {
+                        anchors.centerIn: parent
+                        text: CamelotUtils.pitchRangeText(rateRangeControl.value)
+                        font.bold: true
+                        font.pixelSize: 9
+                        color: CamelotUtils.pitchRangeColor(rateRangeControl.value)
                     }
-                    ReloopBtn {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        active: rateRangeControl.value >= 0.15
-                        pressed: r16Ma.pressed
-                        ledColor: root.cyanLed
-                        Text {
-                            anchors.centerIn: parent
-                            text: rateRangeControl.value >= 0.45 ? "±50" : "±16"
-                            font.bold: true
-                            font.pixelSize: 7
-                            color: parent.active ? "#E0F7FF" : "#94A3B8"
-                        }
-                        MouseArea {
-                            id: r16Ma
-                            anchors.fill: parent
-                            onClicked: {
-                                if (Mixxx.ControllerLearning.active) {
-                                    Mixxx.ControllerLearning.tapUiControl(root.group, "rateRange");
-                                    return;
-                                }
-                                rateRangeControl.value = (Math.abs(rateRangeControl.value - 0.16) < 0.01) ? 0.50 : 0.16;
+                    MouseArea {
+                        id: pitchRangeMa
+                        anchors.fill: parent
+                        onClicked: {
+                            if (Mixxx.ControllerLearning.tapUiControl(root.group, "rateRange")) return;
+                            const nextRange = CamelotUtils.nextPitchRange(rateRangeControl.value);
+                            if (root.isRemoteSlave) {
+                                Mixxx.DualDeck.sendDeckCommand(root.deckNum, "rateRange", nextRange);
+                            } else {
+                                rateRangeControl.value = nextRange;
                             }
                         }
                     }

@@ -738,6 +738,55 @@ Item {
                             }
                         }
 
+                        // Sync _Serato_ Subcrates & SmartCrates (bidirectional with PC via DriveSync)
+                        Rectangle {
+                            id: syncCratesBtn
+                            property string syncMsg: ""
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 24
+                            Layout.minimumHeight: 24
+                            Layout.maximumHeight: 24
+                            radius: 4
+                            color: syncCratesMa.pressed ? "#1E3A5F" : "#111D2D"
+                            border.color: syncMsg.length > 0 ? "#22C55E" : "#3898EC"
+                            border.width: 1
+
+                            Timer {
+                                id: autoSeratoSyncTimer
+                                interval: 2500
+                                running: true
+                                repeat: false
+                                onTriggered: Mixxx.MobileLibrary.syncSeratoCratesFromDisk()
+                            }
+                            Timer {
+                                id: syncMsgClearTimer
+                                interval: 4000
+                                repeat: false
+                                onTriggered: syncCratesBtn.syncMsg = ""
+                            }
+
+                            Text {
+                                anchors.centerIn: parent
+                                width: parent.width - 10
+                                horizontalAlignment: Text.AlignHCenter
+                                elide: Text.ElideRight
+                                text: syncCratesBtn.syncMsg.length > 0
+                                        ? syncCratesBtn.syncMsg
+                                        : qsTr("⟳ Sincronizar Crates _Serato_")
+                                color: syncCratesBtn.syncMsg.length > 0 ? "#86EFAC" : "#93C5FD"
+                                font.bold: true
+                                font.pixelSize: 9
+                            }
+                            MouseArea {
+                                id: syncCratesMa
+                                anchors.fill: parent
+                                onClicked: {
+                                    syncCratesBtn.syncMsg = Mixxx.MobileLibrary.syncSeratoCratesFromDisk();
+                                    syncMsgClearTimer.restart();
+                                }
+                            }
+                        }
+
                         // Integrated AutoMix Tab Entry in Sidebar
                         Rectangle {
                             Layout.fillWidth: true

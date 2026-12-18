@@ -3,8 +3,10 @@
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QtEndian>
 #include <QFutureWatcher>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -2258,6 +2260,10 @@ void QmlMobileLibraryProxy::clearAutoDjQueue() {
         return;
     }
     pTcm->internalCollection()->getPlaylistDAO().clearAutoDJQueue();
+    if (!m_autoDjSourceLabel.isEmpty()) {
+        m_autoDjSourceLabel.clear();
+        emit autoDjChanged();
+    }
     refreshAutoDjQueue();
 }
 
@@ -2475,6 +2481,503 @@ void QmlMobileLibraryProxy::resetPlayedSession() {
         }
     }
     emit playedSessionReset();
+}
+
+namespace {
+
+constexpr QLatin1String kSeratoSubcratesDir("/storage/emulated/0/Music/_Serato_/Subcrates");
+constexpr QLatin1String kSeratoSmartCratesDir("/storage/emulated/0/Music/_Serato_/SmartCrates");
+
+QStringList parseSeratoCratePtrks(const QString& filePath) {
+    QStringList ptrks;
+    QFile file(filePath);
+    if (!file.open(QIODevice::ReadOnly)) {
+        return ptrks;
+    }
+    const QByteArray data = file.readAll();
+    const uchar* ptr = reinterpret_cast<const uchar*>(data.constData());
+    const int total = data.size();
+
+    auto parseRange = [&](auto& self, int offset, int end, bool insideOtrk) -> void {
+        int pos = offset;
+        while (pos + 8 <= end) {
+            const QByteArray tag = data.mid(pos, 4);
+            const quint32 len = qFromBigEndian<quint32>(ptr + pos + 4);
+            const int start = pos + 8;
+            const int chunkEnd = qMin(start + static_cast<int>(len), end);
+            if (tag == "otrk") {
+                self(self, start, chunkEnd, true);
+            } else if (insideOtrk && tag == "ptrk") {
+                QString decoded;
+                decoded.reserve((chunkEnd - start) / 2);
+                for (int i = start; i + 1 < chunkEnd; i += 2) {
+                    const ushort code = qFromBigEndian<ushort>(ptr + i);
+                    if (code != 0) {
+                        decoded.append(QChar(code));
+                    }
+                }
+                if (!decoded.isEmpty()) {
+                    ptrks.append(decoded);
+                }
+            }
+            pos = chunkEnd;
+        }
+    };
+    parseRange(parseRange, 0, total, false);
+    return ptrks;
+}
+
+QByteArray encodeUtf16Be(const QString& text) {
+    QByteArray out;
+    out.reserve(text.size() * 2);
+    for (const QChar ch : text) {
+        const ushort code = ch.unicode();
+        out.append(static_cast<char>((code >> 8) & 0xFF));
+        out.append(static_cast<char>(code & 0xFF));
+    }
+    return out;
+}
+
+void appendSeratoTag(QByteArray& dst, const char tag[4], const QByteArray& payload) {
+    dst.append(tag, 4);
+    quint32 beLen = qToBigEndian<quint32>(static_cast<quint32>(payload.size()));
+    dst.append(reinterpret_cast<const char*>(&beLen), 4);
+    dst.append(payload);
+}
+
+bool writeSeratoCrateFile(const QString& filePath, const QStringList& ptrks) {
+    QFileInfo fi(filePath);
+    QDir().mkpath(fi.absolutePath());
+
+    QByteArray out;
+    const QByteArray vrsnPayload = encodeUtf16Be(QStringLiteral("1.0/Serato ScratchLive Crate"));
+    appendSeratoTag(out, "vrsn", vrsnPayload);
+
+    QSet<QString> seen;
+    for (const QString& raw : ptrks) {
+        const QString clean = raw.trimmed();
+        if (clean.isEmpty() || seen.contains(clean.toLower())) {
+            continue;
+        }
+        seen.insert(clean.toLower());
+        QByteArray otrkPayload;
+        appendSeratoTag(otrkPayload, "ptrk", encodeUtf16Be(clean));
+        appendSeratoTag(out, "otrk", otrkPayload);
+    }
+
+    QFile f(filePath);
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        return false;
+    }
+    f.write(out);
+    f.close();
+    return true;
+}
+
+QString extractRelAfterMusic(const QString& rawPath) {
+    QString norm = rawPath;
+    norm.replace(QLatin1Char('\\'), QLatin1Char('/'));
+    const int idxMusic = norm.indexOf(QStringLiteral("/Music/"), 0, Qt::CaseInsensitive);
+    if (idxMusic >= 0) {
+        return norm.mid(idxMusic + 7).toLower();
+    }
+    if (norm.startsWith(QStringLiteral("Music/"), Qt::CaseInsensitive)) {
+        return norm.mid(6).toLower();
+    }
+    const int idxDj = norm.indexOf(QStringLiteral("/DJ/"), 0, Qt::CaseInsensitive);
+    if (idxDj >= 0) {
+        return norm.mid(idxDj + 1).toLower();
+    }
+    return QString();
+}
+
+QString extractRelAfterMusicOriginalCase(const QString& rawPath) {
+    QString norm = rawPath;
+    norm.replace(QLatin1Char('\\'), QLatin1Char('/'));
+    const int idxMusic = norm.indexOf(QStringLiteral("/Music/"), 0, Qt::CaseInsensitive);
+    if (idxMusic >= 0) {
+        return norm.mid(idxMusic + 7);
+    }
+    if (norm.startsWith(QStringLiteral("Music/"), Qt::CaseInsensitive)) {
+        return norm.mid(6);
+    }
+    const int idxDj = norm.indexOf(QStringLiteral("/DJ/"), 0, Qt::CaseInsensitive);
+    if (idxDj >= 0) {
+        return norm.mid(idxDj + 1);
+    }
+    return QFileInfo(norm).fileName();
+}
+
+} // namespace
+
+QVariantList QmlMobileLibraryProxy::autoDjCollections() const {
+    QVariantList result;
+    TrackCollectionManager* pTcm = trackCollectionManager();
+    if (!pTcm || !pTcm->internalCollection()) {
+        return result;
+    }
+    TrackCollection* pCollection = pTcm->internalCollection();
+
+    // 1. Visible Playlists with track count
+    {
+        QSqlQuery q(pCollection->database());
+        q.prepare(QStringLiteral(
+                "SELECT p.id, p.name, COUNT(pt.track_id) "
+                "FROM Playlists p "
+                "LEFT JOIN PlaylistTracks pt ON pt.playlist_id = p.id "
+                "WHERE p.hidden = 0 "
+                "GROUP BY p.id, p.name "
+                "ORDER BY p.name COLLATE NOCASE"));
+        if (q.exec()) {
+            while (q.next()) {
+                QVariantMap item;
+                item.insert(QStringLiteral("type"), QStringLiteral("playlist"));
+                item.insert(QStringLiteral("id"), q.value(0).toInt());
+                item.insert(QStringLiteral("name"), q.value(1).toString());
+                item.insert(QStringLiteral("count"), q.value(2).toInt());
+                result.append(item);
+            }
+        }
+    }
+
+    // 2. Visible Crates with track count
+    {
+        QSqlQuery q(pCollection->database());
+        q.prepare(QStringLiteral(
+                "SELECT c.id, c.name, COUNT(ct.track_id) "
+                "FROM crates c "
+                "LEFT JOIN crate_tracks ct ON ct.crate_id = c.id "
+                "WHERE c.show = 1 "
+                "GROUP BY c.id, c.name "
+                "ORDER BY c.name COLLATE NOCASE"));
+        if (q.exec()) {
+            while (q.next()) {
+                QVariantMap item;
+                item.insert(QStringLiteral("type"), QStringLiteral("crate"));
+                item.insert(QStringLiteral("id"), q.value(0).toInt());
+                item.insert(QStringLiteral("name"), q.value(1).toString());
+                item.insert(QStringLiteral("count"), q.value(2).toInt());
+                result.append(item);
+            }
+        }
+    }
+
+    return result;
+}
+
+int QmlMobileLibraryProxy::loadCollectionIntoAutoDj(
+        const QString& type, int id, const QString& name) {
+    ensureAutoDjConnections();
+    TrackCollectionManager* pTcm = trackCollectionManager();
+    if (!pTcm || !pTcm->internalCollection() || id <= 0) {
+        return 0;
+    }
+    TrackCollection* pCollection = pTcm->internalCollection();
+    QList<TrackId> ids;
+
+    QSqlQuery q(pCollection->database());
+    if (type == QStringLiteral("playlist")) {
+        q.prepare(QStringLiteral(
+                "SELECT track_id FROM PlaylistTracks "
+                "WHERE playlist_id = :id ORDER BY position"));
+    } else {
+        q.prepare(QStringLiteral(
+                "SELECT track_id FROM crate_tracks "
+                "WHERE crate_id = :id"));
+    }
+    q.bindValue(QStringLiteral(":id"), id);
+    if (q.exec()) {
+        while (q.next()) {
+            const TrackId tid(q.value(0));
+            if (tid.isValid()) {
+                ids.append(tid);
+            }
+        }
+    }
+
+    PlaylistDAO& playlistDao = pCollection->getPlaylistDAO();
+    const QList<TrackId> unique = deduplicateAutoDjTrackIds(playlistDao, ids, false);
+    playlistDao.clearAutoDJQueue();
+    if (!unique.isEmpty()) {
+        playlistDao.addTracksToAutoDJQueue(unique, PlaylistDAO::AutoDJSendLoc::BOTTOM);
+    }
+
+    const QString prefix = (type == QStringLiteral("playlist"))
+            ? tr("Lista: ")
+            : tr("Caja: ");
+    m_autoDjSourceLabel = prefix + name;
+    emit autoDjChanged();
+    refreshAutoDjQueue();
+    return static_cast<int>(unique.size());
+}
+
+void QmlMobileLibraryProxy::ensureSeratoCrateWatchers() {
+    if (m_seratoWatchersConnected) {
+        return;
+    }
+    TrackCollectionManager* pTcm = trackCollectionManager();
+    if (!pTcm || !pTcm->internalCollection()) {
+        return;
+    }
+    TrackCollection* pCollection = pTcm->internalCollection();
+    m_seratoWatchersConnected = true;
+
+    connect(pCollection,
+            &TrackCollection::crateInserted,
+            this,
+            [this](CrateId crateId) {
+                if (m_syncingSeratoCrates || !crateId.isValid()) {
+                    return;
+                }
+                exportCrateToSeratoFile(crateId.toVariant().toInt());
+            });
+    connect(pCollection,
+            &TrackCollection::crateTracksChanged,
+            this,
+            [this](CrateId crateId,
+                    const QList<TrackId>&,
+                    const QList<TrackId>&) {
+                if (m_syncingSeratoCrates || !crateId.isValid()) {
+                    return;
+                }
+                exportCrateToSeratoFile(crateId.toVariant().toInt());
+            });
+}
+
+void QmlMobileLibraryProxy::exportCrateToSeratoFile(int crateIdInt) {
+    TrackCollectionManager* pTcm = trackCollectionManager();
+    if (!pTcm || !pTcm->internalCollection() || crateIdInt <= 0) {
+        return;
+    }
+    QDir subDir(kSeratoSubcratesDir);
+    if (!subDir.exists()) {
+        subDir.mkpath(QStringLiteral("."));
+    }
+
+    TrackCollection* pCollection = pTcm->internalCollection();
+    Crate crate;
+    if (!pCollection->crates().readCrateById(CrateId(crateIdInt), &crate)) {
+        return;
+    }
+    const QString crateName = crate.getName().trimmed();
+    if (crateName.isEmpty() || m_seratoSmartCrateNames.contains(crateName)) {
+        // Never overwrite Serato SmartCrates (.scrate) binary rules
+        return;
+    }
+
+    QString targetPath = m_seratoCrateFileMap.value(crateName);
+    if (targetPath.isEmpty()) {
+        QString fileBase = crateName;
+        fileBase.replace(QStringLiteral(" ▸ "), QStringLiteral("%%"));
+        fileBase.replace(QLatin1Char('/'), QLatin1Char('_'));
+        fileBase.replace(QLatin1Char('\\'), QLatin1Char('_'));
+        targetPath = QString(kSeratoSubcratesDir) + QLatin1Char('/') + fileBase + QStringLiteral(".crate");
+        m_seratoCrateFileMap.insert(crateName, targetPath);
+    }
+
+    QStringList ptrks;
+    QSqlQuery q(pCollection->database());
+    q.prepare(QStringLiteral(
+            "SELECT tl.location FROM crate_tracks ct "
+            "JOIN library l ON l.id = ct.track_id "
+            "JOIN track_locations tl ON tl.id = l.location "
+            "WHERE ct.crate_id = :cid"));
+    q.bindValue(QStringLiteral(":cid"), crateIdInt);
+    if (q.exec()) {
+        while (q.next()) {
+            const QString loc = q.value(0).toString();
+            const QString rel = extractRelAfterMusicOriginalCase(loc);
+            if (!rel.isEmpty()) {
+                ptrks.append(m_seratoWinPrefix + rel);
+            }
+        }
+    }
+
+    // Preserve PC-only tracks that were in the original .crate but not copied onto Android
+    const QStringList pcOnly = m_seratoPcOnlyTracks.value(crateName);
+    for (const QString& pcTrack : pcOnly) {
+        ptrks.append(pcTrack);
+    }
+
+    writeSeratoCrateFile(targetPath, ptrks);
+}
+
+QString QmlMobileLibraryProxy::syncSeratoCratesFromDisk() {
+    ensureSeratoCrateWatchers();
+
+    // Ensure folders exist on Android so DriveSync can target them immediately
+    QDir().mkpath(kSeratoSubcratesDir);
+    QDir().mkpath(kSeratoSmartCratesDir);
+
+    TrackCollectionManager* pTcm = trackCollectionManager();
+    if (!pTcm || !pTcm->internalCollection()) {
+        return tr("Biblioteca aún no lista");
+    }
+    TrackCollection* pCollection = pTcm->internalCollection();
+
+    // Build fast lookup maps from Mixxx Android track_locations:
+    // 1) relative path after Music/ (lowercase) -> TrackId
+    // 2) filename (lowercase) -> TrackId (fallback)
+    QHash<QString, TrackId> relToTrack;
+    QHash<QString, TrackId> fileToTrack;
+    {
+        QSqlQuery q(pCollection->database());
+        if (q.exec(QStringLiteral(
+                    "SELECT l.id, tl.location FROM library l "
+                    "JOIN track_locations tl ON tl.id = l.location "
+                    "WHERE l.mixxx_deleted = 0"))) {
+            while (q.next()) {
+                const TrackId tid(q.value(0));
+                if (!tid.isValid()) {
+                    continue;
+                }
+                const QString loc = q.value(1).toString();
+                const QString rel = extractRelAfterMusic(loc);
+                if (!rel.isEmpty()) {
+                    relToTrack.insert(rel, tid);
+                }
+                const QString fname = QFileInfo(loc).fileName().toLower();
+                if (!fname.isEmpty() && !fileToTrack.contains(fname)) {
+                    fileToTrack.insert(fname, tid);
+                }
+            }
+        }
+    }
+
+    struct DiskCrateEntry {
+        QString filePath;
+        QString crateName;
+        bool isSmart = false;
+    };
+    QList<DiskCrateEntry> entries;
+
+    auto collectDir = [&](const QString& dirPath, const QString& ext, bool isSmart) {
+        QDirIterator it(dirPath, QStringList{ext}, QDir::Files);
+        while (it.hasNext()) {
+            const QString fp = it.next();
+            QFileInfo fi(fp);
+            QString name = fi.completeBaseName();
+            name.replace(QStringLiteral("%%"), QStringLiteral(" ▸ "));
+            name.replace(QStringLiteral("≫≫"), QStringLiteral(" ▸ "));
+            name = name.trimmed();
+            if (!name.isEmpty()) {
+                entries.append({fp, name, isSmart});
+            }
+        }
+    };
+    collectDir(kSeratoSubcratesDir, QStringLiteral("*.crate"), false);
+    collectDir(kSeratoSmartCratesDir, QStringLiteral("*.scrate"), true);
+
+    if (entries.isEmpty()) {
+        return tr("Sin archivos .crate/.scrate en Music/_Serato_/");
+    }
+
+    m_syncingSeratoCrates = true;
+    int syncedCrates = 0;
+    int matchedTracksTotal = 0;
+
+    for (const DiskCrateEntry& entry : entries) {
+        const QStringList ptrks = parseSeratoCratePtrks(entry.filePath);
+
+        if (entry.isSmart) {
+            m_seratoSmartCrateNames.insert(entry.crateName);
+        } else {
+            m_seratoCrateFileMap.insert(entry.crateName, entry.filePath);
+        }
+
+        // Learn Windows prefix (e.g. "Users/Legion/Music/") from real ptrks
+        for (const QString& raw : ptrks) {
+            QString norm = raw;
+            norm.replace(QLatin1Char('\\'), QLatin1Char('/'));
+            const int idxMusic = norm.indexOf(QStringLiteral("/Music/"), 0, Qt::CaseInsensitive);
+            if (idxMusic >= 0) {
+                m_seratoWinPrefix = norm.left(idxMusic + 7);
+                break;
+            }
+        }
+
+        QList<TrackId> matchedIds;
+        QSet<TrackId> matchedSet;
+        QStringList pcOnly;
+        for (const QString& raw : ptrks) {
+            const QString rel = extractRelAfterMusic(raw);
+            TrackId tid;
+            if (!rel.isEmpty() && relToTrack.contains(rel)) {
+                tid = relToTrack.value(rel);
+            } else {
+                const QString fname = QFileInfo(raw).fileName().toLower();
+                if (!fname.isEmpty() && fileToTrack.contains(fname)) {
+                    tid = fileToTrack.value(fname);
+                }
+            }
+            if (tid.isValid()) {
+                if (!matchedSet.contains(tid)) {
+                    matchedSet.insert(tid);
+                    matchedIds.append(tid);
+                }
+            } else {
+                pcOnly.append(raw);
+            }
+        }
+
+        if (!entry.isSmart) {
+            m_seratoPcOnlyTracks.insert(entry.crateName, pcOnly);
+        }
+
+        Crate existing;
+        CrateId crateId;
+        if (pCollection->crates().readCrateByName(entry.crateName, &existing)) {
+            crateId = existing.getId();
+        } else {
+            Crate newCrate;
+            newCrate.setName(entry.crateName);
+            if (!pCollection->insertCrate(newCrate, &crateId) || !crateId.isValid()) {
+                continue;
+            }
+        }
+
+        // Diff current crate tracks vs disk crate tracks
+        QSet<TrackId> currentIds;
+        {
+            QSqlQuery q(pCollection->database());
+            q.prepare(QStringLiteral("SELECT track_id FROM crate_tracks WHERE crate_id = :cid"));
+            q.bindValue(QStringLiteral(":cid"), crateId.toVariant());
+            if (q.exec()) {
+                while (q.next()) {
+                    const TrackId tid(q.value(0));
+                    if (tid.isValid()) {
+                        currentIds.insert(tid);
+                    }
+                }
+            }
+        }
+
+        QList<TrackId> toAdd;
+        for (const TrackId& tid : matchedIds) {
+            if (!currentIds.contains(tid)) {
+                toAdd.append(tid);
+            }
+        }
+        QList<TrackId> toRemove;
+        for (const TrackId& tid : currentIds) {
+            if (!matchedSet.contains(tid)) {
+                toRemove.append(tid);
+            }
+        }
+
+        if (!toRemove.isEmpty()) {
+            pCollection->removeCrateTracks(crateId, toRemove);
+        }
+        if (!toAdd.isEmpty()) {
+            pCollection->addCrateTracks(crateId, toAdd);
+        }
+
+        syncedCrates++;
+        matchedTracksTotal += static_cast<int>(matchedIds.size());
+    }
+
+    m_syncingSeratoCrates = false;
+    return tr("%1 crates sincronizados (%2 pistas)").arg(syncedCrates).arg(matchedTracksTotal);
 }
 // [AI-GENERATED DISCLAIMER END: Autonomously generated by an AI agent]
 

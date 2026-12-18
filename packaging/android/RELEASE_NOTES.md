@@ -1,3 +1,10 @@
+Novedades (v2.4.11-m1.11.4)
+• Corrección crítica de arranque: solucionado error sintáctico de color en TrackList.qml que dejaba bloqueada la app en la pantalla de carga en v2.4.10.
+• Rango de Pitch unificado (±8% → ±16% → ±50%): un solo botón ancho completo con código de color por intensidad (±8% cian, ±16% ámbar, ±50% rojo/coral), soporte MIDI Learn y LINK Esclavo en Reloop, DI Platinum y Classic.
+• Notación Key Camelot (1A–12B) en tiempo real con rueda armónica de colores: los Decks muestran el tono en formato Camelot (actualizado al variar el pitch) con color armónico oficial, y la Biblioteca usa Camelot por defecto.
+• AutoMix claro con selector directo LISTA / CAJA ▾: elige cualquier Playlist o Caja directamente dentro de AutoMix para reemplazar la cola y revisarla antes de activar en DJ, con indicador siempre visible de la fuente cargada y botón VACIAR fijo.
+• Sincronización bidireccional de Crates _Serato_ (PC ↔ DriveSync ↔ Android): lee automáticamente /storage/emulated/0/Music/_Serato_/Subcrates (*.crate) y SmartCrates (*.scrate) dentro de tus Cajas nativas y AutoMix, y al editar Cajas en Android reescribe el archivo .crate preservando rutas de Windows y pistas solo-PC.
+
 Novedades (v2.4.10-m1.11.4)
 • Nueva skin DI Platinum (Aluminio Modular Color): chasis en aluminio anodizado mate, perillas 3D giratorias codificadas por color (HIGH azul, MID verde, LOW naranja, FILTER blanca, GAIN plata), plato grafito perforado giratorio con visor OLED grande de tiempo, 8 pads 1:1 cuadrados con domo táctil, faders neutros con línea blanca y paridad completa con Classic (reemplaza a DI Pocket y DI DJ Mobile con migración automática y aislamiento total de Preferencias/Librería).
 • AutoMix a pantalla completa sin ondas superiores: al entrar a AutoMix desde CTL, DJ o LIB se ocultan automáticamente las ondas RGB superiores para visualizar toda la cola y controles sin recortes, restaurándolas al volver a Biblioteca o Decks.

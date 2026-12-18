@@ -97,6 +97,21 @@ Rectangle {
 
                         Skin.Button {
                             Layout.preferredHeight: 30
+                            Layout.preferredWidth: Math.max(96, implicitWidth + 12)
+                            activeColor: "#3898EC"
+                            backgroundColor: "#14273D"
+                            normalColor: "#BAE6FD"
+                            font.bold: true
+                            font.pixelSize: 10
+                            text: qsTr("LISTA / CAJA ▾")
+                            onClicked: {
+                                collectionPickerPopup.collections = Mixxx.MobileLibrary.autoDjCollections();
+                                collectionPickerPopup.open();
+                            }
+                        }
+
+                        Skin.Button {
+                            Layout.preferredHeight: 30
                             Layout.preferredWidth: Math.max(70, implicitWidth + 10)
                             enabled: Mixxx.MobileLibrary.autoDjEnabled
                             activeColor: "#38bdf8"
@@ -166,6 +181,52 @@ Rectangle {
                         root.flowStatus = "";
                         Mixxx.MobileLibrary.clearAutoDjQueue();
                     }
+                }
+            }
+        }
+
+        // Source Indicator Strip: always shows which Playlist/Crate is loaded in AutoMix
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 24
+            radius: 5
+            color: Mixxx.MobileLibrary.autoDjSourceLabel.length > 0 ? "#0F2234" : "#111622"
+            border.color: Mixxx.MobileLibrary.autoDjSourceLabel.length > 0 ? "#1D4ED8" : "#222C3E"
+            border.width: 1
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 8
+                anchors.rightMargin: 8
+                spacing: 8
+
+                Text {
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                    font.pixelSize: 10
+                    font.bold: true
+                    color: Mixxx.MobileLibrary.autoDjSourceLabel.length > 0 ? "#93C5FD" : "#CBD5E1"
+                    text: {
+                        const cnt = Mixxx.MobileLibrary.autoDjQueueCount;
+                        if (Mixxx.MobileLibrary.autoDjSourceLabel.length > 0) {
+                            return qsTr("Fuente: %1 · %2 pistas").arg(Mixxx.MobileLibrary.autoDjSourceLabel).arg(cnt);
+                        }
+                        if (cnt === 0) {
+                            return qsTr("Cola vacía — pulsa LISTA / CAJA ▾ para elegir qué música sonará");
+                        }
+                        if (cnt > 500) {
+                            return qsTr("Cola manual · %1 pistas — pulsa VACIAR o elige en LISTA / CAJA ▾").arg(cnt);
+                        }
+                        return qsTr("Cola manual · %1 pistas").arg(cnt);
+                    }
+                }
+
+                Text {
+                    visible: root.flowStatus.length > 0
+                    text: root.flowStatus
+                    color: "#38BDF8"
+                    font.pixelSize: 9
+                    font.bold: true
                 }
             }
         }
@@ -384,7 +445,126 @@ Rectangle {
                 color: "#64748b"
                 font.pixelSize: 12
                 horizontalAlignment: Text.AlignHCenter
-                text: qsTr("La cola de AutoMix está vacía.\nUsa '+ AUTO ▾' en tus Playlists, Cajas o pistas para agregar canciones sin duplicados.")
+                text: qsTr("La cola de AutoMix está vacía.\nUsa 'LISTA / CAJA ▾' arriba o '+ AUTO ▾' en la Biblioteca para elegir qué música sonará.")
+            }
+        }
+    }
+
+    Popup {
+        id: collectionPickerPopup
+        property var collections: []
+
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 24, 420)
+        height: Math.min(parent.height - 24, 340)
+        modal: true
+        focus: true
+        padding: 10
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+        background: Rectangle {
+            color: "#111622"
+            border.color: "#3898EC"
+            border.width: 1
+            radius: 8
+        }
+
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 8
+
+            RowLayout {
+                Layout.fillWidth: true
+                Text {
+                    Layout.fillWidth: true
+                    text: qsTr("Cargar Lista o Caja en AutoMix")
+                    color: "#F8FAFC"
+                    font.bold: true
+                    font.pixelSize: 13
+                }
+                Skin.Button {
+                    Layout.preferredHeight: 26
+                    Layout.preferredWidth: 28
+                    backgroundColor: "#1E293B"
+                    normalColor: "#E2E8F0"
+                    text: "✕"
+                    onClicked: collectionPickerPopup.close()
+                }
+            }
+
+            Text {
+                Layout.fillWidth: true
+                text: qsTr("Al elegir una Lista o Caja se reemplaza la cola actual para que puedas revisarla y luego pulsar ACTIVAR EN DJ.")
+                color: "#94A3B8"
+                font.pixelSize: 10
+                wrapMode: Text.WordWrap
+            }
+
+            ListView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                spacing: 4
+                model: collectionPickerPopup.collections
+
+                delegate: Rectangle {
+                    required property var modelData
+                    width: ListView.view ? ListView.view.width : 300
+                    height: 36
+                    radius: 5
+                    color: itemMa.pressed ? "#1E3A5F" : "#171F2E"
+                    border.color: modelData.type === "playlist" ? "#1E40AF" : "#92400E"
+                    border.width: 1
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
+                        spacing: 8
+
+                        Rectangle {
+                            Layout.preferredWidth: 44
+                            Layout.preferredHeight: 18
+                            radius: 3
+                            color: modelData.type === "playlist" ? "#103522" : "#2B1D12"
+                            border.color: modelData.type === "playlist" ? "#22C55E" : "#F59E0B"
+                            border.width: 1
+                            Text {
+                                anchors.centerIn: parent
+                                text: modelData.type === "playlist" ? qsTr("LISTA") : qsTr("CAJA")
+                                color: modelData.type === "playlist" ? "#86EFAC" : "#FCD34D"
+                                font.bold: true
+                                font.pixelSize: 8
+                            }
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: modelData.name
+                            color: "#F1F5F9"
+                            font.bold: true
+                            font.pixelSize: 11
+                            elide: Text.ElideRight
+                        }
+
+                        Text {
+                            text: modelData.count + " " + qsTr("pistas")
+                            color: "#94A3B8"
+                            font.pixelSize: 10
+                        }
+                    }
+
+                    MouseArea {
+                        id: itemMa
+                        anchors.fill: parent
+                        onClicked: {
+                            root.flowStatus = "";
+                            Mixxx.MobileLibrary.loadCollectionIntoAutoDj(
+                                    modelData.type, modelData.id, modelData.name);
+                            collectionPickerPopup.close();
+                        }
+                    }
+                }
             }
         }
     }

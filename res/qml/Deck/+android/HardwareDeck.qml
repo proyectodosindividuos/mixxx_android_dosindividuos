@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import QtQuick.Shapes
 import QtQuick.Window
 import "../Theme"
+import "../CamelotUtils.js" as CamelotUtils
 import "." as DeckComponent
 
 Item {
@@ -44,14 +45,12 @@ Item {
     }
 
     function nextPitchRange() {
-        const modes = [0.04, 0.06, 0.08, 0.10, 0.16, 0.24, 0.50, 1.0];
-        let idx = 0;
-        let best = Math.abs(rateRangeControl.value - modes[0]);
-        for (let i = 1; i < modes.length; ++i) {
-            const d = Math.abs(rateRangeControl.value - modes[i]);
-            if (d < best) { best = d; idx = i; }
+        const nextVal = CamelotUtils.nextPitchRange(rateRangeControl.value);
+        if (root.isRemoteSlave) {
+            Mixxx.DualDeck.sendDeckCommand(root.deckNum, "rateRange", nextVal);
+        } else {
+            rateRangeControl.value = nextVal;
         }
-        rateRangeControl.value = modes[(idx + 1) % modes.length];
     }
 
     // Core Mixxx ControlProxies
@@ -1328,14 +1327,17 @@ Item {
                                     font.pixelSize: Math.max(7, Math.round(platterCircle.width * 0.08))
                                 }
                                 Text {
-                                    text: "±" + Math.round(rateRangeControl.value * 100) + "%"
-                                    color: "#ffcc80"
+                                    text: CamelotUtils.pitchRangeText(rateRangeControl.value)
+                                    color: CamelotUtils.pitchRangeColor(rateRangeControl.value)
                                     font.bold: true
                                     font.pixelSize: Math.max(7, Math.round(platterCircle.width * 0.08))
                                     MouseArea {
                                         anchors.fill: parent
                                         anchors.margins: -3
-                                        onClicked: root.nextPitchRange()
+                                        onClicked: {
+                                            if (Mixxx.ControllerLearning.tapUiControl(root.group, "rateRange")) return;
+                                            root.nextPitchRange();
+                                        }
                                     }
                                 }
                             }

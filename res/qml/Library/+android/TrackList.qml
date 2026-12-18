@@ -520,7 +520,7 @@ Rectangle {
                 Layout.fillHeight: true
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
-                color: "#0B0E14"3
+                color: "#151A24"
                 radius: 4
 
                 RowLayout {
@@ -809,7 +809,7 @@ Rectangle {
         padding: 10
 
         background: Rectangle {
-            color: "#0B0E14"2
+            color: "#11151E"
             border.color: Theme.darkGray3
             radius: 8
         }
@@ -953,7 +953,7 @@ Rectangle {
         padding: 12
 
         background: Rectangle {
-            color: "#0B0E14"2
+            color: "#11151E"
             border.color: Theme.darkGray3
             radius: 8
         }

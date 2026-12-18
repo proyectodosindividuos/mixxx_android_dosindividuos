@@ -5,6 +5,7 @@ import QtQuick 2.12
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../Theme"
+import "../CamelotUtils.js" as CamelotUtils
 
 Rectangle {
     id: root
@@ -185,14 +186,16 @@ Rectangle {
             }
         }
 
-        // ================= 5. KEY PILL =================
+        // ================= 5. KEY PILL (Real-time Camelot 1A-12B with harmonic color) =================
         Rectangle {
-            visible: !root.minimized && keyControl.value !== "" && keyControl.value !== undefined && root.width >= 360
+            readonly property string camelotKey: CamelotUtils.toCamelot(keyControl.value, "", Mixxx.KeyUtils)
+            readonly property color camelotCol: CamelotUtils.camelotColor(camelotKey)
+            visible: !root.minimized && camelotKey !== "--" && root.width >= 360
             Layout.preferredHeight: 28
-            Layout.preferredWidth: keyText.implicitWidth + 10
+            Layout.preferredWidth: Math.max(34, keyText.implicitWidth + 12)
             radius: 4
-            color: "#1e2433"
-            border.color: "#374151"
+            color: Qt.rgba(camelotCol.r, camelotCol.g, camelotCol.b, 0.18)
+            border.color: camelotCol
             border.width: 1
 
             Text {
@@ -200,8 +203,8 @@ Rectangle {
                 anchors.centerIn: parent
                 font.bold: true
                 font.pixelSize: 10
-                color: "#e0e0e0"
-                text: keyControl.value ? keyControl.value.toString() : ""
+                color: camelotCol
+                text: parent.camelotKey
             }
             MouseArea {
                 anchors.fill: parent

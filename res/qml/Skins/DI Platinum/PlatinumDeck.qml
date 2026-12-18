@@ -5,6 +5,7 @@ import QtQuick 2.12
 import QtQuick.Controls 2.12
 import QtQuick.Layouts
 import "../../Theme"
+import "../../CamelotUtils.js" as CamelotUtils
 
 // DI Platinum — Modular Brushed Aluminum Deck
 // - Zero redundant controls: PFL (Headphone CUE) only appears when Mixer is hidden
@@ -29,7 +30,8 @@ Rectangle {
     readonly property bool showDeckPfl: Mixxx.MobileApp.hideMixerForHardware || (parent && parent.parent && Boolean(parent.parent.hardwareMode))
     readonly property var deckPlayer: Mixxx.PlayerManager.getPlayer(group)
     readonly property var activeTrack: currentTrack ? currentTrack : (deckPlayer ? deckPlayer.currentTrack : null)
-    readonly property string musicalKeyText: (activeTrack && activeTrack.keyText && activeTrack.keyText.length > 0) ? activeTrack.keyText : "--"
+    readonly property string musicalKeyText: CamelotUtils.toCamelot(keyControl.value, (activeTrack && activeTrack.keyText) ? activeTrack.keyText : "", Mixxx.KeyUtils)
+    readonly property color musicalKeyColor: CamelotUtils.camelotColor(musicalKeyText)
 
     readonly property color accentBlue: "#3898EC"
     readonly property color playGreen: "#16A34A"
@@ -61,6 +63,7 @@ Rectangle {
     Mixxx.ControlProxy { id: keylockControl; group: root.group; key: "keylock" }
     Mixxx.ControlProxy { id: pflControl; group: root.group; key: "pfl" }
     Mixxx.ControlProxy { id: ejectControl; group: root.group; key: "eject" }
+    Mixxx.ControlProxy { id: keyControl; group: root.group; key: "visual_key" }
     Mixxx.ControlProxy { id: dvsControl; group: root.group; key: "vinylcontrol_enabled" }
     Mixxx.ControlProxy { id: bpmControl; group: root.group; key: "bpm" }
     Mixxx.ControlProxy { id: rateControl; group: root.group; key: "rate" }
@@ -176,13 +179,13 @@ Rectangle {
                 }
             }
 
-            // OLED Musical Key Chip
+            // OLED Musical Key Chip (real-time Camelot 1A-12B with harmonic wheel color)
             Rectangle {
-                Layout.preferredWidth: 34
+                Layout.preferredWidth: 36
                 Layout.fillHeight: true
                 radius: 4
                 color: "#0B0E14"
-                border.color: "#334155"
+                border.color: root.musicalKeyText === "--" ? "#334155" : root.musicalKeyColor
                 border.width: 1
 
                 Text {
@@ -191,7 +194,7 @@ Rectangle {
                     font.bold: true
                     font.pixelSize: 10
                     font.family: "monospace"
-                    color: "#38BDF8"
+                    color: root.musicalKeyText === "--" ? "#64748B" : root.musicalKeyColor
                 }
             }
 
@@ -881,59 +884,36 @@ Rectangle {
                 Layout.maximumWidth: 52
                 spacing: 3
 
-                RowLayout {
+                // Single Pitch Range Cycle Button (±8% -> ±16% -> ±50% -> ±8%)
+                AluBtn {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 18
-                    spacing: 2
+                    Layout.preferredHeight: 20
+                    active: true
+                    pressed: pitchRangeMa.pressed
+                    activeColor: CamelotUtils.pitchRangeColor(rateRangeControl.value)
 
-                    AluBtn {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        active: Math.abs(rateRangeControl.value - 0.08) < 0.01
-                        activeColor: root.accentBlue
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: "±8"
-                            font.bold: true
-                            font.pixelSize: 7
-                            color: Math.abs(rateRangeControl.value - 0.08) < 0.01 ? "#0369A1" : root.inkDark
-                        }
-                        MouseArea {
-                            anchors.fill: parent
-                            onClicked: {
-                                if (Mixxx.ControllerLearning.tapUiControl(root.group, "rateRange")) return;
-                                if (root.isRemoteSlave) {
-                                    Mixxx.DualDeck.sendDeckCommand(root.deckNum, "rateRange", 0.08);
-                                } else {
-                                    rateRangeControl.value = 0.08;
-                                }
-                            }
+                    Text {
+                        anchors.centerIn: parent
+                        text: CamelotUtils.pitchRangeText(rateRangeControl.value)
+                        font.bold: true
+                        font.pixelSize: 8
+                        color: {
+                            const v = rateRangeControl.value;
+                            if (v >= 0.30) return "#B91C1C";
+                            if (v >= 0.12) return "#B45309";
+                            return "#0369A1";
                         }
                     }
-
-                    AluBtn {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        active: Math.abs(rateRangeControl.value - 0.16) < 0.01
-                        activeColor: root.accentBlue
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: "±16"
-                            font.bold: true
-                            font.pixelSize: 7
-                            color: Math.abs(rateRangeControl.value - 0.16) < 0.01 ? "#0369A1" : root.inkDark
-                        }
-                        MouseArea {
-                            anchors.fill: parent
-                            onClicked: {
-                                if (Mixxx.ControllerLearning.tapUiControl(root.group, "rateRange")) return;
-                                if (root.isRemoteSlave) {
-                                    Mixxx.DualDeck.sendDeckCommand(root.deckNum, "rateRange", 0.16);
-                                } else {
-                                    rateRangeControl.value = 0.16;
-                                }
+                    MouseArea {
+                        id: pitchRangeMa
+                        anchors.fill: parent
+                        onClicked: {
+                            if (Mixxx.ControllerLearning.tapUiControl(root.group, "rateRange")) return;
+                            const nextRange = CamelotUtils.nextPitchRange(rateRangeControl.value);
+                            if (root.isRemoteSlave) {
+                                Mixxx.DualDeck.sendDeckCommand(root.deckNum, "rateRange", nextRange);
+                            } else {
+                                rateRangeControl.value = nextRange;
                             }
                         }
                     }
