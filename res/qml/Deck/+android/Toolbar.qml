@@ -69,6 +69,48 @@ Item {
             group: root.group
         }
 
+        // Manual TrackSense AI Auto-Cue button (tap: scan/rescan beat-locked cues, hold: clear AI cues)
+        Rectangle {
+            id: aiCueButton
+
+            readonly property var player: Mixxx.PlayerManager.getPlayer(root.group)
+            readonly property bool loaded: trackLoadedControl.value > 0
+            readonly property bool hasAi: !!(player && player.hasTrackSense)
+            readonly property bool scanning: !!(player && player.trackSenseAnalyzing)
+
+            Layout.alignment: Qt.AlignVCenter
+            Layout.preferredWidth: aiCueTxt.implicitWidth + 10
+            Layout.preferredHeight: 22
+            radius: 3
+            color: scanning ? "#0c4a6e" : (hasAi ? "#103b25" : (aiCueMouse.pressed ? "#1d3a5c" : "#152236"))
+            border.color: scanning ? "#38bdf8" : (hasAi ? "#24e07a" : "#38bdf8")
+            border.width: 1
+            visible: loaded
+
+            Text {
+                id: aiCueTxt
+                anchors.centerIn: parent
+                text: aiCueButton.scanning ? "SCAN.." : (aiCueButton.hasAi ? "AI OK" : "AI CUE")
+                font.bold: true
+                font.pixelSize: 9
+                color: aiCueButton.scanning ? "#7dd3fc" : (aiCueButton.hasAi ? "#6effaf" : "#7dd3fc")
+            }
+            MouseArea {
+                id: aiCueMouse
+                anchors.fill: parent
+                onClicked: {
+                    if (aiCueButton.player && !aiCueButton.scanning) {
+                        aiCueButton.player.scanTrackSense(true);
+                    }
+                }
+                onPressAndHold: {
+                    if (aiCueButton.player && !aiCueButton.scanning) {
+                        aiCueButton.player.clearMagicCues();
+                    }
+                }
+            }
+        }
+
         Row {
             id: vinylControlsRow
 

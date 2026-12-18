@@ -1,3 +1,11 @@
+Novedades (v2.4.0-m1.11.4)
+• Motor de 48 efectos ClubFX + 9 Sound Color FX bipolares: 39 Beat FX sincronizados al tempo (incluye Back Spin, Release Echo y Beat Sync) y 9 Sound Color FX dedicados por canal (Color Filter, Jet, Crush, Noise, Pitch, Space, Dub Echo, Sweep y Gate Comp) con traducciones al español y fix universal de audio Beat FX en controladoras físicas.
+• TrackSense v2, Magic Cues y AutoDJ Sections: análisis estructural automático de canciones (Intro, Verse, Drop/Chorus, Bridge, Outro), barra TrackSenseBar con Phrase Meter de 8 LEDs, Phrase Sync y Pre-Trigger, generación automática de Magic Cues y modo de transición Sections en AutoDJ.
+• Audio sin cortes y estabilidad Android: pre-inicialización de scalers fuera del hilo de audio al cargar pistas, waveforms a mitad del refresco del panel, Jogs más fluidos, fix de permisos USB en Samsung y Xiaomi, Groove Station 2.0, Deezer 320 kbps y nuevos mapeos (Denon SC Live 4, Hercules Inpulse 300 MK2, DDJ-FLX10).
+• MIDI Learn ampliado y nueva skin LABARUM: nuevas secciones de mapeo (ClubFX, Sound Color FX, Stems 1–4, Samplers 1–8, TrackSense, AutoDJ, Groove, XF OFF) y nueva skin opcional LABARUM con modo horizontal responsive, modo vertical con ondas RGB apiladas y accesos propios LINK y DMX.
+• Selector de orientación con protección de skins: selector Auto / Horizontal / Vertical en Ajustes → Interfaz (Horizontal por defecto), con bloqueo automático horizontal en Reloop, DI DJ Mobile, DI Pocket y Classic para evitar deformaciones, y soporte vertical completo en LABARUM, Booth, Lite, Librería y Ajustes.
+• Conserva intactas todas nuestras mejoras propias: Reloop por defecto al actualizar, audio Bluetooth A2DP a velocidad real 1.0x, pistas reproducidas en rojo sangre, LINK Maestro/Esclavo, DMX y actualizador in-app.
+
 Novedades (v2.3.23-m1.9)
 • Pistas reproducidas en rojo sangre: corregido el enlace del rol de reproducción en la lista de biblioteca para que toda la fila ya reproducida se marque en rojo sangre (#dc2626) con fondo sutil rojizo y se limpie al restablecer el set.
 

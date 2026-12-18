@@ -374,6 +374,10 @@ Usa el modo avanzado para verla</translation>
 <context>
     <name>AutoDjOverlay</name>
     <message>
+        <source>Sections</source>
+        <translation>Secciones</translation>
+    </message>
+    <message>
         <source>%1 track(s) in queue</source>
         <translation>%1 pista(s) en cola</translation>
     </message>
@@ -950,8 +954,8 @@ Usa el modo avanzado para verla</translation>
         <translation>Permiso USB en Android</translation>
     </message>
     <message>
-        <source>MIDI controllers (like the DDJ-400) need no permission. If Android asks 'Allow Mixxx to access the USB device?' (HID controllers), tick 'Always use for this device' and press OK.</source>
-        <translation>Las controladoras MIDI (como la DDJ-400) no necesitan permiso. Si Android pregunta '¿Permitir a Mixxx acceder al dispositivo USB?' (controladoras HID), marca 'Usar siempre para este dispositivo' y pulsa ACEPTAR.</translation>
+        <source>MIDI controllers (like the DDJ-400) need no permission. Sound cards, HID controllers and USB drives do: when Android asks 'Allow Mixxx to access the USB device?', tick 'Always use for this device' and press OK. If the question doesn't appear or you said no, press 'Scan for USB devices' to be asked again. On some Xiaomi, Redmi, OPPO and realme phones, turn on 'OTG' in the system settings first (it turns itself off after a while).</source>
+        <translation>Las controladoras MIDI (como la DDJ-400) no necesitan permiso. Las tarjetas de sonido, las controladoras HID y los pendrives sí: cuando Android pregunte '¿Permitir a Mixxx acceder al dispositivo USB?', marca 'Usar siempre para este dispositivo' y pulsa ACEPTAR. Si no aparece la pregunta o dijiste que no, pulsa 'Buscar Dispositivos USB' para que vuelva a preguntar. En algunos Xiaomi, Redmi, OPPO y realme, activa antes 'OTG' en los ajustes del sistema (se desactiva solo pasado un tiempo).</translation>
     </message>
     <message>
         <source>Enable audio on the controller (main + CUE headphones)</source>
@@ -1348,6 +1352,22 @@ Cue</translation>
         <translation>✔ Cookie ARL guardada correctamente</translation>
     </message>
     <message>
+        <source>Audio quality:</source>
+        <translation>Calidad de audio:</translation>
+    </message>
+    <message>
+        <source>MP3 320 kbps (default)</source>
+        <translation>MP3 320 kbps (predeterminado)</translation>
+    </message>
+    <message>
+        <source>FLAC</source>
+        <translation>FLAC</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automática</translation>
+    </message>
+    <message>
         <source>Servidor Deemix (opcional):</source>
         <translation>Servidor Deemix (opcional):</translation>
     </message>
@@ -1510,6 +1530,22 @@ Cue</translation>
     <message>
         <source>Classic</source>
         <translation>Clásico</translation>
+    </message>
+    <message>
+        <source>Screen orientation</source>
+        <translation>Orientación de pantalla</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Auto</translation>
+    </message>
+    <message>
+        <source>Landscape</source>
+        <translation>Horizontal</translation>
+    </message>
+    <message>
+        <source>Portrait</source>
+        <translation>Vertical</translation>
     </message>
     <message>
         <source>Crossfader</source>
@@ -5575,6 +5611,10 @@ Do you want to select an input device?</source>
         <translation>Artista de Deezer</translation>
     </message>
     <message>
+        <source>Could not save the complete audio file</source>
+        <translation>No se pudo guardar el archivo de audio completo</translation>
+    </message>
+    <message>
         <source>Beatport track</source>
         <translation>Pista de Beatport</translation>
     </message>
@@ -5695,6 +5735,553 @@ Do you want to select an input device?</source>
     <message>
         <source>%1 min</source>
         <translation>%1 min</translation>
+    </message>
+</context>
+<context>
+    <name>ClubFx</name>
+    <message>
+        <source>Delay</source>
+        <translation>Delay</translation>
+    </message>
+    <message>
+        <source>Stereo delay in time with the beat</source>
+        <translation>Delay estéreo al compás</translation>
+    </message>
+    <message>
+        <source>Beat</source>
+        <translation>Beat</translation>
+    </message>
+    <message>
+        <source>Swing</source>
+        <translation>Swing</translation>
+    </message>
+    <message>
+        <source>LR Ratio</source>
+        <translation>Ratio L/R</translation>
+    </message>
+    <message>
+        <source>Low Cut</source>
+        <translation>Low Cut</translation>
+    </message>
+    <message>
+        <source>Hi Cut</source>
+        <translation>Hi Cut</translation>
+    </message>
+    <message>
+        <source>Echo</source>
+        <translation>Eco</translation>
+    </message>
+    <message>
+        <source>Echo in time with the beat, with a filter for the repeats</source>
+        <translation>Eco al compás, con un filtro para las repeticiones</translation>
+    </message>
+    <message>
+        <source>Feedback</source>
+        <translation>Feedback</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>Filtro</translation>
+    </message>
+    <message>
+        <source>Rev</source>
+        <translation>Rev</translation>
+    </message>
+    <message>
+        <source>Freeze</source>
+        <translation>Freeze</translation>
+    </message>
+    <message>
+        <source>Spiral</source>
+        <translation>Spiral</translation>
+    </message>
+    <message>
+        <source>Echo whose repeats drift in pitch, like a spiral</source>
+        <translation>Eco cuyas repeticiones cambian de tono, como una espiral</translation>
+    </message>
+    <message>
+        <source>Pitch</source>
+        <translation>Pitch</translation>
+    </message>
+    <message>
+        <source>Reverb</source>
+        <translation>Reverb</translation>
+    </message>
+    <message>
+        <source>Room reverb; the value is how much of it is heard</source>
+        <translation>Reverb de sala; el valor es cuánto se oye</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>Valor</translation>
+    </message>
+    <message>
+        <source>Room Size</source>
+        <translation>Sala</translation>
+    </message>
+    <message>
+        <source>Decay</source>
+        <translation>Decay</translation>
+    </message>
+    <message>
+        <source>Rev Delay</source>
+        <translation>Rev Delay</translation>
+    </message>
+    <message>
+        <source>Delay that plays its repeats backwards</source>
+        <translation>Delay que reproduce sus repeticiones al revés</translation>
+    </message>
+    <message>
+        <source>MT Delay</source>
+        <translation>MT Delay</translation>
+    </message>
+    <message>
+        <source>Multi tap delay: several repeats within the beat</source>
+        <translation>Delay multitap: varias repeticiones dentro del tiempo</translation>
+    </message>
+    <message>
+        <source>Tap Num</source>
+        <translation>Taps</translation>
+    </message>
+    <message>
+        <source>Pitch Echo</source>
+        <translation>Pitch Echo</translation>
+    </message>
+    <message>
+        <source>Echo whose repeats change in pitch</source>
+        <translation>Eco cuyas repeticiones cambian de tono</translation>
+    </message>
+    <message>
+        <source>Up Echo</source>
+        <translation>Up Echo</translation>
+    </message>
+    <message>
+        <source>Echo whose repeats rise in pitch</source>
+        <translation>Eco cuyas repeticiones suben de tono</translation>
+    </message>
+    <message>
+        <source>Down Echo</source>
+        <translation>Down Echo</translation>
+    </message>
+    <message>
+        <source>Echo whose repeats fall in pitch</source>
+        <translation>Eco cuyas repeticiones bajan de tono</translation>
+    </message>
+    <message>
+        <source>Trans</source>
+        <translation>Trans</translation>
+    </message>
+    <message>
+        <source>Gate that cuts the sound in time with the beat</source>
+        <translation>Puerta que corta el sonido al compás</translation>
+    </message>
+    <message>
+        <source>Duty</source>
+        <translation>Duty</translation>
+    </message>
+    <message>
+        <source>Pan</source>
+        <translation>Pan</translation>
+    </message>
+    <message>
+        <source>Moves the sound between left and right with the beat</source>
+        <translation>Mueve el sonido entre izquierda y derecha al compás</translation>
+    </message>
+    <message>
+        <source>LFO Amp</source>
+        <translation>LFO Amp</translation>
+    </message>
+    <message>
+        <source>LFO</source>
+        <translation>LFO</translation>
+    </message>
+    <message>
+        <source>LFO Filter</source>
+        <translation>LFO Filter</translation>
+    </message>
+    <message>
+        <source>Filter that sweeps up and down in time with the beat</source>
+        <translation>Filtro que barre arriba y abajo al compás</translation>
+    </message>
+    <message>
+        <source>Resonance</source>
+        <translation>Resonancia</translation>
+    </message>
+    <message>
+        <source>Tone</source>
+        <translation>Tono</translation>
+    </message>
+    <message>
+        <source>Phase</source>
+        <translation>Fase</translation>
+    </message>
+    <message>
+        <source>Flanger</source>
+        <translation>Flanger</translation>
+    </message>
+    <message>
+        <source>Flanger that sweeps in time with the beat</source>
+        <translation>Flanger que barre al compás</translation>
+    </message>
+    <message>
+        <source>Phaser</source>
+        <translation>Phaser</translation>
+    </message>
+    <message>
+        <source>Phaser that sweeps in time with the beat</source>
+        <translation>Phaser que barre al compás</translation>
+    </message>
+    <message>
+        <source>Stage</source>
+        <translation>Etapas</translation>
+    </message>
+    <message>
+        <source>Slip Roll</source>
+        <translation>Slip Roll</translation>
+    </message>
+    <message>
+        <source>Repeats a slice of the sound; the live sound is heard between the repeats</source>
+        <translation>Repite un fragmento del sonido; entre las repeticiones se oye el sonido en directo</translation>
+    </message>
+    <message>
+        <source>Roll</source>
+        <translation>Roll</translation>
+    </message>
+    <message>
+        <source>Repeats a slice of the sound in time with the beat</source>
+        <translation>Repite un fragmento del sonido al compás</translation>
+    </message>
+    <message>
+        <source>Rev Roll</source>
+        <translation>Rev Roll</translation>
+    </message>
+    <message>
+        <source>Repeats a slice of the sound backwards</source>
+        <translation>Repite un fragmento del sonido al revés</translation>
+    </message>
+    <message>
+        <source>Robot</source>
+        <translation>Robot</translation>
+    </message>
+    <message>
+        <source>Metallic robot voice</source>
+        <translation>Voz de robot metálica</translation>
+    </message>
+    <message>
+        <source>Mod</source>
+        <translation>Mod</translation>
+    </message>
+    <message>
+        <source>Shifts the pitch of the sound</source>
+        <translation>Cambia el tono del sonido</translation>
+    </message>
+    <message>
+        <source>Enigma Jet</source>
+        <translation>Enigma Jet</translation>
+    </message>
+    <message>
+        <source>Jet sweep with strong feedback; the sign of the beat is the direction</source>
+        <translation>Barrido tipo jet con mucho feedback; el signo del beat es la dirección</translation>
+    </message>
+    <message>
+        <source>Mobius Saw</source>
+        <translation>Mobius Saw</translation>
+    </message>
+    <message>
+        <source>Sweep that seems to rise or fall forever, with an echo</source>
+        <translation>Barrido que parece subir o bajar para siempre, con eco</translation>
+    </message>
+    <message>
+        <source>Echo Level</source>
+        <translation>Eco Nivel</translation>
+    </message>
+    <message>
+        <source>Mobius Tri</source>
+        <translation>Mobius Tri</translation>
+    </message>
+    <message>
+        <source>Sweep that rises and falls, with an echo</source>
+        <translation>Barrido que sube y baja, con eco</translation>
+    </message>
+    <message>
+        <source>Low Cut Echo</source>
+        <translation>Low Cut Echo</translation>
+    </message>
+    <message>
+        <source>Echo whose repeats lose their lows</source>
+        <translation>Eco cuyas repeticiones pierden los graves</translation>
+    </message>
+    <message>
+        <source>Ping Pong</source>
+        <translation>Ping Pong</translation>
+    </message>
+    <message>
+        <source>Echo that bounces between left and right</source>
+        <translation>Eco que rebota entre izquierda y derecha</translation>
+    </message>
+    <message>
+        <source>Helix</source>
+        <translation>Helix</translation>
+    </message>
+    <message>
+        <source>Records a slice and keeps it spinning, its pitch gliding up or down</source>
+        <translation>Graba un fragmento y lo mantiene girando, con el tono subiendo o bajando</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Tiempo</translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation>Vel.</translation>
+    </message>
+    <message>
+        <source>Vinyl Brake</source>
+        <translation>Vinyl Brake</translation>
+    </message>
+    <message>
+        <source>Slows the sound down to a stop, like a turntable switched off</source>
+        <translation>Frena el sonido hasta parar, como un plato apagado</translation>
+    </message>
+    <message>
+        <source>Repeat</source>
+        <translation>Repetir</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>On</translation>
+    </message>
+    <message>
+        <source>BPF</source>
+        <translation>BPF</translation>
+    </message>
+    <message>
+        <source>Stretch</source>
+        <translation>Stretch</translation>
+    </message>
+    <message>
+        <source>Stretches a slice of the sound, slower and longer; the level is how much</source>
+        <translation>Estira un fragmento del sonido, más lento y largo; el nivel es cuánto</translation>
+    </message>
+    <message>
+        <source>Low / Hi Cut</source>
+        <translation>Corte</translation>
+    </message>
+    <message>
+        <source>Repitch</source>
+        <translation>Repitch</translation>
+    </message>
+    <message>
+        <source>BPF Echo</source>
+        <translation>BPF Echo</translation>
+    </message>
+    <message>
+        <source>Build: band pass sweep with an echo, raised by the level</source>
+        <translation>Build: barrido paso banda con eco, que crece con el nivel</translation>
+    </message>
+    <message>
+        <source>Echo Mix</source>
+        <translation>Eco Mix</translation>
+    </message>
+    <message>
+        <source>Noise</source>
+        <translation>Noise</translation>
+    </message>
+    <message>
+        <source>Build: a noise that rises with the level</source>
+        <translation>Build: un ruido que crece con el nivel</translation>
+    </message>
+    <message>
+        <source>Vol</source>
+        <translation>Vol</translation>
+    </message>
+    <message>
+        <source>Crush</source>
+        <translation>Crush</translation>
+    </message>
+    <message>
+        <source>Spiral Up</source>
+        <translation>Spiral Up</translation>
+    </message>
+    <message>
+        <source>Build: echo that spirals up in pitch</source>
+        <translation>Build: eco que sube de tono en espiral</translation>
+    </message>
+    <message>
+        <source>Reverb Up</source>
+        <translation>Reverb Up</translation>
+    </message>
+    <message>
+        <source>Build: growing reverb under a rising high pass</source>
+        <translation>Build: reverb creciente bajo un filtro paso alto que sube</translation>
+    </message>
+    <message>
+        <source>HPF</source>
+        <translation>HPF</translation>
+    </message>
+    <message>
+        <source>HPF Echo</source>
+        <translation>HPF Echo</translation>
+    </message>
+    <message>
+        <source>Build: high pass sweep with an echo</source>
+        <translation>Build: barrido paso alto con eco</translation>
+    </message>
+    <message>
+        <source>LPF Echo</source>
+        <translation>LPF Echo</translation>
+    </message>
+    <message>
+        <source>Build: low pass sweep with an echo</source>
+        <translation>Build: barrido paso bajo con eco</translation>
+    </message>
+    <message>
+        <source>Crush Echo</source>
+        <translation>Crush Echo</translation>
+    </message>
+    <message>
+        <source>Build: bit crush with an echo</source>
+        <translation>Build: bit crush con eco</translation>
+    </message>
+    <message>
+        <source>Spiral Down</source>
+        <translation>Spiral Down</translation>
+    </message>
+    <message>
+        <source>Build: echo that spirals down in pitch</source>
+        <translation>Build: eco que baja de tono en espiral</translation>
+    </message>
+    <message>
+        <source>Reverb Down</source>
+        <translation>Reverb Down</translation>
+    </message>
+    <message>
+        <source>Build: growing reverb under a falling low pass</source>
+        <translation>Build: reverb creciente bajo un filtro paso bajo que baja</translation>
+    </message>
+    <message>
+        <source>LPF</source>
+        <translation>LPF</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Nivel</translation>
+    </message>
+    <message>
+        <source>Color Filter</source>
+        <translation>Color Filter</translation>
+    </message>
+    <message>
+        <source>Low pass to the left of the center, high pass to the right</source>
+        <translation>Paso bajo a la izquierda del centro, paso alto a la derecha</translation>
+    </message>
+    <message>
+        <source>Color Jet</source>
+        <translation>Color Jet</translation>
+    </message>
+    <message>
+        <source>Resonant band pass that sweeps with the level</source>
+        <translation>Paso banda resonante que barre con el nivel</translation>
+    </message>
+    <message>
+        <source>Color Crush</source>
+        <translation>Color Crush</translation>
+    </message>
+    <message>
+        <source>Bit crush that gets rougher away from the center</source>
+        <translation>Bit crush más agresivo al alejarse del centro</translation>
+    </message>
+    <message>
+        <source>Color Noise</source>
+        <translation>Color Noise</translation>
+    </message>
+    <message>
+        <source>Filtered noise that rises with the level</source>
+        <translation>Ruido filtrado que sube con el nivel</translation>
+    </message>
+    <message>
+        <source>Color Pitch</source>
+        <translation>Color Pitch</translation>
+    </message>
+    <message>
+        <source>Pitch that falls or rises away from the center</source>
+        <translation>Tono que baja o sube al alejarse del centro</translation>
+    </message>
+    <message>
+        <source>Interval</source>
+        <translation>Intervalo</translation>
+    </message>
+    <message>
+        <source>Color Space</source>
+        <translation>Color Space</translation>
+    </message>
+    <message>
+        <source>Reverb whose amount grows away from the center</source>
+        <translation>Reverb que crece al alejarse del centro</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Tamaño</translation>
+    </message>
+    <message>
+        <source>Color Dub Echo</source>
+        <translation>Color Dub Echo</translation>
+    </message>
+    <message>
+        <source>Dubby echo whose repeats fade away from the center</source>
+        <translation>Eco dub cuyas repeticiones crecen al alejarse del centro</translation>
+    </message>
+    <message>
+        <source>Color Sweep</source>
+        <translation>Color Sweep</translation>
+    </message>
+    <message>
+        <source>A filter that sweeps back and forth</source>
+        <translation>Filtro que barre de ida y vuelta</translation>
+    </message>
+    <message>
+        <source>Rate</source>
+        <translation>Velocidad</translation>
+    </message>
+    <message>
+        <source>Color Gate Comp</source>
+        <translation>Color Gate Comp</translation>
+    </message>
+    <message>
+        <source>A gate to the left, a compressor to the right</source>
+        <translation>Puerta a la izquierda, compresor a la derecha</translation>
+    </message>
+    <message>
+        <source>Amount</source>
+        <translation>Cantidad</translation>
+    </message>
+    <message>
+        <source>Back Spin</source>
+        <translation>Back Spin</translation>
+    </message>
+    <message>
+        <source>Spins the last sound backward while the lever is up</source>
+        <translation>Gira el último sonido hacia atrás mientras se mantiene activo</translation>
+    </message>
+    <message>
+        <source>Hold</source>
+        <translation>Hold</translation>
+    </message>
+    <message>
+        <source>Release Echo</source>
+        <translation>Release Echo</translation>
+    </message>
+    <message>
+        <source>Cuts the sound and lets the last echo ring out</source>
+        <translation>Corta el sonido y deja sonar la cola del último eco</translation>
+    </message>
+    <message>
+        <source>Beat Sync</source>
+        <translation>Beat Sync</translation>
+    </message>
+    <message>
+        <source>Passes the sound through unchanged</source>
+        <translation>Deja pasar el sonido sin alteraciones</translation>
     </message>
 </context>
 </TS>
