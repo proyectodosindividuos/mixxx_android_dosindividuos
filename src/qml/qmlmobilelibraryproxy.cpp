@@ -2039,6 +2039,32 @@ int QmlMobileLibraryProxy::autoDjQueueCount() const {
     return pModel ? pModel->rowCount() : 0;
 }
 
+QString QmlMobileLibraryProxy::autoDjNextTrackText() const {
+    const_cast<QmlMobileLibraryProxy*>(this)->ensureAutoDjConnections();
+    AutoDJProcessor* pProcessor = autoDjProcessor();
+    PlaylistTableModel* pModel = pProcessor ? pProcessor->getTableModel() : nullptr;
+    if (!pModel || pModel->rowCount() <= 0) {
+        return QString();
+    }
+    const int titleCol = pModel->fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_TITLE);
+    const int artistCol = pModel->fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_ARTIST);
+    const int locationCol = pModel->fieldIndex(ColumnCache::COLUMN_TRACKLOCATIONSTABLE_LOCATION);
+    QString title = titleCol >= 0
+            ? pModel->index(0, titleCol).data(Qt::DisplayRole).toString().trimmed()
+            : QString();
+    if (title.isEmpty() && locationCol >= 0) {
+        const QString loc = pModel->index(0, locationCol).data(Qt::DisplayRole).toString();
+        title = QFileInfo(loc).fileName();
+    }
+    const QString artist = artistCol >= 0
+            ? pModel->index(0, artistCol).data(Qt::DisplayRole).toString().trimmed()
+            : QString();
+    if (!artist.isEmpty() && !title.isEmpty()) {
+        return title + QStringLiteral(" — ") + artist;
+    }
+    return !title.isEmpty() ? title : artist;
+}
+
 QVariantList QmlMobileLibraryProxy::autoDjQueueTracks() const {
     const_cast<QmlMobileLibraryProxy*>(this)->ensureAutoDjConnections();
     QVariantList result;
@@ -2051,7 +2077,8 @@ QVariantList QmlMobileLibraryProxy::autoDjQueueTracks() const {
         return result;
     }
     m_readingAutoDjQueue = true;
-    while (pModel->canFetchMore(QModelIndex())) {
+    constexpr int kMaxVisibleQueueRows = 200;
+    while (pModel->rowCount() < kMaxVisibleQueueRows && pModel->canFetchMore(QModelIndex())) {
         pModel->fetchMore(QModelIndex());
     }
     const int titleCol = pModel->fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_TITLE);
@@ -2059,7 +2086,7 @@ QVariantList QmlMobileLibraryProxy::autoDjQueueTracks() const {
     const int durationCol = pModel->fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_DURATION);
     const int bpmCol = pModel->fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_BPM);
     const int locationCol = pModel->fieldIndex(ColumnCache::COLUMN_TRACKLOCATIONSTABLE_LOCATION);
-    const int count = pModel->rowCount();
+    const int count = std::min(pModel->rowCount(), kMaxVisibleQueueRows);
     result.reserve(count);
     const bool firstLoaded = pProcessor->nextTrackLoaded();
     for (int row = 0; row < count; ++row) {
@@ -2234,6 +2261,36 @@ void QmlMobileLibraryProxy::clearAutoDjQueue() {
     refreshAutoDjQueue();
 }
 
+namespace {
+QList<TrackId> deduplicateAutoDjTrackIds(
+        PlaylistDAO& playlistDao,
+        const QList<TrackId>& candidateIds,
+        bool checkExistingQueue) {
+    QHash<TrackId, bool> seen;
+    if (checkExistingQueue) {
+        const int autoDjId = playlistDao.getPlaylistIdFromName(AUTODJ_TABLE);
+        if (autoDjId >= 0) {
+            const QList<TrackId> existing = playlistDao.getTrackIds(autoDjId);
+            seen.reserve(existing.size() + candidateIds.size());
+            for (const TrackId& id : existing) {
+                seen.insert(id, true);
+            }
+        }
+    } else {
+        seen.reserve(candidateIds.size());
+    }
+    QList<TrackId> unique;
+    unique.reserve(candidateIds.size());
+    for (const TrackId& id : candidateIds) {
+        if (id.isValid() && !seen.contains(id)) {
+            seen.insert(id, true);
+            unique.append(id);
+        }
+    }
+    return unique;
+}
+} // namespace
+
 bool QmlMobileLibraryProxy::addTrackToAutoDj(const QUrl& trackUrl, bool playNext) {
     ensureAutoDjConnections();
     TrackCollectionManager* pTcm = trackCollectionManager();
@@ -2244,8 +2301,13 @@ bool QmlMobileLibraryProxy::addTrackToAutoDj(const QUrl& trackUrl, bool playNext
     if (ids.isEmpty()) {
         return false;
     }
-    pTcm->internalCollection()->getPlaylistDAO().addTracksToAutoDJQueue(
-            ids, playNext ? PlaylistDAO::AutoDJSendLoc::TOP : PlaylistDAO::AutoDJSendLoc::BOTTOM);
+    PlaylistDAO& playlistDao = pTcm->internalCollection()->getPlaylistDAO();
+    const QList<TrackId> unique = deduplicateAutoDjTrackIds(playlistDao, ids, true);
+    if (unique.isEmpty()) {
+        return false;
+    }
+    playlistDao.addTracksToAutoDJQueue(
+            unique, playNext ? PlaylistDAO::AutoDJSendLoc::TOP : PlaylistDAO::AutoDJSendLoc::BOTTOM);
     refreshAutoDjQueue();
     return true;
 }
@@ -2262,10 +2324,41 @@ int QmlMobileLibraryProxy::addAllTracksToAutoDj(
     if (ids.isEmpty()) {
         return 0;
     }
-    pTcm->internalCollection()->getPlaylistDAO().addTracksToAutoDJQueue(
-            ids, playNext ? PlaylistDAO::AutoDJSendLoc::TOP : PlaylistDAO::AutoDJSendLoc::BOTTOM);
+    PlaylistDAO& playlistDao = pTcm->internalCollection()->getPlaylistDAO();
+    const QList<TrackId> unique = deduplicateAutoDjTrackIds(playlistDao, ids, true);
+    if (unique.isEmpty()) {
+        return 0;
+    }
+    playlistDao.addTracksToAutoDJQueue(
+            unique, playNext ? PlaylistDAO::AutoDJSendLoc::TOP : PlaylistDAO::AutoDJSendLoc::BOTTOM);
     refreshAutoDjQueue();
-    return static_cast<int>(ids.size());
+    return static_cast<int>(unique.size());
+}
+
+int QmlMobileLibraryProxy::replaceAutoDjWithTrackList(
+        QAbstractItemModel* pTrackList, bool startPlayback) {
+    ensureAutoDjConnections();
+    TrackCollectionManager* pTcm = trackCollectionManager();
+    if (!pTcm || !pTrackList) {
+        return -1;
+    }
+    const QList<QUrl> urls = collectModelUrls(pTrackList);
+    const QList<TrackId> ids = resolveUrlsKeepingRekordboxDates(pTcm, urls);
+    if (ids.isEmpty()) {
+        return 0;
+    }
+    PlaylistDAO& playlistDao = pTcm->internalCollection()->getPlaylistDAO();
+    const QList<TrackId> unique = deduplicateAutoDjTrackIds(playlistDao, ids, false);
+    if (unique.isEmpty()) {
+        return 0;
+    }
+    playlistDao.clearAutoDJQueue();
+    playlistDao.addTracksToAutoDJQueue(unique, PlaylistDAO::AutoDJSendLoc::BOTTOM);
+    refreshAutoDjQueue();
+    if (startPlayback && !autoDjEnabled()) {
+        toggleAutoDj(true);
+    }
+    return static_cast<int>(unique.size());
 }
 
 int QmlMobileLibraryProxy::addCollectionToAutoDj(const QString& sourceName, bool playNext) {

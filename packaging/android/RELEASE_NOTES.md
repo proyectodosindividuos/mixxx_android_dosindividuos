@@ -1,3 +1,9 @@
+Novedades (v2.4.3-m1.11.4)
+• AutoMix en Vista DJ: al activar AutoMix la app pasa automáticamente a la vista de Decks y muestra una mini barra discreta debajo de la barra superior (`● AUTOMIX`, siguiente pista, `MEZCLAR AHORA`, `SALTAR`, `COLA`, `STOP`) sin tapar platos ni controles.
+• Pestaña AutoMix integrada en la Biblioteca: reemplaza el modal flotante por una vista nativa en el panel lateral (`⚡ AutoMix`) con una sola fila limpia de controles, ajustes de transición compactos y lectura rápida (ventana de 200 filas para abrir al instante).
+• Agregado seguro y anti-duplicados a AutoMix: menú `+ AUTO ▾` para añadir pistas seleccionadas (soporta selección múltiple), poner como Siguiente o cargar una Playlist/Caja reemplazando la cola y activando AutoMix en Vista DJ, evitando duplicados y cargas accidentales de toda la colección.
+• Biblioteca más limpia: retirados el botón `RB XML` y el diálogo `Export as Rekordbox XML` de la barra inferior.
+
 Novedades (v2.4.2-m1.11.4)
 • Corrección crítica de arranque rápido y fluidez total: eliminada la carga de pistas desde disco dentro de `PlayedInSession` en el hilo principal de la interfaz (caía el CPU al 68% y 964 MB de RAM en bibliotecas grandes); ahora el resaltado en rojo sangre lee directamente la caché en memoria en 0 ms.
 • Primera pantalla de carga horizontal limpia: restaurada la orientación inicial `sensorLandscape` en el manifiesto para evitar el recorte del logo MIXXX y la re-rotación brusca al abrir la app (manteniendo el selector dinámico Auto / Horizontal / Vertical para LABARUM, Booth y Lite).

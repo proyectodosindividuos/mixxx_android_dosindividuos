@@ -66,6 +66,7 @@ class QmlMobileLibraryProxy : public QObject {
     Q_PROPERTY(bool autoDjOverlayOpen READ autoDjOverlayOpen WRITE setAutoDjOverlayOpen NOTIFY
                     autoDjOverlayOpenChanged)
     Q_PROPERTY(int autoDjQueueCount READ autoDjQueueCount NOTIFY autoDjQueueChanged)
+    Q_PROPERTY(QString autoDjNextTrackText READ autoDjNextTrackText NOTIFY autoDjQueueChanged)
     Q_PROPERTY(QVariantList autoDjQueueTracks READ autoDjQueueTracks NOTIFY autoDjQueueChanged)
     Q_PROPERTY(QString autoDjErrorText READ autoDjErrorText NOTIFY autoDjErrorChanged)
     Q_PROPERTY(QVariantList samplerBanks READ samplerBanks NOTIFY samplerBanksChanged)
@@ -237,6 +238,7 @@ class QmlMobileLibraryProxy : public QObject {
     }
     void setAutoDjOverlayOpen(bool open);
     int autoDjQueueCount() const;
+    QString autoDjNextTrackText() const;
     QVariantList autoDjQueueTracks() const;
     QString autoDjErrorText() const {
         return m_autoDjErrorText;
@@ -251,6 +253,8 @@ class QmlMobileLibraryProxy : public QObject {
     Q_INVOKABLE void clearAutoDjQueue();
     Q_INVOKABLE bool addTrackToAutoDj(const QUrl& trackUrl, bool playNext = false);
     Q_INVOKABLE int addAllTracksToAutoDj(QAbstractItemModel* pTrackList, bool playNext = false);
+    Q_INVOKABLE int replaceAutoDjWithTrackList(
+            QAbstractItemModel* pTrackList, bool startPlayback = true);
     Q_INVOKABLE int addCollectionToAutoDj(const QString& sourceName, bool playNext = false);
     Q_INVOKABLE bool removeAutoDjTrack(int row);
     Q_INVOKABLE bool moveAutoDjTrack(int fromRow, int toRow);
