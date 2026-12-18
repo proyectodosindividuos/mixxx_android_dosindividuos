@@ -62,6 +62,7 @@ Rectangle {
     }
     onModelChanged: Qt.callLater(root.applyDefaultSort)
     readonly property bool isRekordboxPlaylist: Mixxx.MobileLibrary.isRekordboxPlaylist(root.model)
+    signal columnsMenuRequested()
 
     function focusList() {
         view.forceActiveFocus();
@@ -98,6 +99,7 @@ Rectangle {
         anchors.margins: 5
         anchors.right: parent.right
         anchors.top: parent.top
+        interactive: false
         syncView: view
 
         delegate: Item {
@@ -112,10 +114,14 @@ Rectangle {
             MouseArea {
                 id: columnMouseHandler
 
-                acceptedButtons: Qt.LeftButton
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
                 anchors.fill: parent
 
-                onClicked: {
+                onClicked: mouse => {
+                    if (mouse.button === Qt.RightButton) {
+                        root.columnsMenuRequested();
+                        return;
+                    }
                     if (horizontalHeader.sortingColumn == index) {
                         horizontalHeader.sortingOrder = horizontalHeader.sortingOrder == Qt.DescendingOrder ? Qt.AscendingOrder : Qt.DescendingOrder;
                     } else {
@@ -124,6 +130,7 @@ Rectangle {
                     }
                     view.model.sort(horizontalHeader.sortingColumn, horizontalHeader.sortingOrder);
                 }
+                onPressAndHold: root.columnsMenuRequested()
             }
             Text {
                 id: columnName
@@ -214,20 +221,12 @@ Rectangle {
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
                     anchors.right: parent.right
-                    width: 20
+                    width: 24
                     cursorShape: Qt.SizeHorCursor
                     preventStealing: true
 
                     onPressed: mouse => {
-                        if (view.model && view.model.columns) {
-                            for (let c = 0; c < view.model.columns.length; c++) {
-                                const col = view.model.columns[c];
-                                if (c !== index && col && !col.hidden && !(col.autoHideWidth > 0 && col.autoHideWidth > view.width) && col.preferredWidth < 0) {
-                                    col.preferredWidth = Math.round(Math.max(36, view.columnWidthProvider(c)));
-                                }
-                            }
-                        }
-                        startX = mapToItem(horizontalHeader, mouse.x, 0).x;
+                        startX = mapToItem(root, mouse.x, 0).x;
                         startWidth = column.width;
                         mouse.accepted = true;
                     }
@@ -235,10 +234,9 @@ Rectangle {
                         if (!pressed || !view.model || !view.model.columns || index < 0 || index >= view.model.columns.length) {
                             return;
                         }
-                        const curX = mapToItem(horizontalHeader, mouse.x, 0).x;
-                        const nextW = Math.round(Math.max(36, Math.min(480, startWidth + (curX - startX))));
+                        const curX = mapToItem(root, mouse.x, 0).x;
+                        const nextW = Math.round(Math.max(36, Math.min(600, startWidth + (curX - startX))));
                         view.model.columns[index].preferredWidth = nextW;
-                        view.updateColumnSize();
                         view.forceLayout();
                     }
                     onReleased: {

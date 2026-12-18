@@ -110,7 +110,7 @@ Mixxx.LibrarySourceTree {
     function resetColumnWidths() {
         Mixxx.Library.resetColumnWidths();
         const defaults = {
-            "cover": 56, "title": -1, "artist": -1, "bpm": 64, "key": 68,
+            "cover": 56, "title": 220, "artist": 160, "bpm": 64, "key": 68,
             "duration": 72, "genre": 110, "rating": 86, "album": 130,
             "year": 64, "comment": 140, "grouping": 110, "recordLabel": 130,
             "trackNumber": 64, "albumArtist": 120, "composer": 120,
@@ -181,7 +181,7 @@ Mixxx.LibrarySourceTree {
             hidden: !root.colState.title
             columnIdx: Mixxx.TrackListColumn.SQLColumns.Title
             fillSpan: 3
-            preferredWidth: Mixxx.Library.getColumnWidth("title", -1)
+            preferredWidth: Mixxx.Library.getColumnWidth("title", 220)
             label: qsTr("Title")
 
             delegate: DefaultDelegate {
@@ -191,7 +191,7 @@ Mixxx.LibrarySourceTree {
             hidden: !root.colState.artist
             columnIdx: Mixxx.TrackListColumn.SQLColumns.Artist
             fillSpan: 2
-            preferredWidth: Mixxx.Library.getColumnWidth("artist", -1)
+            preferredWidth: Mixxx.Library.getColumnWidth("artist", 160)
             label: qsTr("Artist")
 
             delegate: DefaultDelegate {

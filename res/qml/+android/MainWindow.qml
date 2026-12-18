@@ -1274,7 +1274,7 @@ Item {
                     hardwareMode: root.hideMixerForHardware || root.singleDeckLinkMode
                     height: (root.viewMode === 2 || root.maximizeLibrary) ? 70 : root.show4decks ? mixer.height / 2 : mixer.height
                     minimized: root.viewMode === 2 || root.maximizeLibrary
-                    visible: (root.viewMode === 1 || root.viewMode === 2) && (!root.singleDeckLinkMode || root.singleDeckNumber === 1)
+                    visible: root.viewMode === 1 && !root.maximizeLibrary && (!root.singleDeckLinkMode || root.singleDeckNumber === 1)
 
                     Behavior on height {
                         SpringAnimation {
@@ -1362,7 +1362,7 @@ Item {
                     hardwareMode: root.hideMixerForHardware || root.singleDeckLinkMode
                     height: (root.viewMode === 2 || root.maximizeLibrary) ? 70 : root.show4decks ? mixer.height / 2 : mixer.height
                     minimized: root.viewMode === 2 || root.maximizeLibrary
-                    visible: (root.viewMode === 1 || root.viewMode === 2) && (!root.singleDeckLinkMode || root.singleDeckNumber === 2)
+                    visible: root.viewMode === 1 && !root.maximizeLibrary && (!root.singleDeckLinkMode || root.singleDeckNumber === 2)
 
                     Behavior on height {
                         SpringAnimation {
@@ -1550,24 +1550,11 @@ Item {
                             }
                         },
                         State {
-                            when: (root.maximizeLibrary || root.viewMode === 2) && root.show4decks
+                            when: root.maximizeLibrary || root.viewMode === 2
 
                             AnchorChanges {
                                 anchors.bottom: parent.bottom
-                                anchors.top: deck4.bottom
-                                target: library
-                            }
-                            PropertyChanges {
-                                target: library
-                                visible: true
-                            }
-                        },
-                        State {
-                            when: (root.maximizeLibrary || root.viewMode === 2) && !root.show4decks
-
-                            AnchorChanges {
-                                anchors.bottom: parent.bottom
-                                anchors.top: deck1.bottom
+                                anchors.top: parent.top
                                 target: library
                             }
                             PropertyChanges {

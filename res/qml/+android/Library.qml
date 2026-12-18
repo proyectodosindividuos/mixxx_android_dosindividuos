@@ -310,7 +310,7 @@ Item {
         }
     }
 
-    // ================= SOURCE SELECTOR TAB BAR (SINGLE COMPACT BAR) =================
+    // ================= SINGLE COMPACT TOP BAR =================
     Rectangle {
         id: sourceSelectorBar
         anchors.top: parent.top
@@ -324,140 +324,226 @@ Item {
         RowLayout {
             anchors.fill: parent
             anchors.margins: 3
-            spacing: 6
-
-            Skin.Button {
-                Layout.fillHeight: true
-                Layout.preferredWidth: 88
-                activeColor: Theme.libraryActionText
-                normalColor: Theme.librarySourceTabText
-                highlight: root.showSidebar
-                font.bold: true
-                font.pixelSize: 10
-                text: root.showSidebar ? qsTr("☰ Panel") : qsTr("☰ Mostrar")
-                onClicked: Mixxx.MobileLibrary.sidebarVisible = !Mixxx.MobileLibrary.sidebarVisible
-            }
+            spacing: 5
 
             Rectangle {
                 Layout.fillHeight: true
-                Layout.preferredWidth: targetLbl.implicitWidth + 16
+                Layout.preferredWidth: 36
                 radius: 4
-                color: root.loadTarget === "[Channel1]" ? "#0d2847" : (root.loadTarget === "[Channel2]" ? "#3b1c07" : "#121824")
-                border.color: root.loadTarget === "[Channel1]" ? "#00b0ff" : (root.loadTarget === "[Channel2]" ? "#ff6d00" : "#334155")
+                color: root.showSidebar ? "#163554" : "#151a24"
+                border.color: root.showSidebar ? "#38bdf8" : "#2b3446"
                 border.width: 1
-                Text {
-                    id: targetLbl
+
+                Image {
                     anchors.centerIn: parent
-                    color: root.loadTarget === "[Channel1]" ? "#80d8ff" : (root.loadTarget === "[Channel2]" ? "#ffcc80" : "#94a3b8")
-                    font.bold: true
-                    font.pixelSize: 10
-                    text: {
-                        if (root.loadTarget === "[Channel1]") return root.isQuickLoad ? qsTr("DECK 1  ⇄ D2") : qsTr("CARGAR → DECK 1");
-                        if (root.loadTarget === "[Channel2]") return root.isQuickLoad ? qsTr("DECK 2  ⇄ D1") : qsTr("CARGAR → DECK 2");
-                        if (root.loadTarget.indexOf("[Sampler") === 0) return root.loadTarget.replace("[", "").replace("]", "");
-                        return qsTr("MÚSICA LOCAL");
-                    }
+                    width: 18
+                    height: 18
+                    source: Qt.resolvedUrl("images/icons/tabler/layout-sidebar.svg")
+                    sourceSize: Qt.size(18, 18)
+                    smooth: true
+                    opacity: root.showSidebar ? 1.0 : 0.72
                 }
                 MouseArea {
                     anchors.fill: parent
-                    enabled: root.isQuickLoad && (root.loadTarget === "[Channel1]" || root.loadTarget === "[Channel2]")
-                    onClicked: root.switchDeckRequested()
+                    onClicked: Mixxx.MobileLibrary.sidebarVisible = !Mixxx.MobileLibrary.sidebarVisible
                 }
             }
 
-            Item { Layout.fillWidth: true }
-
-            Skin.Button {
-                Layout.fillHeight: true
-                Layout.preferredWidth: 74
-                activeColor: "#ef4444"
-                backgroundColor: "#2d1215"
-                normalColor: "#fca5a5"
-                font.bold: true
-                font.pixelSize: 10
-                text: qsTr("↺ Reset")
-                onClicked: resetPlayedDialog.open()
-            }
-
-            Skin.Button {
-                Layout.fillHeight: true
-                Layout.preferredWidth: 108
-                activeColor: (Mixxx.Library && Mixxx.Library.libraryScanActive) ? "#ff9100" : "#00e676"
-                backgroundColor: (Mixxx.Library && Mixxx.Library.libraryScanActive) ? "#2b1d12" : "#103522"
-                normalColor: (Mixxx.Library && Mixxx.Library.libraryScanActive) ? "#ffcc80" : "#69f0ae"
-                font.bold: true
-                font.pixelSize: 10
-                text: (Mixxx.Library && Mixxx.Library.libraryScanActive) ? qsTr("⏳ Escaneando") : qsTr("📁 + Música")
-                onClicked: libraryManagerPopup.open()
-            }
-
-            // Inline dark search bar when docked so tracks appear immediately without wasting vertical height
+            // Unified search bar
             TextField {
-                id: dockSearchField
-                visible: root.compactDock && root.librarySourceMode === 0
+                id: searchField
+                visible: root.librarySourceMode === 0
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 color: "#edf3fc"
                 placeholderTextColor: "#7c8ba1"
-                placeholderText: qsTr("Search your local collection...")
+                placeholderText: root.searchAllLibrary
+                                 ? qsTr("Buscar en TODA la biblioteca...")
+                                 : qsTr("Buscar en esta playlist/carpeta...")
                 font.pixelSize: 11
-                leftPadding: 10
-                rightPadding: dockSearchClear.visible ? 28 : 10
+                leftPadding: 28
+                rightPadding: searchClearBtn.visible ? 26 : 8
                 topPadding: 2
                 bottomPadding: 2
                 background: Rectangle {
                     radius: 4
                     color: "#0e131d"
-                    border.color: dockSearchField.activeFocus ? "#2b92ff" : "#253042"
+                    border.color: searchField.activeFocus ? "#2b92ff" : "#253042"
                     border.width: 1
                 }
-                onTextChanged: {
-                    if (searchField.text !== text) {
-                        searchField.text = text;
-                    }
+                onTextChanged: searchDebounceTimer.restart()
+
+                Image {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 7
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 14
+                    height: 14
+                    source: Qt.resolvedUrl("images/icons/tabler/search.svg")
+                    sourceSize: Qt.size(14, 14)
+                    smooth: true
+                    opacity: 0.7
                 }
 
                 Rectangle {
-                    id: dockSearchClear
-                    visible: dockSearchField.text.length > 0
+                    id: searchClearBtn
+                    visible: searchField.text.length > 0
                     anchors.right: parent.right
                     anchors.rightMargin: 4
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 20
-                    height: 20
-                    radius: 10
+                    width: 18
+                    height: 18
+                    radius: 9
                     color: "#222c3d"
 
-                    Text {
+                    Image {
                         anchors.centerIn: parent
-                        color: "#dce6f5"
-                        font.bold: true
-                        font.pixelSize: 12
-                        text: "×"
+                        width: 12
+                        height: 12
+                        source: Qt.resolvedUrl("images/icons/tabler/x.svg")
+                        sourceSize: Qt.size(12, 12)
+                        smooth: true
                     }
                     MouseArea {
                         anchors.fill: parent
-                        onClicked: dockSearchField.text = ""
+                        onClicked: searchField.text = ""
                     }
                 }
             }
 
+            Timer {
+                id: searchDebounceTimer
+                interval: 180
+                repeat: false
+                onTriggered: root.applySearch()
+            }
+
             Item {
-                visible: !(root.compactDock && root.librarySourceMode === 0)
+                visible: root.librarySourceMode !== 0
                 Layout.fillWidth: true
             }
 
-            Skin.Button {
+            // Compact 2-segment toggle: [Todo | Lista]
+            Rectangle {
+                visible: root.librarySourceMode === 0
+                Layout.fillHeight: true
+                Layout.preferredWidth: 84
+                radius: 4
+                color: "#0f131b"
+                border.color: "#2b3446"
+                border.width: 1
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.margins: 2
+                    spacing: 2
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        radius: 3
+                        color: root.searchAllLibrary ? "#004d40" : "transparent"
+                        Text {
+                            anchors.centerIn: parent
+                            text: qsTr("Todo")
+                            color: root.searchAllLibrary ? "#69f0ae" : "#78909c"
+                            font.bold: root.searchAllLibrary
+                            font.pixelSize: 9
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                if (!root.searchAllLibrary) {
+                                    root.searchAllLibrary = true;
+                                    if (browser) {
+                                        browser.selectRow(0);
+                                        browser.activateCurrent();
+                                    }
+                                    root.applySearch();
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        radius: 3
+                        color: !root.searchAllLibrary ? "#1a237e" : "transparent"
+                        Text {
+                            anchors.centerIn: parent
+                            text: qsTr("Lista")
+                            color: !root.searchAllLibrary ? "#82b1ff" : "#78909c"
+                            font.bold: !root.searchAllLibrary
+                            font.pixelSize: 9
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                if (root.searchAllLibrary) {
+                                    root.searchAllLibrary = false;
+                                    root.applySearch();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.fillHeight: true
+                Layout.preferredWidth: 66
+                radius: 4
+                color: "#2d1215"
+                border.color: "#7f1d1d"
+                border.width: 1
+
+                Row {
+                    anchors.centerIn: parent
+                    spacing: 4
+                    Image {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 12
+                        height: 12
+                        source: Qt.resolvedUrl("images/icons/tabler/rotate.svg")
+                        sourceSize: Qt.size(12, 12)
+                        smooth: true
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: "#fca5a5"
+                        font.bold: true
+                        font.pixelSize: 10
+                        text: qsTr("RESET")
+                    }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: resetPlayedDialog.open()
+                }
+            }
+
+            Rectangle {
                 visible: root.isQuickLoad
                 Layout.fillHeight: true
-                Layout.preferredWidth: 68
-                activeColor: "#ff5252"
-                backgroundColor: "#7f1d1d"
-                normalColor: "#ffffff"
-                font.bold: true
-                font.pixelSize: 10
-                text: qsTr("✕ Cerrar")
-                onClicked: root.closeRequested()
+                Layout.preferredWidth: 32
+                radius: 4
+                color: "#7f1d1d"
+                border.color: "#ef4444"
+                border.width: 1
+
+                Image {
+                    anchors.centerIn: parent
+                    width: 16
+                    height: 16
+                    source: Qt.resolvedUrl("images/icons/tabler/x.svg")
+                    sourceSize: Qt.size(16, 16)
+                    smooth: true
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: root.closeRequested()
+                }
             }
         }
     }
@@ -476,119 +562,12 @@ Item {
             anchors.fill: parent
             visible: root.librarySourceMode === 0
 
-            RowLayout {
-                id: searchRow
-                visible: !root.compactDock
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.top: parent.top
-                anchors.leftMargin: 4
-                anchors.rightMargin: 4
-                height: root.compactDock ? 0 : 36
-                spacing: 6
-
-                TextField {
-                    id: searchField
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    placeholderText: root.searchAllLibrary
-                                     ? qsTr("Buscar en TODA la biblioteca (ej: daddy gasoli)...")
-                                     : qsTr("Buscar en esta playlist/carpeta (ej: daddy gasoli)...")
-                    onTextChanged: searchDebounceTimer.restart()
-                }
-
-                Timer {
-                    id: searchDebounceTimer
-                    interval: 180
-                    repeat: false
-                    onTriggered: root.applySearch()
-                }
-
-                // Compact 2-segment toggle: [Todo | Lista]
-                Rectangle {
-                    Layout.fillHeight: true
-                    Layout.preferredWidth: 96
-                    radius: 4
-                    color: "#0f131b"
-                    border.color: "#2b3446"
-                    border.width: 1
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.margins: 2
-                        spacing: 2
-
-                        Rectangle {
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            radius: 3
-                            color: root.searchAllLibrary ? "#004d40" : "transparent"
-                            Text {
-                                anchors.centerIn: parent
-                                text: qsTr("Todo")
-                                color: root.searchAllLibrary ? "#69f0ae" : "#78909c"
-                                font.bold: root.searchAllLibrary
-                                font.pixelSize: 9
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                onClicked: {
-                                    if (!root.searchAllLibrary) {
-                                        root.searchAllLibrary = true;
-                                        if (browser) {
-                                            browser.selectRow(0);
-                                            browser.activateCurrent();
-                                        }
-                                        root.applySearch();
-                                    }
-                                }
-                            }
-                        }
-
-                        Rectangle {
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            radius: 3
-                            color: !root.searchAllLibrary ? "#1a237e" : "transparent"
-                            Text {
-                                anchors.centerIn: parent
-                                text: qsTr("Lista")
-                                color: !root.searchAllLibrary ? "#82b1ff" : "#78909c"
-                                font.bold: !root.searchAllLibrary
-                                font.pixelSize: 9
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                onClicked: {
-                                    if (root.searchAllLibrary) {
-                                        root.searchAllLibrary = false;
-                                        root.applySearch();
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                Skin.Button {
-                    Layout.fillHeight: true
-                    Layout.preferredWidth: 86
-                    activeColor: "#b388ff"
-                    backgroundColor: "#1d162c"
-                    normalColor: "#e1bee7"
-                    font.bold: true
-                    font.pixelSize: 9
-                    text: qsTr("COLUMNAS")
-                    onClicked: columnsPopup.open()
-                }
-            }
-
             SplitView {
                 id: librarySplitView
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.top: searchRow.bottom
+                anchors.top: parent.top
                 orientation: Qt.Horizontal
 
                 handle: Rectangle {
@@ -776,6 +755,7 @@ Item {
                     model: root.sidebar ? root.sidebar.tracklist : null
                     sourceName: browser.activeLabel
                     sortNewestFirst: browser.activeIsDrive
+                    onColumnsMenuRequested: columnsPopup.open()
                     onTrackLoadedCloseRequested: {
                         if (root.isQuickLoad) {
                             root.closeRequested();

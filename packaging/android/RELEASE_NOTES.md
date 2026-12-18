@@ -1,3 +1,8 @@
+Novedades (v2.4.1-m1.11.4)
+• Biblioteca ampliada hasta debajo de la barra superior: ocultada la franja de Decks minimizados y unificada la barra de búsqueda en una sola fila compacta con RESET, Todo/Lista, cerrar (×) e icono limpio de panel lateral.
+• Columnas independientes 1 por 1 y menú contextual: Título (220 px) y Artista (160 px) ahora tienen ancho fijo independiente; arrastrar cualquier columna ya no altera las demás, y el menú de columnas se abre con clic derecho o pulso prolongado sobre cualquier encabezado.
+• Iconos SVG Tabler + Phosphor integrados en res/qml/images/icons/ para eliminar recuadros de fuentes en Android.
+
 Novedades (v2.4.0-m1.11.4)
 • Motor de 48 efectos ClubFX + 9 Sound Color FX bipolares: 39 Beat FX sincronizados al tempo (incluye Back Spin, Release Echo y Beat Sync) y 9 Sound Color FX dedicados por canal (Color Filter, Jet, Crush, Noise, Pitch, Space, Dub Echo, Sweep y Gate Comp) con traducciones al español y fix universal de audio Beat FX en controladoras físicas.
 • TrackSense v2, Magic Cues y AutoDJ Sections: análisis estructural automático de canciones (Intro, Verse, Drop/Chorus, Bridge, Outro), barra TrackSenseBar con Phrase Meter de 8 LEDs, Phrase Sync y Pre-Trigger, generación automática de Magic Cues y modo de transición Sections en AutoDJ.
