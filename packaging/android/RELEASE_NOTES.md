@@ -1,3 +1,6 @@
+Novedades (v2.4.9-m1.11.4)
+• Módulo de pads rediseñado en skin Reloop: marco ajustado al milímetro a los 8 pads cuadrados 1:1 (eliminando el espacio negro vacío en CUE y LOOP) y botones de modo (`CUE`, `STEM`, `LOOP`, `GRID`) más altos y cómodos al tacto.
+
 Novedades (v2.4.8-m1.11.4)
 • Corrección crítica de carga en skin Reloop: corregido `font.pixelSize` decimal (6.5 / 8.5 → enteros 7 / 9) que impedía cargar los Decks en Qt QML desde v2.4.6.
 • Lista desplegable de Filtro más ancha (`popupWidth: 185` en Reloop y Classic): ahora se leen los nombres completos de todos los efectos Color FX (`Color Gate Comp`, `Color Dub Echo`, `Color Filter`, etc.) sin recortar con `...`.

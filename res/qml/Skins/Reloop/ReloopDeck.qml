@@ -493,8 +493,9 @@ Rectangle {
                     Layout.fillHeight: true
                     spacing: 4
 
-                    // A. LEFT PAD COLUMN: 2x2 Pad Modes + Recessed 2x4 STRICT 1:1 SQUARE RGB Pads
+                    // A. LEFT PAD COLUMN: Expanded 2x2 Pad Modes + Snug 2x4 STRICT 1:1 SQUARE RGB Pads (ZERO dead black space)
                     ColumnLayout {
+                        id: padColumn
                         Layout.fillHeight: true
                         Layout.fillWidth: false
                         Layout.preferredWidth: 74
@@ -502,13 +503,18 @@ Rectangle {
                         Layout.maximumWidth: 92
                         spacing: 3
 
-                        // 2x2 Pad Mode Selector
+                        readonly property real padGap: 3
+                        readonly property real padMargin: 3
+                        readonly property real maxSqFromWidth: Math.floor((width - padMargin * 2 - padGap) / 2)
+                        readonly property real maxSqFromHeight: Math.floor((height - 32 - spacing - padMargin * 2 - padGap * 3) / 4)
+                        readonly property real padSqSize: Math.max(16, Math.min(maxSqFromWidth, maxSqFromHeight))
+                        readonly property real exactTrayHeight: padSqSize * 4 + padGap * 3 + padMargin * 2
+
+                        // 2x2 Pad Mode Selector (fills remaining height above snug padTray comfortably)
                         GridLayout {
                             Layout.fillWidth: true
-                            Layout.fillHeight: false
-                            Layout.preferredHeight: 28
+                            Layout.fillHeight: true
                             Layout.minimumHeight: 28
-                            Layout.maximumHeight: 28
                             columns: 2
                             rows: 2
                             columnSpacing: 2
@@ -532,7 +538,7 @@ Rectangle {
                                         anchors.centerIn: parent
                                         text: modelData.label
                                         font.bold: true
-                                        font.pixelSize: 7
+                                        font.pixelSize: 8
                                         color: parent.active ? "#E0F7FF" : "#94A3B8"
                                     }
                                     MouseArea {
@@ -544,11 +550,14 @@ Rectangle {
                             }
                         }
 
-                        // Recessed Dark Pad Bezel
+                        // Snug Recessed Dark Pad Bezel (exact height of 2x4 1:1 square pads — zero wasted black space)
                         Rectangle {
                             id: padTray
                             Layout.fillWidth: true
-                            Layout.fillHeight: true
+                            Layout.fillHeight: false
+                            Layout.preferredHeight: padColumn.exactTrayHeight
+                            Layout.minimumHeight: padColumn.exactTrayHeight
+                            Layout.maximumHeight: padColumn.exactTrayHeight
                             radius: 5
                             color: "#0A0C10"
                             border.color: "#292F3A"
