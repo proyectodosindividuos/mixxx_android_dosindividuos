@@ -561,7 +561,7 @@ Mixxx.LibrarySourceTree {
         Rectangle {
             anchors.fill: parent
             z: -1
-            visible: !selected && cell.isPlayedInSession
+            visible: !selected && keyCell.isPlayedInSession
             color: "#22dc2626"
         }
         readonly property int compat: root.checkCamelotCompatibility(display)

@@ -205,9 +205,6 @@ QVariant QmlLibraryTrackListModel::data(const QModelIndex& proxyIndex, int role)
                 return true;
             }
         }
-        if (const TrackPointer pTrack = pTrackTableModel->getTrack(srcIdx)) {
-            return pTrack->getPlayCounter().isPlayed();
-        }
         return false;
     }
     }

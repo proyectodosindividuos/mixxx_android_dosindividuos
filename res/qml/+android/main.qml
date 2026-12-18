@@ -35,9 +35,9 @@ ApplicationWindow {
     bottomPadding: 0
     leftPadding: 0
     rightPadding: 0
-    readonly property real safeLeft: isMobile ? (SafeArea.margins.left / uiScale) : 0
-    readonly property real safeRight: isMobile ? (SafeArea.margins.right / uiScale) : 0
-    readonly property real safeTop: isMobile ? (SafeArea.margins.top / uiScale) : 0
+    readonly property real safeLeft: (isMobile && typeof SafeArea !== "undefined") ? (SafeArea.margins.left / uiScale) : 0
+    readonly property real safeRight: (isMobile && typeof SafeArea !== "undefined") ? (SafeArea.margins.right / uiScale) : 0
+    readonly property real safeTop: (isMobile && typeof SafeArea !== "undefined") ? (SafeArea.margins.top / uiScale) : 0
     height: isMobile ? Screen.height : designHeight
     menuBar: content.item ? content.item.menuBar : null
     minimumHeight: isMobile ? 0 : 300

@@ -1,3 +1,8 @@
+Novedades (v2.4.2-m1.11.4)
+• Corrección crítica de arranque rápido y fluidez total: eliminada la carga de pistas desde disco dentro de `PlayedInSession` en el hilo principal de la interfaz (caía el CPU al 68% y 964 MB de RAM en bibliotecas grandes); ahora el resaltado en rojo sangre lee directamente la caché en memoria en 0 ms.
+• Primera pantalla de carga horizontal limpia: restaurada la orientación inicial `sensorLandscape` en el manifiesto para evitar el recorte del logo MIXXX y la re-rotación brusca al abrir la app (manteniendo el selector dinámico Auto / Horizontal / Vertical para LABARUM, Booth y Lite).
+• Limpieza de arranque en QML: corregidos `ReferenceError: SafeArea is not defined` en `main.qml` y `cell is not defined` en la columna Key de `SourceTree.qml`.
+
 Novedades (v2.4.1-m1.11.4)
 • Biblioteca ampliada hasta debajo de la barra superior: ocultada la franja de Decks minimizados y unificada la barra de búsqueda en una sola fila compacta con RESET, Todo/Lista, cerrar (×) e icono limpio de panel lateral.
 • Columnas independientes 1 por 1 y menú contextual: Título (220 px) y Artista (160 px) ahora tienen ancho fijo independiente; arrastrar cualquier columna ya no altera las demás, y el menú de columnas se abre con clic derecho o pulso prolongado sobre cualquier encabezado.

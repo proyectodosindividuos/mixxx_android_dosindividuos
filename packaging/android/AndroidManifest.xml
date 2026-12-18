@@ -2,8 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.mixxx"
     android:installLocation="internalOnly"
-    android:versionCode="111"
-    android:versionName="2.4.1-m1.11.4">
+    android:versionCode="112"
+    android:versionName="2.4.2-m1.11.4">
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"  />
     <uses-permission android:name="android.permission.INTERNET"  />
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
@@ -58,7 +58,7 @@
             android:name="org.mixxx.MainActivity"
             android:configChanges="orientation|uiMode|screenLayout|screenSize|smallestScreenSize|layoutDirection|locale|fontScale|keyboard|keyboardHidden|navigation|mcc|mnc|density|touchscreen|colorMode|fontWeightAdjustment|grammaticalGender"
             android:launchMode="singleTop"
-            android:screenOrientation="fullUser"
+            android:screenOrientation="sensorLandscape"
             android:resizeableActivity="true"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
