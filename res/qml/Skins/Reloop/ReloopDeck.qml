@@ -25,6 +25,9 @@ Rectangle {
     readonly property bool isDeck2: group === "[Channel2]"
     readonly property int deckNum: isDeck1 ? 1 : (isDeck2 ? 2 : (group === "[Channel3]" ? 3 : 4))
     readonly property bool isRemoteSlave: Mixxx.DualDeck.isMaster && ((Mixxx.DualDeck.slaveDecks || []).indexOf(deckNum) !== -1)
+    readonly property var deckPlayer: Mixxx.PlayerManager.getPlayer(group)
+    readonly property var activeTrack: currentTrack ? currentTrack : (deckPlayer ? deckPlayer.currentTrack : null)
+    readonly property string musicalKeyText: (activeTrack && activeTrack.keyText && activeTrack.keyText.length > 0) ? activeTrack.keyText : "--"
     readonly property color cyanLed: "#18C8FF"
     readonly property color amberLed: "#F5B427"
     readonly property color coralLed: "#FB7185"
@@ -177,11 +180,11 @@ Rectangle {
                 }
             }
 
-            // Key Badge
+            // Key Badge (formatted musical key, e.g. 8A / Cm — never raw numeric enum)
             Rectangle {
                 Layout.fillWidth: false
                 Layout.fillHeight: true
-                Layout.preferredWidth: 32
+                Layout.preferredWidth: 34
                 radius: 4
                 color: "#0B131A"
                 border.width: 1
@@ -189,7 +192,7 @@ Rectangle {
 
                 Text {
                     anchors.centerIn: parent
-                    text: (keyControl.value && keyControl.value.toString().length > 0) ? keyControl.value.toString() : "--"
+                    text: root.musicalKeyText
                     color: "#38BDF8"
                     font.bold: true
                     font.pixelSize: 9
@@ -702,18 +705,19 @@ Rectangle {
                         }
                     }
 
-                    // B. CENTER: LARGE 1:1 RP-8000 MK2 CHROME STROBE PLATTER (ZERO OVERLAP)
+                    // B. CENTER: ENLARGED 1:1 RP-8000 MK2 CHROME STROBE PLATTER + 4 ROUND CORNER BUTTONS
+                    // Top-Left: SYNC | Top-Right: DVS | Bottom-Left: CUE (> SYNC/DVS) | Bottom-Right: PLAY (> CUE)
                     Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        Layout.preferredWidth: 130
-                        Layout.minimumWidth: 96
+                        Layout.preferredWidth: 150
+                        Layout.minimumWidth: 110
                         clip: true
 
                         Item {
                             id: platterContainer
                             anchors.centerIn: parent
-                            width: Math.max(72, Math.min(parent.width, parent.height) - 2)
+                            width: Math.max(88, Math.min(parent.width, parent.height) - 2)
                             height: width
 
                             Image {
@@ -729,7 +733,7 @@ Rectangle {
                                 group: root.group
                                 indicatorVisible: true
 
-                                // Official Reloop slipmat logo extending radially from center spindle to outer vinyl ring (NO clocks, NO extra needles)
+                                // Official white-on-transparent Reloop slipmat logo extending radially from center spindle to outer vinyl ring
                                 indicator: Item {
                                     width: platterSpinny.width
                                     height: platterSpinny.height
@@ -738,176 +742,159 @@ Rectangle {
                                         x: Math.round(parent.width * 0.52)
                                         anchors.verticalCenter: parent.verticalCenter
                                         width: Math.round(parent.width * 0.35)
-                                        height: Math.round(width * 0.5)
-                                        source: Qt.resolvedUrl("images/reloop_logo.png")
+                                        height: Math.round(width * 0.22)
+                                        source: Qt.resolvedUrl("images/reloop_logo.svg")
+                                        sourceSize.width: 256
+                                        sourceSize.height: 64
                                         fillMode: Image.PreserveAspectFit
                                         smooth: true
                                     }
                                 }
                             }
                         }
-                    }
-                }
 
-                // BOTTOM TRANSPORT ROW: PLAY, CUE, SYNC (left) + DVS (right under jog)
-                RowLayout {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: false
-                    Layout.preferredHeight: 26
-                    Layout.minimumHeight: 26
-                    Layout.maximumHeight: 26
-                    spacing: 4
-
-                    // START/STOP (PLAY)
-                    ReloopBtn {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        Layout.preferredWidth: 44
-                        readonly property bool isPlaying: root.isRemoteSlave ? Mixxx.DualDeck.slavePlaying : (playControl.value > 0)
-                        active: isPlaying
-                        alwaysTintBorder: true
-                        pressed: playMa.pressed
-                        ledColor: root.greenLed
-                        Text {
-                            anchors.centerIn: parent
-                            text: parent.isPlaying ? "❚❚" : "▶"
-                            font.bold: true
-                            font.pixelSize: 11
-                            color: parent.isPlaying ? "#4ADE80" : "#E2E8F0"
-                        }
-                        MouseArea {
-                            id: playMa
-                            anchors.fill: parent
-                            onClicked: {
-                                if (Mixxx.ControllerLearning.active) { Mixxx.ControllerLearning.tapUiControl(root.group, "play"); return; }
-                                if (root.isRemoteSlave) { Mixxx.DualDeck.sendDeckCommand("play", parent.isPlaying ? 0 : 1); return; }
-                                playToggleControl.value = playToggleControl.value > 0 ? 0 : 1;
+                        // TOP-LEFT ROUND BUTTON: SYNC (compact 1:1 circle)
+                        ReloopBtn {
+                            anchors.top: parent.top
+                            anchors.left: parent.left
+                            anchors.margins: 2
+                            width: 28
+                            height: 28
+                            radius: width / 2
+                            z: 4
+                            active: syncControl.value > 0
+                            pressed: syncMa.pressed
+                            ledColor: root.cyanLed
+                            Text {
+                                anchors.centerIn: parent
+                                text: "SYNC"
+                                font.bold: true
+                                font.pixelSize: 7
+                                color: parent.active ? "#E0F7FF" : "#CBD5E1"
+                            }
+                            MouseArea {
+                                id: syncMa
+                                anchors.fill: parent
+                                onClicked: {
+                                    if (Mixxx.ControllerLearning.active) { Mixxx.ControllerLearning.tapUiControl(root.group, "sync_enabled"); return; }
+                                    syncControl.value = syncControl.value > 0 ? 0 : 1;
+                                }
                             }
                         }
-                    }
 
-                    // CUE
-                    ReloopBtn {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        Layout.preferredWidth: 44
-                        active: cueControl.value > 0
-                        alwaysTintBorder: true
-                        pressed: cueMa.pressed
-                        ledColor: root.orangeLed
-                        Text {
-                            anchors.centerIn: parent
-                            text: "CUE"
-                            font.bold: true
-                            font.pixelSize: 9
-                            color: "#FDBA74"
-                        }
-                        MouseArea {
-                            id: cueMa
-                            anchors.fill: parent
-                            onPressed: {
-                                if (Mixxx.ControllerLearning.active) { Mixxx.ControllerLearning.tapUiControl(root.group, "cue_default"); return; }
-                                if (root.isRemoteSlave) { Mixxx.DualDeck.sendDeckCommand("cue", 1); return; }
-                                cueControl.value = 1;
+                        // TOP-RIGHT ROUND BUTTON: DVS (compact 1:1 circle)
+                        ReloopBtn {
+                            anchors.top: parent.top
+                            anchors.right: parent.right
+                            anchors.margins: 2
+                            width: 28
+                            height: 28
+                            radius: width / 2
+                            z: 4
+                            active: dvsControl.value > 0
+                            pressed: dvsMa.pressed
+                            ledColor: root.cyanLed
+                            Text {
+                                anchors.centerIn: parent
+                                text: "DVS"
+                                font.bold: true
+                                font.pixelSize: 7
+                                color: parent.active ? "#E0F7FF" : "#94A3B8"
                             }
-                            onReleased: {
-                                if (Mixxx.ControllerLearning.active) return;
-                                if (root.isRemoteSlave) { Mixxx.DualDeck.sendDeckCommand("cue", 0); return; }
-                                cueControl.value = 0;
-                            }
-                            onCanceled: {
-                                if (Mixxx.ControllerLearning.active) return;
-                                if (root.isRemoteSlave) { Mixxx.DualDeck.sendDeckCommand("cue", 0); return; }
-                                cueControl.value = 0;
+                            MouseArea {
+                                id: dvsMa
+                                anchors.fill: parent
+                                onClicked: {
+                                    if (Mixxx.ControllerLearning.active) { Mixxx.ControllerLearning.tapUiControl(root.group, "vinylcontrol_enabled"); return; }
+                                    dvsControl.value = dvsControl.value > 0 ? 0 : 1;
+                                }
                             }
                         }
-                    }
 
-                    // SYNC
-                    ReloopBtn {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        Layout.preferredWidth: 44
-                        active: syncControl.value > 0
-                        pressed: syncMa.pressed
-                        ledColor: root.cyanLed
-                        Text {
-                            anchors.centerIn: parent
-                            text: "SYNC"
-                            font.bold: true
-                            font.pixelSize: 9
-                            color: parent.active ? "#E0F7FF" : "#CBD5E1"
-                        }
-                        MouseArea {
-                            id: syncMa
-                            anchors.fill: parent
-                            onClicked: {
-                                if (Mixxx.ControllerLearning.active) { Mixxx.ControllerLearning.tapUiControl(root.group, "sync_enabled"); return; }
-                                syncControl.value = syncControl.value > 0 ? 0 : 1;
+                        // BOTTOM-LEFT ROUND BUTTON: CUE (1:1 circle, larger than SYNC & DVS)
+                        ReloopBtn {
+                            anchors.bottom: parent.bottom
+                            anchors.left: parent.left
+                            anchors.margins: 2
+                            width: 36
+                            height: 36
+                            radius: width / 2
+                            z: 4
+                            active: cueControl.value > 0
+                            alwaysTintBorder: true
+                            pressed: cueMa.pressed
+                            ledColor: root.orangeLed
+                            Text {
+                                anchors.centerIn: parent
+                                text: "CUE"
+                                font.bold: true
+                                font.pixelSize: 9
+                                color: "#FDBA74"
+                            }
+                            MouseArea {
+                                id: cueMa
+                                anchors.fill: parent
+                                onPressed: {
+                                    if (Mixxx.ControllerLearning.active) { Mixxx.ControllerLearning.tapUiControl(root.group, "cue_default"); return; }
+                                    if (root.isRemoteSlave) { Mixxx.DualDeck.sendDeckCommand("cue", 1); return; }
+                                    cueControl.value = 1;
+                                }
+                                onReleased: {
+                                    if (Mixxx.ControllerLearning.active) return;
+                                    if (root.isRemoteSlave) { Mixxx.DualDeck.sendDeckCommand("cue", 0); return; }
+                                    cueControl.value = 0;
+                                }
+                                onCanceled: {
+                                    if (Mixxx.ControllerLearning.active) return;
+                                    if (root.isRemoteSlave) { Mixxx.DualDeck.sendDeckCommand("cue", 0); return; }
+                                    cueControl.value = 0;
+                                }
                             }
                         }
-                    }
 
-                    Item { Layout.fillWidth: true; Layout.preferredWidth: 16 }
-
-                    // DVS (right, under jog)
-                    ReloopBtn {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        Layout.preferredWidth: 42
-                        active: dvsControl.value > 0
-                        pressed: dvsMa.pressed
-                        ledColor: root.cyanLed
-                        Text {
-                            anchors.centerIn: parent
-                            text: "DVS"
-                            font.bold: true
-                            font.pixelSize: 9
-                            color: parent.active ? "#E0F7FF" : "#94A3B8"
-                        }
-                        MouseArea {
-                            id: dvsMa
-                            anchors.fill: parent
-                            onClicked: {
-                                if (Mixxx.ControllerLearning.active) { Mixxx.ControllerLearning.tapUiControl(root.group, "vinylcontrol_enabled"); return; }
-                                dvsControl.value = dvsControl.value > 0 ? 0 : 1;
+                        // BOTTOM-RIGHT ROUND BUTTON: PLAY (1:1 circle, largest — larger than CUE)
+                        ReloopBtn {
+                            anchors.bottom: parent.bottom
+                            anchors.right: parent.right
+                            anchors.margins: 2
+                            width: 44
+                            height: 44
+                            radius: width / 2
+                            z: 4
+                            readonly property bool isPlaying: root.isRemoteSlave ? Mixxx.DualDeck.slavePlaying : (playControl.value > 0)
+                            active: isPlaying
+                            alwaysTintBorder: true
+                            pressed: playMa.pressed
+                            ledColor: root.greenLed
+                            Text {
+                                anchors.centerIn: parent
+                                text: parent.isPlaying ? "❚❚" : "▶"
+                                font.bold: true
+                                font.pixelSize: 14
+                                color: parent.isPlaying ? "#4ADE80" : "#E2E8F0"
+                            }
+                            MouseArea {
+                                id: playMa
+                                anchors.fill: parent
+                                onClicked: {
+                                    if (Mixxx.ControllerLearning.active) { Mixxx.ControllerLearning.tapUiControl(root.group, "play"); return; }
+                                    if (root.isRemoteSlave) { Mixxx.DualDeck.sendDeckCommand("play", parent.isPlaying ? 0 : 1); return; }
+                                    playToggleControl.value = playToggleControl.value > 0 ? 0 : 1;
+                                }
                             }
                         }
                     }
                 }
             }
 
-            // C. RIGHT PITCH COLUMN: 7-Segment LED BPM + +/-8 / +/-16 + Cyan-Line Pitch Fader
+            // C. RIGHT PITCH COLUMN: +/-8 / +/-16 + Full-Height Cyan-Line Pitch Fader (NO duplicate BPM box)
             ColumnLayout {
                 Layout.fillHeight: true
                 Layout.fillWidth: false
-                Layout.preferredWidth: 54
-                Layout.minimumWidth: 50
-                Layout.maximumWidth: 58
+                Layout.preferredWidth: 50
+                Layout.minimumWidth: 46
+                Layout.maximumWidth: 54
                 spacing: 2
-
-                // White 7-Segment LED BPM Display
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: false
-                    Layout.preferredHeight: 20
-                    Layout.minimumHeight: 20
-                    Layout.maximumHeight: 20
-                    radius: 3
-                    color: "#06080B"
-                    border.color: "#2C323C"
-                    border.width: 1
-                    Text {
-                        anchors.centerIn: parent
-                        text: root.isRemoteSlave
-                              ? (Mixxx.DualDeck.slaveBpm > 0 ? Mixxx.DualDeck.slaveBpm.toFixed(1) : "--.-")
-                              : (trackLoadedControl.value > 0 ? bpmControl.value.toFixed(1) : "--.-")
-                        color: "#F8FAFC"
-                        font.bold: true
-                        font.family: "monospace"
-                        font.pixelSize: 11
-                    }
-                }
 
                 // Pitch Range (+/-8 & +/-16/50)
                 RowLayout {
