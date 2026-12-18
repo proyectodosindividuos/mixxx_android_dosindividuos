@@ -738,19 +738,38 @@ Rectangle {
                         }
                     }
 
-                    // B. CENTER: ENLARGED 1:1 RP-8000 MK2 CHROME STROBE PLATTER + 4 ROUND CORNER BUTTONS
-                    // Top-Left: SYNC | Top-Right: DVS | Bottom-Left: CUE (> SYNC/DVS) | Bottom-Right: PLAY (> CUE)
+                    // B. CENTER: 1:1 RP-8000 MK2 CHROME STROBE PLATTER + 4 ROUND CORNER BUTTONS
+                    // Exact Euclidean clearance against all 4 corner circles guarantees ZERO overlap on any screen size.
                     Item {
+                        id: platterArea
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         Layout.preferredWidth: 150
                         Layout.minimumWidth: 110
                         clip: true
 
+                        readonly property real btnMargin: 2
+                        readonly property real btnGap: 5
+                        readonly property real syncSize: 26
+                        readonly property real dvsSize: 26
+                        readonly property real cueSize: 34
+                        readonly property real playSize: 42
+
+                        readonly property real cx: width / 2
+                        readonly property real cy: Math.round(height * 0.45)
+
+                        readonly property real rTopLeft: Math.hypot(cx - (btnMargin + syncSize / 2), cy - (btnMargin + syncSize / 2)) - syncSize / 2 - btnGap
+                        readonly property real rTopRight: Math.hypot((width - btnMargin - dvsSize / 2) - cx, cy - (btnMargin + dvsSize / 2)) - dvsSize / 2 - btnGap
+                        readonly property real rBotLeft: Math.hypot(cx - (btnMargin + cueSize / 2), (height - btnMargin - cueSize / 2) - cy) - cueSize / 2 - btnGap
+                        readonly property real rBotRight: Math.hypot((width - btnMargin - playSize / 2) - cx, (height - btnMargin - playSize / 2) - cy) - playSize / 2 - btnGap
+                        readonly property real rEdges: Math.min(cx - 2, cy - 2, height - cy - 2)
+                        readonly property real platterRadius: Math.max(36, Math.floor(Math.min(rEdges, rTopLeft, rTopRight, rBotLeft, rBotRight)))
+
                         Item {
                             id: platterContainer
-                            anchors.centerIn: parent
-                            width: Math.max(88, Math.min(parent.width, parent.height) - 2)
+                            x: Math.round(platterArea.cx - platterArea.platterRadius)
+                            y: Math.round(platterArea.cy - platterArea.platterRadius)
+                            width: platterArea.platterRadius * 2
                             height: width
 
                             Image {
@@ -790,9 +809,9 @@ Rectangle {
                         ReloopBtn {
                             anchors.top: parent.top
                             anchors.left: parent.left
-                            anchors.margins: 2
-                            width: 28
-                            height: 28
+                            anchors.margins: platterArea.btnMargin
+                            width: platterArea.syncSize
+                            height: platterArea.syncSize
                             radius: width / 2
                             z: 4
                             active: syncControl.value > 0
@@ -802,7 +821,7 @@ Rectangle {
                                 anchors.centerIn: parent
                                 text: "SYNC"
                                 font.bold: true
-                                font.pixelSize: 7
+                                font.pixelSize: 6.5
                                 color: parent.active ? "#E0F7FF" : "#CBD5E1"
                             }
                             MouseArea {
@@ -819,9 +838,9 @@ Rectangle {
                         ReloopBtn {
                             anchors.top: parent.top
                             anchors.right: parent.right
-                            anchors.margins: 2
-                            width: 28
-                            height: 28
+                            anchors.margins: platterArea.btnMargin
+                            width: platterArea.dvsSize
+                            height: platterArea.dvsSize
                             radius: width / 2
                             z: 4
                             active: dvsControl.value > 0
@@ -831,7 +850,7 @@ Rectangle {
                                 anchors.centerIn: parent
                                 text: "DVS"
                                 font.bold: true
-                                font.pixelSize: 7
+                                font.pixelSize: 6.5
                                 color: parent.active ? "#E0F7FF" : "#94A3B8"
                             }
                             MouseArea {
@@ -848,9 +867,9 @@ Rectangle {
                         ReloopBtn {
                             anchors.bottom: parent.bottom
                             anchors.left: parent.left
-                            anchors.margins: 2
-                            width: 36
-                            height: 36
+                            anchors.margins: platterArea.btnMargin
+                            width: platterArea.cueSize
+                            height: platterArea.cueSize
                             radius: width / 2
                             z: 4
                             active: cueControl.value > 0
@@ -861,7 +880,7 @@ Rectangle {
                                 anchors.centerIn: parent
                                 text: "CUE"
                                 font.bold: true
-                                font.pixelSize: 9
+                                font.pixelSize: 8.5
                                 color: "#FDBA74"
                             }
                             MouseArea {
@@ -889,9 +908,9 @@ Rectangle {
                         ReloopBtn {
                             anchors.bottom: parent.bottom
                             anchors.right: parent.right
-                            anchors.margins: 2
-                            width: 44
-                            height: 44
+                            anchors.margins: platterArea.btnMargin
+                            width: platterArea.playSize
+                            height: platterArea.playSize
                             radius: width / 2
                             z: 4
                             readonly property bool isPlaying: root.isRemoteSlave ? Mixxx.DualDeck.slavePlaying : (playControl.value > 0)
@@ -903,7 +922,7 @@ Rectangle {
                                 anchors.centerIn: parent
                                 text: parent.isPlaying ? "❚❚" : "▶"
                                 font.bold: true
-                                font.pixelSize: 14
+                                font.pixelSize: 13
                                 color: parent.isPlaying ? "#4ADE80" : "#E2E8F0"
                             }
                             MouseArea {

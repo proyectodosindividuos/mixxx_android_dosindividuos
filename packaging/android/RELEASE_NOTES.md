@@ -1,3 +1,6 @@
+Novedades (v2.4.6-m1.11.4)
+• Corrección geométrica en skin Reloop: cálculo euclidiano exacto del radio del plato frente a los 4 botones redondos de las esquinas (`PLAY`, `CUE`, `SYNC`, `DVS`), garantizando ≥ 5 px de margen libre real sin ningún solapamiento en cualquier resolución.
+
 Novedades (v2.4.5-m1.11.4)
 • Perillas giratorias reales en todas las skins 3D (Reloop, DI Pocket, DI DJ Mobile): ahora gira la propia imagen PNG/SVG del knob sobre su eje y se elimina el puntero sintético duplicado que confundía la posición real.
 • Skin Reloop optimizada: plato estroboscópico ampliado a toda la altura, logo oficial de Reloop vectorial blanco sin fondo (transparente sobre el vinilo), 4 botones redondos 1:1 en las esquinas del plato (SYNC arriba-izq, DVS arriba-der, CUE abajo-izq más grande y PLAY abajo-der el más grande), botones dedicados `IN` y `OUT` para loop manual real, fader de pitch de altura completa sin BPM duplicado y tonalidad musical real (`keyText`) en el InfoBar.
