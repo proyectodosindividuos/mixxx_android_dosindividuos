@@ -2,8 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.mixxx"
     android:installLocation="internalOnly"
-    android:versionCode="113"
-    android:versionName="2.4.3-m1.11.4">
+    android:versionCode="114"
+    android:versionName="2.4.4-m1.11.4">
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"  />
     <uses-permission android:name="android.permission.INTERNET"  />
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>

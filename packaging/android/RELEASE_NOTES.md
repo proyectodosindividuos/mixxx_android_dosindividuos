@@ -1,3 +1,8 @@
+Novedades (v2.4.4-m1.11.4)
+• Skin Reloop refinada: plato 100% limpio (sin relojes ni marcas extra) con el logo oficial de Reloop saliendo radialmente desde el centro hacia el borde girando con el vinilo; eliminados el botón duplicado `Q` (ya está en la TopBar), el `%Pitch` encima del fader y el rótulo `RP-8000 MK2` debajo del pitch.
+• Barra superior de Deck más amplia en Reloop (`BPM/%Pitch`, `Tiempo`, `Key`, `🎧 CUE`, `LOAD`, `⏏`) sin títulos cortados.
+• Título y artista completos sobre la onda de sonido (a la izquierda, justo debajo de los 4 indicadores de beat/compás) en todas las skins en vista DJ táctil.
+
 Novedades (v2.4.3-m1.11.4)
 • AutoMix en Vista DJ: al activar AutoMix la app pasa automáticamente a la vista de Decks y muestra una mini barra discreta debajo de la barra superior (`● AUTOMIX`, siguiente pista, `MEZCLAR AHORA`, `SALTAR`, `COLA`, `STOP`) sin tapar platos ni controles.
 • Pestaña AutoMix integrada en la Biblioteca: reemplaza el modal flotante por una vista nativa en el panel lateral (`⚡ AutoMix`) con una sola fila limpia de controles, ajustes de transición compactos y lectura rápida (ventana de 200 filas para abrir al instante).

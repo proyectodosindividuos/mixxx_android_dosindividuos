@@ -52,7 +52,9 @@ Rectangle {
     Mixxx.ControlProxy { id: syncControl; group: root.group; key: "sync_enabled" }
     Mixxx.ControlProxy { id: slipControl; group: root.group; key: "slip_enabled" }
     Mixxx.ControlProxy { id: keylockControl; group: root.group; key: "keylock" }
-    Mixxx.ControlProxy { id: quantizeControl; group: root.group; key: "quantize" }
+    Mixxx.ControlProxy { id: pflControl; group: root.group; key: "pfl" }
+    Mixxx.ControlProxy { id: ejectControl; group: root.group; key: "eject" }
+    Mixxx.ControlProxy { id: keyControl; group: root.group; key: "visual_key" }
     Mixxx.ControlProxy { id: dvsControl; group: root.group; key: "vinylcontrol_enabled" }
     Mixxx.ControlProxy { id: bpmControl; group: root.group; key: "bpm" }
     Mixxx.ControlProxy { id: rateControl; group: root.group; key: "rate" }
@@ -70,12 +72,23 @@ Rectangle {
     Mixxx.ControlProxy { id: bpmDoubleControl; group: root.group; key: "bpm_double" }
     Mixxx.ControlProxy { id: bpmHalveControl; group: root.group; key: "bpm_halve" }
 
-    function formatRemaining(pos, dur) {
+    property int timeDisplayMode: 0 // 0: elapsed / total, 1: -remaining, 2: elapsed
+
+    function fmtSec(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return m + ":" + (r < 10 ? "0" : "") + r;
+    }
+
+    function formatTimeText(pos, dur, mode) {
         if (dur <= 0) return "--:--";
-        const rem = Math.max(0, Math.round(dur * (1.0 - Math.max(0, Math.min(1, pos)))));
-        const m = Math.floor(rem / 60);
-        const s = rem % 60;
-        return "-" + (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+        const clamped = Math.max(0, Math.min(1, pos));
+        const cur = dur * clamped;
+        const rem = dur * (1.0 - clamped);
+        if (mode === 0) return fmtSec(cur) + " / " + fmtSec(dur);
+        if (mode === 1) return "-" + fmtSec(rem);
+        return fmtSec(cur);
     }
 
     // Reusable tactile Reloop button background with thin crisp LED border
@@ -98,18 +111,169 @@ Rectangle {
         anchors.margins: 3
         spacing: 3
 
-        // 1. OLED INFOBAR (Title, Artist, Key, PFL Headphones CUE, Eject)
-        DeckComponent.InfoBar {
+        // 1. SPACIOUS RELOOP OLED INFOBAR (BPM/%Pitch, Time, Key, PFL, LOAD, Eject — full title lives on Waveform)
+        RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: false
-            Layout.preferredHeight: 34
-            Layout.minimumHeight: 34
-            Layout.maximumHeight: 34
-            group: root.group
-            rightColumnWidth: 72
+            Layout.preferredHeight: 32
+            Layout.minimumHeight: 32
+            Layout.maximumHeight: 32
+            spacing: 3
+
+            // BPM + %Pitch Box
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.preferredWidth: 74
+                radius: 4
+                color: "#090B0F"
+                border.width: 1
+                border.color: root.isDeck1 ? "#18C8FF" : (root.isDeck2 ? "#F97316" : "#22C55E")
+
+                Column {
+                    anchors.centerIn: parent
+                    spacing: 0
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: root.isRemoteSlave
+                              ? (Mixxx.DualDeck.slaveBpm > 0 ? Mixxx.DualDeck.slaveBpm.toFixed(2) + " BPM" : "--.-- BPM")
+                              : (trackLoadedControl.value > 0 ? bpmControl.value.toFixed(2) + " BPM" : "--.-- BPM")
+                        color: "#F8FAFC"
+                        font.bold: true
+                        font.pixelSize: 10
+                    }
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        readonly property double pct: root.isRemoteSlave ? Mixxx.DualDeck.slavePitch : (rateControl.value * rateRangeControl.value * 100)
+                        text: (pct >= 0 ? "+" : "") + pct.toFixed(1) + "%"
+                        color: root.isDeck1 ? "#38BDF8" : (root.isDeck2 ? "#FB923C" : "#4ADE80")
+                        font.bold: true
+                        font.pixelSize: 8
+                    }
+                }
+            }
+
+            // Time Readout (tap to cycle elapsed/total, -remaining, elapsed)
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.preferredWidth: 74
+                radius: 4
+                color: "#090B0F"
+                border.width: 1
+                border.color: "#2C323C"
+
+                Text {
+                    anchors.centerIn: parent
+                    text: root.formatTimeText(playPosControl.value, durationControl.value, root.timeDisplayMode)
+                    color: "#F1F5F9"
+                    font.bold: true
+                    font.family: "monospace"
+                    font.pixelSize: 10
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: root.timeDisplayMode = (root.timeDisplayMode + 1) % 3
+                }
+            }
+
+            // Key Badge
+            Rectangle {
+                Layout.fillWidth: false
+                Layout.fillHeight: true
+                Layout.preferredWidth: 32
+                radius: 4
+                color: "#0B131A"
+                border.width: 1
+                border.color: "#1D3547"
+
+                Text {
+                    anchors.centerIn: parent
+                    text: (keyControl.value && keyControl.value.toString().length > 0) ? keyControl.value.toString() : "--"
+                    color: "#38BDF8"
+                    font.bold: true
+                    font.pixelSize: 9
+                }
+            }
+
+            // PFL (Headphone CUE)
+            ReloopBtn {
+                Layout.fillWidth: false
+                Layout.fillHeight: true
+                Layout.preferredWidth: 42
+                active: pflControl.value > 0
+                pressed: topPflMa.pressed
+                ledColor: root.cyanLed
+                Text {
+                    anchors.centerIn: parent
+                    text: "🎧 CUE"
+                    font.bold: true
+                    font.pixelSize: 7
+                    color: parent.active ? "#E0F7FF" : "#CBD5E1"
+                }
+                MouseArea {
+                    id: topPflMa
+                    anchors.fill: parent
+                    onClicked: {
+                        if (Mixxx.ControllerLearning.active) { Mixxx.ControllerLearning.tapUiControl(root.group, "pfl"); return; }
+                        pflControl.value = pflControl.value > 0 ? 0 : 1;
+                    }
+                }
+            }
+
+            // LOAD Button
+            Rectangle {
+                Layout.fillWidth: false
+                Layout.fillHeight: true
+                Layout.preferredWidth: 46
+                radius: 4
+                color: root.isDeck1 ? "#1565C0" : (root.isDeck2 ? "#E65100" : "#16A34A")
+                opacity: loadMa.pressed ? 0.78 : 1.0
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "LOAD"
+                    color: "#FFFFFF"
+                    font.bold: true
+                    font.pixelSize: 9
+                }
+                MouseArea {
+                    id: loadMa
+                    anchors.fill: parent
+                    onClicked: {
+                        if (typeof root.Window?.window?.openQuickLoad === "function") {
+                            root.Window.window.openQuickLoad(root.group);
+                        }
+                    }
+                }
+            }
+
+            // EJECT Button
+            ReloopBtn {
+                Layout.fillWidth: false
+                Layout.fillHeight: true
+                Layout.preferredWidth: 24
+                pressed: ejectMa.pressed
+                ledColor: root.coralLed
+                Text {
+                    anchors.centerIn: parent
+                    text: "⏏"
+                    font.bold: true
+                    font.pixelSize: 10
+                    color: "#FB7185"
+                }
+                MouseArea {
+                    id: ejectMa
+                    anchors.fill: parent
+                    onClicked: {
+                        if (Mixxx.ControllerLearning.active) { Mixxx.ControllerLearning.tapUiControl(root.group, "eject"); return; }
+                        ejectControl.trigger();
+                    }
+                }
+            }
         }
 
-        // 2. SPACIOUS UTILITY & BEATJUMP / LOOP BAR (Proportional, zero overflow)
+        // 2. SPACIOUS UTILITY & BEATJUMP / LOOP BAR (Proportional, NO duplicate Q — Q is in TopBar)
         RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: false
@@ -122,7 +286,7 @@ Rectangle {
             ReloopBtn {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.preferredWidth: 36
+                Layout.preferredWidth: 40
                 active: slipControl.value > 0
                 pressed: slipMa.pressed
                 ledColor: root.cyanLed
@@ -143,37 +307,11 @@ Rectangle {
                 }
             }
 
-            // QUANTIZE
-            ReloopBtn {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                Layout.preferredWidth: 28
-                active: quantizeControl.value > 0
-                pressed: qMa.pressed
-                ledColor: root.cyanLed
-                Text {
-                    anchors.centerIn: parent
-                    text: "Q"
-                    font.bold: true
-                    font.pixelSize: 8
-                    color: parent.active ? "#E0F7FF" : "#CBD5E1"
-                }
-                MouseArea {
-                    id: qMa
-                    anchors.fill: parent
-                    onClicked: {
-                        if (Mixxx.ControllerLearning.active) { Mixxx.ControllerLearning.tapUiControl(root.group, "quantize"); return; }
-                        if (root.isRemoteSlave) { Mixxx.DualDeck.sendDeckCommand("quantize", quantizeControl.value > 0 ? 0 : 1); return; }
-                        quantizeControl.value = quantizeControl.value > 0 ? 0 : 1;
-                    }
-                }
-            }
-
             // KEYLOCK
             ReloopBtn {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.preferredWidth: 34
+                Layout.preferredWidth: 40
                 active: keylockControl.value > 0
                 pressed: keyMa.pressed
                 ledColor: root.cyanLed
@@ -589,58 +727,21 @@ Rectangle {
                                 id: platterSpinny
                                 anchors.fill: parent
                                 group: root.group
-                                indicatorVisible: trackLoadedControl.value > 0
+                                indicatorVisible: true
 
+                                // Official Reloop slipmat logo extending radially from center spindle to outer vinyl ring (NO clocks, NO extra needles)
                                 indicator: Item {
                                     width: platterSpinny.width
                                     height: platterSpinny.height
-                                    Rectangle {
-                                        anchors.horizontalCenter: parent.horizontalCenter
-                                        anchors.top: parent.top
-                                        anchors.topMargin: Math.round(parent.height * 0.12)
-                                        width: 3
-                                        height: Math.round(parent.height * 0.16)
-                                        radius: 1.5
-                                        color: root.cyanLed
-                                    }
-                                }
-                            }
 
-                            // Clean Center Label: Single Large Time Readout + Subtle RELOOP Silkscreen
-                            Rectangle {
-                                anchors.centerIn: parent
-                                width: Math.round(platterContainer.width * 0.38)
-                                height: width
-                                radius: width / 2
-                                color: "#0B0D11"
-                                border.color: "#2C323D"
-                                border.width: 1
-
-                                Column {
-                                    anchors.centerIn: parent
-                                    width: parent.width - 6
-                                    spacing: 1
-
-                                    Text {
-                                        width: parent.width
-                                        horizontalAlignment: Text.AlignHCenter
-                                        text: root.formatRemaining(playPosControl.value, durationControl.value)
-                                        color: "#F8FAFC"
-                                        font.bold: true
-                                        font.family: "monospace"
-                                        font.pixelSize: Math.max(10, Math.round(parent.width * 0.28))
-                                        fontSizeMode: Text.HorizontalFit
-                                        minimumPixelSize: 9
-                                    }
-
-                                    Text {
-                                        width: parent.width
-                                        horizontalAlignment: Text.AlignHCenter
-                                        text: "RELOOP"
-                                        color: "#94A3B8"
-                                        font.bold: true
-                                        font.letterSpacing: 1.2
-                                        font.pixelSize: Math.max(6, Math.round(parent.width * 0.14))
+                                    Image {
+                                        x: Math.round(parent.width * 0.52)
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: Math.round(parent.width * 0.35)
+                                        height: Math.round(width * 0.5)
+                                        source: Qt.resolvedUrl("images/reloop_logo.png")
+                                        fillMode: Image.PreserveAspectFit
+                                        smooth: true
                                     }
                                 }
                             }
@@ -808,22 +909,6 @@ Rectangle {
                     }
                 }
 
-                // Pitch Percentage Readout
-                Text {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: false
-                    Layout.preferredHeight: 11
-                    Layout.minimumHeight: 11
-                    Layout.maximumHeight: 11
-                    horizontalAlignment: Text.AlignHCenter
-                    readonly property double pct: root.isRemoteSlave ? Mixxx.DualDeck.slavePitch : (rateControl.value * rateRangeControl.value * 100)
-                    text: (pct >= 0 ? "+" : "") + pct.toFixed(1) + "%"
-                    color: root.cyanLed
-                    font.bold: true
-                    font.family: "monospace"
-                    font.pixelSize: 8
-                }
-
                 // Pitch Range (+/-8 & +/-16/50)
                 RowLayout {
                     Layout.fillWidth: true
@@ -885,21 +970,6 @@ Rectangle {
                         handleImage.width: 22
                         handleImage.height: 14
                     }
-                }
-
-                // Subtle Hardware Silkscreen
-                Text {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: false
-                    Layout.preferredHeight: 9
-                    Layout.minimumHeight: 9
-                    Layout.maximumHeight: 9
-                    horizontalAlignment: Text.AlignHCenter
-                    text: "RP-8000 MK2"
-                    color: "#64748B"
-                    font.bold: true
-                    font.pixelSize: 6
-                    font.letterSpacing: 0.5
                 }
             }
         }

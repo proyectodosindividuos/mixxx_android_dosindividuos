@@ -478,12 +478,45 @@ Item {
 
         // The beat of the bar
         Skin.BeatCounter {
+            id: beatCounter
             anchors.left: parent.left
             anchors.leftMargin: root.isTouchMode ? 10 : 10
             anchors.top: root.isTouchMode ? parent.top : deckBadge.bottom
             anchors.topMargin: root.isTouchMode ? 6 : 4
             color: root.deckColor
             group: root.group
+        }
+
+        // Full Track Title & Artist directly under the 4 beat/bar indicators in tactile DJ view (all skins)
+        Rectangle {
+            id: touchTrackTitlePill
+            visible: root.isTouchMode && !!root.currentTrack && (root.currentTrack.title.length > 0)
+            anchors.left: beatCounter.left
+            anchors.top: beatCounter.bottom
+            anchors.topMargin: 3
+            height: 18
+            width: Math.min(Math.round(parent.width * 0.44), touchTrackTitleText.implicitWidth + 14)
+            radius: 4
+            color: "#cc090c12"
+            border.color: "#2a3547"
+            border.width: 1
+
+            Text {
+                id: touchTrackTitleText
+                anchors.centerIn: parent
+                width: parent.width - 10
+                elide: Text.ElideRight
+                textFormat: Text.StyledText
+                text: {
+                    if (!root.currentTrack) return "";
+                    const t = (root.currentTrack.title || "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+                    const a = (root.currentTrack.artist || "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+                    const artistCol = root.isDeck1 ? "#38bdf8" : (root.isDeck2 ? "#fb923c" : "#94a3b8");
+                    return a.length > 0 ? ("<b>" + t + "</b> <font color='" + artistCol + "'>— " + a + "</font>") : ("<b>" + t + "</b>");
+                }
+                color: "#f1f5f9"
+                font.pixelSize: 10
+            }
         }
 
         // Musical Key pill (Pioneer RX3 style)
