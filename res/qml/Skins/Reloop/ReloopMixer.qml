@@ -275,12 +275,25 @@ Rectangle {
             border.width: 1
             border.color: pflCtrl.value > 0 ? root.cyanLed : "#353B45"
 
-            Text {
+            Row {
                 anchors.centerIn: parent
-                text: "🎧 CUE"
-                font.bold: true
-                font.pixelSize: 7
-                color: pflCtrl.value > 0 ? "#E0F7FF" : "#CBD5E1"
+                spacing: 3
+                Image {
+                    width: 11
+                    height: 11
+                    anchors.verticalCenter: parent.verticalCenter
+                    source: Qt.resolvedUrl("../../images/icons/tabler/headphones.svg")
+                    sourceSize: Qt.size(22, 22)
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "CUE"
+                    font.bold: true
+                    font.pixelSize: 7
+                    color: pflCtrl.value > 0 ? "#E0F7FF" : "#E2E8F0"
+                }
             }
             MouseArea {
                 anchors.fill: parent

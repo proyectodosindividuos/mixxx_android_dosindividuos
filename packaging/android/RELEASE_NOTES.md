@@ -1,3 +1,7 @@
+Novedades (v2.4.7-m1.11.4)
+• Iconos vectoriales nítidos en skin Reloop: botón `PLAY`/`PAUSE` ahora renderiza triángulo vectorial blanco en pausa y barras vectoriales verdes de Pausa al reproducir (sin depender de fuentes Unicode de Android).
+• Iconos blancos Tabler en Reloop: botón `EJECT` ampliado con icono vectorial blanco (`player-eject.svg`) y botones `CUE` (PFL) en Deck y Mixer con icono vectorial blanco de audífonos (`headphones.svg`).
+
 Novedades (v2.4.6-m1.11.4)
 • Corrección geométrica en skin Reloop: cálculo euclidiano exacto del radio del plato frente a los 4 botones redondos de las esquinas (`PLAY`, `CUE`, `SYNC`, `DVS`), garantizando ≥ 5 px de margen libre real sin ningún solapamiento en cualquier resolución.
 

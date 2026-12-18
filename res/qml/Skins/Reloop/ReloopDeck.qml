@@ -202,20 +202,33 @@ Rectangle {
                 }
             }
 
-            // PFL (Headphone CUE)
+            // PFL (Headphone CUE — crisp white Tabler SVG icon)
             ReloopBtn {
                 Layout.fillWidth: false
                 Layout.fillHeight: true
-                Layout.preferredWidth: 42
+                Layout.preferredWidth: 46
                 active: pflControl.value > 0
                 pressed: topPflMa.pressed
                 ledColor: root.cyanLed
-                Text {
+                Row {
                     anchors.centerIn: parent
-                    text: "🎧 CUE"
-                    font.bold: true
-                    font.pixelSize: 7
-                    color: parent.active ? "#E0F7FF" : "#CBD5E1"
+                    spacing: 3
+                    Image {
+                        width: 12
+                        height: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        source: Qt.resolvedUrl("../../images/icons/tabler/headphones.svg")
+                        sourceSize: Qt.size(24, 24)
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "CUE"
+                        font.bold: true
+                        font.pixelSize: 8
+                        color: pflControl.value > 0 ? "#E0F7FF" : "#E2E8F0"
+                    }
                 }
                 MouseArea {
                     id: topPflMa
@@ -254,19 +267,21 @@ Rectangle {
                 }
             }
 
-            // EJECT Button
+            // EJECT Button (crisp white Tabler SVG icon, full comfortable size)
             ReloopBtn {
                 Layout.fillWidth: false
                 Layout.fillHeight: true
-                Layout.preferredWidth: 24
+                Layout.preferredWidth: 30
                 pressed: ejectMa.pressed
                 ledColor: root.coralLed
-                Text {
+                Image {
                     anchors.centerIn: parent
-                    text: "⏏"
-                    font.bold: true
-                    font.pixelSize: 10
-                    color: "#FB7185"
+                    width: 18
+                    height: 18
+                    source: Qt.resolvedUrl("../../images/icons/tabler/player-eject.svg")
+                    sourceSize: Qt.size(36, 36)
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
                 }
                 MouseArea {
                     id: ejectMa
@@ -904,8 +919,9 @@ Rectangle {
                             }
                         }
 
-                        // BOTTOM-RIGHT ROUND BUTTON: PLAY (1:1 circle, largest — larger than CUE)
+                        // BOTTOM-RIGHT ROUND BUTTON: PLAY / PAUSE (1:1 circle, largest — native vector icons, never missing on Android)
                         ReloopBtn {
+                            id: playRoundBtn
                             anchors.bottom: parent.bottom
                             anchors.right: parent.right
                             anchors.margins: platterArea.btnMargin
@@ -918,13 +934,39 @@ Rectangle {
                             alwaysTintBorder: true
                             pressed: playMa.pressed
                             ledColor: root.greenLed
-                            Text {
+
+                            // Vector Play Triangle (shown when paused)
+                            Image {
+                                visible: !playRoundBtn.isPlaying
                                 anchors.centerIn: parent
-                                text: parent.isPlaying ? "❚❚" : "▶"
-                                font.bold: true
-                                font.pixelSize: 13
-                                color: parent.isPlaying ? "#4ADE80" : "#E2E8F0"
+                                anchors.horizontalCenterOffset: 1
+                                width: 17
+                                height: 17
+                                source: Qt.resolvedUrl("images/icon_play.svg")
+                                sourceSize: Qt.size(34, 34)
+                                fillMode: Image.PreserveAspectFit
+                                smooth: true
                             }
+
+                            // Native Vector Pause Bars (shown when playing — 100% crisp on all Android devices)
+                            Row {
+                                visible: playRoundBtn.isPlaying
+                                anchors.centerIn: parent
+                                spacing: 4
+                                Rectangle {
+                                    width: 5
+                                    height: 15
+                                    radius: 1.5
+                                    color: "#4ADE80"
+                                }
+                                Rectangle {
+                                    width: 5
+                                    height: 15
+                                    radius: 1.5
+                                    color: "#4ADE80"
+                                }
+                            }
+
                             MouseArea {
                                 id: playMa
                                 anchors.fill: parent
