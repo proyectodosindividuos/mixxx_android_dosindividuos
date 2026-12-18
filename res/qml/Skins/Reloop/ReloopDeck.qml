@@ -68,6 +68,9 @@ Rectangle {
     Mixxx.ControlProxy { id: beatjumpBackControl; group: root.group; key: "beatjump_backward" }
     Mixxx.ControlProxy { id: beatjumpFwdControl; group: root.group; key: "beatjump_forward" }
     Mixxx.ControlProxy { id: loopEnabledControl; group: root.group; key: "loop_enabled" }
+    Mixxx.ControlProxy { id: loopInControl; group: root.group; key: "loop_in" }
+    Mixxx.ControlProxy { id: loopOutControl; group: root.group; key: "loop_out" }
+    Mixxx.ControlProxy { id: loopStartPosControl; group: root.group; key: "loop_start_position" }
     Mixxx.ControlProxy { id: reloopControl; group: root.group; key: "reloop_toggle" }
     Mixxx.ControlProxy { id: beatGridTapControl; group: root.group; key: "beats_translate_curpos" }
     Mixxx.ControlProxy { id: beatGridLeftControl; group: root.group; key: "beats_translate_earlier" }
@@ -401,28 +404,58 @@ Rectangle {
                 }
             }
 
-            // LOOP IN/OUT (Amber thin LED rim)
+            // MANUAL LOOP IN (Amber thin LED rim)
             ReloopBtn {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.preferredWidth: 46
-                active: loopEnabledControl.value > 0
+                Layout.preferredWidth: 26
+                active: loopStartPosControl.value >= 0
                 alwaysTintBorder: true
-                pressed: loopIoMa.pressed
+                pressed: loopInMa.pressed
                 ledColor: root.amberLed
                 Text {
                     anchors.centerIn: parent
-                    text: "IN/OUT"
+                    text: "IN"
                     font.bold: true
                     font.pixelSize: 8
                     color: "#FEF3C7"
                 }
                 MouseArea {
-                    id: loopIoMa
+                    id: loopInMa
                     anchors.fill: parent
                     onClicked: {
-                        if (Mixxx.ControllerLearning.active) { Mixxx.ControllerLearning.tapUiControl(root.group, "reloop_toggle"); return; }
-                        reloopControl.trigger();
+                        if (Mixxx.ControllerLearning.active) { Mixxx.ControllerLearning.tapUiControl(root.group, "loop_in"); return; }
+                        loopInControl.trigger();
+                    }
+                }
+            }
+
+            // MANUAL LOOP OUT / EXIT (Amber thin LED rim)
+            ReloopBtn {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.preferredWidth: 30
+                active: loopEnabledControl.value > 0
+                alwaysTintBorder: true
+                pressed: loopOutMa.pressed
+                ledColor: root.amberLed
+                Text {
+                    anchors.centerIn: parent
+                    text: "OUT"
+                    font.bold: true
+                    font.pixelSize: 8
+                    color: "#FEF3C7"
+                }
+                MouseArea {
+                    id: loopOutMa
+                    anchors.fill: parent
+                    onClicked: {
+                        if (Mixxx.ControllerLearning.active) { Mixxx.ControllerLearning.tapUiControl(root.group, "loop_out"); return; }
+                        if (loopEnabledControl.value > 0) {
+                            reloopControl.trigger();
+                        } else {
+                            loopOutControl.trigger();
+                        }
                     }
                 }
             }
