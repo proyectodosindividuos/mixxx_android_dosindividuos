@@ -19,6 +19,7 @@ const ConfigKey kSkinDefaultedVersionKey(
         QStringLiteral("[Config]"), QStringLiteral("AndroidSkinDefaultedVersion"));
 const QString kClassicSkin = QStringLiteral("Classic");
 const QString kDefaultSkin = QStringLiteral("Reloop");
+const QString kLabarumSkin = QStringLiteral("LABARUM");
 const ConfigKey kHiddenTopBarItemsKey(
         QStringLiteral("[Skin]"), QStringLiteral("AndroidHiddenTopBarItems"));
 const ConfigKey kHideMixerForHardwareKey(
@@ -29,6 +30,40 @@ const ConfigKey kSettingsAdvancedModeKey(
         QStringLiteral("[MobileUI]"), QStringLiteral("SettingsAdvancedMode"));
 const ConfigKey kUiScaleModeKey(
         QStringLiteral("[MobileUI]"), QStringLiteral("UiScaleMode"));
+const ConfigKey kScreenOrientationKey(
+        QStringLiteral("[Config]"), QStringLiteral("AndroidScreenOrientation"));
+const QString kOrientationAuto = QStringLiteral("auto");
+const QString kOrientationLandscape = QStringLiteral("landscape");
+const QString kOrientationPortrait = QStringLiteral("portrait");
+
+bool isPortraitCapableSkin(const QString& skinName) {
+    return skinName == kLabarumSkin ||
+            skinName == QStringLiteral("Booth") ||
+            skinName == QStringLiteral("Lite");
+}
+
+void applyAndroidOrientationMode(const QString& mode) {
+#ifdef Q_OS_ANDROID
+    // Android ActivityInfo constants:
+    // SCREEN_ORIENTATION_SENSOR_LANDSCAPE = 6
+    // SCREEN_ORIENTATION_SENSOR_PORTRAIT  = 7
+    // SCREEN_ORIENTATION_FULL_USER        = 13
+    jint requested = 13;
+    if (mode == kOrientationLandscape) {
+        requested = 6;
+    } else if (mode == kOrientationPortrait) {
+        requested = 7;
+    }
+    QNativeInterface::QAndroidApplication::runOnAndroidMainThread([requested]() {
+        QJniObject activity = QNativeInterface::QAndroidApplication::context();
+        if (activity.isValid()) {
+            activity.callMethod<void>("setRequestedOrientation", "(I)V", requested);
+        }
+    });
+#else
+    Q_UNUSED(mode);
+#endif
+}
 
 } // namespace
 
@@ -37,6 +72,7 @@ namespace qml {
 
 QmlMobileAppProxy::QmlMobileAppProxy(QObject* pParent)
         : QObject(pParent) {
+    applyScreenOrientation();
 }
 
 namespace {
@@ -86,7 +122,17 @@ QString QmlMobileAppProxy::installedVersion() {
 QString QmlMobileAppProxy::skin() const {
     const UserSettingsPointer pConfig = QmlConfigProxy::get();
     applyDefaultSkinOnNewBuild(pConfig);
-    return pConfig ? pConfig->getValue(kSkinConfigKey, kDefaultSkin) : kDefaultSkin;
+    if (!pConfig) {
+        return kDefaultSkin;
+    }
+    const QString savedSkin = pConfig->getValue(kSkinConfigKey, kDefaultSkin);
+    if (savedSkin.isEmpty()) {
+        return kDefaultSkin;
+    }
+    if (savedSkin == QStringLiteral("Apex") || savedSkin == QStringLiteral("Nova")) {
+        return kLabarumSkin;
+    }
+    return savedSkin;
 }
 
 void QmlMobileAppProxy::setSkin(const QString& skin) {
@@ -97,6 +143,7 @@ void QmlMobileAppProxy::setSkin(const QString& skin) {
     pConfig->setValue(kSkinConfigKey, skin);
     pConfig->save();
     emit skinChanged();
+    applyScreenOrientation();
 }
 
 QStringList QmlMobileAppProxy::skinsIn(const QUrl& skinsFolder) const {
@@ -202,6 +249,42 @@ void QmlMobileAppProxy::setUiScaleMode(double scale) {
     pConfig->setValue(kUiScaleModeKey, scale);
     pConfig->save();
     emit uiScaleModeChanged();
+}
+
+QString QmlMobileAppProxy::screenOrientation() const {
+    const UserSettingsPointer pConfig = QmlConfigProxy::get();
+    if (!pConfig) {
+        return kOrientationLandscape;
+    }
+    const QString saved = pConfig->getValue(kScreenOrientationKey, kOrientationLandscape);
+    if (saved == kOrientationAuto || saved == kOrientationLandscape || saved == kOrientationPortrait) {
+        return saved;
+    }
+    return kOrientationLandscape;
+}
+
+void QmlMobileAppProxy::setScreenOrientation(const QString& mode) {
+    const QString normalized = (mode == kOrientationAuto || mode == kOrientationPortrait)
+            ? mode
+            : kOrientationLandscape;
+    const UserSettingsPointer pConfig = QmlConfigProxy::get();
+    if (pConfig && normalized != screenOrientation()) {
+        pConfig->setValue(kScreenOrientationKey, normalized);
+        pConfig->save();
+        emit screenOrientationChanged();
+    }
+    applyScreenOrientation();
+}
+
+bool QmlMobileAppProxy::skinSupportsPortrait(const QString& skinName) const {
+    return isPortraitCapableSkin(skinName);
+}
+
+void QmlMobileAppProxy::applyScreenOrientation() const {
+    const QString effective = isPortraitCapableSkin(skin())
+            ? screenOrientation()
+            : kOrientationLandscape;
+    applyAndroidOrientationMode(effective);
 }
 
 } // namespace qml

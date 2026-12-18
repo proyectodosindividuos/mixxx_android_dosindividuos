@@ -4,6 +4,7 @@ import android.content.Context;
 import android.media.AudioAttributes;
 import android.media.AudioDeviceCallback;
 import android.media.AudioDeviceInfo;
+import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.os.Build;
 import android.os.Handler;
@@ -16,6 +17,9 @@ import java.util.List;
 public class AudioHelper {
     private static final String TAG = "MixxxAudio";
     private static boolean sCallbackRegistered = false;
+    private static AudioFocusRequest sAudioFocusRequest;
+    private static final AudioManager.OnAudioFocusChangeListener sAudioFocusListener =
+            focusChange -> Log.i(TAG, "Audio focus changed: " + focusChange);
 
     private static native void audioDevicesChanged();
 
@@ -80,6 +84,45 @@ public class AudioHelper {
         Log.i(TAG, "Registered AudioDeviceCallback for Bluetooth/wired hotplug");
     }
 
+    public static synchronized boolean requestAudioFocus(Context context) {
+        if (context == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            return false;
+        }
+        AudioManager audioManager =
+                (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+        if (audioManager == null) {
+            return false;
+        }
+        if (sAudioFocusRequest == null) {
+            AudioAttributes attributes = new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build();
+            sAudioFocusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                    .setAudioAttributes(attributes)
+                    .setAcceptsDelayedFocusGain(true)
+                    .setWillPauseWhenDucked(false)
+                    .setOnAudioFocusChangeListener(sAudioFocusListener)
+                    .build();
+        }
+        int result = audioManager.requestAudioFocus(sAudioFocusRequest);
+        Log.i(TAG, "requestAudioFocus -> " + result);
+        return result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
+    }
+
+    public static synchronized void abandonAudioFocus(Context context) {
+        if (context == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+                sAudioFocusRequest == null) {
+            return;
+        }
+        AudioManager audioManager =
+                (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+        if (audioManager != null) {
+            audioManager.abandonAudioFocusRequest(sAudioFocusRequest);
+        }
+        sAudioFocusRequest = null;
+    }
+
     /// Android applies the media volume to USB sound cards in software, so a
     /// DJ controller plays at e.g. -26 dB with the volume at half. DJ
     /// controllers have their own master and headphone level knobs, so the
@@ -100,7 +143,13 @@ public class AudioHelper {
                 .setUsage(AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                 .build();
-        List<AudioDeviceInfo> devices = audioManager.getAudioDevicesForAttributes(attributes);
+        List<AudioDeviceInfo> devices;
+        try {
+            devices = audioManager.getAudioDevicesForAttributes(attributes);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Unable to query the audio routing: " + e.toString());
+            return false;
+        }
         if (devices == null || devices.isEmpty()) {
             return false;
         }
@@ -113,15 +162,17 @@ public class AudioHelper {
                 return false;
             }
         }
-        int max = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
-        int current = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC);
-        if (current >= max) {
-            return false;
-        }
+        int max;
+        int current;
         try {
+            max = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+            current = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC);
+            if (current >= max) {
+                return false;
+            }
             audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, max, AudioManager.FLAG_SHOW_UI);
-        } catch (SecurityException e) {
-            // e.g. Do Not Disturb restrictions
+        } catch (RuntimeException e) {
+            // e.g. Do Not Disturb restrictions (SecurityException)
             Log.w(TAG, "Unable to change the media volume: " + e.toString());
             return false;
         }

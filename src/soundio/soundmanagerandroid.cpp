@@ -235,7 +235,34 @@ void SoundManagerAndroid::autoRouteToController() {
         }
     }
 
-    if (!pController || isConfiguredOutput(config, pController)) {
+    if (!pController) {
+        return;
+    }
+    if (isConfiguredOutput(config, pController)) {
+        const AudioOutput headphones(
+                AudioPathType::Headphones, 2, mixxx::audio::ChannelCount::stereo(), 0);
+        bool hasMain = false;
+        bool canComplete = true;
+        const auto outputs = config.getOutputs();
+        for (auto it = outputs.constBegin(); it != outputs.constEnd(); ++it) {
+            const bool onController = it.key() == pController->getDeviceId();
+            hasMain = hasMain || (onController && it.value().getType() == AudioPathType::Main);
+            if (!onController || it.value().getType() == AudioPathType::Headphones ||
+                    it.value().getType() == AudioPathType::Deck ||
+                    it.value().getType() == AudioPathType::Bus ||
+                    it.value().channelsClash(headphones)) {
+                canComplete = false;
+            }
+        }
+        if (hasMain && canComplete) {
+            qInfo() << "Adding Headphones on channels 3-4 of"
+                    << pController->getDisplayName()
+                    << "(Main was routed there without cue)";
+            config.addOutput(pController->getDeviceId(), headphones);
+            ControlObject::set(
+                    ConfigKey(QStringLiteral("[Master]"), QStringLiteral("headSplit")), 0.0);
+            config.writeToDisk();
+        }
         return;
     }
 
@@ -411,16 +438,16 @@ void SoundManagerAndroid::openFallbackOutput(const std::vector<SoundDevicePointe
         int* pOutputDevicesOpened,
         QSet<SoundDeviceId>* pDevicesNotFound) {
     const SoundManagerConfig& config = m_pSoundManager->m_config;
-    for (const auto& pDevice : devices) {
-        if (pDevice && pDevice->isOpen() &&
-                pDevice->getDeviceId().name != kNetworkDeviceInternalName &&
-                isConfiguredOutput(config, pDevice)) {
-            // A physical output is playing
-            return;
-        }
+    if (*pMainClockRef && (*pMainClockRef)->isOpen()) {
+        // Something drives the engine (Main, a deck, or the splitter
+        // Headphones output). Checking only "some configured output is
+        // open" was not enough: in hybrid mode the Headphones card can
+        // open while Main fails, leaving no clock reference, an engine
+        // that never runs and total silence.
+        return;
     }
 
-    qWarning() << "SoundManager on Android: No physical output device opened! "
+    qWarning() << "SoundManager on Android: No clock reference output opened! "
                   "Forcing first available output device...";
     SoundDevicePointer bluetoothDevice;
     SoundDevicePointer wiredDevice;
@@ -428,7 +455,8 @@ void SoundManagerAndroid::openFallbackOutput(const std::vector<SoundDevicePointe
     SoundDevicePointer otherOboeDevice;
     SoundDevicePointer otherDevice;
     for (const auto& pDevice : devices) {
-        if (!pDevice || pDevice->getNumOutputChannels() <= 0 ||
+        if (!pDevice || pDevice->isOpen() || isConfiguredOutput(config, pDevice) ||
+                pDevice->getNumOutputChannels() <= 0 ||
                 pDevice->getDeviceId().name == kNetworkDeviceInternalName) {
             continue;
         }

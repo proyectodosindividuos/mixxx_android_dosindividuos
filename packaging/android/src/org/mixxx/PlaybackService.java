@@ -116,6 +116,7 @@ public class PlaybackService extends Service {
             mWakeLock.setReferenceCounted(false);
             mWakeLock.acquire();
         }
+        AudioHelper.requestAudioFocus(this);
         Log.i(TAG, "Playing: kept running in the foreground");
         return START_NOT_STICKY;
     }
@@ -201,6 +202,7 @@ public class PlaybackService extends Service {
             mMediaSession.release();
             mMediaSession = null;
         }
+        AudioHelper.abandonAudioFocus(this);
         if (mWakeLock != null && mWakeLock.isHeld()) {
             mWakeLock.release();
         }

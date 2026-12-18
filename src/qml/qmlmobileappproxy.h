@@ -33,6 +33,9 @@ class QmlMobileAppProxy : public QObject {
                     setSettingsAdvancedMode NOTIFY settingsAdvancedModeChanged)
     Q_PROPERTY(double uiScaleMode READ uiScaleMode WRITE
                     setUiScaleMode NOTIFY uiScaleModeChanged)
+    /// Screen orientation lock mode on Android: "landscape" (default), "auto", or "portrait"
+    Q_PROPERTY(QString screenOrientation READ screenOrientation WRITE
+                    setScreenOrientation NOTIFY screenOrientationChanged)
     QML_NAMED_ELEMENT(MobileApp)
     QML_SINGLETON
 
@@ -69,6 +72,11 @@ class QmlMobileAppProxy : public QObject {
     double uiScaleMode() const;
     void setUiScaleMode(double scale);
 
+    QString screenOrientation() const;
+    void setScreenOrientation(const QString& mode);
+    Q_INVOKABLE bool skinSupportsPortrait(const QString& skinName) const;
+    Q_INVOKABLE void applyScreenOrientation() const;
+
   signals:
     void skinChanged();
     void hiddenTopBarItemsChanged();
@@ -76,6 +84,7 @@ class QmlMobileAppProxy : public QObject {
     void mobileViewModeChanged();
     void settingsAdvancedModeChanged();
     void uiScaleModeChanged();
+    void screenOrientationChanged();
 };
 
 } // namespace qml
