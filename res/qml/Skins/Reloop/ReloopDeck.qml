@@ -836,7 +836,7 @@ Rectangle {
                                 anchors.centerIn: parent
                                 text: "SYNC"
                                 font.bold: true
-                                font.pixelSize: 6.5
+                                font.pixelSize: 7
                                 color: parent.active ? "#E0F7FF" : "#CBD5E1"
                             }
                             MouseArea {
@@ -865,7 +865,7 @@ Rectangle {
                                 anchors.centerIn: parent
                                 text: "DVS"
                                 font.bold: true
-                                font.pixelSize: 6.5
+                                font.pixelSize: 7
                                 color: parent.active ? "#E0F7FF" : "#94A3B8"
                             }
                             MouseArea {
@@ -895,7 +895,7 @@ Rectangle {
                                 anchors.centerIn: parent
                                 text: "CUE"
                                 font.bold: true
-                                font.pixelSize: 8.5
+                                font.pixelSize: 9
                                 color: "#FDBA74"
                             }
                             MouseArea {

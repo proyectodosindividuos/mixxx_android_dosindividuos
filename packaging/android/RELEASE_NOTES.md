@@ -1,3 +1,7 @@
+Novedades (v2.4.8-m1.11.4)
+• Corrección crítica de carga en skin Reloop: corregido `font.pixelSize` decimal (6.5 / 8.5 → enteros 7 / 9) que impedía cargar los Decks en Qt QML desde v2.4.6.
+• Lista desplegable de Filtro más ancha (`popupWidth: 185` en Reloop y Classic): ahora se leen los nombres completos de todos los efectos Color FX (`Color Gate Comp`, `Color Dub Echo`, `Color Filter`, etc.) sin recortar con `...`.
+
 Novedades (v2.4.7-m1.11.4)
 • Iconos vectoriales nítidos en skin Reloop: botón `PLAY`/`PAUSE` ahora renderiza triángulo vectorial blanco en pausa y barras vectoriales verdes de Pausa al reproducir (sin depender de fuentes Unicode de Android).
 • Iconos blancos Tabler en Reloop: botón `EJECT` ampliado con icono vectorial blanco (`player-eject.svg`) y botones `CUE` (PFL) en Deck y Mixer con icono vectorial blanco de audífonos (`headphones.svg`).

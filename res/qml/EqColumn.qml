@@ -51,7 +51,7 @@ Column {
         indicator.width: 0
         model: Mixxx.EffectsManager.quickChainPresetModel
         popupMaxItem: 8
-        popupWidth: 100
+        popupWidth: 185
         spacing: 2
         textRole: "display"
         width: parent.width

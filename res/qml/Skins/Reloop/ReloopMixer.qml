@@ -167,7 +167,7 @@ Rectangle {
             indicator.width: 0
             model: Mixxx.EffectsManager.quickChainPresetModel
             popupMaxItem: 8
-            popupWidth: 100
+            popupWidth: 185
             spacing: 1
             textRole: "display"
             onActivated: index => {
