@@ -2756,7 +2756,7 @@ void QmlMobileLibraryProxy::exportCrateToSeratoFile(int crateIdInt) {
 
     TrackCollection* pCollection = pTcm->internalCollection();
     Crate crate;
-    if (!pCollection->crates().readCrateById(CrateId(crateIdInt), &crate)) {
+    if (!pCollection->crates().readCrateById(CrateId(QVariant(crateIdInt)), &crate)) {
         return;
     }
     const QString crateName = crate.getName().trimmed();
