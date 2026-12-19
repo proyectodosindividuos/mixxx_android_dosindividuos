@@ -532,15 +532,17 @@ bool QmlMobileLibraryProxy::addTrackToCrate(int crateId, const QUrl& trackUrl) {
         return false;
     }
     TrackCollection* pCollection = pTcm->internalCollection();
-    const TrackId trackId = pCollection->getTrackDAO().getTrackId(localPath);
-    if (!trackId.isValid()) {
+    bool alreadyInLibrary = false;
+    const TrackPointer pTrack = pTcm->getOrAddTrack(
+            TrackRef::fromUrl(trackUrl), &alreadyInLibrary);
+    if (!pTrack || !pTrack->getId().isValid()) {
         return false;
     }
-    CrateId cId(QVariant(crateId));
+    const CrateId cId{QVariant(crateId)};
     if (!cId.isValid()) {
         return false;
     }
-    const bool ok = pCollection->addCrateTracks(cId, {trackId});
+    const bool ok = pCollection->addCrateTracks(cId, {pTrack->getId()});
     if (ok) {
         exportCrateToSeratoFile(crateId);
     }
