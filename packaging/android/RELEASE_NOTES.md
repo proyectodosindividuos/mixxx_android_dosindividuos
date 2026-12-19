@@ -1,3 +1,6 @@
+Novedades (v2.4.13-m1.12.0)
+• Corrección crítica de arranque: corregida la referencia QML `Skin.InfoBubble` → `InfoBubble` en `SoundHardware.qml` que dejaba bloqueada la app en la pantalla de carga ("Optimizando controles DJ") en v2.4.12.
+
 Novedades (v2.4.12-m1.12.0)
 • Preferencias compactas con tooltips flotantes (i): eliminado el botón AVANZADO duplicado, ocultadas las 4 pestañas vacías, compactados los perfiles rápidos de audio a 1 sola fila (Móvil / BT y Controladora DJ) para ver la matriz de audio de inmediato, y pobladas las pestañas Mixer y FX (curva de crossfader, Aditiva/Const. Pwr, Hamster y estado de 48 ClubFX + 9 Sound Color FX) y Analizador (BPM, Key Camelot, ReplayGain, TrackSense).
 • Crates estilo Serato en Biblioteca: botones actualizados a + Crate / + Grupo / + Smart, ocultada la sección Listas de reproducción, insignia SMART en azul sobre Smart Crates importados, y nuevo botón + CRATE ▾ en la barra inferior conectado a la API C++ (addTrackToCrate / crates / isSmartCrate) con sincronización automática a _Serato_.

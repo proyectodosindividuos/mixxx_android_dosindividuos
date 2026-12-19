@@ -528,7 +528,7 @@ Category {
                                         font.bold: true
                                         color: "#64b5f6"
                                     }
-                                    Skin.InfoBubble {
+                                    InfoBubble {
                                         tooltipTitle: qsTr("Móvil / Bluetooth")
                                         tooltipText: qsTr("Salida única estéreo: todo el sonido sale por los altavoces del teléfono/tablet o auriculares Bluetooth.")
                                     }
@@ -572,7 +572,7 @@ Category {
                                         font.bold: true
                                         color: "#81c784"
                                     }
-                                    Skin.InfoBubble {
+                                    InfoBubble {
                                         tooltipTitle: qsTr("Controladora DJ (RCA + Cascos)")
                                         tooltipText: qsTr("Audio Pro: canales 1-2 al Master RCA (altavoces) y canales 3-4 a los auriculares de la controladora.")
                                     }
