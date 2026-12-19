@@ -487,6 +487,70 @@ int QmlMobileLibraryProxy::createNamedCrate(const QString& name) {
     return newCrateId.toVariant().toInt();
 }
 
+QVariantList QmlMobileLibraryProxy::crates() const {
+    QVariantList result;
+    TrackCollectionManager* pTcm = trackCollectionManager();
+    if (!pTcm || !pTcm->internalCollection()) {
+        return result;
+    }
+    QSqlQuery q(pTcm->internalCollection()->database());
+    if (!q.exec(QStringLiteral(
+                "SELECT id, name FROM crates WHERE show = 1 ORDER BY name COLLATE NOCASE ASC"))) {
+        return result;
+    }
+    while (q.next()) {
+        const int id = q.value(0).toInt();
+        const QString name = q.value(1).toString().trimmed();
+        if (name.isEmpty()) {
+            continue;
+        }
+        QVariantMap item;
+        item.insert(QStringLiteral("id"), id);
+        item.insert(QStringLiteral("name"), name);
+        item.insert(QStringLiteral("isSmart"), m_seratoSmartCrateNames.contains(name));
+        item.insert(QStringLiteral("locked"), false);
+        const int sepIdx = name.indexOf(QStringLiteral(" ▸ "));
+        if (sepIdx > 0) {
+            item.insert(QStringLiteral("groupName"), name.left(sepIdx).trimmed());
+            item.insert(QStringLiteral("shortName"), name.mid(sepIdx + 3).trimmed());
+        } else {
+            item.insert(QStringLiteral("groupName"), QString());
+            item.insert(QStringLiteral("shortName"), name);
+        }
+        result.append(item);
+    }
+    return result;
+}
+
+bool QmlMobileLibraryProxy::addTrackToCrate(int crateId, const QUrl& trackUrl) {
+    TrackCollectionManager* pTcm = trackCollectionManager();
+    if (!pTcm || !pTcm->internalCollection() || crateId <= 0 || !trackUrl.isValid()) {
+        return false;
+    }
+    const QString localPath = trackUrl.isLocalFile() ? trackUrl.toLocalFile() : trackUrl.toString();
+    if (localPath.isEmpty()) {
+        return false;
+    }
+    TrackCollection* pCollection = pTcm->internalCollection();
+    const TrackId trackId = pCollection->getTrackDAO().getTrackId(localPath);
+    if (!trackId.isValid()) {
+        return false;
+    }
+    CrateId cId(QVariant(crateId));
+    if (!cId.isValid()) {
+        return false;
+    }
+    const bool ok = pCollection->addCrateTracks(cId, {trackId});
+    if (ok) {
+        exportCrateToSeratoFile(crateId);
+    }
+    return ok;
+}
+
+bool QmlMobileLibraryProxy::isSmartCrate(const QString& crateName) const {
+    return m_seratoSmartCrateNames.contains(crateName.trimmed());
+}
+
 int QmlMobileLibraryProxy::createSmartPlaylist(
         const QString& name,
         bool matchAll,

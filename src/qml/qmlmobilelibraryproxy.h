@@ -132,6 +132,9 @@ class QmlMobileLibraryProxy : public QObject {
     /// Creates a crate without asking for the name. Returns its id, or -1
     /// if the name is empty or already used.
     Q_INVOKABLE int createNamedCrate(const QString& name);
+    Q_INVOKABLE QVariantList crates() const;
+    Q_INVOKABLE bool addTrackToCrate(int crateId, const QUrl& trackUrl);
+    Q_INVOKABLE bool isSmartCrate(const QString& crateName) const;
     /// Creates a Serato-style smart playlist from rule objects {field, op, value}
     Q_INVOKABLE int createSmartPlaylist(
             const QString& name,

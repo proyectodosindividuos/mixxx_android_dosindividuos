@@ -171,7 +171,9 @@ Rectangle {
                         // Assigned to by TreeView:
                         required property TreeView treeView
 
-                        implicitHeight: Math.max(depth == 0 ? 44 : 40, labelItem.implicitHeight + 12)
+                        readonly property bool isHiddenPlaylistSection: depth === 0 && (icon === "playlist" || label === qsTr("Playlists") || label === "Listas de reproducción")
+                        visible: !isHiddenPlaylistSection
+                        implicitHeight: isHiddenPlaylistSection ? 0 : Math.max(depth == 0 ? 44 : 40, labelItem.implicitHeight + 12)
                         implicitWidth: treeView.width
 
                         TableView.onPooled: indicatorAnimation.complete()
@@ -252,8 +254,8 @@ Rectangle {
 
                                     anchors.left: parent.left
                                     anchors.leftMargin: lineIcon.visible ? 26 : 4
-                                    anchors.right: parent.right
-                                    anchors.rightMargin: isTreeNode && hasChildren ? 46 : 6
+                                    anchors.right: smartBadge.visible ? smartBadge.left : parent.right
+                                    anchors.rightMargin: smartBadge.visible ? 4 : (isTreeNode && hasChildren ? 46 : 6)
                                     anchors.verticalCenter: parent.verticalCenter
                                     clip: true
                                     wrapMode: Text.Wrap
@@ -261,6 +263,27 @@ Rectangle {
                                     font.pixelSize: 13
                                     font.weight: depth == 0 ? Font.Bold : Font.Medium
                                     text: label
+                                }
+                                Rectangle {
+                                    id: smartBadge
+                                    visible: depth > 0 && Mixxx.MobileLibrary.isSmartCrate(label)
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: isTreeNode && hasChildren ? 46 : 8
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    color: "#075985"
+                                    border.color: "#0ea5e9"
+                                    border.width: 1
+                                    radius: 3
+                                    width: smartTxt.implicitWidth + 8
+                                    height: 16
+                                    Text {
+                                        id: smartTxt
+                                        anchors.centerIn: parent
+                                        color: "#7dd3fc"
+                                        font.pixelSize: 9
+                                        font.bold: true
+                                        text: "SMART"
+                                    }
                                 }
                                 Item {
                                     id: newItem

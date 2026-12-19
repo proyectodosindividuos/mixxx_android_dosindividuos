@@ -491,48 +491,14 @@ Category {
                             columnSpacing: 10
                             rowSpacing: 10
 
-                            // Preset 1: Móvil / Bluetooth (Salida simple)
+                            // Preset 1: Móvil / Bluetooth (mini compact button)
                             Rectangle {
                                 Layout.fillWidth: true
-                                Layout.preferredHeight: Math.max(96, presetCol1.implicitHeight + 20)
-                                Layout.fillHeight: true
-                                radius: 10
+                                Layout.preferredHeight: 42
+                                radius: 8
                                 color: root.activePreset === "single" ? "#1e3a5f" : (p1Mouse.containsMouse ? "#212b38" : "#1a222c")
                                 border.color: root.activePreset === "single" ? "#42a5f5" : "#324050"
                                 border.width: root.activePreset === "single" ? 2 : 1
-
-                                ColumnLayout {
-                                    id: presetCol1
-                                    anchors.fill: parent
-                                    anchors.margins: 10
-                                    spacing: 4
-
-                                    RowLayout {
-                                        Layout.fillWidth: true
-                                        Text { text: "📱"; font.pixelSize: 16 }
-                                        Text {
-                                            Layout.fillWidth: true
-                                            elide: Text.ElideRight
-                                            text: qsTr("Phone / Bluetooth")
-                                            font.pixelSize: 13
-                                            font.bold: true
-                                            color: root.activePreset === "single" ? "#ffffff" : "#cfd8dc"
-                                        }
-                                        Text {
-                                            text: root.activePreset === "single" ? qsTr("✓ ACTIVE") : ""
-                                            font.pixelSize: 10
-                                            font.bold: true
-                                            color: "#64b5f6"
-                                        }
-                                    }
-                                    Text {
-                                        text: qsTr("Single stereo output. All sound goes to the tablet speakers or Bluetooth headphones.")
-                                        font.pixelSize: 11
-                                        color: "#90a4ae"
-                                        wrapMode: Text.WordWrap
-                                        Layout.fillWidth: true
-                                    }
-                                }
 
                                 MouseArea {
                                     id: p1Mouse
@@ -541,102 +507,42 @@ Category {
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: root.applyPreset("single")
                                 }
-                            }
 
-                            // Preset 2: Cable Splitter DJ
-                            Rectangle {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: Math.max(96, presetCol2.implicitHeight + 20)
-                                Layout.fillHeight: true
-                                radius: 10
-                                color: root.activePreset === "splitter" ? "#3e2723" : (p2Mouse.containsMouse ? "#2d221f" : "#1e1a19")
-                                border.color: root.activePreset === "splitter" ? "#ff7043" : "#4e342e"
-                                border.width: root.activePreset === "splitter" ? 2 : 1
-
-                                ColumnLayout {
-                                    id: presetCol2
+                                RowLayout {
                                     anchors.fill: parent
-                                    anchors.margins: 10
-                                    spacing: 4
-
-                                    RowLayout {
+                                    anchors.leftMargin: 10
+                                    anchors.rightMargin: 8
+                                    spacing: 6
+                                    Text {
                                         Layout.fillWidth: true
-                                        Text { text: "🎧"; font.pixelSize: 16 }
-                                        Text {
-                                            Layout.fillWidth: true
-                                            elide: Text.ElideRight
-                                            text: qsTr("DJ splitter cable")
-                                            font.pixelSize: 13
-                                            font.bold: true
-                                            color: root.activePreset === "splitter" ? "#ffffff" : "#cfd8dc"
-                                        }
-                                        Text {
-                                            text: root.activePreset === "splitter" ? qsTr("✓ ACTIVE") : ""
-                                            font.pixelSize: 10
-                                            font.bold: true
-                                            color: "#ffab91"
-                                        }
+                                        elide: Text.ElideRight
+                                        text: qsTr("Móvil / BT")
+                                        font.pixelSize: 12
+                                        font.bold: true
+                                        color: root.activePreset === "single" ? "#ffffff" : "#cfd8dc"
                                     }
                                     Text {
-                                        text: qsTr("Splitter cable on the jack: left channel = CUE (your headphones) and right channel = Main (speaker), both in mono.")
-                                        font.pixelSize: 11
-                                        color: "#b0bec5"
-                                        wrapMode: Text.WordWrap
-                                        Layout.fillWidth: true
+                                        visible: root.activePreset === "single"
+                                        text: qsTr("✓")
+                                        font.pixelSize: 12
+                                        font.bold: true
+                                        color: "#64b5f6"
                                     }
-                                }
-
-                                MouseArea {
-                                    id: p2Mouse
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.applyPreset("splitter")
+                                    Skin.InfoBubble {
+                                        tooltipTitle: qsTr("Móvil / Bluetooth")
+                                        tooltipText: qsTr("Salida única estéreo: todo el sonido sale por los altavoces del teléfono/tablet o auriculares Bluetooth.")
+                                    }
                                 }
                             }
 
-                            // Preset 3: Controladora DJ / 4 Canales
+                            // Preset 3: Controladora DJ / 4 Canales (mini compact button)
                             Rectangle {
                                 Layout.fillWidth: true
-                                Layout.preferredHeight: Math.max(96, presetCol3.implicitHeight + 20)
-                                Layout.fillHeight: true
-                                radius: 10
+                                Layout.preferredHeight: 42
+                                radius: 8
                                 color: root.activePreset === "controller" ? "#1b3a24" : (p3Mouse.containsMouse ? "#1c2b1e" : "#172218")
                                 border.color: root.activePreset === "controller" ? "#66bb6a" : "#2e4c34"
                                 border.width: root.activePreset === "controller" ? 2 : 1
-
-                                ColumnLayout {
-                                    id: presetCol3
-                                    anchors.fill: parent
-                                    anchors.margins: 10
-                                    spacing: 4
-
-                                    RowLayout {
-                                        Layout.fillWidth: true
-                                        Text { text: "🎛️"; font.pixelSize: 16 }
-                                        Text {
-                                            Layout.fillWidth: true
-                                            elide: Text.ElideRight
-                                            text: qsTr("DJ controller (RCA + headphones)")
-                                            font.pixelSize: 13
-                                            font.bold: true
-                                            color: root.activePreset === "controller" ? "#ffffff" : "#cfd8dc"
-                                        }
-                                        Text {
-                                            text: root.activePreset === "controller" ? qsTr("✓ ACTIVE") : ""
-                                            font.pixelSize: 10
-                                            font.bold: true
-                                            color: "#81c784"
-                                        }
-                                    }
-                                    Text {
-                                        text: qsTr("Pro audio: channels 1-2 to the main RCA output (speakers) and channels 3-4 to the headphone jack of the controller.")
-                                        font.pixelSize: 11
-                                        color: "#a5d6a7"
-                                        wrapMode: Text.WordWrap
-                                        Layout.fillWidth: true
-                                    }
-                                }
 
                                 MouseArea {
                                     id: p3Mouse
@@ -645,57 +551,31 @@ Category {
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: root.applyPreset("controller")
                                 }
-                            }
 
-                            // Preset 4: Híbrido (Tablet Master + Auriculares Mesa)
-                            Rectangle {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: Math.max(96, presetCol4.implicitHeight + 20)
-                                Layout.fillHeight: true
-                                radius: 10
-                                color: root.activePreset === "hybrid" ? "#311b92" : (p4Mouse.containsMouse ? "#211a36" : "#191624")
-                                border.color: root.activePreset === "hybrid" ? "#b388ff" : "#4527a0"
-                                border.width: root.activePreset === "hybrid" ? 2 : 1
-
-                                ColumnLayout {
-                                    id: presetCol4
+                                RowLayout {
                                     anchors.fill: parent
-                                    anchors.margins: 10
-                                    spacing: 4
-
-                                    RowLayout {
+                                    anchors.leftMargin: 10
+                                    anchors.rightMargin: 8
+                                    spacing: 6
+                                    Text {
                                         Layout.fillWidth: true
-                                        Text { text: "🔊"; font.pixelSize: 16 }
-                                        Text {
-                                            Layout.fillWidth: true
-                                            elide: Text.ElideRight
-                                            text: qsTr("Tablet + controller headphones (hybrid)")
-                                            font.pixelSize: 13
-                                            font.bold: true
-                                            color: root.activePreset === "hybrid" ? "#ffffff" : "#cfd8dc"
-                                        }
-                                        Text {
-                                            text: root.activePreset === "hybrid" ? qsTr("✓ ACTIVE") : ""
-                                            font.pixelSize: 10
-                                            font.bold: true
-                                            color: "#b388ff"
-                                        }
+                                        elide: Text.ElideRight
+                                        text: qsTr("Controladora DJ")
+                                        font.pixelSize: 12
+                                        font.bold: true
+                                        color: root.activePreset === "controller" ? "#ffffff" : "#cfd8dc"
                                     }
                                     Text {
-                                        text: qsTr("Main output through the tablet speakers and CUE pre-listening through the headphones (channels 3-4) of the controller.")
-                                        font.pixelSize: 11
-                                        color: "#d1c4e9"
-                                        wrapMode: Text.WordWrap
-                                        Layout.fillWidth: true
+                                        visible: root.activePreset === "controller"
+                                        text: qsTr("✓")
+                                        font.pixelSize: 12
+                                        font.bold: true
+                                        color: "#81c784"
                                     }
-                                }
-
-                                MouseArea {
-                                    id: p4Mouse
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.applyPreset("hybrid")
+                                    Skin.InfoBubble {
+                                        tooltipTitle: qsTr("Controladora DJ (RCA + Cascos)")
+                                        tooltipText: qsTr("Audio Pro: canales 1-2 al Master RCA (altavoces) y canales 3-4 a los auriculares de la controladora.")
+                                    }
                                 }
                             }
 
@@ -820,37 +700,7 @@ Category {
                             }
                         }
 
-                        // Card explicativa de conexiones de audio físicas
-                        Rectangle {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: audioExplCol.implicitHeight + 16
-                            radius: 8
-                            color: "#141c24"
-                            border.color: "#213144"
-                            border.width: 1
-
-                            ColumnLayout {
-                                id: audioExplCol
-                                anchors.fill: parent
-                                anchors.margins: 10
-                                spacing: 4
-
-                                Text {
-                                    text: qsTr("💡 How do I connect my speakers and headphones?")
-                                    font.pixelSize: 12
-                                    font.bold: true
-                                    color: "#90caf9"
-                                }
-
-                                Text {
-                                    text: qsTr("• <b>Main output (1-2)</b>: sound for the audience. Connect your speakers to the rear RCA outputs of your controller.<br>• <b>CUE pre-listening (3-4)</b>: private sound. Connect your headphones to the headphone jack of the controller.<br>• <b>Hybrid mode</b>: no external speakers? Choose <i>'Tablet + controller headphones'</i> so the music plays through the tablet and the pre-listening through your headphones.<br>• <b>Important</b>: after choosing your profile, press the blue <b>'Apply and save outputs'</b> button at the bottom.")
-                                    font.pixelSize: 11
-                                    color: "#b0bec5"
-                                    wrapMode: Text.WordWrap
-                                    Layout.fillWidth: true
-                                }
-                            }
-                        }
+                        // (Explanatory box removed to keep Audio Matrix visible; details live in InfoBubble tooltips)
                     }
                 }
 

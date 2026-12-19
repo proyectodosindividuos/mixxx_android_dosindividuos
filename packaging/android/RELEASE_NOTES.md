@@ -1,3 +1,8 @@
+Novedades (v2.4.12-m1.12.0)
+• Preferencias compactas con tooltips flotantes (i): eliminado el botón AVANZADO duplicado, ocultadas las 4 pestañas vacías, compactados los perfiles rápidos de audio a 1 sola fila (Móvil / BT y Controladora DJ) para ver la matriz de audio de inmediato, y pobladas las pestañas Mixer y FX (curva de crossfader, Aditiva/Const. Pwr, Hamster y estado de 48 ClubFX + 9 Sound Color FX) y Analizador (BPM, Key Camelot, ReplayGain, TrackSense).
+• Crates estilo Serato en Biblioteca: botones actualizados a + Crate / + Grupo / + Smart, ocultada la sección Listas de reproducción, insignia SMART en azul sobre Smart Crates importados, y nuevo botón + CRATE ▾ en la barra inferior conectado a la API C++ (addTrackToCrate / crates / isSmartCrate) con sincronización automática a _Serato_.
+• Integración selectiva v1.12.0-android: traducciones actualizadas (ES, FR, IT, PT), permisos de entrada de audio (Oboe/RECORD_AUDIO), mappings actualizados (Hercules Starlight/Inpulse 200-500, Numark Mixtrack/Party Mix, Pioneer DDJ-200/400/SB3) sin tocar mappings propios, y reducción de ~39 MB en el APK excluyendo estilos Qt no usados.
+
 Novedades (v2.4.11-m1.11.4)
 • Corrección crítica de arranque: solucionado error sintáctico de color en TrackList.qml que dejaba bloqueada la app en la pantalla de carga en v2.4.10.
 • Rango de Pitch unificado (±8% → ±16% → ±50%): un solo botón ancho completo con código de color por intensidad (±8% cian, ±16% ámbar, ±50% rojo/coral), soporte MIDI Learn y LINK Esclavo en Reloop, DI Platinum y Classic.

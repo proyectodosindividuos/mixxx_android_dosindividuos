@@ -556,7 +556,7 @@ Rectangle {
                 normalColor: quickLoadBar.hasTracks ? Theme.libraryActionText : Theme.libraryActionDisabledText
                 enabled: quickLoadBar.hasTracks
                 font.bold: true
-                text: quickLoadBar.hasTrack ? qsTr("+ PLAYLIST") : qsTr("+ ALL")
+                text: quickLoadBar.hasTrack ? qsTr("+ CRATE ▾") : qsTr("+ ALL")
 
                 onClicked: playlistPopup.openFor(quickLoadBar.hasTrack ? quickLoadBar.selectedUrls[0] : "")
             }
@@ -782,12 +782,12 @@ Rectangle {
             allTracks = url.toString().length === 0;
             message = "";
             newPlaylistName.text = "";
-            playlists = Mixxx.MobileLibrary.playlists();
+            playlists = Mixxx.MobileLibrary.crates();
             open();
         }
         function addTo(playlistId, name) {
             if (!allTracks) {
-                if (Mixxx.MobileLibrary.addTrackToPlaylist(playlistId, trackUrl)) {
+                if (Mixxx.MobileLibrary.addTrackToCrate(playlistId, trackUrl)) {
                     close();
                 } else {
                     messageIsError = true;
@@ -798,7 +798,7 @@ Rectangle {
             const count = Mixxx.MobileLibrary.addAllTracksToPlaylist(playlistId, view.model);
             messageIsError = count < 0;
             message = count < 0 ? qsTr("Could not add to %1").arg(name) : qsTr("Added %1 tracks to %2").arg(count).arg(name);
-            playlists = Mixxx.MobileLibrary.playlists();
+            playlists = Mixxx.MobileLibrary.crates();
         }
 
         anchors.centerIn: parent
@@ -822,7 +822,7 @@ Rectangle {
                 color: Theme.white
                 font.bold: true
                 font.pixelSize: 15
-                text: playlistPopup.allTracks ? qsTr("Add all tracks of the list to a playlist") : qsTr("Add to playlist")
+                text: playlistPopup.allTracks ? qsTr("Agregar todas las pistas a un Crate") : qsTr("Agregar pista a Crate")
                 wrapMode: Text.WordWrap
             }
             // With a selected track, choose between it and the whole list
@@ -915,10 +915,10 @@ Rectangle {
                         if (name.length === 0) {
                             return;
                         }
-                        const playlistId = Mixxx.MobileLibrary.createNamedPlaylist(name);
+                        const playlistId = Mixxx.MobileLibrary.createNamedCrate(name);
                         if (playlistId < 0) {
                             playlistPopup.messageIsError = true;
-                            playlistPopup.message = qsTr("A playlist named %1 already exists. Choose it in the list above to add to it.").arg(name);
+                            playlistPopup.message = qsTr("Ya existe un Crate llamado %1.").arg(name);
                             return;
                         }
                         // The keyboard's Enter and the button both create:

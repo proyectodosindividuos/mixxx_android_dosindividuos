@@ -655,7 +655,7 @@ Item {
 
                         Text {
                             Layout.fillWidth: true
-                            text: qsTr("Cajas: colecciones · Listas: orden de set")
+                            text: qsTr("Crates y Subcrates · Sincronizado con _Serato_")
                             color: "#78909c"
                             font.pixelSize: 8
                             elide: Text.ElideRight
@@ -678,7 +678,7 @@ Item {
 
                                 Text {
                                     anchors.centerIn: parent
-                                    text: qsTr("+ Caja")
+                                    text: qsTr("+ Crate")
                                     color: "#ffcc80"
                                     font.bold: true
                                     font.pixelSize: 9
@@ -696,21 +696,21 @@ Item {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
                                 radius: 3
-                                color: "#103522"
-                                border.color: "#00e676"
+                                color: "#131c24"
+                                border.color: "#64748b"
                                 border.width: 1
 
                                 Text {
                                     anchors.centerIn: parent
-                                    text: qsTr("+ Lista")
-                                    color: "#69f0ae"
+                                    text: qsTr("+ Grupo")
+                                    color: "#e2e8f0"
                                     font.bold: true
                                     font.pixelSize: 9
                                 }
                                 MouseArea {
                                     anchors.fill: parent
                                     onClicked: {
-                                        createCollectionDialog.mode = "playlist";
+                                        createCollectionDialog.mode = "crate";
                                         createCollectionDialog.open();
                                     }
                                 }

@@ -610,18 +610,6 @@ Popup {
                                 }
                             }
                         }
-
-                        Settings.UiButton {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 34
-                            accentColor: "#FF6A1A"
-                            checked: root.advancedMode
-                            fontSize: 10
-                            text: root.advancedMode ? qsTr("AVANZADO: ON") : qsTr("AJUSTES AVANZADOS")
-                            onClicked: {
-                                root.advancedMode = !root.advancedMode;
-                            }
-                        }
                     }
                 }
 
@@ -935,18 +923,6 @@ Popup {
             iconPath: "images/ui_icons/icon_wave.svg"
             accentHex: "#12B76A"
             subtext: QT_TR_NOOP("BPM, Tonalidad, ReplayGain")
-        }
-        ListElement {
-            label: QT_TR_NOOP("Rec, Stream y AutoDJ")
-            iconPath: "images/ui_icons/icon_rec.svg"
-            accentHex: "#FF6A1A"
-            subtext: QT_TR_NOOP("Grabación, Emisión, AutoDJ")
-        }
-        ListElement {
-            label: QT_TR_NOOP("Rendimiento")
-            iconPath: "images/ui_icons/icon_bolt.svg"
-            accentHex: "#A78BFA"
-            subtext: QT_TR_NOOP("Estadísticas y rendimiento")
         }
     }
 }
