@@ -451,46 +451,29 @@ Category {
                 }
             }
 
-            // ================= WHAT IT IS =================
+            // ================= WHAT IT IS (compact header + InfoBubble) =================
             Card {
-                ColumnLayout {
+                RowLayout {
+                    id: whatItIsRow
                     anchors.fill: parent
-                    anchors.margins: 12
-                    spacing: 6
+                    anchors.margins: 10
+                    spacing: 8
 
                     Text {
-                        text: qsTr("💿 TIMECODE / DVS")
+                        text: qsTr("TIMECODE / DVS")
                         font.bold: true
                         font.pixelSize: 13
                         color: "#00e5ff"
                     }
-                    Text {
-                        Layout.fillWidth: true
-                        wrapMode: Text.WordWrap
-                        color: "#cfd8dc"
-                        font.pixelSize: 11
-                        text: qsTr("Play the decks with turntables or CDJs and timecode vinyls or CDs (Serato, Traktor, Rekordbox DVS, MixVibes...). They need a sound card with an input for each one, e.g. a DJ mixer with USB like the DJM-250MK2: one stereo input per turntable or CDJ.")
+                    InfoBubble {
+                        tooltipTitle: qsTr("Guía rápida Timecode / DVS")
+                        tooltipText: qsTr("Controla los decks con vinilos o CDs de timecode (necesitas una tarjeta USB con una entrada estéreo por plato/CDJ).\n\n1. En Audio y salidas → Matriz completa (Entrada): asigna 'Control de vinilo 1 y 2' a los canales 1-2 y 3-4.\n2. Elige abajo el timecode de cada deck.\n3. Activa VINYL en el deck.\n\n⚠ Mesa en modo USB/PC (platos en PHONO). Para tarjetas de 2 entradas, pon Driver USB de Mixxx en SIEMPRE y reinicia.")
                     }
+                    Item { Layout.fillWidth: true }
                     Text {
-                        Layout.fillWidth: true
-                        wrapMode: Text.WordWrap
                         color: "#90a4ae"
                         font.pixelSize: 11
-                        text: qsTr("1. In Audio & Outputs, full routing, Input tab: give \"Vinyl control 1\" and \"Vinyl control 2\" the inputs of the sound card (e.g. channels 1 - 2 and 3 - 4). 2. Choose the timecode of each deck below. 3. Turn VINYL on in the deck.")
-                    }
-                    Text {
-                        Layout.fillWidth: true
-                        wrapMode: Text.WordWrap
-                        color: "#ffb74d"
-                        font.pixelSize: 11
-                        text: qsTr("⚠ The inputs of the mixer must be set to USB / PC (not to the turntable or CDJ directly), and turntables need the PHONO input. Test it before playing live.")
-                    }
-                    Text {
-                        Layout.fillWidth: true
-                        wrapMode: Text.WordWrap
-                        color: "#ffb74d"
-                        font.pixelSize: 11
-                        text: qsTr("⚠ Sound cards with more than 2 inputs (e.g. the DJM-250MK2) are recorded by Mixxx' own USB driver. For a card with 2 inputs, set Audio & Outputs → Mixxx USB driver to ALWAYS and restart Mixxx: the inputs of Android's audio don't open on many devices.")
+                        text: qsTr("Pulsa (i) para ver pasos de conexión")
                     }
                 }
             }

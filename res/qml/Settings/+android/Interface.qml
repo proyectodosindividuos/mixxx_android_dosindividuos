@@ -588,6 +588,8 @@ Category {
                             }
 
                             RowLayout {
+                                // Kept only in Library tab to avoid duplicating Autocomplete searches
+                                visible: false
                                 Layout.fillWidth: true
                                 Text { Layout.fillWidth: true; text: qsTr("Search completions"); color: Theme.white; font.pixelSize: 13 }
                                 RatioChoice {
@@ -1150,7 +1152,7 @@ Category {
             Rectangle {
                 Layout.preferredHeight: 34
                 Layout.preferredWidth: statusRow.implicitWidth + 24
-                radius: 17
+                radius: 8
                 color: buttonActions.hasChanges ? "#332200" : "#0d2b1a"
                 border.color: buttonActions.hasChanges ? "#ffb300" : "#00c853"
                 border.width: 1

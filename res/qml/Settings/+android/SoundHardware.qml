@@ -1298,7 +1298,7 @@ Category {
             Rectangle {
                 Layout.preferredHeight: 30
                 Layout.preferredWidth: statusText.implicitWidth + 20
-                radius: 15
+                radius: 8
                 color: root.hasChanges ? "#3e2723" : "#1b5e20"
                 border.color: root.hasChanges ? "#ff9800" : "#4caf50"
                 border.width: 1

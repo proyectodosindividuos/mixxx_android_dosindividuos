@@ -18,7 +18,7 @@ Category {
     property var selectedController: null
     property string learnTargetName: ""
     property bool isRescanning: false
-    property bool showGuide: true
+    property bool showGuide: false
     // MIDI controllers carry no product information, so they are never
     // "known" devices. Show every device with a mapping as a card and only
     // list the remaining ones as unmapped.
@@ -402,7 +402,7 @@ Category {
                         Rectangle {
                             width: 80
                             height: 24
-                            radius: 12
+                            radius: 6
                             color: guideToggleArea.containsMouse ? "#263238" : "#1c252d"
                             border.color: "#37474f"
                             border.width: 1
@@ -1034,7 +1034,7 @@ Category {
             Rectangle {
                 Layout.preferredHeight: 34
                 Layout.preferredWidth: statusRow.implicitWidth + 24
-                radius: 17
+                radius: 8
                 color: root.dirty ? "#332200" : (root.activeDevices.length > 0 ? "#0d2b1a" : "#1a2233")
                 border.color: root.dirty ? "#ffb300" : (root.activeDevices.length > 0 ? "#00c853" : "#2196f3")
                 border.width: 1

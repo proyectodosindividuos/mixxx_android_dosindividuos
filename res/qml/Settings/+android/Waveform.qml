@@ -686,7 +686,7 @@ Category {
             Rectangle {
                 Layout.preferredHeight: 34
                 Layout.preferredWidth: statusRow.implicitWidth + 24
-                radius: 17
+                radius: 8
                 color: root.dirty ? "#332200" : "#0d2b1a"
                 border.color: root.dirty ? "#ffb300" : "#00c853"
                 border.width: 1

@@ -152,7 +152,7 @@ Item {
         background: Rectangle {
             color: root.inactiveColor
             implicitWidth: contentSpin.textWidth + 2 * contentSpin.spacing + 48
-            radius: parent.height / 2
+            radius: 6
         }
         contentItem: Item {
             width: contentSpin.textWidth + 2 * contentSpin.spacing + 20
@@ -162,7 +162,7 @@ Item {
 
                 anchors.fill: parent
                 color: Theme.accentColor
-                radius: height / 2
+                radius: 6
 
                 Text {
                     id: textLabel
@@ -330,7 +330,7 @@ Item {
         height: implicitHeight
         implicitHeight: 24
         implicitWidth: 24
-        radius: parent.height / 2
+        radius: 6
 
         Text {
             anchors.fill: parent

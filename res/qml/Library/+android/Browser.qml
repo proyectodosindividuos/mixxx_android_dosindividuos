@@ -141,6 +141,20 @@ Rectangle {
                     model: root.model
                     selectionModel: featureSelection
 
+                    // Collapse top-level Playlists section to exactly 0 px so TreeView leaves no black gap
+                    rowHeightProvider: function(row) {
+                        const idx = featureView.index(row, 0);
+                        if (!idx.valid || idx.parent.valid) {
+                            return -1;
+                        }
+                        const iconName = root.model.data(idx, Qt.UserRole + 1);
+                        const lbl = (root.model.data(idx, Qt.DisplayRole) || "").toString();
+                        if (iconName === "playlist" || lbl === qsTr("Playlists") || lbl === "Listas de reproducción") {
+                            return 0;
+                        }
+                        return -1;
+                    }
+
                     delegate: FocusScope {
                         required property int column
                         required property bool current

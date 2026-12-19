@@ -561,15 +561,75 @@ QModelIndex CrateFeature::rebuildChildModel(CrateId selectedCrateId) {
     std::vector<std::unique_ptr<TreeItem>> modelRows;
     modelRows.reserve(m_pTrackCollection->crates().countCrates());
 
-    int selectedRow = -1;
+    // Group Serato-style hierarchical crate names ("Parent ▸ Child" or "Parent%%Child")
+    // into real collapsible TreeItem nodes with expand/collapse arrows.
+    QHash<QString, TreeItem*> groupNodes;
+    CrateId foundSelectedId;
+
+    auto ensureGroupNode = [&](const QString& groupPath, const QString& displayLabel, TreeItem* pParent) -> TreeItem* {
+        if (TreeItem* pExisting = groupNodes.value(groupPath, nullptr)) {
+            return pExisting;
+        }
+        auto pGroup = std::make_unique<TreeItem>(displayLabel, QVariant());
+        TreeItem* pRaw = pGroup.get();
+        groupNodes.insert(groupPath, pRaw);
+        if (pParent) {
+            pParent->appendChild(std::move(pGroup));
+        } else {
+            modelRows.push_back(std::move(pGroup));
+        }
+        return pRaw;
+    };
+
     CrateSummarySelectResult crateSummaries(
             m_pTrackCollection->crates().selectCrateSummaries());
     CrateSummary crateSummary;
     while (crateSummaries.populateNext(&crateSummary)) {
-        modelRows.push_back(newTreeItemForCrateSummary(crateSummary));
+        const QString fullName = crateSummary.getName().trimmed();
+        QString normalized = fullName;
+        normalized.replace(QStringLiteral("%%"), QStringLiteral(" ▸ "));
+        const QStringList parts = normalized.split(QStringLiteral(" ▸ "), Qt::SkipEmptyParts);
+
+        auto pItem = newTreeItemForCrateSummary(crateSummary);
+        if (parts.size() > 1) {
+            TreeItem* pParent = nullptr;
+            QString accumPath;
+            for (int i = 0; i < parts.size() - 1; ++i) {
+                const QString seg = parts.at(i).trimmed();
+                if (seg.isEmpty()) {
+                    continue;
+                }
+                accumPath = accumPath.isEmpty() ? seg : (accumPath + QStringLiteral(" ▸ ") + seg);
+                pParent = ensureGroupNode(accumPath, seg, pParent);
+            }
+            const QString leafLabel = parts.last().trimmed();
+            if (!leafLabel.isEmpty()) {
+                pItem->setLabel(leafLabel);
+            }
+            if (pParent) {
+                groupNodes.insert(normalized, pItem.get());
+                pParent->appendChild(std::move(pItem));
+            } else {
+                groupNodes.insert(normalized, pItem.get());
+                modelRows.push_back(std::move(pItem));
+            }
+        } else {
+            // Keep existing children if a parent group placeholder was already created
+            if (TreeItem* pExisting = groupNodes.value(normalized, nullptr)) {
+                if (!pExisting->getData().isValid()) {
+                    pExisting->setData(pItem->getData());
+                    pExisting->setBold(pItem->isBold());
+                } else {
+                    modelRows.push_back(std::move(pItem));
+                }
+            } else {
+                groupNodes.insert(normalized, pItem.get());
+                modelRows.push_back(std::move(pItem));
+            }
+        }
+
         if (selectedCrateId == crateSummary.getId()) {
-            // save index for selection
-            selectedRow = static_cast<int>(modelRows.size()) - 1;
+            foundSelectedId = selectedCrateId;
         }
     }
 
@@ -579,8 +639,8 @@ QModelIndex CrateFeature::rebuildChildModel(CrateId selectedCrateId) {
     // Update rendering of crates depending on the currently selected track
     slotTrackSelected(m_selectedTrackId);
 
-    if (selectedRow >= 0) {
-        return m_pSidebarModel->index(selectedRow, 0);
+    if (foundSelectedId.isValid()) {
+        return indexFromCrateId(foundSelectedId);
     } else {
         return QModelIndex();
     }
@@ -621,21 +681,41 @@ CrateId CrateFeature::crateIdFromIndex(const QModelIndex& index) const {
     return CrateId(item->getData());
 }
 
+namespace {
+QModelIndex findCrateIndexRecursive(
+        const TreeItemModel* pModel,
+        const QModelIndex& parentIdx,
+        CrateId crateId) {
+    const int rows = pModel->rowCount(parentIdx);
+    for (int row = 0; row < rows; ++row) {
+        const QModelIndex index = pModel->index(row, 0, parentIdx);
+        TreeItem* pTreeItem = pModel->getItem(index);
+        if (!pTreeItem) {
+            continue;
+        }
+        if (pTreeItem->getData().isValid() && CrateId(pTreeItem->getData()) == crateId) {
+            return index;
+        }
+        if (pTreeItem->hasChildren()) {
+            const QModelIndex nested = findCrateIndexRecursive(pModel, index, crateId);
+            if (nested.isValid()) {
+                return nested;
+            }
+        }
+    }
+    return QModelIndex();
+}
+} // namespace
+
 QModelIndex CrateFeature::indexFromCrateId(CrateId crateId) const {
     VERIFY_OR_DEBUG_ASSERT(crateId.isValid()) {
         return QModelIndex();
     }
-    for (int row = 0; row < m_pSidebarModel->rowCount(); ++row) {
-        QModelIndex index = m_pSidebarModel->index(row, 0);
-        TreeItem* pTreeItem = m_pSidebarModel->getItem(index);
-        DEBUG_ASSERT(pTreeItem != nullptr);
-        if (!pTreeItem->hasChildren() && // leaf node
-                (CrateId(pTreeItem->getData()) == crateId)) {
-            return index;
-        }
+    const QModelIndex found = findCrateIndexRecursive(m_pSidebarModel, QModelIndex(), crateId);
+    if (!found.isValid()) {
+        qDebug() << "Tree item for crate not found:" << crateId;
     }
-    qDebug() << "Tree item for crate not found:" << crateId;
-    return QModelIndex();
+    return found;
 }
 
 void CrateFeature::slotImportPlaylist() {

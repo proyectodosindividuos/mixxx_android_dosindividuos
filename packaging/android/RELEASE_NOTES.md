@@ -1,3 +1,10 @@
+Novedades (v2.4.14-m1.12.0)
+• Jerarquía real de Crates y Subcrates estilo Serato: CrateFeature ahora agrupa nombres tipo `Padre ▸ Hijo` / `Padre%%Hijo` en nodos desplegables reales con flecha (acoplar/desacoplar por grupos), con búsqueda recursiva para selección y actualización.
+• Eliminado el hueco negro en el panel lateral de Biblioteca: `rowHeightProvider` colapsa la sección raíz `Listas de reproducción` / `Playlists` a exactamente 0 px.
+• Cero botones/switches ovalados (regla 6–10 px): `RatioChoice.qml` (incluyendo `SOUNDTOUCH`), botones de estado y guías pasan de forma de píldora a esquinas técnicas de 6–8 px.
+• Preferencias más limpias: guía `TIMECODE / DVS` compactada dentro de `InfoBubble (i)`, guía de conexión en `Controladoras DJ` cerrada por defecto, y eliminado el duplicado de `Autocompletar búsquedas` en `Interfaz` (se conserva en `Librería`).
+• Limpieza definitiva de `DI Pocket` y `DI DJ Mobile`: eliminados los 11 SVGs huérfanos en `res/images/skins/DI_DJ_Mobile/` y añadida limpieza automática de caché en `build.gradle` para que nunca reaparezcan en la lista de skins.
+
 Novedades (v2.4.13-m1.12.0)
 • Corrección crítica de arranque: corregida la referencia QML `Skin.InfoBubble` → `InfoBubble` en `SoundHardware.qml` que dejaba bloqueada la app en la pantalla de carga ("Optimizando controles DJ") en v2.4.12.
 

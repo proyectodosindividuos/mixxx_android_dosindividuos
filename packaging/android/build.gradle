@@ -156,6 +156,13 @@ tasks.configureEach { task ->
                 }.findAll { it != null }
                 libsXml.write(updatedLines.join('\n') + '\n', 'UTF-8')
             }
+            ['DI Pocket', 'DI DJ Mobile'].each { name ->
+                def staleDir = file("assets/qml/Skins/${name}")
+                if (staleDir.exists()) {
+                    delete staleDir
+                    println "Removed stale skin directory: ${staleDir}"
+                }
+            }
         }
     }
 }
