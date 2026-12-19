@@ -121,6 +121,31 @@ QmlLibraryTrackListModel::QmlLibraryTrackListModel(
     }
     pTrackModel->select();
     setSourceModel(pModel);
+
+    // Re-emit PlayedInSession across all visible columns whenever the source
+    // model updates a row so played tracks turn blood-red immediately without
+    // changing folders or scrolling.
+    connect(pModel,
+            &QAbstractItemModel::dataChanged,
+            this,
+            [this](const QModelIndex& topLeft,
+                    const QModelIndex& bottomRight,
+                    const QList<int>& roles) {
+                Q_UNUSED(roles);
+                if (!topLeft.isValid() || !bottomRight.isValid() || m_columns.isEmpty()) {
+                    return;
+                }
+                const int firstRow = topLeft.row();
+                const int lastRow = bottomRight.row();
+                if (firstRow < 0 || lastRow < firstRow) {
+                    return;
+                }
+                const QModelIndex proxyTopLeft = index(firstRow, 0);
+                const QModelIndex proxyBottomRight = index(lastRow, m_columns.size() - 1);
+                if (proxyTopLeft.isValid() && proxyBottomRight.isValid()) {
+                    emit dataChanged(proxyTopLeft, proxyBottomRight, {PlayedInSession});
+                }
+            });
 }
 
 QVariant QmlLibraryTrackListModel::data(const QModelIndex& proxyIndex, int role) const {
@@ -186,24 +211,32 @@ QVariant QmlLibraryTrackListModel::data(const QModelIndex& proxyIndex, int role)
         return QVariant::fromValue(pColumn->delegate());
         break;
     case PlayedInSession: {
-        if (pTrackTableModel == nullptr) {
+        QAbstractItemModel* pCurModel = sourceModel();
+        QModelIndex srcIdx = QIdentityProxyModel::mapToSource(proxyIndex);
+        while (auto* const pProxy = qobject_cast<QAbstractProxyModel*>(pCurModel)) {
+            srcIdx = pProxy->mapToSource(srcIdx);
+            pCurModel = pProxy->sourceModel();
+        }
+        auto* const pBaseTable = qobject_cast<BaseTrackTableModel*>(pCurModel);
+        if (pBaseTable == nullptr || !srcIdx.isValid()) {
             return false;
         }
-        const QModelIndex srcIdx = QIdentityProxyModel::mapToSource(proxyIndex);
-        if (!srcIdx.isValid()) {
+        const int playedCol = pBaseTable->fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_PLAYED);
+        if (playedCol < 0) {
             return false;
         }
-        const int playedCol = pTrackTableModel->fieldIndex(ColumnCache::COLUMN_LIBRARYTABLE_PLAYED);
-        if (playedCol >= 0) {
-            const QModelIndex playedIdx = srcIdx.siblingAtColumn(playedCol);
-            const QVariant val = pTrackTableModel->data(playedIdx, Qt::EditRole);
-            if (val.toBool() || val.toInt() > 0) {
-                return true;
-            }
-            const QVariant check = pTrackTableModel->data(playedIdx, Qt::CheckStateRole);
-            if (check.isValid() && check.toInt() == Qt::Checked) {
-                return true;
-            }
+        const QModelIndex playedIdx = srcIdx.siblingAtColumn(playedCol);
+        const QVariant editVal = pBaseTable->data(playedIdx, Qt::EditRole);
+        if (editVal.toBool() || editVal.toInt() > 0) {
+            return true;
+        }
+        const QVariant checkVal = pBaseTable->data(playedIdx, Qt::CheckStateRole);
+        if (checkVal.isValid() && checkVal.toInt() == Qt::Checked) {
+            return true;
+        }
+        const QVariant dispVal = pBaseTable->data(playedIdx, Qt::DisplayRole);
+        if (dispVal.isValid() && (dispVal.toBool() || dispVal.toInt() > 0)) {
+            return true;
         }
         return false;
     }

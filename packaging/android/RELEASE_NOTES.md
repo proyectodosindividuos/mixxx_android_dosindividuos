@@ -1,3 +1,7 @@
+Novedades (v2.4.15-m1.12.0)
+• Texto rojo sangre (#dc2626) en Biblioteca para pistas reproducidas en la sesión actual: sin fondo rojizo, lectura O(1) compatible con proxies intermedios y actualización en caliente en todas las columnas visibles al reproducir una pista.
+• Editor de Beatgrid Dinámico por Anclas (BeatMap-1.0, cero cambios de esquema SQLite): nuevo botón `ANCLAS` en el modo `GRID` de `Reloop` y `DI Platinum` que abre `BeatgridEditorBar` (`Anclar Inicio`, `Compás`, `Beat`, `Eliminar`, `Ajustar ←/→` solo sobre el tramo posterior sin alterar anclas previas, `Mover </>`, `Cancelar` y `Guardar`), con esquinas técnicas de 6–8 px.
+
 Novedades (v2.4.14-m1.12.0)
 • Jerarquía real de Crates y Subcrates estilo Serato: CrateFeature ahora agrupa nombres tipo `Padre ▸ Hijo` / `Padre%%Hijo` en nodos desplegables reales con flecha (acoplar/desacoplar por grupos), con búsqueda recursiva para selección y actualización.
 • Eliminado el hueco negro en el panel lateral de Biblioteca: `rowHeightProvider` colapsa la sección raíz `Listas de reproducción` / `Playlists` a exactamente 0 px.

@@ -808,6 +808,42 @@ Rectangle {
                                     }
                                 }
                             }
+
+                            AluBtn {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                pressed: bgAnchorMa.pressed
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "ANCLAS"
+                                    font.bold: true
+                                    font.pixelSize: 9
+                                    color: "#0284C7"
+                                }
+                                MouseArea {
+                                    id: bgAnchorMa
+                                    anchors.fill: parent
+                                    onClicked: beatgridAnchorPopup.open()
+                                }
+                            }
+
+                            Popup {
+                                id: beatgridAnchorPopup
+                                parent: Overlay.overlay
+                                width: Math.min(680, parent ? parent.width - 24 : 640)
+                                height: 78
+                                x: parent ? (parent.width - width) / 2 : 0
+                                y: parent ? Math.max(54, parent.height * 0.24) : 120
+                                padding: 4
+                                modal: false
+                                closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+                                background: Item {}
+                                contentItem: DeckComponent.BeatgridEditorBar {
+                                    group: root.group
+                                    visible: beatgridAnchorPopup.visible
+                                    onClosed: beatgridAnchorPopup.close()
+                                }
+                            }
                         }
                     }
                 }

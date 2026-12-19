@@ -465,14 +465,7 @@ Mixxx.LibrarySourceTree {
         id: cell
 
         readonly property var caps: capabilities
-        readonly property bool isPlayedInSession: (typeof played_in_session !== "undefined" && played_in_session)
-
-        Rectangle {
-            anchors.fill: parent
-            z: -1
-            visible: !selected && cell.isPlayedInSession
-            color: "#22dc2626"
-        }
+        readonly property bool isPlayedInSession: (typeof played_in_session !== "undefined" && Boolean(played_in_session))
 
         LibraryComponent.Track {
             id: dragArea
@@ -499,7 +492,7 @@ Mixxx.LibrarySourceTree {
 
             anchors.fill: parent
             anchors.leftMargin: 15
-            color: cell.isPlayedInSession ? "#dc2626" : Theme.textColor
+            color: selected ? Theme.white : (cell.isPlayedInSession ? "#dc2626" : Theme.textColor)
             elide: Text.ElideRight
             font.pixelSize: 14
             text: display ?? ""
@@ -556,14 +549,7 @@ Mixxx.LibrarySourceTree {
         id: keyCell
 
         readonly property var caps: capabilities
-        readonly property bool isPlayedInSession: (typeof played_in_session !== "undefined" && played_in_session)
-
-        Rectangle {
-            anchors.fill: parent
-            z: -1
-            visible: !selected && keyCell.isPlayedInSession
-            color: "#22dc2626"
-        }
+        readonly property bool isPlayedInSession: (typeof played_in_session !== "undefined" && Boolean(played_in_session))
         readonly property int compat: root.checkCamelotCompatibility(display)
 
         LibraryComponent.Track {
@@ -610,7 +596,7 @@ Mixxx.LibrarySourceTree {
                     id: keyText
                     font.bold: keyCell.compat > 0
                     font.pixelSize: 12
-                    color: keyCell.compat === 2 ? Theme.libraryKeyMatchColor : (keyCell.compat === 1 ? Theme.libraryKeyHarmonicText : Theme.textColor)
+                    color: selected ? Theme.white : (keyCell.isPlayedInSession ? "#dc2626" : (keyCell.compat === 2 ? Theme.libraryKeyMatchColor : (keyCell.compat === 1 ? Theme.libraryKeyHarmonicText : Theme.textColor)))
                     text: display ?? ""
                 }
             }
