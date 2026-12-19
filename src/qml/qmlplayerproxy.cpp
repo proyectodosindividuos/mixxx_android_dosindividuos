@@ -799,11 +799,9 @@ void QmlPlayerProxy::anchorSetStart() {
         return;
     }
     double bpm = m_beatgridSegmentBpm > 20.0 ? m_beatgridSegmentBpm : 120.0;
-    if (m_pCurrentTrack->getBeats()) {
-        const auto curBpm = m_pCurrentTrack->getBeats()->getBpm();
-        if (curBpm.isValid() && curBpm.value() > 20.0) {
-            bpm = curBpm.value();
-        }
+    const double curBpm = m_pCurrentTrack->getBpm();
+    if (curBpm > 20.0) {
+        bpm = curBpm;
     }
     const double beatFrames = (60.0 * sr) / bpm;
     const double startFrame = currentPlayheadFrame();

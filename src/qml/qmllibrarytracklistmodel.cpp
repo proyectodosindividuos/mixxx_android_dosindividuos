@@ -132,7 +132,7 @@ QmlLibraryTrackListModel::QmlLibraryTrackListModel(
                     const QModelIndex& bottomRight,
                     const QList<int>& roles) {
                 Q_UNUSED(roles);
-                if (!topLeft.isValid() || !bottomRight.isValid() || m_columns.isEmpty()) {
+                if (!topLeft.isValid() || !bottomRight.isValid() || m_columns.empty()) {
                     return;
                 }
                 const int firstRow = topLeft.row();
