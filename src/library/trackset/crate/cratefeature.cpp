@@ -574,7 +574,7 @@ QModelIndex CrateFeature::rebuildChildModel(CrateId selectedCrateId) {
         TreeItem* pRaw = pGroup.get();
         groupNodes.insert(groupPath, pRaw);
         if (pParent) {
-            pParent->appendChild(std::move(pGroup));
+            pParent->insertChild(pParent->childRows(), std::move(pGroup));
         } else {
             modelRows.push_back(std::move(pGroup));
         }
@@ -608,7 +608,7 @@ QModelIndex CrateFeature::rebuildChildModel(CrateId selectedCrateId) {
             }
             if (pParent) {
                 groupNodes.insert(normalized, pItem.get());
-                pParent->appendChild(std::move(pItem));
+                pParent->insertChild(pParent->childRows(), std::move(pItem));
             } else {
                 groupNodes.insert(normalized, pItem.get());
                 modelRows.push_back(std::move(pItem));
