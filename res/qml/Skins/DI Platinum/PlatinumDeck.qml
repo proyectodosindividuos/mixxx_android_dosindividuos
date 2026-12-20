@@ -177,6 +177,11 @@ Rectangle {
                         color: root.isDeck1 ? "#38BDF8" : "#FB923C"
                     }
                 }
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -3
+                    onClicked: beatgridAnchorPopup.open()
+                }
             }
 
             // OLED Musical Key Chip (real-time Camelot 1A-12B with harmonic wheel color)
@@ -760,88 +765,91 @@ Rectangle {
                             }
                         }
 
-                        // MODE 3: BEATGRID (5 clean vertical buttons)
+                        // MODE 3: DIRECT ANCHORED BEATGRID EDITOR
                         ColumnLayout {
                             visible: root.padMode === 3
                             anchors.fill: parent
                             anchors.margins: 4
-                            spacing: 3
-
-                            Repeater {
-                                model: [
-                                    { label: "SET",  key: "beats_translate_curpos" },
-                                    { label: "◀ GR", key: "beats_translate_earlier" },
-                                    { label: "GR ▶", key: "beats_translate_later" },
-                                    { label: "×2",   key: "bpm_double" },
-                                    { label: "÷2",   key: "bpm_halve" }
-                                ]
-                                delegate: AluBtn {
-                                    required property var modelData
-                                    Layout.fillWidth: true
-                                    Layout.fillHeight: true
-                                    pressed: bgMa.pressed
-
-                                    Mixxx.ControlProxy {
-                                        id: bgCtrl
-                                        group: root.group
-                                        key: modelData.key
-                                    }
-
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: modelData.label
-                                        font.bold: true
-                                        font.pixelSize: 9
-                                        color: root.inkDark
-                                    }
-                                    MouseArea {
-                                        id: bgMa
-                                        anchors.fill: parent
-                                        onClicked: {
-                                            if (Mixxx.ControllerLearning.tapUiControl(root.group, modelData.key)) return;
-                                            if (root.isRemoteSlave) {
-                                                Mixxx.DualDeck.sendDeckCommand(root.deckNum, modelData.key, 1);
-                                            } else {
-                                                bgCtrl.trigger();
-                                            }
-                                        }
-                                    }
+                            spacing: 2
+                            onVisibleChanged: {
+                                if (visible) {
+                                    var p = Mixxx.PlayerManager.getPlayer(root.group);
+                                    if (p && !p.beatgridEditing) p.beginBeatgridEdit();
                                 }
                             }
 
                             AluBtn {
-                                Layout.fillWidth: true
-                                Layout.fillHeight: true
-                                pressed: bgAnchorMa.pressed
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: "ANCLAS"
-                                    font.bold: true
-                                    font.pixelSize: 9
-                                    color: "#0284C7"
+                                Layout.fillWidth: true; Layout.fillHeight: true; pressed: bgStartMa.pressed
+                                Text { anchors.centerIn: parent; text: "INICIO"; font.bold: true; font.pixelSize: 8; color: "#0284C7" }
+                                MouseArea { id: bgStartMa; anchors.fill: parent; onClicked: { var p = Mixxx.PlayerManager.getPlayer(root.group); if (p) p.anchorSetStart(); } }
+                            }
+                            AluBtn {
+                                Layout.fillWidth: true; Layout.fillHeight: true; pressed: bgBarMa.pressed
+                                Text { anchors.centerIn: parent; text: "COMPÁS"; font.bold: true; font.pixelSize: 8; color: root.inkDark }
+                                MouseArea { id: bgBarMa; anchors.fill: parent; onClicked: { var p = Mixxx.PlayerManager.getPlayer(root.group); if (p) p.anchorAddDownbeat(); } }
+                            }
+                            AluBtn {
+                                Layout.fillWidth: true; Layout.fillHeight: true; pressed: bgBeatMa.pressed
+                                Text { anchors.centerIn: parent; text: "BEAT"; font.bold: true; font.pixelSize: 8; color: root.inkDark }
+                                MouseArea { id: bgBeatMa; anchors.fill: parent; onClicked: { var p = Mixxx.PlayerManager.getPlayer(root.group); if (p) p.anchorAddBeat(); } }
+                            }
+                            AluBtn {
+                                Layout.fillWidth: true; Layout.fillHeight: true; pressed: bgDelMa.pressed
+                                Text { anchors.centerIn: parent; text: "BORRAR"; font.bold: true; font.pixelSize: 8; color: "#DC2626" }
+                                MouseArea { id: bgDelMa; anchors.fill: parent; onClicked: { var p = Mixxx.PlayerManager.getPlayer(root.group); if (p) p.anchorRemoveNearest(); } }
+                            }
+                            RowLayout {
+                                Layout.fillWidth: true; Layout.fillHeight: true; spacing: 2
+                                AluBtn {
+                                    Layout.fillWidth: true; Layout.fillHeight: true; pressed: bgAjL.pressed
+                                    Text { anchors.centerIn: parent; text: "← AJ"; font.bold: true; font.pixelSize: 7; color: root.inkDark }
+                                    MouseArea { id: bgAjL; anchors.fill: parent; onClicked: { var p = Mixxx.PlayerManager.getPlayer(root.group); if (p) p.anchorAdjustSpacing(0.995); } }
                                 }
-                                MouseArea {
-                                    id: bgAnchorMa
-                                    anchors.fill: parent
-                                    onClicked: beatgridAnchorPopup.open()
+                                AluBtn {
+                                    Layout.fillWidth: true; Layout.fillHeight: true; pressed: bgAjR.pressed
+                                    Text { anchors.centerIn: parent; text: "AJ →"; font.bold: true; font.pixelSize: 7; color: root.inkDark }
+                                    MouseArea { id: bgAjR; anchors.fill: parent; onClicked: { var p = Mixxx.PlayerManager.getPlayer(root.group); if (p) p.anchorAdjustSpacing(1.005); } }
                                 }
                             }
-
-                            Popup {
-                                id: beatgridAnchorPopup
-                                parent: Overlay.overlay
-                                width: Math.min(680, parent ? parent.width - 24 : 640)
-                                height: 78
-                                x: parent ? (parent.width - width) / 2 : 0
-                                y: parent ? Math.max(54, parent.height * 0.24) : 120
-                                padding: 4
-                                modal: false
-                                closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-                                background: Item {}
-                                contentItem: DeckComponent.BeatgridEditorBar {
-                                    group: root.group
-                                    visible: beatgridAnchorPopup.visible
-                                    onClosed: beatgridAnchorPopup.close()
+                            RowLayout {
+                                Layout.fillWidth: true; Layout.fillHeight: true; spacing: 2
+                                AluBtn {
+                                    Layout.fillWidth: true; Layout.fillHeight: true; pressed: bgMvL.pressed
+                                    Text { anchors.centerIn: parent; text: "< MV"; font.bold: true; font.pixelSize: 7; color: root.inkDark }
+                                    MouseArea { id: bgMvL; anchors.fill: parent; onClicked: { var p = Mixxx.PlayerManager.getPlayer(root.group); if (p) p.anchorShiftSegment(-5.0); } }
+                                }
+                                AluBtn {
+                                    Layout.fillWidth: true; Layout.fillHeight: true; pressed: bgMvR.pressed
+                                    Text { anchors.centerIn: parent; text: "MV >"; font.bold: true; font.pixelSize: 7; color: root.inkDark }
+                                    MouseArea { id: bgMvR; anchors.fill: parent; onClicked: { var p = Mixxx.PlayerManager.getPlayer(root.group); if (p) p.anchorShiftSegment(5.0); } }
+                                }
+                            }
+                            RowLayout {
+                                Layout.fillWidth: true; Layout.fillHeight: true; spacing: 2
+                                AluBtn {
+                                    Layout.fillWidth: true; Layout.fillHeight: true; pressed: bgX2.pressed
+                                    Mixxx.ControlProxy { id: bgDblCtrl; group: root.group; key: "bpm_double" }
+                                    Text { anchors.centerIn: parent; text: "×2"; font.bold: true; font.pixelSize: 8; color: root.inkDark }
+                                    MouseArea { id: bgX2; anchors.fill: parent; onClicked: bgDblCtrl.trigger() }
+                                }
+                                AluBtn {
+                                    Layout.fillWidth: true; Layout.fillHeight: true; pressed: bgD2.pressed
+                                    Mixxx.ControlProxy { id: bgHlvCtrl; group: root.group; key: "bpm_halve" }
+                                    Text { anchors.centerIn: parent; text: "÷2"; font.bold: true; font.pixelSize: 8; color: root.inkDark }
+                                    MouseArea { id: bgD2; anchors.fill: parent; onClicked: bgHlvCtrl.trigger() }
+                                }
+                            }
+                            RowLayout {
+                                Layout.fillWidth: true; Layout.fillHeight: true; spacing: 2
+                                AluBtn {
+                                    Layout.fillWidth: true; Layout.fillHeight: true; pressed: bgCancelMa.pressed
+                                    Text { anchors.centerIn: parent; text: "✕"; font.bold: true; font.pixelSize: 9; color: root.inkDark }
+                                    MouseArea { id: bgCancelMa; anchors.fill: parent; onClicked: { var p = Mixxx.PlayerManager.getPlayer(root.group); if (p) p.cancelBeatgridEdit(); } }
+                                }
+                                AluBtn {
+                                    Layout.fillWidth: true; Layout.fillHeight: true; pressed: bgSaveMa.pressed
+                                    Text { anchors.centerIn: parent; text: "OK"; font.bold: true; font.pixelSize: 8; color: "#15803D" }
+                                    MouseArea { id: bgSaveMa; anchors.fill: parent; onClicked: { var p = Mixxx.PlayerManager.getPlayer(root.group); if (p) p.saveBeatgridEdit(); } }
                                 }
                             }
                         }
@@ -1107,6 +1115,24 @@ Rectangle {
                     }
                 }
             }
+        }
+    }
+
+    Popup {
+        id: beatgridAnchorPopup
+        parent: Overlay.overlay
+        width: Math.min(720, parent ? parent.width - 24 : 680)
+        height: 78
+        x: parent ? (parent.width - width) / 2 : 0
+        y: parent ? Math.max(54, parent.height * 0.24) : 120
+        padding: 4
+        modal: false
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        background: Item {}
+        contentItem: DeckComponent.BeatgridEditorBar {
+            group: root.group
+            visible: beatgridAnchorPopup.visible
+            onClosed: beatgridAnchorPopup.close()
         }
     }
 }

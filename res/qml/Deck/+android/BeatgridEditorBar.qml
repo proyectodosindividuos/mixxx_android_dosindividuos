@@ -86,6 +86,13 @@ Rectangle {
                 onClicked: if (root.player) root.player.anchorRemoveNearest()
             }
             GridBtn {
+                label: qsTr("⇄ Serato")
+                bg: "#182436"
+                stroke: "#3898EC"
+                fg: "#93C5FD"
+                onClicked: if (root.player) root.player.importSeratoBeatgridFromFile(true)
+            }
+            GridBtn {
                 label: qsTr("Cancelar")
                 bg: "#262B35"
                 stroke: "#475569"

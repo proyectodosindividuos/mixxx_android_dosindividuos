@@ -179,10 +179,22 @@ Rectangle {
                 enabled: bpmControl.value > 0 && !root.editMode
                 onClicked: beatgridPopup.open()
             }
-            DeckComponent.BeatgridPopup {
+            Popup {
                 id: beatgridPopup
-
-                group: root.group
+                parent: Overlay.overlay
+                width: Math.min(680, parent ? parent.width - 24 : 640)
+                height: 78
+                x: parent ? (parent.width - width) / 2 : 0
+                y: parent ? Math.max(54, parent.height * 0.24) : 120
+                padding: 4
+                modal: false
+                closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+                background: Item {}
+                contentItem: DeckComponent.BeatgridEditorBar {
+                    group: root.group
+                    visible: beatgridPopup.visible
+                    onClosed: beatgridPopup.close()
+                }
             }
         }
 

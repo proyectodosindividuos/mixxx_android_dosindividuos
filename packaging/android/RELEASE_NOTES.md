@@ -1,3 +1,8 @@
+Novedades (v2.4.16-m1.12.0)
+• Sincronización bidireccional Serato BeatGrid (fijo y variable): al cargar una pista con tag `Serato BeatGrid` (MP3/FLAC/M4A), Mixxx importa sus marcadores y cambios de tempo reales; al pulsar `Guardar` en el Editor de Anclas, reescribe el tag `Serato BeatGrid` dentro del archivo para mantener PC y Android sincronizados.
+• `COMPÁS` y `BEAT` reales en el Editor de Beatgrid: ahora insertan/ajustan beats reales directamente sobre la onda RGB y actualizan el `BeatMap-1.0` al instante.
+• Acceso directo sin paso intermedio `ANCLAS`: en `Reloop` y `DI Platinum`, la pestaña `GRID` (junto a `LOOP`) muestra directamente `INICIO`, `COMPÁS`, `BEAT`, `BORRAR`, `← AJ / AJ →`, `< MV / MV >`, `×2 / ÷2`, `✕ / OK`. Además, tocar el `BPM` despliega `BeatgridEditorBar` (con botón `⇄ Serato`) en `Reloop`, `DI Platinum` y `Classic`.
+
 Novedades (v2.4.15-m1.12.0)
 • Texto rojo sangre (#dc2626) en Biblioteca para pistas reproducidas en la sesión actual: sin fondo rojizo, lectura O(1) compatible con proxies intermedios y actualización en caliente en todas las columnas visibles al reproducir una pista.
 • Editor de Beatgrid Dinámico por Anclas (BeatMap-1.0, cero cambios de esquema SQLite): nuevo botón `ANCLAS` en el modo `GRID` de `Reloop` y `DI Platinum` que abre `BeatgridEditorBar` (`Anclar Inicio`, `Compás`, `Beat`, `Eliminar`, `Ajustar ←/→` solo sobre el tramo posterior sin alterar anclas previas, `Mover </>`, `Cancelar` y `Guardar`), con esquinas técnicas de 6–8 px.
