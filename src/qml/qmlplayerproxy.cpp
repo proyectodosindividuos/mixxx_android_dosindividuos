@@ -790,7 +790,7 @@ void QmlPlayerProxy::saveBeatgridEdit() {
                 TrackMetadata meta;
                 const auto imp = metaSrc.importTrackMetadataAndCoverImage(&meta, nullptr, false);
                 if (imp.first == MetadataSource::ImportResult::Succeeded) {
-                    const audio::SignalInfo signalInfo = m_pCurrentTrack->getStreamInfo().getSignalInfo();
+                    const audio::SignalInfo signalInfo = m_pCurrentTrack->getMetadata().getStreamInfo().getSignalInfo();
                     const double timingOffset = SeratoTags::guessTimingOffsetMillis(
                             filePath, fileType, signalInfo);
                     SeratoTags seratoTags = meta.getTrackInfo().getSeratoTags();
@@ -841,7 +841,7 @@ bool QmlPlayerProxy::importSeratoBeatgridFromFile(bool force) {
         return false;
     }
     const BeatsPointer pSeratoBeats = pImporter->importBeatsAndApplyTimingOffset(
-            filePath, fileType, m_pCurrentTrack->getStreamInfo());
+            filePath, fileType, m_pCurrentTrack->getMetadata().getStreamInfo());
     if (!pSeratoBeats) {
         return false;
     }
