@@ -1276,8 +1276,8 @@ Item {
                 readonly property real targetDeckHeight: (root.viewMode === 2 || root.maximizeLibrary) ? 70 : mixer.height
 
                 SplitView.fillHeight: root.viewMode === 0 || root.viewMode === 2 || root.maximizeLibrary || (root.viewMode === 1 && library.visible)
-                SplitView.minimumHeight: (root.viewMode === 1 && !root.maximizeLibrary) ? Math.min(targetDeckHeight, Math.round(splitView.height * 0.68)) : 60
-                SplitView.preferredHeight: (root.viewMode === 1 && !library.visible) ? Math.min(targetDeckHeight, lowerSection.maxDeckRowHeight) : Math.round(splitView.height * 0.68)
+                SplitView.minimumHeight: (root.viewMode === 1 && !root.maximizeLibrary) ? Math.min(targetDeckHeight, Math.round(splitView.height * 0.72)) : 60
+                SplitView.preferredHeight: (root.viewMode === 1 && !library.visible) ? Math.min(targetDeckHeight, lowerSection.maxDeckRowHeight) : Math.round(splitView.height * 0.72)
                 visible: root.viewMode !== 3
 
                 Deck {

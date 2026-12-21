@@ -143,6 +143,7 @@ class QmlWaveformDisplay : public QQuickItem, VSyncTimeProvider, public Waveform
     // renderer is enabled. The renderer factories are declared in QML, while
     // their scene-graph nodes are created lazily by updatePaintNode().
     Q_INVOKABLE void refreshRenderers();
+    Q_INVOKABLE QVariantList visibleBeatLabels() const;
 
   protected:
     QSGNode* updatePaintNode(QSGNode* old, QQuickItem::UpdatePaintNodeData*) override;

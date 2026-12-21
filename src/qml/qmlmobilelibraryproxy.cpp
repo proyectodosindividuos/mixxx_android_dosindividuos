@@ -422,6 +422,7 @@ bool QmlMobileLibraryProxy::reanalyzeBeats(QmlTrackProxy* pTrackProxy) const {
     }
     // Like "Reanalyze" in the track menu of the desktop UI
     pTrack->trySetBeats(mixxx::BeatsPointer());
+    emit const_cast<QmlMobileLibraryProxy*>(this)->beatAnalysisStarted(pTrack->getTitle());
     emit QmlLibraryProxy::get() -> analyzeTracks({AnalyzerScheduledTrack(pTrack->getId())});
     return true;
 }

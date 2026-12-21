@@ -221,6 +221,60 @@ Item {
         Mixxx.WaveformRendererBeat {
             color: Qt.rgba(161 / 255, 161 / 255, 161 / 255, Mixxx.Config.waveformBeatGridAlpha / 100)
         }
+        // Lightweight overlay for bar numbers (-1, 1, 2, 3…) and red BPM-change pills
+        Item {
+            id: beatLabelOverlay
+            anchors.fill: parent
+            z: 5
+            clip: true
+            property var labels: []
+
+            Timer {
+                interval: 80
+                repeat: true
+                running: root.visible && root.width > 0
+                onTriggered: beatLabelOverlay.labels = waveform.visibleBeatLabels()
+            }
+
+            Repeater {
+                model: beatLabelOverlay.labels
+                delegate: Item {
+                    required property var modelData
+                    x: modelData.x + 3
+                    y: 2
+                    width: 48
+                    height: 16
+
+                    Rectangle {
+                        visible: modelData.bpmText && modelData.bpmText.length > 0
+                        color: "#991B1B"
+                        border.color: "#EF4444"
+                        border.width: 1
+                        radius: 4
+                        width: bpmPillTxt.implicitWidth + 8
+                        height: 14
+                        Text {
+                            id: bpmPillTxt
+                            anchors.centerIn: parent
+                            color: "#FFFFFF"
+                            font.pixelSize: 9
+                            font.bold: true
+                            text: modelData.bpmText || ""
+                        }
+                    }
+
+                    Text {
+                        visible: !modelData.bpmText || modelData.bpmText.length === 0
+                        color: modelData.isAnchor ? "#FCA5A5" : "#E2E8F0"
+                        font.pixelSize: 9
+                        font.bold: true
+                        style: Text.Outline
+                        styleColor: "#000000"
+                        text: modelData.label || ""
+                    }
+                }
+            }
+        }
         Mixxx.WaveformRendererMark {
             playMarkerBackground: '#D9D9D9'
             playMarkerColor: '#D9D9D9'

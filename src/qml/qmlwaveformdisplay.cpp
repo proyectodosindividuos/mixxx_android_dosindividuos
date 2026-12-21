@@ -666,5 +666,92 @@ void QmlWaveformDisplay::renderers_clear(QQmlListProperty<QmlWaveformRendererFac
     return pWaveform->m_waveformRenderers.clear();
 }
 
+QVariantList QmlWaveformDisplay::visibleBeatLabels() const {
+    QVariantList result;
+    const TrackPointer trackInfo = getTrackInfo();
+    if (!trackInfo) {
+        return result;
+    }
+    const mixxx::BeatsPointer trackBeats = trackInfo->getBeats();
+    if (!trackBeats) {
+        return result;
+    }
+    const double trackSamples = getTrackSamples();
+    if (trackSamples <= 0.0) {
+        return result;
+    }
+    const double firstDisplayed = getFirstDisplayedPosition(WaveformRendererAbstract::Play);
+    const double lastDisplayed = getLastDisplayedPosition(WaveformRendererAbstract::Play);
+    const auto startPos = mixxx::audio::FramePos::fromEngineSamplePos(firstDisplayed * trackSamples);
+    const auto endPos = mixxx::audio::FramePos::fromEngineSamplePos(lastDisplayed * trackSamples);
+    if (!startPos.isValid() || !endPos.isValid()) {
+        return result;
+    }
+    const double sr = trackInfo->getSampleRate().value();
+    if (sr <= 0.0) {
+        return result;
+    }
+
+    const mixxx::audio::FramePos firstBeat = trackBeats->firstBeat();
+    int beatCounter = 0;
+    if (firstBeat.isValid()) {
+        const auto countStart = firstBeat <= startPos ? firstBeat : startPos;
+        const auto countEnd = firstBeat <= startPos ? startPos : firstBeat;
+        int dist = 0;
+        for (auto it = trackBeats->iteratorFrom(countStart);
+                it != trackBeats->cend() && *it < countEnd;
+                ++it) {
+            dist++;
+        }
+        beatCounter = firstBeat <= startPos ? dist : -dist;
+    }
+
+    double prevSample = -1.0;
+    double prevDiff = -1.0;
+    for (auto it = trackBeats->iteratorFrom(startPos);
+            it != trackBeats->cend() && *it <= endPos;
+            ++it) {
+        const double curSample = it->toEngineSamplePos();
+        bool isAnchor = false;
+        QString bpmText;
+        if (prevSample >= 0.0) {
+            const double diff = curSample - prevSample;
+            if (prevDiff > 0.0 && std::abs(diff - prevDiff) / prevDiff > 0.012) {
+                isAnchor = true;
+                const double framesPerBeat = diff / 2.0; // stereo engine samples
+                if (framesPerBeat > 1.0) {
+                    const int bpmInt = static_cast<int>(std::round((60.0 * sr) / framesPerBeat));
+                    if (bpmInt >= 30 && bpmInt <= 300) {
+                        bpmText = QString::number(bpmInt);
+                    }
+                }
+            }
+            prevDiff = diff;
+        }
+        const int beatInBar = ((beatCounter % 4) + 4) % 4;
+        if (beatInBar == 0 || isAnchor) {
+            const double x = transformSamplePositionInRendererWorld(
+                    curSample, WaveformRendererAbstract::Play);
+            if (x >= 0.0 && x <= width()) {
+                int barNum = 0;
+                if (beatCounter >= 0) {
+                    barNum = (beatCounter / 4) + 1;
+                } else {
+                    barNum = -(((-beatCounter) + 3) / 4);
+                }
+                QVariantMap entry;
+                entry.insert(QStringLiteral("x"), x);
+                entry.insert(QStringLiteral("label"), QString::number(barNum));
+                entry.insert(QStringLiteral("isAnchor"), isAnchor);
+                entry.insert(QStringLiteral("bpmText"), bpmText);
+                result.append(entry);
+            }
+        }
+        prevSample = curSample;
+        beatCounter++;
+    }
+    return result;
+}
+
 } // namespace qml
 } // namespace mixxx

@@ -1269,4 +1269,139 @@ Item {
             }
         }
     }
+
+    // Floating Beatgrid Re-analysis Progress Toast (with quick "IR A DJ" button)
+    Connections {
+        target: Mixxx.MobileLibrary
+        function onBeatAnalysisStarted(title) {
+            analysisToast.trackTitle = title && title.length > 0 ? title : qsTr("Pista");
+            analysisToast.progress = 0.15;
+            analysisToast.done = false;
+            analysisToast.visible = true;
+            analysisProgressTimer.restart();
+            analysisAutoHideTimer.stop();
+        }
+    }
+
+    Timer {
+        id: analysisProgressTimer
+        interval: 220
+        repeat: true
+        onTriggered: {
+            if (analysisToast.progress < 0.92) {
+                analysisToast.progress = Math.min(0.92, analysisToast.progress + 0.08);
+            } else {
+                analysisToast.progress = 1.0;
+                analysisToast.done = true;
+                stop();
+                analysisAutoHideTimer.restart();
+            }
+        }
+    }
+
+    Timer {
+        id: analysisAutoHideTimer
+        interval: 2500
+        repeat: false
+        onTriggered: analysisToast.visible = false
+    }
+
+    Rectangle {
+        id: analysisToast
+        property string trackTitle: ""
+        property real progress: 0
+        property bool done: false
+
+        visible: false
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 58
+        width: Math.min(460, parent.width - 28)
+        height: 54
+        radius: 8
+        color: "#EE12161E"
+        border.color: done ? "#12B76A" : "#38BDF8"
+        border.width: 1
+        z: 99
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 12
+            anchors.rightMargin: 8
+            spacing: 8
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 4
+                Text {
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                    color: analysisToast.done ? "#6EE7B7" : "#E0F2FE"
+                    font.pixelSize: 11
+                    font.bold: true
+                    text: analysisToast.done
+                          ? qsTr("✓ Rejilla guardada: %1").arg(analysisToast.trackTitle)
+                          : qsTr("Analizando rejilla: %1…").arg(analysisToast.trackTitle)
+                }
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 5
+                    radius: 3
+                    color: "#263040"
+                    clip: true
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        width: parent.width * analysisToast.progress
+                        radius: 3
+                        color: analysisToast.done ? "#12B76A" : "#38BDF8"
+                        Behavior on width { NumberAnimation { duration: 180 } }
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.preferredWidth: 74
+                Layout.preferredHeight: 30
+                radius: 6
+                color: "#0C3B54"
+                border.color: "#38BDF8"
+                border.width: 1
+                Text {
+                    anchors.centerIn: parent
+                    color: "#E0F2FE"
+                    font.pixelSize: 10
+                    font.bold: true
+                    text: qsTr("IR A DJ")
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        analysisToast.visible = false;
+                        root.openDjViewRequested();
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.preferredWidth: 26
+                Layout.preferredHeight: 26
+                radius: 6
+                color: "#1F2633"
+                border.color: "#384152"
+                border.width: 1
+                Text {
+                    anchors.centerIn: parent
+                    color: "#CBD5E1"
+                    font.pixelSize: 13
+                    text: "×"
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: analysisToast.visible = false
+                }
+            }
+        }
+    }
 }

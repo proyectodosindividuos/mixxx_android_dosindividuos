@@ -305,6 +305,26 @@ Rectangle {
             }
         }
 
+        // 1b. FULL-TRACK WAVEFORM OVERVIEW (26 px, click/scrub anywhere — space taken from top RGB waves)
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.fillHeight: false
+            Layout.preferredHeight: 26
+            Layout.minimumHeight: 26
+            Layout.maximumHeight: 26
+            radius: 4
+            color: "#090B0F"
+            border.width: 1
+            border.color: "#242B38"
+            clip: true
+
+            Skin.WaveformOverview {
+                anchors.fill: parent
+                anchors.margins: 1
+                group: root.group
+            }
+        }
+
         // 2. SPACIOUS UTILITY & BEATJUMP / LOOP BAR (Proportional, NO duplicate Q — Q is in TopBar)
         RowLayout {
             Layout.fillWidth: true
