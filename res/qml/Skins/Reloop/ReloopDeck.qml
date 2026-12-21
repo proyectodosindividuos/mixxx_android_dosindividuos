@@ -198,7 +198,7 @@ Rectangle {
                     }
                 }
                 SequentialAnimation on opacity {
-                    running: parent.isEnding
+                    running: Boolean(parent.isEnding)
                     loops: Animation.Infinite
                     NumberAnimation { to: 0.45; duration: 350 }
                     NumberAnimation { to: 1.0; duration: 350 }
@@ -946,7 +946,7 @@ Rectangle {
                                         Layout.fillWidth: true; Layout.fillHeight: true
                                         pressed: bgSaveMa.pressed; ledColor: "#12B76A"
                                         Text { anchors.centerIn: parent; text: "OK"; font.bold: true; font.pixelSize: 8; color: "#6EE7B7" }
-                                        MouseArea { id: bgSaveMa; anchors.fill: parent; onClicked: { var p = Mixxx.PlayerManager.getPlayer(root.group); if (p) p.saveBeatgridEdit(); } }
+                                        MouseArea { id: bgSaveMa; anchors.fill: parent; onClicked: { var p = Mixxx.PlayerManager.getPlayer(root.group); if (p) p.saveBeatgridEdit(); root.padMode = 0; } }
                                     }
                                 }
                             }

@@ -866,14 +866,44 @@ void QmlPlayerProxy::anchorSetStart() {
     if (sr <= 0.0 || totalFrames <= 0.0) {
         return;
     }
+    const double startFrame = std::clamp(currentPlayheadFrame(), 0.0, totalFrames);
+
+    // Lucid Grid behavior: when a beatgrid already exists, preserve variable-tempo
+    // spacing downstream by re-anchoring bar 1 to startFrame and shifting beats smoothly.
+    if (m_beatgridWorkingBeats.size() >= 4) {
+        int nearestIdx = 0;
+        double nearestDist = 1e18;
+        for (int i = 0; i < m_beatgridWorkingBeats.size(); ++i) {
+            const double d = std::abs(m_beatgridWorkingBeats[i].value() - startFrame);
+            if (d < nearestDist) {
+                nearestDist = d;
+                nearestIdx = i;
+            }
+        }
+        const double delta = startFrame - m_beatgridWorkingBeats[nearestIdx].value();
+        QVector<audio::FramePos> shifted;
+        shifted.reserve(m_beatgridWorkingBeats.size());
+        for (int i = nearestIdx; i < m_beatgridWorkingBeats.size(); ++i) {
+            const double nf = m_beatgridWorkingBeats[i].value() + delta;
+            if (nf >= 0.0 && nf < totalFrames) {
+                shifted.append(audio::FramePos(nf));
+            }
+        }
+        if (shifted.size() >= 2) {
+            m_beatgridWorkingBeats.swap(shifted);
+            m_beatgridAnchors.clear();
+            m_beatgridAnchors.append({startFrame, true});
+            applyBeatgridWorkingState();
+            return;
+        }
+    }
+
     double bpm = m_beatgridSegmentBpm > 20.0 ? m_beatgridSegmentBpm : 120.0;
     const double curBpm = m_pCurrentTrack->getBpm();
     if (curBpm > 20.0) {
         bpm = curBpm;
     }
     const double beatFrames = (60.0 * sr) / bpm;
-    const double startFrame = currentPlayheadFrame();
-
     m_beatgridWorkingBeats.clear();
     for (double f = startFrame; f < totalFrames; f += beatFrames) {
         m_beatgridWorkingBeats.append(audio::FramePos(f));
@@ -888,25 +918,38 @@ static void insertOrSnapBeatMarker(
         double phFrame,
         double sampleRate,
         double totalFrames) {
-    // Snap an existing beat close to playhead, or insert a real new beat marker.
-    const double snapTol = std::max(256.0, sampleRate * 0.03); // ~30 ms
+    // Wider ±120 ms snap window prevents accidental duplicate beats and false BPM spikes.
+    const double clampedPh = std::clamp(phFrame, 0.0, totalFrames);
+    const double snapTol = std::max(512.0, sampleRate * 0.12); // ~120 ms
+    const double minSep = std::max(512.0, sampleRate * 0.15);  // ~150 ms
     int nearestIdx = -1;
     double nearestDist = 1e18;
     for (int i = 0; i < beats.size(); ++i) {
-        const double d = std::abs(beats[i].value() - phFrame);
+        const double d = std::abs(beats[i].value() - clampedPh);
         if (d < nearestDist) {
             nearestDist = d;
             nearestIdx = i;
         }
     }
     if (nearestIdx >= 0 && nearestDist <= snapTol) {
-        beats[nearestIdx] = audio::FramePos(phFrame);
+        beats[nearestIdx] = audio::FramePos(clampedPh);
     } else {
-        beats.append(audio::FramePos(std::clamp(phFrame, 0.0, totalFrames)));
+        beats.append(audio::FramePos(clampedPh));
     }
     std::sort(beats.begin(), beats.end(), [](const auto& x, const auto& y) {
         return x.value() < y.value();
     });
+    // Deduplicate any neighbor that ended up too close to clampedPh
+    QVector<audio::FramePos> clean;
+    clean.reserve(beats.size());
+    for (const auto& b : beats) {
+        if (clean.isEmpty() || (b.value() - clean.last().value()) >= minSep) {
+            clean.append(b);
+        } else if (std::abs(b.value() - clampedPh) < std::abs(clean.last().value() - clampedPh)) {
+            clean.last() = b;
+        }
+    }
+    beats.swap(clean);
 }
 
 void QmlPlayerProxy::anchorAddDownbeat() {
@@ -970,22 +1013,51 @@ void QmlPlayerProxy::anchorAddBeat() {
 }
 
 void QmlPlayerProxy::anchorRemoveNearest() {
-    if (m_beatgridAnchors.size() <= 1) {
+    if (!m_pCurrentTrack) {
         return;
     }
+    if (!m_beatgridEditing) {
+        beginBeatgridEdit();
+    }
     const double ph = currentPlayheadFrame();
-    int bestIdx = -1;
-    double bestDist = 1e18;
-    for (int i = 1; i < m_beatgridAnchors.size(); ++i) {
-        const double d = std::abs(m_beatgridAnchors[i].frame - ph);
-        if (d < bestDist) {
-            bestDist = d;
-            bestIdx = i;
+    bool changed = false;
+
+    // Remove nearest secondary anchor if one is close
+    if (m_beatgridAnchors.size() > 1) {
+        int bestAnchorIdx = -1;
+        double bestAnchorDist = 1e18;
+        for (int i = 1; i < m_beatgridAnchors.size(); ++i) {
+            const double d = std::abs(m_beatgridAnchors[i].frame - ph);
+            if (d < bestAnchorDist) {
+                bestAnchorDist = d;
+                bestAnchorIdx = i;
+            }
+        }
+        if (bestAnchorIdx >= 0) {
+            m_beatgridAnchors.removeAt(bestAnchorIdx);
+            changed = true;
         }
     }
-    if (bestIdx >= 0) {
-        m_beatgridAnchors.removeAt(bestIdx);
-        emit beatgridEditChanged();
+
+    // Also remove the nearest beat marker from the actual working beatgrid
+    if (m_beatgridWorkingBeats.size() > 2) {
+        int bestBeatIdx = -1;
+        double bestBeatDist = 1e18;
+        for (int i = 0; i < m_beatgridWorkingBeats.size(); ++i) {
+            const double d = std::abs(m_beatgridWorkingBeats[i].value() - ph);
+            if (d < bestBeatDist) {
+                bestBeatDist = d;
+                bestBeatIdx = i;
+            }
+        }
+        if (bestBeatIdx >= 0) {
+            m_beatgridWorkingBeats.removeAt(bestBeatIdx);
+            changed = true;
+        }
+    }
+
+    if (changed) {
+        applyBeatgridWorkingState();
     }
 }
 

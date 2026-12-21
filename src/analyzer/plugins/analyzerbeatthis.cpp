@@ -307,15 +307,47 @@ bool AnalyzerBeatThis::runOnnxInference() {
             start += stride;
         }
 
-        // Peak-picking beats (min distance 9 frames = 0.18 s) and downbeats (min distance 35 frames = 0.70 s)
-        std::vector<int> beatFrames = pickPeaks(beatProbs, 0.35f, 9);
+        // Peak-picking beats with sensitive threshold for live/vintage recordings (60s-90s)
+        std::vector<int> beatFrames = pickPeaks(beatProbs, 0.22f, 9);
         if (beatFrames.size() < 8) {
-            beatFrames = pickPeaks(beatProbs, 0.20f, 9);
+            beatFrames = pickPeaks(beatProbs, 0.14f, 9);
         }
-        const std::vector<int> downbeatFrames = pickPeaks(downbeatProbs, 0.30f, 35);
+        const size_t rawBeatCount = beatFrames.size();
+        const std::vector<int> downbeatFrames = pickPeaks(downbeatProbs, 0.28f, 35);
 
         if (beatFrames.size() < 4) {
             return false;
+        }
+
+        // Smart rhythmic gap-fill: compute median beat spacing and interpolate missed beats
+        // when a gap is ~2x, ~3x, or ~4x the local median interval.
+        std::vector<int> diffs;
+        diffs.reserve(beatFrames.size());
+        for (size_t i = 1; i < beatFrames.size(); ++i) {
+            const int d = beatFrames[i] - beatFrames[i - 1];
+            if (d >= 9 && d <= 100) {
+                diffs.push_back(d);
+            }
+        }
+        if (diffs.size() >= 6) {
+            std::nth_element(diffs.begin(), diffs.begin() + diffs.size() / 2, diffs.end());
+            const double medianDiff = static_cast<double>(diffs[diffs.size() / 2]);
+            std::vector<int> filled;
+            filled.reserve(beatFrames.size() + 32);
+            filled.push_back(beatFrames[0]);
+            for (size_t i = 1; i < beatFrames.size(); ++i) {
+                const int prev = beatFrames[i - 1];
+                const int cur = beatFrames[i];
+                const double ratio = static_cast<double>(cur - prev) / medianDiff;
+                if (ratio >= 1.75 && ratio <= 4.35) {
+                    const int steps = static_cast<int>(std::round(ratio));
+                    for (int s = 1; s < steps; ++s) {
+                        filled.push_back(prev + static_cast<int>(std::round((cur - prev) * (static_cast<double>(s) / steps))));
+                    }
+                }
+                filled.push_back(cur);
+            }
+            beatFrames.swap(filled);
         }
 
         // Align beat phase so the very first beat lands on the strongest 4/4 downbeat phase
@@ -346,6 +378,7 @@ bool AnalyzerBeatThis::runOnnxInference() {
             m_resultDownbeats.append(mixxx::audio::FramePos(df * framesToSamples));
         }
         qInfo() << "AnalyzerBeatThis: ONNX OK frames=" << totalFrames
+                << "rawBeats=" << rawBeatCount
                 << "beats=" << m_resultBeats.size()
                 << "downbeats=" << m_resultDownbeats.size()
                 << "bestPhase=" << bestPhase
