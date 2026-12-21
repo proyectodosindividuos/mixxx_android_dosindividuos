@@ -13,8 +13,11 @@
 #include "analyzer/plugins/analyzerqueenmarybeats.h"
 #include "analyzer/plugins/analyzersoundtouchbeats.h"
 #include "library/rekordbox/rekordboxconstants.h"
+#include "sources/metadatasourcetaglib.h"
 #include "track/beatfactory.h"
+#include "track/serato/tags.h"
 #include "track/track.h"
+#include "util/duration.h"
 
 // static
 QList<mixxx::AnalyzerPluginInfo> AnalyzerBeats::availablePlugins() {
@@ -342,6 +345,32 @@ void AnalyzerBeats::storeResults(TrackPointer pTrack) {
     }
 
     pTrack->trySetBeats(pBeats);
+
+    // Auto-export updated BeatGrid back to Serato tag inside the audio file
+    // so the user never forgets to press GRID -> OK after re-analyzing.
+    if (pBeats) {
+        const QString filePath = pTrack->getLocation();
+        const QString fileType = pTrack->getType();
+        if (!filePath.isEmpty() && !fileType.isEmpty()) {
+            mixxx::MetadataSourceTagLib metaSrc(filePath, fileType);
+            mixxx::TrackMetadata meta;
+            const auto imp = metaSrc.importTrackMetadataAndCoverImage(&meta, nullptr, false);
+            if (imp.first == mixxx::MetadataSource::ImportResult::Succeeded) {
+                const mixxx::audio::SignalInfo signalInfo =
+                        pTrack->getMetadata().getStreamInfo().getSignalInfo();
+                const double timingOffset = mixxx::SeratoTags::guessTimingOffsetMillis(
+                        filePath, fileType, signalInfo);
+                mixxx::SeratoTags seratoTags = meta.getTrackInfo().getSeratoTags();
+                seratoTags.setBeats(
+                        pBeats,
+                        signalInfo,
+                        mixxx::Duration::fromSeconds(pTrack->getDuration()),
+                        timingOffset);
+                meta.refTrackInfo().setSeratoTags(seratoTags);
+                metaSrc.exportTrackMetadata(meta);
+            }
+        }
+    }
 }
 
 // static

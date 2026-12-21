@@ -77,8 +77,8 @@ Rectangle {
     Mixxx.ControlProxy { id: beatGridTapControl; group: root.group; key: "beats_translate_curpos" }
     Mixxx.ControlProxy { id: beatGridLeftControl; group: root.group; key: "beats_translate_earlier" }
     Mixxx.ControlProxy { id: beatGridRightControl; group: root.group; key: "beats_translate_later" }
-    Mixxx.ControlProxy { id: bpmDoubleControl; group: root.group; key: "bpm_double" }
-    Mixxx.ControlProxy { id: bpmHalveControl; group: root.group; key: "bpm_halve" }
+    Mixxx.ControlProxy { id: bpmDoubleControl; group: root.group; key: "beats_set_double" }
+    Mixxx.ControlProxy { id: bpmHalveControl; group: root.group; key: "beats_set_halve" }
 
     property int timeDisplayMode: 0 // 0: elapsed / total, 1: -remaining, 2: elapsed
 

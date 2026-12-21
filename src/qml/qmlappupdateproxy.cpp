@@ -40,7 +40,7 @@ const ConfigKey kSkippedVersionKey(QStringLiteral("[Updates]"), QStringLiteral("
 const ConfigKey kSkippedUpstreamVersionKey(QStringLiteral("[Updates]"), QStringLiteral("SkippedUpstreamVersion"));
 
 constexpr int kAutoCheckDelayMillis = 5000;
-constexpr qint64 kAutoCheckIntervalSecs = 300;
+constexpr qint64 kAutoCheckIntervalSecs = 30;
 constexpr int kPollIntervalMillis = 500;
 // Room left on the storage besides the APK
 constexpr qint64 kSpareBytes = 64 * 1024 * 1024;
@@ -183,7 +183,10 @@ void QmlAppUpdateProxy::startCheck(bool automatic) {
         return QJniObject::callStaticMethod<jstring>(kJavaClass,
                 "fetch",
                 "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;",
-                QJniObject::fromString(kReleasesUrl).object<jstring>(),
+                QJniObject::fromString(
+                        kReleasesUrl + QStringLiteral("?t=") +
+                        QString::number(QDateTime::currentSecsSinceEpoch()))
+                        .object<jstring>(),
                 QJniObject::fromString(userAgent).object<jstring>())
                 .toString();
     }));

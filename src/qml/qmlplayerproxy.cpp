@@ -821,7 +821,9 @@ bool QmlPlayerProxy::importSeratoBeatgridFromFile(bool force) {
         return false;
     }
     const BeatsPointer pCurBeats = m_pCurrentTrack->getBeats();
-    if (!force && pCurBeats && pCurBeats->getSubVersion() == QStringLiteral("anchored-edit")) {
+    if (!force && pCurBeats && !pCurBeats->getSubVersion().isEmpty()) {
+        // Respect beatgrids already analyzed or anchored in Mixxx;
+        // use the manual "⇄ Serato" button (force=true) to re-import from file.
         return false;
     }
     const QString filePath = m_pCurrentTrack->getLocation();

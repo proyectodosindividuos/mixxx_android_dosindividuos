@@ -78,8 +78,8 @@ Rectangle {
     Mixxx.ControlProxy { id: beatGridTapControl; group: root.group; key: "beats_translate_curpos" }
     Mixxx.ControlProxy { id: beatGridLeftControl; group: root.group; key: "beats_translate_earlier" }
     Mixxx.ControlProxy { id: beatGridRightControl; group: root.group; key: "beats_translate_later" }
-    Mixxx.ControlProxy { id: bpmDoubleControl; group: root.group; key: "bpm_double" }
-    Mixxx.ControlProxy { id: bpmHalveControl; group: root.group; key: "bpm_halve" }
+    Mixxx.ControlProxy { id: bpmDoubleControl; group: root.group; key: "beats_set_double" }
+    Mixxx.ControlProxy { id: bpmHalveControl; group: root.group; key: "beats_set_halve" }
 
     function fmtSec(sec) {
         const s = Math.max(0, Math.floor(sec));
@@ -828,13 +828,13 @@ Rectangle {
                                 Layout.fillWidth: true; Layout.fillHeight: true; spacing: 2
                                 AluBtn {
                                     Layout.fillWidth: true; Layout.fillHeight: true; pressed: bgX2.pressed
-                                    Mixxx.ControlProxy { id: bgDblCtrl; group: root.group; key: "bpm_double" }
+                                    Mixxx.ControlProxy { id: bgDblCtrl; group: root.group; key: "beats_set_double" }
                                     Text { anchors.centerIn: parent; text: "×2"; font.bold: true; font.pixelSize: 8; color: root.inkDark }
                                     MouseArea { id: bgX2; anchors.fill: parent; onClicked: bgDblCtrl.trigger() }
                                 }
                                 AluBtn {
                                     Layout.fillWidth: true; Layout.fillHeight: true; pressed: bgD2.pressed
-                                    Mixxx.ControlProxy { id: bgHlvCtrl; group: root.group; key: "bpm_halve" }
+                                    Mixxx.ControlProxy { id: bgHlvCtrl; group: root.group; key: "beats_set_halve" }
                                     Text { anchors.centerIn: parent; text: "÷2"; font.bold: true; font.pixelSize: 8; color: root.inkDark }
                                     MouseArea { id: bgD2; anchors.fill: parent; onClicked: bgHlvCtrl.trigger() }
                                 }
