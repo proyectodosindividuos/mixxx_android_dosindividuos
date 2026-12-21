@@ -1,10 +1,10 @@
-v2.4.33-m1.12.0 (Actual)
-- COMPAS elastico: desplaza el segmento posterior manteniendo intactos los tiempos 2, 3 y 4 (un solo toque genera exactamente 1 sola linea roja limpia).
-- BEAT ahora hace ajuste fino de tiempos 2, 3 y 4 sin agregar linea roja extra.
-- El renderer y las etiquetas solo pintan rojo automatico en cambios sostenidos de tempo mayores al 6% (promedio de 3 beats), eliminando definitivamente los falsos 84/210/120 pegados.
+v2.4.34-m1.12.0 (Actual)
+- Blindaje total del boton OK en el editor de BeatGrid: sanitiza, ordena y deduplica estrictamente los beats antes de guardar para que nunca desaparezca la rejilla al confirmar cambios.
+- Bandera explicita de borrado completo: OK solo borra la rejilla si el usuario mantuvo pulsado BORRAR (600 ms); si algo falla restaura el snapshot previo.
+- Diagnostico ampliado en IA BeatThis Small (primeros 4 pulsos y probabilidades de Tiempo 1) para afinar aun mas la fase del compas 1.
+
+v2.4.33-m1.12.0
+- COMPAS elastico (1 toque = 1 linea roja), BEAT fino sin linea roja extra y chequeo sostenido de tempo >6% (fin al 84/210/120).
 
 v2.4.32-m1.12.0
 - Nuevo sistema de Slipmats circulares 1:1 centrados en Reloop con selector en DJ v, 4 felpas base, subida de imagen y borrado.
-
-v2.4.31-m1.12.0
-- Ocultado CUE de audifonos duplicado en el Deck cuando el Mixer esta visible y pasos mejorados de AJ (+-1.5%) y MV (+-15 ms).

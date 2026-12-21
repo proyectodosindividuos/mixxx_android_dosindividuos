@@ -366,6 +366,10 @@ bool AnalyzerBeatThis::runOnnxInference() {
         }
         // Only trim leading pickup beats if the best phase has clear neural confidence
         const size_t firstBeatIdx = (bestScore > 0.5) ? static_cast<size_t>(bestPhase) : 0;
+        const double p0 = beatFrames.size() > 0 ? downbeatProbs[static_cast<size_t>(beatFrames[0])] : 0.0;
+        const double p1 = beatFrames.size() > 1 ? downbeatProbs[static_cast<size_t>(beatFrames[1])] : 0.0;
+        const double p2 = beatFrames.size() > 2 ? downbeatProbs[static_cast<size_t>(beatFrames[2])] : 0.0;
+        const double p3 = beatFrames.size() > 3 ? downbeatProbs[static_cast<size_t>(beatFrames[3])] : 0.0;
 
         const double framesToSamples = static_cast<double>(m_sampleRate.value()) / kFramesPerSecond;
         m_resultBeats.reserve(static_cast<qsizetype>(beatFrames.size() - firstBeatIdx));
@@ -382,6 +386,8 @@ bool AnalyzerBeatThis::runOnnxInference() {
                 << "beats=" << m_resultBeats.size()
                 << "downbeats=" << m_resultDownbeats.size()
                 << "bestPhase=" << bestPhase
+                << "firstBeatIdx=" << firstBeatIdx
+                << "p0..3=" << p0 << p1 << p2 << p3
                 << "bestScore=" << bestScore;
         return true;
     } catch (const Ort::Exception& e) {

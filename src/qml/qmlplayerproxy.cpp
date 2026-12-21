@@ -719,8 +719,46 @@ void QmlPlayerProxy::updateBeatgridSegmentBpm() {
     }
 }
 
+static void sanitizeBeatPositions(
+        QVector<audio::FramePos>& beats,
+        double sampleRate,
+        double totalFrames) {
+    if (beats.isEmpty() || sampleRate <= 0.0) {
+        return;
+    }
+    const double maxFrame = totalFrames > 0.0 ? totalFrames : 1e15;
+    const double minSep = std::max(1024.0, sampleRate * 0.10); // >= 100 ms strictly increasing
+    QVector<audio::FramePos> valid;
+    valid.reserve(beats.size());
+    for (const auto& b : beats) {
+        if (b.isValid()) {
+            const double f = b.value();
+            if (f >= 0.0 && f <= maxFrame) {
+                valid.append(audio::FramePos(f));
+            }
+        }
+    }
+    std::sort(valid.begin(), valid.end(), [](const auto& a, const auto& b) {
+        return a.value() < b.value();
+    });
+    QVector<audio::FramePos> clean;
+    clean.reserve(valid.size());
+    for (const auto& b : valid) {
+        if (clean.isEmpty() || (b.value() - clean.last().value()) >= minSep) {
+            clean.append(b);
+        }
+    }
+    beats.swap(clean);
+}
+
 void QmlPlayerProxy::applyBeatgridWorkingState() {
     if (!m_pCurrentTrack || m_beatgridWorkingBeats.size() < 2) {
+        return;
+    }
+    const double sr = m_pCurrentTrack->getSampleRate().value();
+    const double totalFrames = m_pCurrentTrack->getDuration() * sr;
+    sanitizeBeatPositions(m_beatgridWorkingBeats, sr, totalFrames);
+    if (m_beatgridWorkingBeats.size() < 2) {
         return;
     }
     const BeatsPointer pNewBeats = Beats::fromBeatPositions(
@@ -742,6 +780,7 @@ void QmlPlayerProxy::beginBeatgridEdit() {
     m_beatgridWorkingBeats.clear();
     m_beatgridAnchors.clear();
     m_beatgridEditing = true;
+    m_beatgridClearedByUser = false;
 
     const double sr = m_pCurrentTrack->getSampleRate().value();
     const double totalFrames = m_pCurrentTrack->getDuration() * sr;
@@ -775,15 +814,23 @@ void QmlPlayerProxy::cancelBeatgridEdit() {
 
 void QmlPlayerProxy::saveBeatgridEdit() {
     if (m_pCurrentTrack) {
-        if (m_beatgridWorkingBeats.isEmpty()) {
-            // Respect full grid clear when user pressed OK after wiping all beats
+        if (m_beatgridClearedByUser) {
+            // ONLY wipe the beatgrid when the user explicitly long-pressed BORRAR
             beatgrid::AnchorStore::instance().clear(m_pCurrentTrack->getLocation());
             m_pCurrentTrack->trySetBeats(BeatsPointer());
-        } else if (m_beatgridWorkingBeats.size() >= 2) {
-            const BeatsPointer pNewBeats = Beats::fromBeatPositions(
-                    m_pCurrentTrack->getSampleRate(),
-                    m_beatgridWorkingBeats,
-                    QStringLiteral("anchored-edit"));
+        } else {
+            const double sr = m_pCurrentTrack->getSampleRate().value();
+            const double totalFrames = m_pCurrentTrack->getDuration() * sr;
+            sanitizeBeatPositions(m_beatgridWorkingBeats, sr, totalFrames);
+
+            BeatsPointer pNewBeats;
+            if (m_beatgridWorkingBeats.size() >= 2) {
+                pNewBeats = Beats::fromBeatPositions(
+                        m_pCurrentTrack->getSampleRate(),
+                        m_beatgridWorkingBeats,
+                        QStringLiteral("anchored-edit"));
+            }
+
             if (pNewBeats) {
                 m_pCurrentTrack->trySetBeats(pNewBeats);
 
@@ -809,6 +856,9 @@ void QmlPlayerProxy::saveBeatgridEdit() {
                         metaSrc.exportTrackMetadata(meta);
                     }
                 }
+            } else if (m_pBeatgridSnapshot) {
+                // Safety net: NEVER leave the track without a beatgrid on accidental empty/invalid state
+                m_pCurrentTrack->trySetBeats(m_pBeatgridSnapshot);
             }
         }
     }
@@ -816,6 +866,7 @@ void QmlPlayerProxy::saveBeatgridEdit() {
     m_beatgridWorkingBeats.clear();
     m_beatgridAnchors.clear();
     m_beatgridEditing = false;
+    m_beatgridClearedByUser = false;
     m_beatgridSegmentBpm = 0.0;
     emit beatgridEditChanged();
 }
@@ -1109,6 +1160,7 @@ void QmlPlayerProxy::clearBeatgridAll() {
     if (!m_beatgridEditing) {
         beginBeatgridEdit();
     }
+    m_beatgridClearedByUser = true;
     beatgrid::AnchorStore::instance().clear(m_pCurrentTrack->getLocation());
     m_beatgridWorkingBeats.clear();
     m_beatgridAnchors.clear();
