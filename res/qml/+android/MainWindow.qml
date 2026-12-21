@@ -2253,7 +2253,7 @@ Item {
                                     if (u.startsWith("file://") || u.startsWith("content://") || u.startsWith("assets:") || u.startsWith("qrc:")) {
                                         return u;
                                     }
-                                    return Qt.resolvedUrl("../../" + u);
+                                    return Qt.resolvedUrl("../" + u);
                                 }
                                 fillMode: Image.PreserveAspectCrop
                                 smooth: true
