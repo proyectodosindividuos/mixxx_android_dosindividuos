@@ -232,11 +232,16 @@ bool AnalyzerBeatThis::runOnnxInference() {
         }
         const auto melInfo = melOutputs[0].GetTensorTypeAndShapeInfo();
         const auto melOutShape = melInfo.GetShape();
-        if (melOutShape.size() != 3 || melOutShape[2] != static_cast<int64_t>(kMelBins)) {
-            qWarning() << "AnalyzerBeatThis: unexpected logmel output shape";
+        size_t totalFrames = 0;
+        if (melOutShape.size() == 2 && melOutShape[1] == static_cast<int64_t>(kMelBins)) {
+            totalFrames = static_cast<size_t>(melOutShape[0]);
+        } else if (melOutShape.size() == 3 && melOutShape[2] == static_cast<int64_t>(kMelBins)) {
+            totalFrames = static_cast<size_t>(melOutShape[1]);
+        } else {
+            qWarning() << "AnalyzerBeatThis: unexpected logmel output shape size="
+                       << melOutShape.size();
             return false;
         }
-        const size_t totalFrames = static_cast<size_t>(melOutShape[1]);
         const float* pMelData = melOutputs[0].GetTensorData<float>();
         if (totalFrames < 100 || !pMelData) {
             return false;
@@ -340,6 +345,11 @@ bool AnalyzerBeatThis::runOnnxInference() {
         for (int df : downbeatFrames) {
             m_resultDownbeats.append(mixxx::audio::FramePos(df * framesToSamples));
         }
+        qInfo() << "AnalyzerBeatThis: ONNX OK frames=" << totalFrames
+                << "beats=" << m_resultBeats.size()
+                << "downbeats=" << m_resultDownbeats.size()
+                << "bestPhase=" << bestPhase
+                << "bestScore=" << bestScore;
         return true;
     } catch (const Ort::Exception& e) {
         qWarning() << "AnalyzerBeatThis: ONNX exception:" << e.what();

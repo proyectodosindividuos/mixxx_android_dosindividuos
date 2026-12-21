@@ -1,4 +1,5 @@
 #include "qml/qmlmobilelibraryproxy.h"
+#include "qml/qmllibrarytracklistmodel.h"
 
 #include <QCoreApplication>
 #include <QDateTime>
@@ -2547,6 +2548,7 @@ void QmlMobileLibraryProxy::resetPlayedSession() {
             }
         }
     }
+    clearAudiblePlayedTracks();
     emit playedSessionReset();
 }
 

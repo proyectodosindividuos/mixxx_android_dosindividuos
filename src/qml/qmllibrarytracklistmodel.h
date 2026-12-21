@@ -9,6 +9,9 @@
 namespace mixxx {
 namespace qml {
 
+/// Clears the in-memory audible played-in-session set and refreshes all track lists.
+void clearAudiblePlayedTracks();
+
 class QmlLibraryTrackListModel : public QIdentityProxyModel {
     Q_OBJECT
     QML_NAMED_ELEMENT(LibraryTrackListModel)

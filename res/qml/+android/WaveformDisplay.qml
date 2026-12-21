@@ -289,56 +289,69 @@ Item {
             }
         }
     }
-    // Lightweight overlay for bar numbers (-1, 1, 2, 3…) and red BPM-change pills
+    // Smooth 60 FPS overlay for bar numbers (-1, 1, 2, 3…) and red BPM-change pills
+    // Uses a fixed reusable item pool updated in-place via FrameAnimation (zero flicker).
     Item {
         id: beatLabelOverlay
         anchors.fill: parent
         z: 5
         clip: true
-        property var labels: []
 
-        Timer {
-            interval: 80
-            repeat: true
-            running: root.visible && root.width > 0
-            onTriggered: beatLabelOverlay.labels = waveformDisplay.visibleBeatLabels()
-        }
+        readonly property int maxLabels: 32
 
         Repeater {
-            model: beatLabelOverlay.labels
+            id: labelPool
+            model: beatLabelOverlay.maxLabels
             delegate: Item {
-                required property var modelData
-                x: modelData.x + 3
+                visible: false
                 y: 2
-                width: 48
+                width: 56
                 height: 16
+                property bool isBpmPill: false
+                property bool isAnchor: false
+                property string labelText: ""
+                property string bpmText: ""
 
                 Rectangle {
-                    visible: modelData.bpmText && modelData.bpmText.length > 0
-                    color: "#991B1B"
-                    border.color: "#EF4444"
+                    color: parent.isBpmPill ? "#E6991B1B" : (parent.isAnchor ? "#D9450A0A" : "#D90B1220")
+                    border.color: (parent.isBpmPill || parent.isAnchor) ? "#EF4444" : "#38BDF8"
                     border.width: 1
                     radius: 4
-                    width: bpmPillTxt.implicitWidth + 8
-                    height: 14
+                    width: badgeTxt.implicitWidth + 8
+                    height: 15
+
                     Text {
-                        id: bpmPillTxt
+                        id: badgeTxt
                         anchors.centerIn: parent
                         color: "#FFFFFF"
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                         font.bold: true
-                        text: modelData.bpmText || ""
+                        text: parent.parent.isBpmPill ? parent.parent.bpmText : parent.parent.labelText
                     }
                 }
+            }
+        }
 
-                Text {
-                    visible: !modelData.bpmText || modelData.bpmText.length === 0
-                    color: modelData.isAnchor ? "#FCA5A5" : "#E2E8F0"
-                    font.pixelSize: 9
-                    font.bold: true
-                    style: Text.Outline
-                    styleColor: "#000000"
-                    text: modelData.label || ""
+        FrameAnimation {
+            running: root.visible && root.width > 0
+            onTriggered: {
+                const labels = waveformDisplay.visibleBeatLabels();
+                const count = Math.min(labels.length, beatLabelOverlay.maxLabels);
+                for (let i = 0; i < count; ++i) {
+                    const item = labelPool.itemAt(i);
+                    if (!item) continue;
+                    const d = labels[i];
+                    const hasBpm = Boolean(d.bpmText && d.bpmText.length > 0);
+                    item.x = d.x + 3;
+                    item.isBpmPill = hasBpm;
+                    item.isAnchor = Boolean(d.isAnchor);
+                    item.labelText = d.label || "";
+                    item.bpmText = d.bpmText || "";
+                    item.visible = true;
+                }
+                for (let i = count; i < beatLabelOverlay.maxLabels; ++i) {
+                    const item = labelPool.itemAt(i);
+                    if (item && item.visible) item.visible = false;
                 }
             }
         }

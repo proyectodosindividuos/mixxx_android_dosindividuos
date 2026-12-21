@@ -185,18 +185,40 @@ Item {
                     onClicked: resetPlayedDialog.close()
                 }
 
-                Skin.Button {
+                Rectangle {
                     Layout.preferredHeight: 30
-                    Layout.preferredWidth: 94
-                    activeColor: "#ef4444"
-                    backgroundColor: "#7f1d1d"
-                    normalColor: "#ffffff"
-                    font.bold: true
-                    font.pixelSize: 10
-                    text: qsTr("↺ Reset")
-                    onClicked: {
-                        Mixxx.MobileLibrary.resetPlayedSession();
-                        resetPlayedDialog.close();
+                    Layout.preferredWidth: 96
+                    color: "#7f1d1d"
+                    border.color: "#ef4444"
+                    border.width: 1
+                    radius: 6
+
+                    Row {
+                        anchors.centerIn: parent
+                        spacing: 5
+                        Image {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 12
+                            height: 12
+                            source: Qt.resolvedUrl("images/icons/tabler/rotate.svg")
+                            sourceSize: Qt.size(12, 12)
+                            smooth: true
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: "#ffffff"
+                            font.bold: true
+                            font.pixelSize: 10
+                            text: qsTr("RESET")
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            Mixxx.MobileLibrary.resetPlayedSession();
+                            resetPlayedDialog.close();
+                        }
                     }
                 }
             }

@@ -706,10 +706,26 @@ QVariantList QmlWaveformDisplay::visibleBeatLabels() const {
         beatCounter = firstBeat <= startPos ? dist : -dist;
     }
 
+    // Seed prevSample / prevDiff from up to 2 beats before startPos so anchor
+    // and BPM-change pills stay 100% stable as beats scroll across the left edge.
     double prevSample = -1.0;
     double prevDiff = -1.0;
-    for (auto it = trackBeats->iteratorFrom(startPos);
-            it != trackBeats->cend() && *it <= endPos;
+    auto startIt = trackBeats->iteratorFrom(startPos);
+    if (startIt != trackBeats->cbegin()) {
+        auto back1 = startIt;
+        --back1;
+        prevSample = back1->toEngineSamplePos();
+        if (back1 != trackBeats->cbegin()) {
+            auto back2 = back1;
+            --back2;
+            prevDiff = prevSample - back2->toEngineSamplePos();
+        }
+    }
+
+    constexpr int kMaxVisibleLabels = 32;
+    const double viewWidth = width();
+    for (auto it = startIt;
+            it != trackBeats->cend() && *it <= endPos && result.size() < kMaxVisibleLabels;
             ++it) {
         const double curSample = it->toEngineSamplePos();
         bool isAnchor = false;
@@ -732,7 +748,7 @@ QVariantList QmlWaveformDisplay::visibleBeatLabels() const {
         if (beatInBar == 0 || isAnchor) {
             const double x = transformSamplePositionInRendererWorld(
                     curSample, WaveformRendererAbstract::Play);
-            if (x >= 0.0 && x <= width()) {
+            if (x >= -60.0 && x <= viewWidth + 10.0) {
                 int barNum = 0;
                 if (beatCounter >= 0) {
                     barNum = (beatCounter / 4) + 1;

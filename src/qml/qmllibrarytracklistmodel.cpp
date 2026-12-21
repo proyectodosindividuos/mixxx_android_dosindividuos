@@ -100,6 +100,23 @@ class AudiblePlayedTracker {
         m_listeners.push_back({QPointer<QObject>(receiver), std::move(callback)});
     }
 
+    void clear() {
+        m_playedPaths.clear();
+        m_suppressedPaths.clear();
+        for (int deck = 1; deck <= 4; ++deck) {
+            const QString group = QStringLiteral("[Channel%1]").arg(deck);
+            if (ControlObject::get(ConfigKey(group, QStringLiteral("play"))) > 0.5) {
+                if (const TrackPointer pTrack = PlayerInfo::instance().getTrackInfo(group)) {
+                    const QString loc = pTrack->getLocation();
+                    if (!loc.isEmpty()) {
+                        m_suppressedPaths.insert(loc);
+                    }
+                }
+            }
+        }
+        notifyListeners();
+    }
+
   private:
     AudiblePlayedTracker() {
         auto* pTimer = new QTimer(QCoreApplication::instance());
@@ -110,16 +127,41 @@ class AudiblePlayedTracker {
         pTimer->start();
     }
 
+    void notifyListeners() {
+        std::vector<Listener> alive;
+        alive.reserve(m_listeners.size());
+        for (auto& listener : m_listeners) {
+            if (listener.receiver) {
+                listener.callback();
+                alive.push_back(std::move(listener));
+            }
+        }
+        m_listeners.swap(alive);
+    }
+
     void pollDecks() {
         const double masterGain = ControlObject::get(ConfigKey(QStringLiteral("[Master]"), QStringLiteral("gain")));
-        if (masterGain <= 0.05) {
-            return;
-        }
         const double xfader = ControlObject::get(ConfigKey(QStringLiteral("[Master]"), QStringLiteral("crossfader")));
+        QSet<QString> playingNow;
         bool changed = false;
         for (int deck = 1; deck <= 4; ++deck) {
             const QString group = QStringLiteral("[Channel%1]").arg(deck);
             if (ControlObject::get(ConfigKey(group, QStringLiteral("play"))) <= 0.5) {
+                continue;
+            }
+            const TrackPointer pTrack = PlayerInfo::instance().getTrackInfo(group);
+            if (!pTrack) {
+                continue;
+            }
+            const QString loc = pTrack->getLocation();
+            if (loc.isEmpty()) {
+                continue;
+            }
+            playingNow.insert(loc);
+            if (m_suppressedPaths.contains(loc)) {
+                continue;
+            }
+            if (masterGain <= 0.05) {
                 continue;
             }
             if (ControlObject::get(ConfigKey(group, QStringLiteral("mute"))) > 0.5) {
@@ -136,26 +178,21 @@ class AudiblePlayedTracker {
             if (!audibleXfader) {
                 continue;
             }
-            const TrackPointer pTrack = PlayerInfo::instance().getTrackInfo(group);
-            if (!pTrack) {
-                continue;
-            }
-            const QString loc = pTrack->getLocation();
-            if (!loc.isEmpty() && !m_playedPaths.contains(loc)) {
+            if (!m_playedPaths.contains(loc)) {
                 m_playedPaths.insert(loc);
                 changed = true;
             }
         }
-        if (changed) {
-            std::vector<Listener> alive;
-            alive.reserve(m_listeners.size());
-            for (auto& listener : m_listeners) {
-                if (listener.receiver) {
-                    listener.callback();
-                    alive.push_back(std::move(listener));
-                }
+        // Release suppression once a track stops playing or is unloaded
+        for (auto it = m_suppressedPaths.begin(); it != m_suppressedPaths.end();) {
+            if (!playingNow.contains(*it)) {
+                it = m_suppressedPaths.erase(it);
+            } else {
+                ++it;
             }
-            m_listeners.swap(alive);
+        }
+        if (changed) {
+            notifyListeners();
         }
     }
 
@@ -165,9 +202,14 @@ class AudiblePlayedTracker {
     };
 
     QSet<QString> m_playedPaths;
+    QSet<QString> m_suppressedPaths;
     std::vector<Listener> m_listeners;
 };
 } // namespace
+
+void clearAudiblePlayedTracks() {
+    AudiblePlayedTracker::instance().clear();
+}
 
 int QmlLibraryTrackListModel::sourceColumn(int column) const {
     if (column < 0) {
