@@ -62,6 +62,10 @@ QtObject {
     property string customDeckUrl: ""
     property string customMixerUrl: ""
     property bool editHotcueColors: false
+    property int waveformBpmLabelMode: 1
+    property bool beatgridBarOnlyChanges: true
+    property string quantizeGridValue: "1"
+    property var favoriteFxIds: []
     property color padTrayColor: "transparent"
     property color playActiveColor: "#00e676"
     property color knobBackgroundColor: "#262626"

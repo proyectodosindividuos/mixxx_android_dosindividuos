@@ -220,6 +220,11 @@ Item {
         key: "peak_indicator"
     }
     Mixxx.ControlProxy {
+        id: masterGainProxy
+        group: "[Master]"
+        key: "gain"
+    }
+    Mixxx.ControlProxy {
         id: audioOverloadControl
         group: "[App]"
         key: "audio_latency_overload"
@@ -605,7 +610,7 @@ Item {
                         height: parent.height
                         spacing: 4
 
-                        // Vúmetro Master Estéreo L/R compacto + LED Clip
+                        // Vúmetro Master Estéreo L/R compacto + LED Clip (toque abre ajuste Master Gain)
                         Rectangle {
                             id: masterVuContainer
                             Layout.preferredWidth: 58
@@ -614,6 +619,10 @@ Item {
                             color: Theme.dayMode ? "#cbd5e1" : "#10141d"
                             border.color: masterPeakControl.value > 0 ? "#ef4444" : (Theme.dayMode ? "#94a3b8" : "#263042")
                             border.width: 1
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: masterGainPopup.open()
+                            }
 
                             Column {
                                 anchors.left: parent.left
@@ -767,6 +776,21 @@ Item {
                             font.bold: true
                             font.pixelSize: 10
                             onClicked: fxStationLoader.panel = fxStationLoader.panel === "groove" ? "" : "groove"
+                        }
+
+                        Skin.Button {
+                            id: seqTopBtn
+                            Layout.preferredHeight: 28
+                            Layout.preferredWidth: 40
+                            activeColor: "#38BDF8"
+                            backgroundColor: cueSeqPanel.visible ? "#0F2B3A" : (Theme.dayMode ? "#dbe2ec" : "#181d27")
+                            normalColor: cueSeqPanel.visible ? "#7DD3FC" : (Theme.dayMode ? "#1e293b" : "#b0bec5")
+                            checkable: true
+                            checked: cueSeqPanel.visible
+                            text: "SEQ"
+                            font.bold: true
+                            font.pixelSize: 10
+                            onClicked: cueSeqPanel.visible = !cueSeqPanel.visible
                         }
 
                         Skin.Button {
@@ -1188,6 +1212,46 @@ Item {
                     anchors.fill: parent
                     color: "#0B0D10"
                     z: -1
+                }
+
+                // Ultra-thin 10px Beat Phase Sync Strip centered between Deck 1 and Deck 2
+                Rectangle {
+                    id: beatPhaseSyncStrip
+                    visible: !root.show4decks && root.viewMode === 1 && height > 0
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: 8
+                    color: "#070A0F"
+                    z: 20
+
+                    Mixxx.ControlProxy { id: d1BeatDist; group: "[Channel1]"; key: "beat_distance"; updateInterval: 33 }
+                    Mixxx.ControlProxy { id: d2BeatDist; group: "[Channel2]"; key: "beat_distance"; updateInterval: 33 }
+
+                    readonly property bool inPhase: Math.min(Math.abs(d1BeatDist.value - d2BeatDist.value), 1.0 - Math.abs(d1BeatDist.value - d2BeatDist.value)) < 0.08
+
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 2
+                        height: parent.height
+                        color: beatPhaseSyncStrip.inPhase ? "#22C55E" : "#475569"
+                    }
+                    Rectangle {
+                        y: 0
+                        width: 8
+                        height: 3
+                        radius: 1
+                        x: Math.max(0, Math.min(parent.width - width, (d1BeatDist.value * parent.width) - width / 2))
+                        color: beatPhaseSyncStrip.inPhase ? "#22C55E" : "#38BDF8"
+                    }
+                    Rectangle {
+                        y: 5
+                        width: 8
+                        height: 3
+                        radius: 1
+                        x: Math.max(0, Math.min(parent.width - width, (d2BeatDist.value * parent.width) - width / 2))
+                        color: beatPhaseSyncStrip.inPhase ? "#22C55E" : "#FB923C"
+                    }
                 }
 
                 Loader {
@@ -1963,5 +2027,87 @@ Item {
         width: Math.min(680, parent.width - 24)
         height: Math.min(380, parent.height - 50)
         onCloseRequested: visible = false
+    }
+
+    Skin.CueSeqPanel {
+        id: cueSeqPanel
+        visible: false
+        z: 92
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: 8
+        onCloseRequested: visible = false
+    }
+
+    Popup {
+        id: masterGainPopup
+        modal: true
+        focus: true
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(300, (Overlay.overlay ? Overlay.overlay.width : 340) - 32)
+        padding: 12
+
+        background: Rectangle {
+            color: "#14171f"
+            border.color: "#38BDF8"
+            border.width: 1
+            radius: 8
+        }
+
+        ColumnLayout {
+            width: parent.width
+            spacing: 8
+
+            RowLayout {
+                Layout.fillWidth: true
+                Text {
+                    text: qsTr("Nivel de Salida Master")
+                    color: "#7DD3FC"
+                    font.bold: true
+                    font.pixelSize: 12
+                }
+                Item { Layout.fillWidth: true }
+                Text {
+                    readonly property real dbVal: masterGainProxy.value > 0.001 ? (20.0 * Math.log(masterGainProxy.value) / Math.LN10) : -60.0
+                    text: (dbVal <= -59 ? "-∞" : (dbVal >= 0 ? "+" : "") + dbVal.toFixed(1)) + " dB"
+                    color: dbVal > 3.0 ? "#FCA5A5" : "#E2E8F0"
+                    font.family: "monospace"
+                    font.bold: true
+                    font.pixelSize: 11
+                }
+            }
+
+            Slider {
+                Layout.fillWidth: true
+                from: 0.0
+                to: 4.0
+                value: masterGainProxy.value
+                onMoved: masterGainProxy.value = value
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 30
+                    radius: 6
+                    color: "#123857"
+                    border.color: "#38BDF8"
+                    Text { anchors.centerIn: parent; text: "0 dB"; color: "#E0F7FF"; font.bold: true; font.pixelSize: 10 }
+                    MouseArea { anchors.fill: parent; onClicked: masterGainProxy.value = 1.0 }
+                }
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 30
+                    radius: 6
+                    color: "#1d222d"
+                    border.color: "#323A49"
+                    Text { anchors.centerIn: parent; text: qsTr("Cerrar"); color: "#CBD5E1"; font.bold: true; font.pixelSize: 10 }
+                    MouseArea { anchors.fill: parent; onClicked: masterGainPopup.close() }
+                }
+            }
+        }
     }
 }

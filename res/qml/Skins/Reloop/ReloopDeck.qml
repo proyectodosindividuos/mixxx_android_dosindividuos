@@ -77,6 +77,7 @@ Rectangle {
     Mixxx.ControlProxy { id: pflControl; group: root.group; key: "pfl" }
     Mixxx.ControlProxy { id: ejectControl; group: root.group; key: "eject" }
     Mixxx.ControlProxy { id: keyControl; group: root.group; key: "visual_key" }
+    Mixxx.ControlProxy { id: syncKeyControl; group: root.group; key: "sync_key" }
     Mixxx.ControlProxy { id: dvsControl; group: root.group; key: "vinylcontrol_enabled" }
     Mixxx.ControlProxy { id: bpmControl; group: root.group; key: "bpm" }
     Mixxx.ControlProxy { id: rateControl; group: root.group; key: "rate" }
@@ -236,15 +237,15 @@ Rectangle {
                 }
             }
 
-            // Key Badge (real-time Camelot 1A-12B with harmonic wheel color)
+            // Key Badge (real-time Camelot 1A-12B; tap to trigger Key Sync)
             Rectangle {
                 Layout.fillWidth: false
                 Layout.fillHeight: true
                 Layout.preferredWidth: 36
                 radius: 4
                 color: Qt.rgba(root.musicalKeyColor.r, root.musicalKeyColor.g, root.musicalKeyColor.b, root.musicalKeyText === "--" ? 0.08 : 0.18)
-                border.width: 1
-                border.color: root.musicalKeyText === "--" ? "#1D3547" : root.musicalKeyColor
+                border.width: syncKeyMa.pressed ? 2 : 1
+                border.color: syncKeyMa.pressed ? "#38BDF8" : (root.musicalKeyText === "--" ? "#1D3547" : root.musicalKeyColor)
 
                 Text {
                     anchors.centerIn: parent
@@ -252,6 +253,17 @@ Rectangle {
                     color: root.musicalKeyText === "--" ? "#64748B" : root.musicalKeyColor
                     font.bold: true
                     font.pixelSize: 10
+                }
+                MouseArea {
+                    id: syncKeyMa
+                    anchors.fill: parent
+                    onClicked: {
+                        if (Mixxx.ControllerLearning.active) {
+                            Mixxx.ControllerLearning.tapUiControl(root.group, "sync_key");
+                            return;
+                        }
+                        syncKeyControl.trigger();
+                    }
                 }
             }
 

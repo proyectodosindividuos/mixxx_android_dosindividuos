@@ -692,6 +692,36 @@ Item {
 
             Rectangle {
                 Layout.fillHeight: true
+                Layout.preferredWidth: 64
+                radius: 6
+                color: "#1C212C"
+                border.color: "#475569"
+                border.width: 1
+                Text {
+                    anchors.centerIn: parent
+                    text: qsTr("Historia")
+                    color: "#E2E8F0"
+                    font.bold: true
+                    font.pixelSize: 9
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        root.librarySourceMode = 0;
+                        root.searchAllLibrary = false;
+                        root.searchText = "";
+                        if (searchInput) searchInput.text = "";
+                        if (browser && browser.activateHistory) {
+                            browser.activateHistory();
+                        } else if (browser) {
+                            root.applySearch();
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.fillHeight: true
                 Layout.preferredWidth: 88
                 radius: 6
                 color: "#152338"
@@ -1645,6 +1675,27 @@ Item {
                     onClicked: analysisToast.visible = false
                 }
             }
+        }
+    }
+
+    Rectangle {
+        id: libraryStatusFooter
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: 18
+        color: "#0C1017"
+        border.color: "#1E2633"
+        border.width: 1
+        z: 5
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.left: parent.left
+            anchors.leftMargin: 10
+            color: "#94A3B8"
+            font.pixelSize: 10
+            font.family: "monospace"
+            text: (browser ? browser.activeLabel : qsTr("Biblioteca")) + "  ·  " + ((typeof trackList !== "undefined" && trackList && trackList.model) ? trackList.model.rowCount() + " canciones" : "")
         }
     }
 }

@@ -313,6 +313,7 @@ Item {
                 property string bpmText: ""
 
                 Rectangle {
+                    visible: !parent.isBpmPill || Theme.waveformBpmLabelMode > 0
                     color: parent.isBpmPill ? "#E6991B1B" : (parent.isAnchor ? "#D9450A0A" : "#D90B1220")
                     border.color: (parent.isBpmPill || parent.isAnchor) ? "#EF4444" : "#38BDF8"
                     border.width: 1
