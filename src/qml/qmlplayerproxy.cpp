@@ -934,13 +934,40 @@ void QmlPlayerProxy::anchorSetStart() {
     applyBeatgridWorkingState();
 }
 
-static double moveNearestBeatWithoutSplitting(
+static double shiftSegmentAtNearestBeat(
+        QVector<audio::FramePos>& beats,
+        double phFrame,
+        double totalFrames,
+        double nextAnchorFrame) {
+    // Elastic COMPAS anchor: move nearest beat to playhead AND shift following
+    // beats in the same region by the exact same delta so 2-3-4 spacing stays
+    // 100% intact (eliminates 84 | 210 | 120 squeezed gaps!).
+    const double clampedPh = std::clamp(phFrame, 0.0, totalFrames);
+    int nearestIdx = 0;
+    double nearestDist = 1e18;
+    for (int i = 0; i < beats.size(); ++i) {
+        const double d = std::abs(beats[i].value() - clampedPh);
+        if (d < nearestDist) {
+            nearestDist = d;
+            nearestIdx = i;
+        }
+    }
+    const double delta = clampedPh - beats[nearestIdx].value();
+    for (int i = nearestIdx; i < beats.size(); ++i) {
+        const double f = beats[i].value();
+        if (i > nearestIdx && nextAnchorFrame > 0.0 && f >= nextAnchorFrame) {
+            break;
+        }
+        beats[i] = audio::FramePos(std::clamp(f + delta, 0.0, totalFrames));
+    }
+    return clampedPh;
+}
+
+static double moveSingleBeatOnly(
         QVector<audio::FramePos>& beats,
         double phFrame,
         double totalFrames) {
-    // NEVER insert an extra beat in the middle of an existing beat interval!
-    // Moving the nearest existing beat preserves 2-3-4 ticks and eliminates
-    // fake 213/248/222/261 BPM spikes.
+    // Fine adjustment for beats 2, 3, or 4 without adding a red anchor line.
     const double clampedPh = std::clamp(phFrame, 0.0, totalFrames);
     int nearestIdx = 0;
     double nearestDist = 1e18;
@@ -973,8 +1000,15 @@ void QmlPlayerProxy::anchorAddDownbeat() {
     const double sr = m_pCurrentTrack->getSampleRate().value();
     const double totalFrames = m_pCurrentTrack->getDuration() * sr;
     const double ph = currentPlayheadFrame();
-    const double anchorFrame = moveNearestBeatWithoutSplitting(m_beatgridWorkingBeats, ph, totalFrames);
     const double tolFrames = std::max(512.0, sr * 0.08);
+    double nextAnchor = -1.0;
+    for (const auto& a : std::as_const(m_beatgridAnchors)) {
+        if (a.frame > ph + tolFrames) {
+            nextAnchor = a.frame;
+            break;
+        }
+    }
+    const double anchorFrame = shiftSegmentAtNearestBeat(m_beatgridWorkingBeats, ph, totalFrames, nextAnchor);
     const QString trackLoc = m_pCurrentTrack->getLocation();
     beatgrid::AnchorStore::instance().addAnchor(trackLoc, anchorFrame, tolFrames);
 
@@ -1010,26 +1044,8 @@ void QmlPlayerProxy::anchorAddBeat() {
     const double sr = m_pCurrentTrack->getSampleRate().value();
     const double totalFrames = m_pCurrentTrack->getDuration() * sr;
     const double ph = currentPlayheadFrame();
-    const double anchorFrame = moveNearestBeatWithoutSplitting(m_beatgridWorkingBeats, ph, totalFrames);
-    const double tolFrames = std::max(512.0, sr * 0.08);
-    const QString trackLoc = m_pCurrentTrack->getLocation();
-    beatgrid::AnchorStore::instance().addAnchor(trackLoc, anchorFrame, tolFrames);
-
-    bool updated = false;
-    for (auto& a : m_beatgridAnchors) {
-        if (std::abs(a.frame - anchorFrame) < tolFrames) {
-            a.frame = anchorFrame;
-            a.isDownbeat = false;
-            updated = true;
-            break;
-        }
-    }
-    if (!updated) {
-        m_beatgridAnchors.append({anchorFrame, false});
-    }
-    std::sort(m_beatgridAnchors.begin(), m_beatgridAnchors.end(), [](const auto& x, const auto& y) {
-        return x.frame < y.frame;
-    });
+    // Fine beat tweak (beats 2, 3, 4): move nearest beat ONLY, do NOT add a red anchor line.
+    moveSingleBeatOnly(m_beatgridWorkingBeats, ph, totalFrames);
     applyBeatgridWorkingState();
 }
 

@@ -729,32 +729,55 @@ QVariantList QmlWaveformDisplay::visibleBeatLabels() const {
     }
 
     constexpr int kMaxVisibleLabels = 32;
-    constexpr double kTempoChangeAnchorRatio = 0.04;
+    constexpr double kSustainedTempoChangeRatio = 0.06;
     const double viewWidth = width();
-    for (auto it = startIt;
-            it != trackBeats->cend() && *it <= endPos && result.size() < kMaxVisibleLabels;
+    std::vector<double> allSamples;
+    std::vector<double> allFrames;
+    for (auto it = startIt; it != trackBeats->cend() && *it <= endPos; ++it) {
+        allSamples.push_back(it->toEngineSamplePos());
+        allFrames.push_back(it->value());
+    }
+    std::vector<double> lookAheadSamples = allSamples;
+    int ahead = 0;
+    for (auto it = trackBeats->iteratorFrom(endPos);
+            it != trackBeats->cend() && ahead < 4;
             ++it) {
-        const double curSample = it->toEngineSamplePos();
-        const double curFrame = it->value();
+        const double s = it->toEngineSamplePos();
+        if (lookAheadSamples.empty() || s > lookAheadSamples.back() + 100.0) {
+            lookAheadSamples.push_back(s);
+            ahead++;
+        }
+    }
+    double lastAutoRedSample = -1e18;
+    for (size_t idx = 0; idx < allSamples.size() && result.size() < kMaxVisibleLabels; ++idx) {
+        const double curSample = allSamples[idx];
+        const double curFrame = allFrames[idx];
         bool isAnchor = mixxx::beatgrid::AnchorStore::instance().isAnchorNear(
                 trackLoc, curFrame, manualTolFrames);
         QString bpmText;
-        if (prevSample >= 0.0) {
-            const double diff = curSample - prevSample;
-            if (prevDiff > 0.0 && std::abs(diff - prevDiff) / prevDiff > kTempoChangeAnchorRatio) {
+        if (prevDiff > 0.0 && idx + 3 < lookAheadSamples.size()) {
+            const double avgNext = (lookAheadSamples[idx + 3] - lookAheadSamples[idx]) / 3.0;
+            if (!isAnchor && avgNext > 1.0 &&
+                    std::abs(avgNext - prevDiff) / prevDiff > kSustainedTempoChangeRatio &&
+                    (curSample - lastAutoRedSample) > prevDiff * 3.2) {
                 isAnchor = true;
-                const double framesPerBeat = diff / 2.0; // stereo engine samples
-                if (framesPerBeat > 1.0) {
-                    const int bpmInt = static_cast<int>(std::round((60.0 * sr) / framesPerBeat));
-                    if (bpmInt >= 30 && bpmInt <= 300) {
-                        bpmText = QString::number(bpmInt);
-                    }
+                lastAutoRedSample = curSample;
+            }
+            if (isAnchor && avgNext > 1.0) {
+                const double framesPerBeat = avgNext / 2.0;
+                const int bpmInt = static_cast<int>(std::round((60.0 * sr) / framesPerBeat));
+                if (bpmInt >= 30 && bpmInt <= 300) {
+                    bpmText = QString::number(bpmInt);
                 }
             }
-            prevDiff = diff;
+        }
+        if (prevSample >= 0.0) {
+            const double diff = curSample - prevSample;
+            if (diff > 100.0) {
+                prevDiff = prevDiff > 0.0 ? (prevDiff * 0.65 + diff * 0.35) : diff;
+            }
         }
         if (isAnchor) {
-            // Keep label bar phase synced with renderer: red anchor resets to beat 1
             const int rem = ((beatCounter % 4) + 4) % 4;
             if (rem != 0) {
                 beatCounter += (4 - rem);

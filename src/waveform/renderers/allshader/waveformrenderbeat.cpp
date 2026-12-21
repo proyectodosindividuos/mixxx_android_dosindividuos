@@ -156,26 +156,51 @@ bool WaveformRenderBeat::preprocessInner() {
 
     // Visual rule:
     // - Blue (2 px full): natural beat 1 of each bar
-    // - Red  (2 px full): manual anchor (INICIO/COMPAS) or real tempo change > 4%,
-    //                     resetting the 1-2-3-4 count from that bar onward.
+    // - Red  (2 px full): manual anchor (INICIO/COMPAS) OR sustained tempo change
+    //                     (> 6% across next 3 beats vs prev 3 beats — never single-beat glitches).
     // - White ticks (1 px top+bottom): beats 2, 3, 4
-    constexpr double kTempoChangeAnchorRatio = 0.04;
-    for (auto it = startIt;
-            it != trackBeats->cend() && *it <= endPosition;
+    constexpr double kSustainedTempoChangeRatio = 0.06;
+    std::vector<double> allSamples;
+    std::vector<double> allFrames;
+    for (auto it = startIt; it != trackBeats->cend() && *it <= endPosition; ++it) {
+        allSamples.push_back(it->toEngineSamplePos());
+        allFrames.push_back(it->value());
+    }
+    // Peek up to 3 beats ahead of endPosition for stable sustained-tempo check
+    std::vector<double> lookAheadSamples = allSamples;
+    int ahead = 0;
+    for (auto it = trackBeats->iteratorFrom(endPosition);
+            it != trackBeats->cend() && ahead < 4;
             ++it) {
-        const double curSample = it->toEngineSamplePos();
-        const double curFrame = it->value();
+        const double s = it->toEngineSamplePos();
+        if (lookAheadSamples.empty() || s > lookAheadSamples.back() + 100.0) {
+            lookAheadSamples.push_back(s);
+            ahead++;
+        }
+    }
+
+    double lastAutoRedSample = -1e18;
+    for (size_t idx = 0; idx < allSamples.size(); ++idx) {
+        const double curSample = allSamples[idx];
+        const double curFrame = allFrames[idx];
         bool isAnchor = mixxx::beatgrid::AnchorStore::instance().isAnchorNear(
                 trackLoc, curFrame, manualTolSamples / 2.0);
+        if (!isAnchor && prevDiff > 0.0 && idx + 3 < lookAheadSamples.size()) {
+            const double avgNext = (lookAheadSamples[idx + 3] - lookAheadSamples[idx]) / 3.0;
+            const double avgPrev = prevDiff;
+            if (avgNext > 1.0 && std::abs(avgNext - avgPrev) / avgPrev > kSustainedTempoChangeRatio &&
+                    (curSample - lastAutoRedSample) > avgPrev * 3.2) {
+                isAnchor = true;
+                lastAutoRedSample = curSample;
+            }
+        }
         if (prevSample >= 0.0) {
             const double diff = curSample - prevSample;
-            if (prevDiff > 0.0 && std::abs(diff - prevDiff) / prevDiff > kTempoChangeAnchorRatio) {
-                isAnchor = true;
+            if (diff > 100.0) {
+                prevDiff = prevDiff > 0.0 ? (prevDiff * 0.65 + diff * 0.35) : diff;
             }
-            prevDiff = diff;
         }
         if (isAnchor) {
-            // Reset bar phase to beat 1 so subsequent beats are always 2, 3, 4, 1(blue)
             beatCounter = 0;
         }
         const int beatInBar = ((beatCounter % 4) + 4) % 4;
