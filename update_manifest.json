@@ -1,10 +1,10 @@
 {
-  "version_code": 140,
-  "version_name": "2.4.30-m1.12.0",
-  "apk_name": "mixxx-android-v2.4.30-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.4.30-m1.12.0/mixxx-android-v2.4.30-m1.12.0-signed.apk",
+  "version_code": 141,
+  "version_name": "2.4.31-m1.12.0",
+  "apk_name": "mixxx-android-v2.4.31-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.4.31-m1.12.0/mixxx-android-v2.4.31-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
   "size": 308054104,
-  "sha256": "6928847187a8608b8bb026f7c104f2060a419d495efe1ec7a35bc8461bb8fe7f",
-  "notes": "v2.4.30-m1.12.0 (Actual)\n- Solucion de raiz para BORRAR largo: ahora limpia la geometria GPU de la onda y elimina todas las lineas al instante (y OK respeta el grid borrado).\n- Solucion de raiz para INICIO: registro compartido AnchorStore leido por la onda y las etiquetas, marcando al instante la linea roja del compas 1 y renumerando sin mover beats.\n- Solucion de raiz para COMPAS y BEAT: mueven el beat existente mas cercano sin insertar beats duplicados en medio (adiós a los saltos 213/248/222/261 BPM).\n\nv2.4.29-m1.12.0\n- Panel flotante CueSeq con Censor, franja de sincronizacion de beats, Key Sync, popup Master Gain (0 dB), tarjeta Rejilla y Control y boton Historia.\n\nv2.4.28-m1.12.0\n- SYNC inteligente de 3 estados (apagado/azul/amarillo), marcas 1/5 min en vista previa, pistas faltantes en dorado y menu desplegable Analizar."
+  "sha256": "a7d521f6c06f1a65445130877d4bf4ecbcc268ae5efbf14268e9f58650a53ccc",
+  "notes": "v2.4.31-m1.12.0 (Actual)\n- Ocultado el boton duplicado de pre-escucha (CUE con audifonos) en la barra del Deck Reloop cuando el Mixer esta visible; solo aparece si el Mixer esta oculto.\n- Botones AJ y MV del editor de rejilla con respuesta inmediata visible: AJ escala +-1.5% la region respetando los anclajes compartidos y MV desliza +-15 ms toda la rejilla junto con sus anclajes.\n\nv2.4.30-m1.12.0\n- Solucion de raiz para BORRAR largo (limpia GPU), INICIO (AnchorStore compartido) y COMPAS/BEAT sin beats duplicados.\n\nv2.4.29-m1.12.0\n- Panel flotante CueSeq con Censor, franja de sincronizacion de beats, Key Sync, popup Master Gain (0 dB), tarjeta Rejilla y Control y boton Historia."
 }
