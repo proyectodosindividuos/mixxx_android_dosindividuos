@@ -4,6 +4,9 @@
 #include <QString>
 #include <QVector>
 #include <QtDebug>
+#include <algorithm>
+#include <cmath>
+#include <vector>
 
 #include "analyzer/analyzertrack.h"
 #include "analyzer/constants.h"
@@ -280,13 +283,47 @@ void AnalyzerBeats::storeResults(TrackPointer pTrack) {
         QVector<mixxx::audio::FramePos> beats = m_pPlugin->getBeats();
         QHash<QString, QString> extraVersionInfo = getExtraVersionInfo(
                 m_pluginId, m_bPreferencesFastAnalysis);
+
+        // Smart hybrid mode: keep BeatGrid-2.0 for steady-tempo tracks,
+        // automatically switch to BeatMap-1.0 for variable/live/organic tracks.
+        bool useFixedTempo = m_bPreferencesFixedTempo;
+        if (beats.size() >= 12) {
+            std::vector<double> diffs;
+            diffs.reserve(static_cast<size_t>(beats.size()));
+            for (int i = 1; i < beats.size(); ++i) {
+                if (beats[i].isValid() && beats[i - 1].isValid()) {
+                    const double d = beats[i].value() - beats[i - 1].value();
+                    if (d > 100.0) {
+                        diffs.push_back(d);
+                    }
+                }
+            }
+            if (diffs.size() >= 10) {
+                std::vector<double> sortedDiffs = diffs;
+                std::nth_element(sortedDiffs.begin(),
+                        sortedDiffs.begin() + sortedDiffs.size() / 2,
+                        sortedDiffs.end());
+                const double medianDiff = sortedDiffs[sortedDiffs.size() / 2];
+                int stableCount = 0;
+                for (double d : diffs) {
+                    if (std::abs(d - medianDiff) / medianDiff <= 0.015) {
+                        stableCount++;
+                    }
+                }
+                const double stableRatio = static_cast<double>(stableCount) / static_cast<double>(diffs.size());
+                if (stableRatio < 0.90) {
+                    useFixedTempo = false;
+                }
+            }
+        }
+
         pBeats = BeatFactory::makePreferredBeats(
                 beats,
                 extraVersionInfo,
-                m_bPreferencesFixedTempo,
+                useFixedTempo,
                 m_sampleRate);
 #ifdef Q_OS_ANDROID
-        if (m_bPreferencesFixedTempo) {
+        if (useFixedTempo) {
             pBeats = m_kickGrid.correct(pBeats);
         }
 #endif

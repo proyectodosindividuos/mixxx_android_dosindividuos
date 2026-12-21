@@ -1,8 +1,8 @@
-Novedades (v2.4.17-m1.12.0)
-• Beatgrid visual diferenciado sobre la onda RGB: tiempo 1 en línea azul completa de 2 px, tiempos 2, 3 y 4 en muescas cortas arriba y abajo de 1 px, y anclas o cambios de BPM en línea roja completa de 2 px.
-• Banner de novedades limpio en texto plano: tipografía uniforme sin fuentes gigantes y saltos de línea claros.
-• Historial de novedades reducido únicamente a las últimas 3 versiones.
+Novedades (v2.4.18-m1.12.0)
+• Análisis de rejilla híbrido automático: mantiene BeatGrid fijo en canciones estables y cambia automáticamente a BeatMap variable en pistas orgánicas o con transiciones.
+• TrackSense / Magic Cues inteligente: solo crea cues automáticos en pistas estables de 118 BPM o más y nunca sobrescribe ni mueve tus Hot Cues existentes (solo etiqueta los que no tienen nombre).
+• Base de referencia actualizada a 1.12.0 para silenciar el aviso repetido de actualización en el arranque.
 
 Versiones anteriores
+• v2.4.17: Beatgrid visual diferenciado (azul 2 px, muescas 1 px, rojo 2 px) y banner de novedades limpio.
 • v2.4.16: Sincronización bidireccional Serato BeatGrid, Compás/Beat reales y acceso directo en GRID y BPM.
-• v2.4.15: Texto rojo sangre para pistas reproducidas y barra de edición de anclas.

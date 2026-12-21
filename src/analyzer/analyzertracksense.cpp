@@ -206,11 +206,46 @@ void AnalyzerTrackSense::applyStructureToTrack(
         return;
     }
 
-    if (replaceAiCues) {
-        clearAiMagicCues(pTrack);
+    // Only auto-generate Magic Cues on stable electronic-range tracks (BPM >= 118)
+    // so live/variable-tempo tracks (salsa, bolero, rock) never get unsolicited cues.
+    const double trackBpm = pTrack->getBpm();
+    bool isStableTempo = true;
+    if (pBeats) {
+        const double sr = pTrack->getSampleRate().value();
+        const double totalFrames = pTrack->getDuration() * sr;
+        if (sr > 0.0 && totalFrames > 0.0) {
+            double prevF = -1.0;
+            double prevDiff = -1.0;
+            int checked = 0;
+            int variable = 0;
+            auto it = pBeats->iteratorFrom(audio::kStartFramePos);
+            const auto end = pBeats->iteratorFrom(audio::FramePos(totalFrames));
+            for (; it != end && checked < 120; ++it) {
+                if (!it->isValid()) {
+                    continue;
+                }
+                const double f = it->value();
+                if (prevF >= 0.0) {
+                    const double diff = f - prevF;
+                    if (prevDiff > 0.0) {
+                        checked++;
+                        if (std::abs(diff - prevDiff) / prevDiff > 0.015) {
+                            variable++;
+                        }
+                    }
+                    prevDiff = diff;
+                }
+                prevF = f;
+            }
+            if (checked >= 8 && (static_cast<double>(variable) / checked) > 0.10) {
+                isStableTempo = false;
+            }
+        }
     }
 
-    // Collect occupied hotcue slots so manual user cues are NEVER overwritten
+    const auto magicCues = analyzer::TrackSenseDsp::generateMagicCues(result);
+
+    // Collect existing Hot Cues: never overwrite or move them; only add labels if empty.
     const QList<CuePointer> existingCues = pTrack->getCuePoints();
     bool hasManualHotCue = false;
     bool slotOccupied[8] = {false, false, false, false, false, false, false, false};
@@ -222,13 +257,34 @@ void AnalyzerTrackSense::applyStructureToTrack(
             if (hc >= 0 && hc < 8) {
                 slotOccupied[hc] = true;
             }
+            if (pCue->getLabel().trimmed().isEmpty() && pCue->getPosition().isValid()) {
+                const double cueFrame = pCue->getPosition().value();
+                double bestDist = 1e18;
+                QString bestLabel;
+                for (const auto& mc : magicCues) {
+                    const double d = std::abs(mc.startFrame - cueFrame);
+                    if (d < bestDist) {
+                        bestDist = d;
+                        bestLabel = mc.label;
+                    }
+                }
+                if (!bestLabel.isEmpty()) {
+                    pCue->setLabel(bestLabel);
+                }
+            }
         }
     }
-    if (!replaceAiCues && hasManualHotCue) {
+
+    // Never overwrite existing Hot Cues, even if replaceAiCues is true.
+    if (hasManualHotCue) {
         return;
     }
 
-    const auto magicCues = analyzer::TrackSenseDsp::generateMagicCues(result);
+    // Skip auto-creating new Magic Cues on low-BPM or variable-tempo tracks.
+    if (!replaceAiCues && (trackBpm < 118.0 || !isStableTempo)) {
+        return;
+    }
+
     for (const auto& mc : magicCues) {
         int slot = mc.hotCueIndex;
         if (slot < 0 || slot >= 8 || slotOccupied[slot]) {

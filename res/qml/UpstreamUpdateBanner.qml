@@ -5,7 +5,7 @@ import Mixxx 1.0 as Mixxx
 import "." as Skin
 
 // Secondary informational banner shown at startup when upstream JaviLabarumDJ/mixxx-android
-// publishes a newer release than our synced base (1.9.0). Never installs JaviLabarumDJ's APK.
+// publishes a newer release than our synced base (1.12.0). Never installs JaviLabarumDJ's APK.
 Rectangle {
     id: root
 
@@ -37,7 +37,7 @@ Rectangle {
             maximumLineCount: 2
             font.pixelSize: 11
             color: "#ffe082"
-            text: qsTr("JaviLabarumDJ lanzó v%1 (base actual: 1.9.0) — revisar para integrar").arg(root.update.upstreamVersion)
+            text: qsTr("JaviLabarumDJ lanzó v%1 (base actual: 1.12.0) — revisar para integrar").arg(root.update.upstreamVersion)
         }
 
         Skin.Button {

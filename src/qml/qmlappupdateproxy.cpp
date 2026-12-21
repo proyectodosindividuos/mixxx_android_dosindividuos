@@ -26,7 +26,7 @@ const QString kReleasesUrl = QStringLiteral(
         "https://raw.githubusercontent.com/proyectodosindividuos/mixxx_android_dosindividuos/custom/dj-setup/update_manifest.json");
 const QString kUpstreamReleasesUrl = QStringLiteral(
         "https://api.github.com/repos/JaviLabarumDJ/mixxx-android/releases?per_page=5");
-const QString kUpstreamBaseVersion = QStringLiteral("1.9.0");
+const QString kUpstreamBaseVersion = QStringLiteral("1.12.0");
 const QRegularExpression kReleaseTag(QStringLiteral("^v(\\d+\\.\\d+\\.\\d+)-android$"));
 const QRegularExpression kApkVersion(QStringLiteral("v(\\d+\\.\\d+\\.\\d+)\\.apk$"));
 const char* const kJavaClass = "org/mixxx/AppUpdater";
