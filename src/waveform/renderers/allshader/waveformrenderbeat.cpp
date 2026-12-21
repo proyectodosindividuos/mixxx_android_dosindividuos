@@ -11,6 +11,7 @@
 #include "rendergraph/material/rgbamaterial.h"
 #include "rendergraph/vertexupdaters/rgbavertexupdater.h"
 #include "skin/legacy/skincontext.h"
+#include "track/beatgridanchors.h"
 #include "track/track.h"
 #include "waveform/renderers/waveformwidgetrenderer.h"
 #include "waveform/waveform.h"
@@ -64,7 +65,9 @@ bool WaveformRenderBeat::preprocessInner() {
 
     mixxx::BeatsPointer trackBeats = trackInfo->getBeats();
     if (!trackBeats) {
-        return false;
+        // Clear GPU vertices immediately so deleting all beats wipes the screen cleanly
+        geometry().allocate(0);
+        return true;
     }
 
 #ifndef __SCENEGRAPH__
@@ -110,24 +113,31 @@ bool WaveformRenderBeat::preprocessInner() {
         bool isAnchor;
     };
 
-    const mixxx::audio::FramePos firstBeat = trackBeats->firstBeat();
+    const QString trackLoc = trackInfo->getLocation();
+    const double sr = trackInfo->getSampleRate().value();
+    const double manualBar1 = mixxx::beatgrid::AnchorStore::instance().bar1(trackLoc);
+    const double manualTolSamples = std::max(512.0, sr * 0.03 * 2.0); // ±30 ms in stereo engine samples
+
+    const mixxx::audio::FramePos refBeat = (manualBar1 >= 0.0)
+            ? mixxx::audio::FramePos(manualBar1)
+            : trackBeats->firstBeat();
     std::vector<double> visibleSamples;
     std::vector<BeatDraw> drawList;
     double prevSample = -1.0;
     double prevDiff = -1.0;
     int beatCounter = 0;
 
-    // Align bar counter relative to firstBeat
-    if (firstBeat.isValid()) {
-        const auto countStart = firstBeat <= startPosition ? firstBeat : startPosition;
-        const auto countEnd = firstBeat <= startPosition ? startPosition : firstBeat;
+    // Align bar counter relative to manual bar 1 (from INICIO) or firstBeat
+    if (refBeat.isValid()) {
+        const auto countStart = refBeat <= startPosition ? refBeat : startPosition;
+        const auto countEnd = refBeat <= startPosition ? startPosition : refBeat;
         int dist = 0;
         for (auto it = trackBeats->iteratorFrom(countStart);
                 it != trackBeats->cend() && *it < countEnd;
                 ++it) {
             dist++;
         }
-        beatCounter = firstBeat <= startPosition ? dist : -dist;
+        beatCounter = refBeat <= startPosition ? dist : -dist;
     }
 
     // Seed prevSample / prevDiff from up to 2 beats before startPosition so red
@@ -146,7 +156,7 @@ bool WaveformRenderBeat::preprocessInner() {
 
     // Visual rule:
     // - Blue (2 px full): natural beat 1 of each bar
-    // - Red  (2 px full): forced/anchored beat 1 (real tempo change > 4% or firstBeat),
+    // - Red  (2 px full): manual anchor (INICIO/COMPAS) or real tempo change > 4%,
     //                     resetting the 1-2-3-4 count from that bar onward.
     // - White ticks (1 px top+bottom): beats 2, 3, 4
     constexpr double kTempoChangeAnchorRatio = 0.04;
@@ -154,7 +164,9 @@ bool WaveformRenderBeat::preprocessInner() {
             it != trackBeats->cend() && *it <= endPosition;
             ++it) {
         const double curSample = it->toEngineSamplePos();
-        bool isAnchor = false;
+        const double curFrame = it->value();
+        bool isAnchor = mixxx::beatgrid::AnchorStore::instance().isAnchorNear(
+                trackLoc, curFrame, manualTolSamples / 2.0);
         if (prevSample >= 0.0) {
             const double diff = curSample - prevSample;
             if (prevDiff > 0.0 && std::abs(diff - prevDiff) / prevDiff > kTempoChangeAnchorRatio) {
@@ -174,7 +186,8 @@ bool WaveformRenderBeat::preprocessInner() {
     }
 
     if (drawList.empty()) {
-        return false;
+        geometry().allocate(0);
+        return true;
     }
 
     // Count exact rectangles: full line = 1 rect, tick beat = 2 rects (top + bottom)

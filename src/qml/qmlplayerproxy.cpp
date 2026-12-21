@@ -26,6 +26,7 @@
 #include "qmltrackproxy.h"
 #include "sources/metadatasourcetaglib.h"
 #include "sources/soundsourceproxy.h"
+#include "track/beatgridanchors.h"
 #include "track/beats.h"
 #include "track/serato/beatsimporter.h"
 #include "track/serato/tags.h"
@@ -773,34 +774,40 @@ void QmlPlayerProxy::cancelBeatgridEdit() {
 }
 
 void QmlPlayerProxy::saveBeatgridEdit() {
-    if (m_pCurrentTrack && m_beatgridWorkingBeats.size() >= 2) {
-        const BeatsPointer pNewBeats = Beats::fromBeatPositions(
-                m_pCurrentTrack->getSampleRate(),
-                m_beatgridWorkingBeats,
-                QStringLiteral("anchored-edit"));
-        if (pNewBeats) {
-            m_pCurrentTrack->trySetBeats(pNewBeats);
+    if (m_pCurrentTrack) {
+        if (m_beatgridWorkingBeats.isEmpty()) {
+            // Respect full grid clear when user pressed OK after wiping all beats
+            beatgrid::AnchorStore::instance().clear(m_pCurrentTrack->getLocation());
+            m_pCurrentTrack->trySetBeats(BeatsPointer());
+        } else if (m_beatgridWorkingBeats.size() >= 2) {
+            const BeatsPointer pNewBeats = Beats::fromBeatPositions(
+                    m_pCurrentTrack->getSampleRate(),
+                    m_beatgridWorkingBeats,
+                    QStringLiteral("anchored-edit"));
+            if (pNewBeats) {
+                m_pCurrentTrack->trySetBeats(pNewBeats);
 
-            // Export updated BeatGrid back to Serato tag inside the audio file
-            // so PC Serato and Android Mixxx stay synchronized bidirectionally.
-            const QString filePath = m_pCurrentTrack->getLocation();
-            const QString fileType = m_pCurrentTrack->getType();
-            if (!filePath.isEmpty() && !fileType.isEmpty()) {
-                MetadataSourceTagLib metaSrc(filePath, fileType);
-                TrackMetadata meta;
-                const auto imp = metaSrc.importTrackMetadataAndCoverImage(&meta, nullptr, false);
-                if (imp.first == MetadataSource::ImportResult::Succeeded) {
-                    const audio::SignalInfo signalInfo = m_pCurrentTrack->getMetadata().getStreamInfo().getSignalInfo();
-                    const double timingOffset = SeratoTags::guessTimingOffsetMillis(
-                            filePath, fileType, signalInfo);
-                    SeratoTags seratoTags = meta.getTrackInfo().getSeratoTags();
-                    seratoTags.setBeats(
-                            pNewBeats,
-                            signalInfo,
-                            Duration::fromSeconds(m_pCurrentTrack->getDuration()),
-                            timingOffset);
-                    meta.refTrackInfo().setSeratoTags(seratoTags);
-                    metaSrc.exportTrackMetadata(meta);
+                // Export updated BeatGrid back to Serato tag inside the audio file
+                // so PC Serato and Android Mixxx stay synchronized bidirectionally.
+                const QString filePath = m_pCurrentTrack->getLocation();
+                const QString fileType = m_pCurrentTrack->getType();
+                if (!filePath.isEmpty() && !fileType.isEmpty()) {
+                    MetadataSourceTagLib metaSrc(filePath, fileType);
+                    TrackMetadata meta;
+                    const auto imp = metaSrc.importTrackMetadataAndCoverImage(&meta, nullptr, false);
+                    if (imp.first == MetadataSource::ImportResult::Succeeded) {
+                        const audio::SignalInfo signalInfo = m_pCurrentTrack->getMetadata().getStreamInfo().getSignalInfo();
+                        const double timingOffset = SeratoTags::guessTimingOffsetMillis(
+                                filePath, fileType, signalInfo);
+                        SeratoTags seratoTags = meta.getTrackInfo().getSeratoTags();
+                        seratoTags.setBeats(
+                                pNewBeats,
+                                signalInfo,
+                                Duration::fromSeconds(m_pCurrentTrack->getDuration()),
+                                timingOffset);
+                        meta.refTrackInfo().setSeratoTags(seratoTags);
+                        metaSrc.exportTrackMetadata(meta);
+                    }
                 }
             }
         }
@@ -868,9 +875,13 @@ void QmlPlayerProxy::anchorSetStart() {
     }
     const double startFrame = std::clamp(currentPlayheadFrame(), 0.0, totalFrames);
 
+    const QString trackLoc = m_pCurrentTrack->getLocation();
+    const double tolFrames = std::max(512.0, sr * 0.05);
+
     // Exact reference behavior ("Anclar Inicio de Grid"):
-    // Set the nearest beat as the new bar 1 and add an anchor there WITHOUT moving
-    // or altering any beat positions (only bar numbering changes).
+    // Set the nearest beat as the new bar 1 and record it in shared AnchorStore
+    // so BOTH waveformrenderbeat.cpp and qmlwaveformdisplay.cpp paint it RED as bar 1
+    // immediately WITHOUT moving any beat positions.
     if (m_beatgridWorkingBeats.size() >= 2) {
         int nearestIdx = 0;
         double nearestDist = 1e18;
@@ -882,10 +893,12 @@ void QmlPlayerProxy::anchorSetStart() {
             }
         }
         const double bar1Frame = m_beatgridWorkingBeats[nearestIdx].value();
-        // Keep all existing beat positions untouched; move/insert bar 1 anchor here
+        beatgrid::AnchorStore::instance().setBar1(trackLoc, bar1Frame);
+        beatgrid::AnchorStore::instance().addAnchor(trackLoc, bar1Frame, tolFrames);
+
         bool updated = false;
         for (auto& a : m_beatgridAnchors) {
-            if (std::abs(a.frame - bar1Frame) < std::max(512.0, sr * 0.05)) {
+            if (std::abs(a.frame - bar1Frame) < tolFrames) {
                 a.frame = bar1Frame;
                 a.isDownbeat = true;
                 updated = true;
@@ -915,19 +928,21 @@ void QmlPlayerProxy::anchorSetStart() {
     }
     m_beatgridAnchors.clear();
     m_beatgridAnchors.append({startFrame, true});
+    beatgrid::AnchorStore::instance().clear(trackLoc);
+    beatgrid::AnchorStore::instance().setBar1(trackLoc, startFrame);
+    beatgrid::AnchorStore::instance().addAnchor(trackLoc, startFrame, tolFrames);
     applyBeatgridWorkingState();
 }
 
-static void insertOrSnapBeatMarker(
+static double moveNearestBeatWithoutSplitting(
         QVector<audio::FramePos>& beats,
         double phFrame,
-        double sampleRate,
         double totalFrames) {
-    // Wider ±120 ms snap window prevents accidental duplicate beats and false BPM spikes.
+    // NEVER insert an extra beat in the middle of an existing beat interval!
+    // Moving the nearest existing beat preserves 2-3-4 ticks and eliminates
+    // fake 213/248/222/261 BPM spikes.
     const double clampedPh = std::clamp(phFrame, 0.0, totalFrames);
-    const double snapTol = std::max(512.0, sampleRate * 0.12); // ~120 ms
-    const double minSep = std::max(512.0, sampleRate * 0.15);  // ~150 ms
-    int nearestIdx = -1;
+    int nearestIdx = 0;
     double nearestDist = 1e18;
     for (int i = 0; i < beats.size(); ++i) {
         const double d = std::abs(beats[i].value() - clampedPh);
@@ -936,25 +951,11 @@ static void insertOrSnapBeatMarker(
             nearestIdx = i;
         }
     }
-    if (nearestIdx >= 0 && nearestDist <= snapTol) {
-        beats[nearestIdx] = audio::FramePos(clampedPh);
-    } else {
-        beats.append(audio::FramePos(clampedPh));
-    }
-    std::sort(beats.begin(), beats.end(), [](const auto& x, const auto& y) {
-        return x.value() < y.value();
-    });
-    // Deduplicate any neighbor that ended up too close to clampedPh
-    QVector<audio::FramePos> clean;
-    clean.reserve(beats.size());
-    for (const auto& b : beats) {
-        if (clean.isEmpty() || (b.value() - clean.last().value()) >= minSep) {
-            clean.append(b);
-        } else if (std::abs(b.value() - clampedPh) < std::abs(clean.last().value() - clampedPh)) {
-            clean.last() = b;
-        }
-    }
-    beats.swap(clean);
+    const double minAllowed = (nearestIdx > 0) ? (beats[nearestIdx - 1].value() + 1024.0) : 0.0;
+    const double maxAllowed = (nearestIdx + 1 < beats.size()) ? (beats[nearestIdx + 1].value() - 1024.0) : totalFrames;
+    const double finalFrame = std::clamp(clampedPh, minAllowed, maxAllowed);
+    beats[nearestIdx] = audio::FramePos(finalFrame);
+    return finalFrame;
 }
 
 void QmlPlayerProxy::anchorAddDownbeat() {
@@ -972,19 +973,22 @@ void QmlPlayerProxy::anchorAddDownbeat() {
     const double sr = m_pCurrentTrack->getSampleRate().value();
     const double totalFrames = m_pCurrentTrack->getDuration() * sr;
     const double ph = currentPlayheadFrame();
-    insertOrSnapBeatMarker(m_beatgridWorkingBeats, ph, sr, totalFrames);
+    const double anchorFrame = moveNearestBeatWithoutSplitting(m_beatgridWorkingBeats, ph, totalFrames);
+    const double tolFrames = std::max(512.0, sr * 0.08);
+    const QString trackLoc = m_pCurrentTrack->getLocation();
+    beatgrid::AnchorStore::instance().addAnchor(trackLoc, anchorFrame, tolFrames);
 
     bool updated = false;
     for (auto& a : m_beatgridAnchors) {
-        if (std::abs(a.frame - ph) < std::max(512.0, sr * 0.12)) {
-            a.frame = ph;
+        if (std::abs(a.frame - anchorFrame) < tolFrames) {
+            a.frame = anchorFrame;
             a.isDownbeat = true;
             updated = true;
             break;
         }
     }
     if (!updated) {
-        m_beatgridAnchors.append({ph, true});
+        m_beatgridAnchors.append({anchorFrame, true});
     }
     std::sort(m_beatgridAnchors.begin(), m_beatgridAnchors.end(), [](const auto& x, const auto& y) {
         return x.frame < y.frame;
@@ -999,22 +1003,29 @@ void QmlPlayerProxy::anchorAddBeat() {
     if (!m_beatgridEditing) {
         beginBeatgridEdit();
     }
+    if (m_beatgridWorkingBeats.size() < 2) {
+        anchorSetStart();
+        return;
+    }
     const double sr = m_pCurrentTrack->getSampleRate().value();
     const double totalFrames = m_pCurrentTrack->getDuration() * sr;
     const double ph = currentPlayheadFrame();
-    insertOrSnapBeatMarker(m_beatgridWorkingBeats, ph, sr, totalFrames);
+    const double anchorFrame = moveNearestBeatWithoutSplitting(m_beatgridWorkingBeats, ph, totalFrames);
+    const double tolFrames = std::max(512.0, sr * 0.08);
+    const QString trackLoc = m_pCurrentTrack->getLocation();
+    beatgrid::AnchorStore::instance().addAnchor(trackLoc, anchorFrame, tolFrames);
 
     bool updated = false;
     for (auto& a : m_beatgridAnchors) {
-        if (std::abs(a.frame - ph) < std::max(256.0, sr * 0.03)) {
-            a.frame = ph;
+        if (std::abs(a.frame - anchorFrame) < tolFrames) {
+            a.frame = anchorFrame;
             a.isDownbeat = false;
             updated = true;
             break;
         }
     }
     if (!updated) {
-        m_beatgridAnchors.append({ph, false});
+        m_beatgridAnchors.append({anchorFrame, false});
     }
     std::sort(m_beatgridAnchors.begin(), m_beatgridAnchors.end(), [](const auto& x, const auto& y) {
         return x.frame < y.frame;
@@ -1082,6 +1093,7 @@ void QmlPlayerProxy::clearBeatgridAll() {
     if (!m_beatgridEditing) {
         beginBeatgridEdit();
     }
+    beatgrid::AnchorStore::instance().clear(m_pCurrentTrack->getLocation());
     m_beatgridWorkingBeats.clear();
     m_beatgridAnchors.clear();
     m_beatgridSegmentBpm = 0.0;

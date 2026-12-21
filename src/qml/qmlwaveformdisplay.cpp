@@ -23,6 +23,7 @@
 #include "qmllibraryproxy.h"
 #include "rendergraph/context.h"
 #include "rendergraph/node.h"
+#include "track/beatgridanchors.h"
 #include "util/assert.h"
 #include "waveform/visualplayposition.h"
 
@@ -692,18 +693,23 @@ QVariantList QmlWaveformDisplay::visibleBeatLabels() const {
         return result;
     }
 
-    const mixxx::audio::FramePos firstBeat = trackBeats->firstBeat();
+    const QString trackLoc = trackInfo->getLocation();
+    const double manualBar1 = mixxx::beatgrid::AnchorStore::instance().bar1(trackLoc);
+    const double manualTolFrames = std::max(512.0, sr * 0.03);
+    const mixxx::audio::FramePos refBeat = (manualBar1 >= 0.0)
+            ? mixxx::audio::FramePos(manualBar1)
+            : trackBeats->firstBeat();
     int beatCounter = 0;
-    if (firstBeat.isValid()) {
-        const auto countStart = firstBeat <= startPos ? firstBeat : startPos;
-        const auto countEnd = firstBeat <= startPos ? startPos : firstBeat;
+    if (refBeat.isValid()) {
+        const auto countStart = refBeat <= startPos ? refBeat : startPos;
+        const auto countEnd = refBeat <= startPos ? startPos : refBeat;
         int dist = 0;
         for (auto it = trackBeats->iteratorFrom(countStart);
                 it != trackBeats->cend() && *it < countEnd;
                 ++it) {
             dist++;
         }
-        beatCounter = firstBeat <= startPos ? dist : -dist;
+        beatCounter = refBeat <= startPos ? dist : -dist;
     }
 
     // Seed prevSample / prevDiff from up to 2 beats before startPos so anchor
@@ -729,7 +735,9 @@ QVariantList QmlWaveformDisplay::visibleBeatLabels() const {
             it != trackBeats->cend() && *it <= endPos && result.size() < kMaxVisibleLabels;
             ++it) {
         const double curSample = it->toEngineSamplePos();
-        bool isAnchor = false;
+        const double curFrame = it->value();
+        bool isAnchor = mixxx::beatgrid::AnchorStore::instance().isAnchorNear(
+                trackLoc, curFrame, manualTolFrames);
         QString bpmText;
         if (prevSample >= 0.0) {
             const double diff = curSample - prevSample;
