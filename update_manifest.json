@@ -1,10 +1,10 @@
 {
-  "version_code": 127,
-  "version_name": "2.4.17-m1.12.0",
-  "apk_name": "mixxx-android-v2.4.17-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.4.17-m1.12.0/mixxx-android-v2.4.17-m1.12.0-signed.apk",
+  "version_code": 128,
+  "version_name": "2.4.18-m1.12.0",
+  "apk_name": "mixxx-android-v2.4.18-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.4.18-m1.12.0/mixxx-android-v2.4.18-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
-  "size": 296417124,
-  "sha256": "02e86e71a52116704a5e55c84e91baed40b1eb92a171a5006aa1fcec37ba559f",
-  "notes": "Novedades (v2.4.17-m1.12.0)\n• Beatgrid visual diferenciado sobre la onda RGB: tiempo 1 en línea azul completa de 2 px, tiempos 2, 3 y 4 en muescas cortas arriba y abajo de 1 px, y anclas o cambios de BPM en línea roja completa de 2 px.\n• Banner de novedades limpio en texto plano: tipografía uniforme sin fuentes gigantes y saltos de línea claros.\n• Historial de novedades reducido únicamente a las últimas 3 versiones.\n\nVersiones anteriores\n• v2.4.16: Sincronización bidireccional Serato BeatGrid, Compás/Beat reales y acceso directo en GRID y BPM.\n• v2.4.15: Texto rojo sangre para pistas reproducidas y barra de edición de anclas."
+  "size": 296433508,
+  "sha256": "754101cde477c77d6f7fcde9163faf8258db66aa7def63f0bf4abb9d44139f7a",
+  "notes": "Novedades (v2.4.18-m1.12.0)\n• Análisis de rejilla híbrido automático: mantiene BeatGrid fijo en canciones estables y cambia automáticamente a BeatMap variable en pistas orgánicas o con transiciones.\n• TrackSense / Magic Cues inteligente: solo crea cues automáticos en pistas estables de 118 BPM o más y nunca sobrescribe ni mueve tus Hot Cues existentes (solo etiqueta los que no tienen nombre).\n• Base de referencia actualizada a 1.12.0 para silenciar el aviso repetido de actualización en el arranque.\n\nVersiones anteriores\n• v2.4.17: Beatgrid visual diferenciado (azul 2 px, muescas 1 px, rojo 2 px) y banner de novedades limpio.\n• v2.4.16: Sincronización bidireccional Serato BeatGrid, Compás/Beat reales y acceso directo en GRID y BPM."
 }
