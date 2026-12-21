@@ -1,10 +1,10 @@
 {
-  "version_code": 131,
-  "version_name": "2.4.21-m1.12.0",
-  "apk_name": "mixxx-android-v2.4.21-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.4.21-m1.12.0/mixxx-android-v2.4.21-m1.12.0-signed.apk",
+  "version_code": 132,
+  "version_name": "2.4.22-m1.12.0",
+  "apk_name": "mixxx-android-v2.4.22-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.4.22-m1.12.0/mixxx-android-v2.4.22-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
-  "size": 296433508,
-  "sha256": "a0aecd51ff8d6772910ea7bf24d87c88ba6bc8be501fb0c15999598726a6d834",
-  "notes": "Novedades (v2.4.21-m1.12.0)\n• Corrección crítica de arranque: movido el overlay de números de compás y pastillas BPM fuera de la propiedad renderers en WaveformDisplay.qml para que la app cargue de inmediato en v2.4.20+.\n• Incluye todas las mejoras de v2.4.20 (vista previa WaveformOverview en Reloop y DI Platinum, números de compás -1, 1, 2, 3… y pastillas rojas de BPM, y barra de progreso en vivo al reanalizar).\n\nVersiones anteriores\n• v2.4.20: Vista previa completa en Reloop/DI Platinum, compases/BPM en onda y progreso en Biblioteca.\n• v2.4.19: Autoguardado bidireccional de Serato BeatGrid al reanalizar, fix ×2/÷2 y actualizador 30 s."
+  "size": 296437604,
+  "sha256": "a122dbef0580ec4c68e32d710edc80166bb08a0978713b1478bdbfefb69738ea",
+  "notes": "Novedades (v2.4.22-m1.12.0)\n• Espacio restaurado en platos, pads y mixer: la vista previa WaveformOverview ahora toma toda su altura únicamente de las ondas RGB superiores (sin encoger la parte inferior).\n• Animaciones hardware de cabina en Reloop, DI Platinum y Classic: botón PLAY titilando en verde cuando hay pista pausada y pulso blanco con escala breve en los pads de Hotcue al cruzar el playhead.\n• Aviso visual de últimos 30 segundos en rojo pulsante en el reloj de tiempo y destello cian de confirmación al cargar una canción nueva.\n\nVersiones anteriores\n• v2.4.21: Corrección de arranque del overlay de compases y pastillas de BPM sobre la onda RGB.\n• v2.4.20: Vista previa completa en Reloop/DI Platinum, compases/BPM en onda y barra de progreso en Biblioteca."
 }
