@@ -1,10 +1,10 @@
 {
-  "version_code": 130,
-  "version_name": "2.4.20-m1.12.0",
-  "apk_name": "mixxx-android-v2.4.20-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.4.20-m1.12.0/mixxx-android-v2.4.20-m1.12.0-signed.apk",
+  "version_code": 131,
+  "version_name": "2.4.21-m1.12.0",
+  "apk_name": "mixxx-android-v2.4.21-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.4.21-m1.12.0/mixxx-android-v2.4.21-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
   "size": 296433508,
-  "sha256": "1c1979cd2ec580ecbfef2a03c93110e427f00a29d25f898a1d3a10eaa31add98",
-  "notes": "Novedades (v2.4.20-m1.12.0)\n• Vista previa completa de la canción en Reloop y DI Platinum: nueva franja WaveformOverview de 26 px debajo de la InfoBar sin reducir platos, pads ni mixer (espacio tomado de las ondas RGB).\n• Números de compás (-1, 1, 2, 3…) y pastillas rojas de BPM sobre la onda RGB en cada cambio de tempo.\n• Barra de progreso en vivo al volver a analizar rejilla desde la Biblioteca, con botón rápido IR A DJ.\n\nVersiones anteriores\n• v2.4.19: Autoguardado bidireccional de Serato BeatGrid al reanalizar, fix ×2/÷2 y actualizador 30 s anti-caché.\n• v2.4.18: Analizador híbrido automático (BeatGrid/BeatMap), TrackSense inteligente y base 1.12.0."
+  "sha256": "a0aecd51ff8d6772910ea7bf24d87c88ba6bc8be501fb0c15999598726a6d834",
+  "notes": "Novedades (v2.4.21-m1.12.0)\n• Corrección crítica de arranque: movido el overlay de números de compás y pastillas BPM fuera de la propiedad renderers en WaveformDisplay.qml para que la app cargue de inmediato en v2.4.20+.\n• Incluye todas las mejoras de v2.4.20 (vista previa WaveformOverview en Reloop y DI Platinum, números de compás -1, 1, 2, 3… y pastillas rojas de BPM, y barra de progreso en vivo al reanalizar).\n\nVersiones anteriores\n• v2.4.20: Vista previa completa en Reloop/DI Platinum, compases/BPM en onda y progreso en Biblioteca.\n• v2.4.19: Autoguardado bidireccional de Serato BeatGrid al reanalizar, fix ×2/÷2 y actualizador 30 s."
 }
