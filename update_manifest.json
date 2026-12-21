@@ -1,10 +1,10 @@
 {
-  "version_code": 129,
-  "version_name": "2.4.19-m1.12.0",
-  "apk_name": "mixxx-android-v2.4.19-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.4.19-m1.12.0/mixxx-android-v2.4.19-m1.12.0-signed.apk",
+  "version_code": 130,
+  "version_name": "2.4.20-m1.12.0",
+  "apk_name": "mixxx-android-v2.4.20-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.4.20-m1.12.0/mixxx-android-v2.4.20-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
   "size": 296433508,
-  "sha256": "4f55592790bc352b46563abc40811eafe2e17f5f2c57803dff2a297191c0058a",
-  "notes": "Novedades (v2.4.19-m1.12.0)\n• Autoguardado bidireccional de Serato BeatGrid: al volver a analizar una rejilla en Mixxx, el nuevo BeatGrid se guarda automáticamente dentro del archivo para que Serato también lo lea sin tener que pulsar Guardar.\n• Corrección crítica al recargar canciones: Mixxx ya no sobrescribe una rejilla recién analizada con el tag viejo de Serato (usa el botón manual Serato si deseas reimportarla).\n• Botones ×2 y ÷2 reparados en Reloop y DI Platinum usando las claves reales de Mixxx.\n• Actualizador automático mejorado: revisa cada 30 segundos y salta el caché de GitHub para mostrar las nuevas versiones al instante.\n\nVersiones anteriores\n• v2.4.18: Analizador híbrido automático (BeatGrid/BeatMap), TrackSense inteligente (≥118 BPM sin sobrescribir cues) y base 1.12.0.\n• v2.4.17: Beatgrid visual diferenciado (azul 2 px, muescas 1 px, rojo 2 px) y banner de novedades limpio."
+  "sha256": "1c1979cd2ec580ecbfef2a03c93110e427f00a29d25f898a1d3a10eaa31add98",
+  "notes": "Novedades (v2.4.20-m1.12.0)\n• Vista previa completa de la canción en Reloop y DI Platinum: nueva franja WaveformOverview de 26 px debajo de la InfoBar sin reducir platos, pads ni mixer (espacio tomado de las ondas RGB).\n• Números de compás (-1, 1, 2, 3…) y pastillas rojas de BPM sobre la onda RGB en cada cambio de tempo.\n• Barra de progreso en vivo al volver a analizar rejilla desde la Biblioteca, con botón rápido IR A DJ.\n\nVersiones anteriores\n• v2.4.19: Autoguardado bidireccional de Serato BeatGrid al reanalizar, fix ×2/÷2 y actualizador 30 s anti-caché.\n• v2.4.18: Analizador híbrido automático (BeatGrid/BeatMap), TrackSense inteligente y base 1.12.0."
 }
