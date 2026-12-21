@@ -723,6 +723,7 @@ QVariantList QmlWaveformDisplay::visibleBeatLabels() const {
     }
 
     constexpr int kMaxVisibleLabels = 32;
+    constexpr double kTempoChangeAnchorRatio = 0.04;
     const double viewWidth = width();
     for (auto it = startIt;
             it != trackBeats->cend() && *it <= endPos && result.size() < kMaxVisibleLabels;
@@ -732,7 +733,7 @@ QVariantList QmlWaveformDisplay::visibleBeatLabels() const {
         QString bpmText;
         if (prevSample >= 0.0) {
             const double diff = curSample - prevSample;
-            if (prevDiff > 0.0 && std::abs(diff - prevDiff) / prevDiff > 0.012) {
+            if (prevDiff > 0.0 && std::abs(diff - prevDiff) / prevDiff > kTempoChangeAnchorRatio) {
                 isAnchor = true;
                 const double framesPerBeat = diff / 2.0; // stereo engine samples
                 if (framesPerBeat > 1.0) {
@@ -743,6 +744,13 @@ QVariantList QmlWaveformDisplay::visibleBeatLabels() const {
                 }
             }
             prevDiff = diff;
+        }
+        if (isAnchor) {
+            // Keep label bar phase synced with renderer: red anchor resets to beat 1
+            const int rem = ((beatCounter % 4) + 4) % 4;
+            if (rem != 0) {
+                beatCounter += (4 - rem);
+            }
         }
         const int beatInBar = ((beatCounter % 4) + 4) % 4;
         if (beatInBar == 0 || isAnchor) {

@@ -130,17 +130,41 @@ bool WaveformRenderBeat::preprocessInner() {
         beatCounter = firstBeat <= startPosition ? dist : -dist;
     }
 
-    for (auto it = trackBeats->iteratorFrom(startPosition);
+    // Seed prevSample / prevDiff from up to 2 beats before startPosition so red
+    // tempo-change anchors stay 100% stable across the left edge.
+    auto startIt = trackBeats->iteratorFrom(startPosition);
+    if (startIt != trackBeats->cbegin()) {
+        auto back1 = startIt;
+        --back1;
+        prevSample = back1->toEngineSamplePos();
+        if (back1 != trackBeats->cbegin()) {
+            auto back2 = back1;
+            --back2;
+            prevDiff = prevSample - back2->toEngineSamplePos();
+        }
+    }
+
+    // Visual rule:
+    // - Blue (2 px full): natural beat 1 of each bar
+    // - Red  (2 px full): forced/anchored beat 1 (real tempo change > 4% or firstBeat),
+    //                     resetting the 1-2-3-4 count from that bar onward.
+    // - White ticks (1 px top+bottom): beats 2, 3, 4
+    constexpr double kTempoChangeAnchorRatio = 0.04;
+    for (auto it = startIt;
             it != trackBeats->cend() && *it <= endPosition;
             ++it) {
         const double curSample = it->toEngineSamplePos();
         bool isAnchor = false;
         if (prevSample >= 0.0) {
             const double diff = curSample - prevSample;
-            if (prevDiff > 0.0 && std::abs(diff - prevDiff) / prevDiff > 0.012) {
+            if (prevDiff > 0.0 && std::abs(diff - prevDiff) / prevDiff > kTempoChangeAnchorRatio) {
                 isAnchor = true;
             }
             prevDiff = diff;
+        }
+        if (isAnchor) {
+            // Reset bar phase to beat 1 so subsequent beats are always 2, 3, 4, 1(blue)
+            beatCounter = 0;
         }
         const int beatInBar = ((beatCounter % 4) + 4) % 4;
         const bool isDownbeat = (beatInBar == 0);

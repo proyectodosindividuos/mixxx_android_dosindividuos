@@ -118,6 +118,7 @@ class QmlPlayerProxy : public QObject {
     Q_INVOKABLE void anchorAddDownbeat();
     Q_INVOKABLE void anchorAddBeat();
     Q_INVOKABLE void anchorRemoveNearest();
+    Q_INVOKABLE void clearBeatgridAll();
     Q_INVOKABLE void anchorAdjustSpacing(double factor);
     Q_INVOKABLE void anchorShiftSegment(double deltaMs);
     Q_INVOKABLE bool importSeratoBeatgridFromFile(bool force = false);

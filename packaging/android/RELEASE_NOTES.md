@@ -1,11 +1,11 @@
-v2.4.26-m1.12.0 (Actual)
-- IA BeatThis Small mejorado para canciones clasicas o en vivo: umbral mas sensible y relleno inteligente de huecos ritmicos para no saltar golpes suaves.
-- Editor manual Lucid Grid corregido: BORRAR elimina realmente el marcador y actualiza la onda al instante; INICIO conserva cambios de tempo posteriores.
-- COMPAS y BEAT ahora ajustan el golpe mas cercano en un rango de 120 ms sin crear beats duplicados ni pastillas rojas falsas de BPM.
-- Boton OK guarda, exporta a Serato y regresa automaticamente a los pads de CUE. Corregido aviso QML en ReloopDeck.
+v2.4.27-m1.12.0 (Actual)
+- Regla visual exacta en BeatGrid: linea azul para Tiempo 1 natural, linea roja para Tiempo 1 forzado o cambio real de BPM mayor al 4% (reinicia conteo 1-2-3-4) y lineas pequenas para tiempos 2, 3 y 4.
+- Comportamiento exacto de los 8 botones: INICIO solo renumera compas 1 sin mover beats, COMPAS mueve/crea barra con ancla roja, BEAT ajusta beat individual, AJ escala solo la region actual y MV desliza toda la rejilla.
+- BORRAR dual: toque corto quita el marcador cercano (180 ms) y mantener pulsado 600 ms elimina todo el BeatGrid completo de la pista.
+- Botones Cancelar (X) y OK ahora salen del editor y regresan a los pads de CUE.
+
+v2.4.26-m1.12.0
+- Mejora de IA BeatThis Small para canciones clasicas (relleno ritmico) y correccion base de botones del editor Lucid Grid.
 
 v2.4.25-m1.12.0
 - Arranque reparado con Timer de 16 ms, paleta de Hotcue centrada y modo Edit en la barra superior para cambiar colores sin cortar HOLD.
-
-v2.4.24-m1.12.0
-- Activacion real de IA BeatThis Small (tensor 2D), etiquetas de compas con borde y arreglo del boton Reset.

@@ -868,9 +868,10 @@ void QmlPlayerProxy::anchorSetStart() {
     }
     const double startFrame = std::clamp(currentPlayheadFrame(), 0.0, totalFrames);
 
-    // Lucid Grid behavior: when a beatgrid already exists, preserve variable-tempo
-    // spacing downstream by re-anchoring bar 1 to startFrame and shifting beats smoothly.
-    if (m_beatgridWorkingBeats.size() >= 4) {
+    // Exact reference behavior ("Anclar Inicio de Grid"):
+    // Set the nearest beat as the new bar 1 and add an anchor there WITHOUT moving
+    // or altering any beat positions (only bar numbering changes).
+    if (m_beatgridWorkingBeats.size() >= 2) {
         int nearestIdx = 0;
         double nearestDist = 1e18;
         for (int i = 0; i < m_beatgridWorkingBeats.size(); ++i) {
@@ -880,24 +881,28 @@ void QmlPlayerProxy::anchorSetStart() {
                 nearestIdx = i;
             }
         }
-        const double delta = startFrame - m_beatgridWorkingBeats[nearestIdx].value();
-        QVector<audio::FramePos> shifted;
-        shifted.reserve(m_beatgridWorkingBeats.size());
-        for (int i = nearestIdx; i < m_beatgridWorkingBeats.size(); ++i) {
-            const double nf = m_beatgridWorkingBeats[i].value() + delta;
-            if (nf >= 0.0 && nf < totalFrames) {
-                shifted.append(audio::FramePos(nf));
+        const double bar1Frame = m_beatgridWorkingBeats[nearestIdx].value();
+        // Keep all existing beat positions untouched; move/insert bar 1 anchor here
+        bool updated = false;
+        for (auto& a : m_beatgridAnchors) {
+            if (std::abs(a.frame - bar1Frame) < std::max(512.0, sr * 0.05)) {
+                a.frame = bar1Frame;
+                a.isDownbeat = true;
+                updated = true;
+                break;
             }
         }
-        if (shifted.size() >= 2) {
-            m_beatgridWorkingBeats.swap(shifted);
-            m_beatgridAnchors.clear();
-            m_beatgridAnchors.append({startFrame, true});
-            applyBeatgridWorkingState();
-            return;
+        if (!updated) {
+            m_beatgridAnchors.append({bar1Frame, true});
+            std::sort(m_beatgridAnchors.begin(), m_beatgridAnchors.end(), [](const auto& x, const auto& y) {
+                return x.frame < y.frame;
+            });
         }
+        applyBeatgridWorkingState();
+        return;
     }
 
+    // If the grid is currently blank, build a base constant grid starting at startFrame
     double bpm = m_beatgridSegmentBpm > 20.0 ? m_beatgridSegmentBpm : 120.0;
     const double curBpm = m_pCurrentTrack->getBpm();
     if (curBpm > 20.0) {
@@ -959,6 +964,11 @@ void QmlPlayerProxy::anchorAddDownbeat() {
     if (!m_beatgridEditing) {
         beginBeatgridEdit();
     }
+    // If grid is blank, create a fresh base grid anchored at playhead as bar 1
+    if (m_beatgridWorkingBeats.size() < 2) {
+        anchorSetStart();
+        return;
+    }
     const double sr = m_pCurrentTrack->getSampleRate().value();
     const double totalFrames = m_pCurrentTrack->getDuration() * sr;
     const double ph = currentPlayheadFrame();
@@ -966,7 +976,7 @@ void QmlPlayerProxy::anchorAddDownbeat() {
 
     bool updated = false;
     for (auto& a : m_beatgridAnchors) {
-        if (std::abs(a.frame - ph) < std::max(256.0, sr * 0.03)) {
+        if (std::abs(a.frame - ph) < std::max(512.0, sr * 0.12)) {
             a.frame = ph;
             a.isDownbeat = true;
             updated = true;
@@ -1019,46 +1029,64 @@ void QmlPlayerProxy::anchorRemoveNearest() {
     if (!m_beatgridEditing) {
         beginBeatgridEdit();
     }
+    const double sr = m_pCurrentTrack->getSampleRate().value();
+    const double maxRemoveDist = std::max(512.0, sr * 0.18); // ±180 ms
     const double ph = currentPlayheadFrame();
     bool changed = false;
 
-    // Remove nearest secondary anchor if one is close
-    if (m_beatgridAnchors.size() > 1) {
-        int bestAnchorIdx = -1;
-        double bestAnchorDist = 1e18;
-        for (int i = 1; i < m_beatgridAnchors.size(); ++i) {
-            const double d = std::abs(m_beatgridAnchors[i].frame - ph);
-            if (d < bestAnchorDist) {
-                bestAnchorDist = d;
-                bestAnchorIdx = i;
-            }
-        }
-        if (bestAnchorIdx >= 0) {
-            m_beatgridAnchors.removeAt(bestAnchorIdx);
-            changed = true;
+    // Remove nearest anchor if within 180 ms
+    int bestAnchorIdx = -1;
+    double bestAnchorDist = 1e18;
+    for (int i = 0; i < m_beatgridAnchors.size(); ++i) {
+        const double d = std::abs(m_beatgridAnchors[i].frame - ph);
+        if (d < bestAnchorDist) {
+            bestAnchorDist = d;
+            bestAnchorIdx = i;
         }
     }
+    if (bestAnchorIdx >= 0 && bestAnchorDist <= maxRemoveDist) {
+        m_beatgridAnchors.removeAt(bestAnchorIdx);
+        changed = true;
+    }
 
-    // Also remove the nearest beat marker from the actual working beatgrid
-    if (m_beatgridWorkingBeats.size() > 2) {
-        int bestBeatIdx = -1;
-        double bestBeatDist = 1e18;
-        for (int i = 0; i < m_beatgridWorkingBeats.size(); ++i) {
-            const double d = std::abs(m_beatgridWorkingBeats[i].value() - ph);
-            if (d < bestBeatDist) {
-                bestBeatDist = d;
-                bestBeatIdx = i;
-            }
+    // Remove nearest beat marker if within 180 ms
+    int bestBeatIdx = -1;
+    double bestBeatDist = 1e18;
+    for (int i = 0; i < m_beatgridWorkingBeats.size(); ++i) {
+        const double d = std::abs(m_beatgridWorkingBeats[i].value() - ph);
+        if (d < bestBeatDist) {
+            bestBeatDist = d;
+            bestBeatIdx = i;
         }
-        if (bestBeatIdx >= 0) {
-            m_beatgridWorkingBeats.removeAt(bestBeatIdx);
-            changed = true;
-        }
+    }
+    if (bestBeatIdx >= 0 && bestBeatDist <= maxRemoveDist) {
+        m_beatgridWorkingBeats.removeAt(bestBeatIdx);
+        changed = true;
+    }
+
+    // Exact reference behavior: if no other markers remain, clear the entire Beatgrid
+    if (m_beatgridWorkingBeats.size() < 2) {
+        clearBeatgridAll();
+        return;
     }
 
     if (changed) {
         applyBeatgridWorkingState();
     }
+}
+
+void QmlPlayerProxy::clearBeatgridAll() {
+    if (!m_pCurrentTrack) {
+        return;
+    }
+    if (!m_beatgridEditing) {
+        beginBeatgridEdit();
+    }
+    m_beatgridWorkingBeats.clear();
+    m_beatgridAnchors.clear();
+    m_beatgridSegmentBpm = 0.0;
+    m_pCurrentTrack->trySetBeats(BeatsPointer());
+    emit beatgridEditChanged();
 }
 
 void QmlPlayerProxy::anchorAdjustSpacing(double factor) {
@@ -1100,24 +1128,12 @@ void QmlPlayerProxy::anchorShiftSegment(double deltaMs) {
     }
     const double sr = m_pCurrentTrack->getSampleRate().value();
     const double deltaFrames = (deltaMs / 1000.0) * sr;
-    const double ph = currentPlayheadFrame();
-    double prevAnchor = 0.0;
-    for (const auto& a : std::as_const(m_beatgridAnchors)) {
-        if (a.frame <= ph) {
-            prevAnchor = a.frame;
-        } else {
-            break;
-        }
-    }
+    // Exact reference behavior ("Slip Beatgrid"): slide the ENTIRE grid left/right without changing tempo.
     for (auto& beat : m_beatgridWorkingBeats) {
-        if (beat.value() >= prevAnchor) {
-            beat = audio::FramePos(std::max(0.0, beat.value() + deltaFrames));
-        }
+        beat = audio::FramePos(std::max(0.0, beat.value() + deltaFrames));
     }
     for (auto& a : m_beatgridAnchors) {
-        if (a.frame >= prevAnchor) {
-            a.frame = std::max(0.0, a.frame + deltaFrames);
-        }
+        a.frame = std::max(0.0, a.frame + deltaFrames);
     }
     applyBeatgridWorkingState();
 }

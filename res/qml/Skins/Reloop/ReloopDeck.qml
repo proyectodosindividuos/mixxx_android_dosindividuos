@@ -887,7 +887,24 @@ Rectangle {
                                     Layout.fillWidth: true; Layout.fillHeight: true
                                     pressed: bgDelMa.pressed; ledColor: "#DC2626"
                                     Text { anchors.centerIn: parent; text: "BORRAR"; font.bold: true; font.pixelSize: 8; color: "#FCA5A5" }
-                                    MouseArea { id: bgDelMa; anchors.fill: parent; onClicked: { var p = Mixxx.PlayerManager.getPlayer(root.group); if (p) p.anchorRemoveNearest(); } }
+                                    MouseArea {
+                                        id: bgDelMa
+                                        anchors.fill: parent
+                                        pressAndHoldInterval: 600
+                                        property bool held: false
+                                        onPressed: held = false
+                                        onPressAndHold: {
+                                            held = true;
+                                            var p = Mixxx.PlayerManager.getPlayer(root.group);
+                                            if (p) p.clearBeatgridAll();
+                                        }
+                                        onClicked: {
+                                            if (!held) {
+                                                var p = Mixxx.PlayerManager.getPlayer(root.group);
+                                                if (p) p.anchorRemoveNearest();
+                                            }
+                                        }
+                                    }
                                 }
                                 RowLayout {
                                     Layout.fillWidth: true; Layout.fillHeight: true; spacing: 2
@@ -940,7 +957,7 @@ Rectangle {
                                         Layout.fillWidth: true; Layout.fillHeight: true
                                         pressed: bgCancelMa.pressed; ledColor: "#64748B"
                                         Text { anchors.centerIn: parent; text: "✕"; font.bold: true; font.pixelSize: 9; color: "#CBD5E1" }
-                                        MouseArea { id: bgCancelMa; anchors.fill: parent; onClicked: { var p = Mixxx.PlayerManager.getPlayer(root.group); if (p) p.cancelBeatgridEdit(); } }
+                                        MouseArea { id: bgCancelMa; anchors.fill: parent; onClicked: { var p = Mixxx.PlayerManager.getPlayer(root.group); if (p) p.cancelBeatgridEdit(); root.padMode = 0; } }
                                     }
                                     ReloopBtn {
                                         Layout.fillWidth: true; Layout.fillHeight: true
