@@ -1,10 +1,10 @@
 {
-  "version_code": 134,
-  "version_name": "2.4.24-m1.12.0",
-  "apk_name": "mixxx-android-v2.4.24-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.4.24-m1.12.0/mixxx-android-v2.4.24-m1.12.0-signed.apk",
+  "version_code": 135,
+  "version_name": "2.4.25-m1.12.0",
+  "apk_name": "mixxx-android-v2.4.25-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.4.25-m1.12.0/mixxx-android-v2.4.25-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
   "size": 307996688,
-  "sha256": "a7666aaf36d50568cbb8d78b2a01cd786f64c6570c16acaf2c0d7243ec3573dd",
-  "notes": "v2.4.24-m1.12.0 (Actual)\n- Corregida la activacion real del motor neuronal IA BeatThis Small (ahora acepta espectrogramas 2D de logmel.onnx y detecta el verdadero Tiempo 1 en canciones viejas).\n- Numeros de compas fluidos a 60 FPS sin parpadeo mediante pool fijo reutilizable, con fondo oscuro semitransparente y borde azul electrico.\n- Pastillas rojas de cambio de BPM estables al desplazarse por el borde izquierdo de la onda.\n- Boton Reset de pistas reproducidas corregido: limpia tambien la memoria de sesion al instante y muestra su icono SVG sin caracteres rotos.\n\nv2.4.23-m1.12.0\n- Integracion inicial de IA BeatThis Small (ONNX), marcado rojo sangre solo al salir por Master y arreglo de etiquetas de compas.\n\nv2.4.22-m1.12.0\n- Altura de onda restaurada y animaciones de Play parpadeante, pulso de Hotcues, aviso de 30 s y destello al cargar."
+  "sha256": "1b272abb3eb49867fa5fcccf511de86d6e78361fe89b82140524bc0fee8159de",
+  "notes": "v2.4.25-m1.12.0 (Actual)\n- Corregido el cuelgue de arranque reemplazando FrameAnimation por Timer de 16 ms compatible con QtQuick 2.12 (mantiene compases fluidos a 60 FPS con borde azul electrico).\n- Paleta de colores de Hotcue ahora abre centrada en pantalla sin recortarse en los pads inferiores (5 a 8).\n- Nuevo flujo seguro con el boton Edit de la barra superior: en modo normal los pads siempre quedan en HOLD puro, y al activar Edit puedes cambiar el color de cualquier Hotcue sin cortar ni lanzar la pista.\n\nv2.4.24-m1.12.0\n- Activacion real del modelo IA BeatThis Small (tensor 2D), etiquetas de compas con borde y arreglo del boton Reset.\n\nv2.4.23-m1.12.0\n- Integracion inicial de IA BeatThis Small (ONNX) y marcado rojo sangre solo al salir por Master."
 }
