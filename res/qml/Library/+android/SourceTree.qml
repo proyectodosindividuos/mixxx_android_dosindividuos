@@ -465,7 +465,7 @@ Mixxx.LibrarySourceTree {
         id: cell
 
         readonly property var caps: capabilities
-        readonly property bool isPlayedInSession: (typeof played_in_session !== "undefined" && Boolean(played_in_session))
+        readonly property bool isPlayedInSession: Boolean((cell.parent && typeof cell.parent.played_in_session !== "undefined") ? cell.parent.played_in_session : (typeof played_in_session !== "undefined" ? played_in_session : false))
 
         LibraryComponent.Track {
             id: dragArea
@@ -549,7 +549,7 @@ Mixxx.LibrarySourceTree {
         id: keyCell
 
         readonly property var caps: capabilities
-        readonly property bool isPlayedInSession: (typeof played_in_session !== "undefined" && Boolean(played_in_session))
+        readonly property bool isPlayedInSession: Boolean((keyCell.parent && typeof keyCell.parent.played_in_session !== "undefined") ? keyCell.parent.played_in_session : (typeof played_in_session !== "undefined" ? played_in_session : false))
         readonly property int compat: root.checkCamelotCompatibility(display)
 
         LibraryComponent.Track {

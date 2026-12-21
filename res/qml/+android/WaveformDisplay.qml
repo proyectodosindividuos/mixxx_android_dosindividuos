@@ -301,7 +301,7 @@ Item {
             interval: 80
             repeat: true
             running: root.visible && root.width > 0
-            onTriggered: beatLabelOverlay.labels = waveform.visibleBeatLabels()
+            onTriggered: beatLabelOverlay.labels = waveformDisplay.visibleBeatLabels()
         }
 
         Repeater {

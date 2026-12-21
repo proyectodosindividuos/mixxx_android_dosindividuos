@@ -166,6 +166,23 @@ Category {
                                 }
                             }
                         }
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 46
+                            color: "#141922"
+                            border.color: "#12B76A"
+                            radius: 6
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.margins: 8
+                                spacing: 6
+                                Text { color: "#E2E8F0"; font.pixelSize: 11; font.bold: true; text: qsTr("Motor Beatgrid") }
+                                InfoBubble { tooltipTitle: qsTr("IA BeatThis Small"); tooltipText: qsTr("Red neuronal ONNX activa por defecto para detectar beats, BPM variable y el verdadero Tiempo 1 del compás en canciones clásicas u orgánicas. Si un archivo falla, usa Queen Mary automáticamente.") }
+                                Item { Layout.fillWidth: true }
+                                Text { color: "#12B76A"; font.pixelSize: 11; font.bold: true; text: "IA BeatThis" }
+                            }
+                        }
                     }
 
                     RowLayout {

@@ -1,8 +1,11 @@
-Novedades (v2.4.22-m1.12.0)
-• Espacio restaurado en platos, pads y mixer: la vista previa WaveformOverview ahora toma toda su altura únicamente de las ondas RGB superiores (sin encoger la parte inferior).
-• Animaciones hardware de cabina en Reloop, DI Platinum y Classic: botón PLAY titilando en verde cuando hay pista pausada y pulso blanco con escala breve en los pads de Hotcue al cruzar el playhead.
-• Aviso visual de últimos 30 segundos en rojo pulsante en el reloj de tiempo y destello cian de confirmación al cargar una canción nueva.
+v2.4.23-m1.12.0 (Actual)
+- Nuevo motor neuronal IA BeatThis Small (ONNX) para detectar beats, BPM variable y el verdadero Tiempo 1 del compas en canciones clasicas u organicas.
+- Las canciones reproducidas se pintan en rojo sangre al instante solo cuando salen al aire por Master (monitoreo en audifonos no cuenta).
+- Corregido el error de numeros de compas (-1, 1, 2, 3...) y etiquetas rojas de BPM sobre la onda RGB.
+- Incluye respaldo automatico a Queen Mary si algun archivo no puede ser procesado por el modelo IA.
 
-Versiones anteriores
-• v2.4.21: Corrección de arranque del overlay de compases y pastillas de BPM sobre la onda RGB.
-• v2.4.20: Vista previa completa en Reloop/DI Platinum, compases/BPM en onda y barra de progreso en Biblioteca.
+v2.4.22-m1.12.0
+- Altura de onda restaurada y animaciones de Play parpadeante, pulso de Hotcues, aviso de 30 s y destello al cargar.
+
+v2.4.21-m1.12.0
+- Correccion de arranque moviendo la capa de etiquetas de compas fuera del renderer de ondas.

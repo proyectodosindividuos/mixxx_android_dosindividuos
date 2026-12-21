@@ -3,15 +3,23 @@
 #include <qnamespace.h>
 
 #include <QAbstractProxyModel>
+#include <QCoreApplication>
 #include <QObject>
+#include <QPointer>
 #include <QQmlEngine>
+#include <QSet>
 #include <QSortFilterProxyModel>
 #include <QStandardItemModel>
+#include <QTimer>
 #include <QVariant>
+#include <functional>
+#include <vector>
 
+#include "control/controlobject.h"
 #include "library/basetracktablemodel.h"
 #include "library/browse/browsetablemodel.h"
 #include "library/columncache.h"
+#include "mixer/playerinfo.h"
 #include "moc_qmllibrarytracklistmodel.cpp"
 #include "qml/asyncimageprovider.h"
 #include "qml/qmllibrarytracklistcolumn.h"
@@ -70,6 +78,95 @@ int browseColumn(int column) {
         return column;
     }
 }
+
+/// Process-wide tracker that marks a track as "played in session" as soon as
+/// it plays audibly on the Master/Main output (fader raised, not muted,
+/// crossfader open, Master gain > 0). Cueing only in headphones does NOT count.
+class AudiblePlayedTracker {
+  public:
+    static AudiblePlayedTracker& instance() {
+        static AudiblePlayedTracker s_instance;
+        return s_instance;
+    }
+
+    bool isPlayed(const QString& location) const {
+        if (location.isEmpty()) {
+            return false;
+        }
+        return m_playedPaths.contains(location);
+    }
+
+    void subscribe(QObject* receiver, std::function<void()> callback) {
+        m_listeners.push_back({QPointer<QObject>(receiver), std::move(callback)});
+    }
+
+  private:
+    AudiblePlayedTracker() {
+        auto* pTimer = new QTimer(QCoreApplication::instance());
+        pTimer->setInterval(250);
+        QObject::connect(pTimer, &QTimer::timeout, pTimer, [this]() {
+            pollDecks();
+        });
+        pTimer->start();
+    }
+
+    void pollDecks() {
+        const double masterGain = ControlObject::get(ConfigKey(QStringLiteral("[Master]"), QStringLiteral("gain")));
+        if (masterGain <= 0.05) {
+            return;
+        }
+        const double xfader = ControlObject::get(ConfigKey(QStringLiteral("[Master]"), QStringLiteral("crossfader")));
+        bool changed = false;
+        for (int deck = 1; deck <= 4; ++deck) {
+            const QString group = QStringLiteral("[Channel%1]").arg(deck);
+            if (ControlObject::get(ConfigKey(group, QStringLiteral("play"))) <= 0.5) {
+                continue;
+            }
+            if (ControlObject::get(ConfigKey(group, QStringLiteral("mute"))) > 0.5) {
+                continue;
+            }
+            if (ControlObject::get(ConfigKey(group, QStringLiteral("volume"))) <= 0.05) {
+                continue;
+            }
+            const int orientation = static_cast<int>(
+                    ControlObject::get(ConfigKey(group, QStringLiteral("orientation"))));
+            const bool audibleXfader = (orientation == 1) ||
+                    (orientation == 0 && xfader < 0.95) ||
+                    (orientation == 2 && xfader > -0.95);
+            if (!audibleXfader) {
+                continue;
+            }
+            const TrackPointer pTrack = PlayerInfo::instance().getTrackInfo(group);
+            if (!pTrack) {
+                continue;
+            }
+            const QString loc = pTrack->getLocation();
+            if (!loc.isEmpty() && !m_playedPaths.contains(loc)) {
+                m_playedPaths.insert(loc);
+                changed = true;
+            }
+        }
+        if (changed) {
+            std::vector<Listener> alive;
+            alive.reserve(m_listeners.size());
+            for (auto& listener : m_listeners) {
+                if (listener.receiver) {
+                    listener.callback();
+                    alive.push_back(std::move(listener));
+                }
+            }
+            m_listeners.swap(alive);
+        }
+    }
+
+    struct Listener {
+        QPointer<QObject> receiver;
+        std::function<void()> callback;
+    };
+
+    QSet<QString> m_playedPaths;
+    std::vector<Listener> m_listeners;
+};
 } // namespace
 
 int QmlLibraryTrackListModel::sourceColumn(int column) const {
@@ -146,6 +243,17 @@ QmlLibraryTrackListModel::QmlLibraryTrackListModel(
                     emit dataChanged(proxyTopLeft, proxyBottomRight, {PlayedInSession});
                 }
             });
+
+    // Live update whenever a deck plays audibly on Master/Main output
+    AudiblePlayedTracker::instance().subscribe(this, [this]() {
+        const int rows = rowCount();
+        if (rows <= 0 || m_columns.empty()) {
+            return;
+        }
+        emit dataChanged(index(0, 0),
+                index(rows - 1, static_cast<int>(m_columns.size()) - 1),
+                {PlayedInSession});
+    });
 }
 
 QVariant QmlLibraryTrackListModel::data(const QModelIndex& proxyIndex, int role) const {
@@ -211,6 +319,15 @@ QVariant QmlLibraryTrackListModel::data(const QModelIndex& proxyIndex, int role)
         return QVariant::fromValue(pColumn->delegate());
         break;
     case PlayedInSession: {
+        // First check live session tracker (audible on Master output)
+        if (pTrackModel != nullptr) {
+            const QUrl trackUrl = pTrackModel->getTrackUrl(
+                    QIdentityProxyModel::mapToSource(proxyIndex));
+            const QString localPath = trackUrl.isLocalFile() ? trackUrl.toLocalFile() : trackUrl.toString();
+            if (AudiblePlayedTracker::instance().isPlayed(localPath)) {
+                return true;
+            }
+        }
         QAbstractItemModel* pCurModel = sourceModel();
         QModelIndex srcIdx = QIdentityProxyModel::mapToSource(proxyIndex);
         while (auto* const pProxy = qobject_cast<QAbstractProxyModel*>(pCurModel)) {

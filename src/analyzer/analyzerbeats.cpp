@@ -10,6 +10,7 @@
 
 #include "analyzer/analyzertrack.h"
 #include "analyzer/constants.h"
+#include "analyzer/plugins/analyzerbeatthis.h"
 #include "analyzer/plugins/analyzerqueenmarybeats.h"
 #include "analyzer/plugins/analyzersoundtouchbeats.h"
 #include "library/rekordbox/rekordboxconstants.h"
@@ -23,6 +24,9 @@
 QList<mixxx::AnalyzerPluginInfo> AnalyzerBeats::availablePlugins() {
     QList<mixxx::AnalyzerPluginInfo> plugins;
     // First one below is the default
+#ifdef Q_OS_ANDROID
+    plugins.append(mixxx::AnalyzerBeatThis::pluginInfo());
+#endif
     plugins.append(mixxx::AnalyzerQueenMaryBeats::pluginInfo());
     plugins.append(mixxx::AnalyzerSoundTouchBeats::pluginInfo());
     return plugins;
@@ -119,6 +123,11 @@ bool AnalyzerBeats::initialize(const AnalyzerTrack& track,
 
     DEBUG_ASSERT(!m_pPlugin);
     if (bShouldAnalyze) {
+#ifdef Q_OS_ANDROID
+        if (m_pluginId == mixxx::AnalyzerBeatThis::pluginInfo().id()) {
+            m_pPlugin = std::make_unique<mixxx::AnalyzerBeatThis>();
+        } else
+#endif
         if (m_pluginId == mixxx::AnalyzerQueenMaryBeats::pluginInfo().id()) {
             m_pPlugin = std::make_unique<mixxx::AnalyzerQueenMaryBeats>();
         } else if (m_pluginId == mixxx::AnalyzerSoundTouchBeats::pluginInfo().id()) {
@@ -326,7 +335,10 @@ void AnalyzerBeats::storeResults(TrackPointer pTrack) {
                 useFixedTempo,
                 m_sampleRate);
 #ifdef Q_OS_ANDROID
-        if (useFixedTempo) {
+        // When BeatThis neural downbeat alignment succeeded, keep its true Tiempo 1 phase
+        // intact instead of letting kickGrid shift bar 1 back onto an off-beat kick.
+        const bool isBeatThis = (m_pluginId == mixxx::AnalyzerBeatThis::pluginInfo().id());
+        if (useFixedTempo && !isBeatThis) {
             pBeats = m_kickGrid.correct(pBeats);
         }
 #endif
