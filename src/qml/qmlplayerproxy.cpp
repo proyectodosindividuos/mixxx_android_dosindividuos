@@ -1112,12 +1112,22 @@ void QmlPlayerProxy::anchorAdjustSpacing(double factor) {
     double prevAnchor = m_beatgridWorkingBeats.first().value();
     double nextAnchor = m_beatgridWorkingBeats.last().value() + 1.0;
 
+    // Read anchors from both local session list and shared AnchorStore so AJ strictly
+    // locks the current region's start anchor and preserves all other regions.
+    const QString trackLoc = m_pCurrentTrack->getLocation();
+    const double bar1 = beatgrid::AnchorStore::instance().bar1(trackLoc);
+    if (bar1 >= 0.0) {
+        if (bar1 <= ph && bar1 > prevAnchor) {
+            prevAnchor = bar1;
+        } else if (bar1 > ph && bar1 < nextAnchor) {
+            nextAnchor = bar1;
+        }
+    }
     for (const auto& a : std::as_const(m_beatgridAnchors)) {
-        if (a.frame <= ph) {
+        if (a.frame <= ph && a.frame > prevAnchor) {
             prevAnchor = a.frame;
-        } else if (a.frame > ph) {
+        } else if (a.frame > ph && a.frame < nextAnchor) {
             nextAnchor = a.frame;
-            break;
         }
     }
 
@@ -1141,11 +1151,20 @@ void QmlPlayerProxy::anchorShiftSegment(double deltaMs) {
     const double sr = m_pCurrentTrack->getSampleRate().value();
     const double deltaFrames = (deltaMs / 1000.0) * sr;
     // Exact reference behavior ("Slip Beatgrid"): slide the ENTIRE grid left/right without changing tempo.
+    const QString trackLoc = m_pCurrentTrack->getLocation();
+    const double sr2 = m_pCurrentTrack->getSampleRate().value();
+    const double tolFrames = std::max(512.0, sr2 * 0.05);
+    const double oldBar1 = beatgrid::AnchorStore::instance().bar1(trackLoc);
+    beatgrid::AnchorStore::instance().clear(trackLoc);
+    if (oldBar1 >= 0.0) {
+        beatgrid::AnchorStore::instance().setBar1(trackLoc, std::max(0.0, oldBar1 + deltaFrames));
+    }
     for (auto& beat : m_beatgridWorkingBeats) {
         beat = audio::FramePos(std::max(0.0, beat.value() + deltaFrames));
     }
     for (auto& a : m_beatgridAnchors) {
         a.frame = std::max(0.0, a.frame + deltaFrames);
+        beatgrid::AnchorStore::instance().addAnchor(trackLoc, a.frame, tolFrames);
     }
     applyBeatgridWorkingState();
 }

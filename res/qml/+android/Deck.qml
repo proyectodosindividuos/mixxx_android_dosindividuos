@@ -494,6 +494,9 @@ Item {
             if (item) {
                 item.currentTrack = Qt.binding(() => root.currentTrack);
                 item.group = Qt.binding(() => root.group);
+                if ("hardwareMode" in item) {
+                    item.hardwareMode = Qt.binding(() => root.hardwareMode);
+                }
             }
         }
     }

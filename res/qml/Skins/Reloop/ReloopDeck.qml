@@ -57,6 +57,7 @@ Rectangle {
     Mixxx.ControlProxy { id: syncControl; group: root.group; key: "sync_enabled" }
     Mixxx.ControlProxy { id: beatSyncPhaseControl; group: root.group; key: "beatsync_phase" }
     Mixxx.ControlProxy { id: scratchEnableControl; group: root.group; key: "scratch_position_enable" }
+    property bool hardwareMode: false
     property bool syncPhaseReleased: false
     Connections {
         target: syncControl
@@ -267,8 +268,9 @@ Rectangle {
                 }
             }
 
-            // PFL (Headphone CUE — crisp white Tabler SVG icon)
+            // PFL (Headphone CUE — only shown in Deck when Mixer is hidden, per Rule 8)
             ReloopBtn {
+                visible: root.hardwareMode
                 Layout.fillWidth: false
                 Layout.fillHeight: true
                 Layout.preferredWidth: 46
@@ -941,13 +943,13 @@ Rectangle {
                                         Layout.fillWidth: true; Layout.fillHeight: true
                                         pressed: bgAjL.pressed; ledColor: root.cyanLed
                                         Text { anchors.centerIn: parent; text: "← AJ"; font.bold: true; font.pixelSize: 7; color: "#E2E8F0" }
-                                        MouseArea { id: bgAjL; anchors.fill: parent; onClicked: { var p = Mixxx.PlayerManager.getPlayer(root.group); if (p) p.anchorAdjustSpacing(0.995); } }
+                                        MouseArea { id: bgAjL; anchors.fill: parent; onClicked: { var p = Mixxx.PlayerManager.getPlayer(root.group); if (p) p.anchorAdjustSpacing(0.985); } }
                                     }
                                     ReloopBtn {
                                         Layout.fillWidth: true; Layout.fillHeight: true
                                         pressed: bgAjR.pressed; ledColor: root.cyanLed
                                         Text { anchors.centerIn: parent; text: "AJ →"; font.bold: true; font.pixelSize: 7; color: "#E2E8F0" }
-                                        MouseArea { id: bgAjR; anchors.fill: parent; onClicked: { var p = Mixxx.PlayerManager.getPlayer(root.group); if (p) p.anchorAdjustSpacing(1.005); } }
+                                        MouseArea { id: bgAjR; anchors.fill: parent; onClicked: { var p = Mixxx.PlayerManager.getPlayer(root.group); if (p) p.anchorAdjustSpacing(1.015); } }
                                     }
                                 }
                                 RowLayout {
@@ -956,13 +958,13 @@ Rectangle {
                                         Layout.fillWidth: true; Layout.fillHeight: true
                                         pressed: bgMvL.pressed; ledColor: root.cyanLed
                                         Text { anchors.centerIn: parent; text: "< MV"; font.bold: true; font.pixelSize: 7; color: "#E2E8F0" }
-                                        MouseArea { id: bgMvL; anchors.fill: parent; onClicked: { var p = Mixxx.PlayerManager.getPlayer(root.group); if (p) p.anchorShiftSegment(-5.0); } }
+                                        MouseArea { id: bgMvL; anchors.fill: parent; onClicked: { var p = Mixxx.PlayerManager.getPlayer(root.group); if (p) p.anchorShiftSegment(-15.0); } }
                                     }
                                     ReloopBtn {
                                         Layout.fillWidth: true; Layout.fillHeight: true
                                         pressed: bgMvR.pressed; ledColor: root.cyanLed
                                         Text { anchors.centerIn: parent; text: "MV >"; font.bold: true; font.pixelSize: 7; color: "#E2E8F0" }
-                                        MouseArea { id: bgMvR; anchors.fill: parent; onClicked: { var p = Mixxx.PlayerManager.getPlayer(root.group); if (p) p.anchorShiftSegment(5.0); } }
+                                        MouseArea { id: bgMvR; anchors.fill: parent; onClicked: { var p = Mixxx.PlayerManager.getPlayer(root.group); if (p) p.anchorShiftSegment(15.0); } }
                                     }
                                 }
                                 RowLayout {
