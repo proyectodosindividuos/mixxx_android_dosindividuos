@@ -1,7 +1,8 @@
-Novedades (v2.4.21-m1.12.0)
-• Corrección crítica de arranque: movido el overlay de números de compás y pastillas BPM fuera de la propiedad renderers en WaveformDisplay.qml para que la app cargue de inmediato en v2.4.20+.
-• Incluye todas las mejoras de v2.4.20 (vista previa WaveformOverview en Reloop y DI Platinum, números de compás -1, 1, 2, 3… y pastillas rojas de BPM, y barra de progreso en vivo al reanalizar).
+Novedades (v2.4.22-m1.12.0)
+• Espacio restaurado en platos, pads y mixer: la vista previa WaveformOverview ahora toma toda su altura únicamente de las ondas RGB superiores (sin encoger la parte inferior).
+• Animaciones hardware de cabina en Reloop, DI Platinum y Classic: botón PLAY titilando en verde cuando hay pista pausada y pulso blanco con escala breve en los pads de Hotcue al cruzar el playhead.
+• Aviso visual de últimos 30 segundos en rojo pulsante en el reloj de tiempo y destello cian de confirmación al cargar una canción nueva.
 
 Versiones anteriores
-• v2.4.20: Vista previa completa en Reloop/DI Platinum, compases/BPM en onda y progreso en Biblioteca.
-• v2.4.19: Autoguardado bidireccional de Serato BeatGrid al reanalizar, fix ×2/÷2 y actualizador 30 s.
+• v2.4.21: Corrección de arranque del overlay de compases y pastillas de BPM sobre la onda RGB.
+• v2.4.20: Vista previa completa en Reloop/DI Platinum, compases/BPM en onda y barra de progreso en Biblioteca.

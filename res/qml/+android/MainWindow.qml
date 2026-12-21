@@ -1169,12 +1169,12 @@ Item {
                 readonly property real scrollingHeight: Math.max(0, height - waveDeckBarHeight)
 
                 SplitView.fillHeight: root.viewMode === 3 || (root.viewMode === 1 && !library.visible)
-                SplitView.minimumHeight: (root.viewMode === 1 && !root.maximizeLibrary && !root.autoMixOpenInLibrary) ? 80 : 0
+                SplitView.minimumHeight: (root.viewMode === 1 && !root.maximizeLibrary && !root.autoMixOpenInLibrary) ? 56 : 0
                 SplitView.preferredHeight: {
                     if (root.viewMode === 2 || root.maximizeLibrary || root.autoMixOpenInLibrary) return 0;
                     if (root.viewMode === 3) return splitView.height;
                     if (root.viewMode === 0) return Math.round(splitView.height * 0.42);
-                    return Math.max(80, Math.min(130, Math.round(splitView.height * 0.32)));
+                    return Math.max(56, Math.min(100, Math.round(splitView.height * 0.22)));
                 }
                 visible: root.viewMode !== 2 && !root.maximizeLibrary && !root.autoMixOpenInLibrary
 
@@ -1272,12 +1272,12 @@ Item {
             Item {
                 id: lowerSection
 
-                readonly property real maxDeckRowHeight: Math.max(150, Math.round(splitView.height * 0.72))
+                readonly property real maxDeckRowHeight: Math.max(150, Math.round(splitView.height * 0.80))
                 readonly property real targetDeckHeight: (root.viewMode === 2 || root.maximizeLibrary) ? 70 : mixer.height
 
                 SplitView.fillHeight: root.viewMode === 0 || root.viewMode === 2 || root.maximizeLibrary || (root.viewMode === 1 && library.visible)
-                SplitView.minimumHeight: (root.viewMode === 1 && !root.maximizeLibrary) ? Math.min(targetDeckHeight, Math.round(splitView.height * 0.72)) : 60
-                SplitView.preferredHeight: (root.viewMode === 1 && !library.visible) ? Math.min(targetDeckHeight, lowerSection.maxDeckRowHeight) : Math.round(splitView.height * 0.72)
+                SplitView.minimumHeight: (root.viewMode === 1 && !root.maximizeLibrary) ? Math.min(targetDeckHeight, Math.round(splitView.height * 0.78)) : 60
+                SplitView.preferredHeight: (root.viewMode === 1 && !library.visible) ? Math.min(targetDeckHeight, lowerSection.maxDeckRowHeight) : Math.round(splitView.height * 0.78)
                 visible: root.viewMode !== 3
 
                 Deck {

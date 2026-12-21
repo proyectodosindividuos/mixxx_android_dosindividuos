@@ -85,4 +85,21 @@ Skin.ControlButton {
         group: root.group
         key: "track_loaded"
     }
+
+    // Hardware booth blink: pulsing green ring when paused with a loaded track
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: 2
+        radius: 6
+        color: "transparent"
+        border.color: "#00e676"
+        border.width: 2
+        visible: trackLoadedControl.value > 0 && root.value <= 0
+        SequentialAnimation on opacity {
+            running: trackLoadedControl.value > 0 && root.value <= 0
+            loops: Animation.Infinite
+            NumberAnimation { from: 0.25; to: 1.0; duration: 480 }
+            NumberAnimation { from: 1.0; to: 0.25; duration: 480 }
+        }
+    }
 }

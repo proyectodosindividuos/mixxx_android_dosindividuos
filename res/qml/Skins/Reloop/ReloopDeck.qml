@@ -173,8 +173,37 @@ Rectangle {
                 Layout.preferredWidth: 74
                 radius: 4
                 color: "#090B0F"
-                border.width: 1
-                border.color: "#2C323C"
+                border.width: (isEnding || loadFlashRect.opacity > 0.05) ? 2 : 1
+                border.color: isEnding ? "#EF4444" : (loadFlashRect.opacity > 0.05 ? "#38BDF8" : "#2C323C")
+                readonly property double remainingSecs: durationControl.value > 0 ? Math.max(0, (1.0 - playPosControl.value) * durationControl.value) : 999
+                readonly property bool isEnding: trackLoadedControl.value > 0 && remainingSecs <= 30 && (root.isRemoteSlave ? Mixxx.DualDeck.slavePlaying : playControl.value > 0)
+
+                Rectangle {
+                    id: loadFlashRect
+                    anchors.fill: parent
+                    radius: parent.radius
+                    color: "#38BDF8"
+                    opacity: 0
+                    SequentialAnimation on opacity {
+                        id: loadFlashAnim
+                        running: false
+                        NumberAnimation { to: 0.45; duration: 110 }
+                        NumberAnimation { to: 0.0; duration: 280 }
+                    }
+                }
+                Connections {
+                    target: trackLoadedControl
+                    function onValueChanged() {
+                        if (trackLoadedControl.value > 0) loadFlashAnim.restart();
+                    }
+                }
+                SequentialAnimation on opacity {
+                    running: parent.isEnding
+                    loops: Animation.Infinite
+                    NumberAnimation { to: 0.45; duration: 350 }
+                    NumberAnimation { to: 1.0; duration: 350 }
+                    onRunningChanged: if (!running) parent.opacity = 1.0
+                }
 
                 Text {
                     anchors.centerIn: parent
@@ -623,6 +652,44 @@ Rectangle {
 
                                             Skin.Hotcue {
                                                 id: hotcue
+                                                property real lastPlayPos: -1
+                                                Mixxx.ControlProxy { id: hcPosProxy; group: root.group; key: "hotcue_" + (index + 1) + "_position" }
+                                                Mixxx.ControlProxy { id: hcSamplesProxy; group: root.group; key: "track_samples" }
+                                                SequentialAnimation {
+                                                    id: hcPassPulse
+                                                    ParallelAnimation {
+                                                        NumberAnimation { target: hotcue; property: "scale"; from: 1.0; to: 1.08; duration: 90 }
+                                                        NumberAnimation { target: hcPassFlash; property: "opacity"; from: 0.0; to: 0.9; duration: 80 }
+                                                    }
+                                                    ParallelAnimation {
+                                                        NumberAnimation { target: hotcue; property: "scale"; to: 1.0; duration: 160 }
+                                                        NumberAnimation { target: hcPassFlash; property: "opacity"; to: 0.0; duration: 170 }
+                                                    }
+                                                }
+                                                Rectangle {
+                                                    id: hcPassFlash
+                                                    anchors.fill: parent
+                                                    radius: 4
+                                                    color: "transparent"
+                                                    border.color: "#FFFFFF"
+                                                    border.width: 2.5
+                                                    opacity: 0
+                                                    z: 10
+                                                }
+                                                Connections {
+                                                    target: playPosControl
+                                                    function onValueChanged() {
+                                                        if (playControl.value <= 0 || hcPosProxy.value < 0 || hcSamplesProxy.value <= 0) {
+                                                            hotcue.lastPlayPos = playPosControl.value;
+                                                            return;
+                                                        }
+                                                        const cueNorm = hcPosProxy.value / hcSamplesProxy.value;
+                                                        if (hotcue.lastPlayPos >= 0 && hotcue.lastPlayPos < cueNorm && playPosControl.value >= cueNorm) {
+                                                            hcPassPulse.restart();
+                                                        }
+                                                        hotcue.lastPlayPos = playPosControl.value;
+                                                    }
+                                                }
                                                 activate: !root.isRemoteSlave && !Mixxx.ControllerLearning.active && padMa.pressedButtons === Qt.LeftButton && !padPopup.opened
                                                 group: root.group
                                                 hotcueNumber: index + 1
@@ -1063,10 +1130,29 @@ Rectangle {
                             radius: width / 2
                             z: 4
                             readonly property bool isPlaying: root.isRemoteSlave ? Mixxx.DualDeck.slavePlaying : (playControl.value > 0)
+                            readonly property bool shouldBlink: trackLoadedControl.value > 0 && !isPlaying
                             active: isPlaying
                             alwaysTintBorder: true
                             pressed: playMa.pressed
                             ledColor: root.greenLed
+
+                            // Hardware booth blink: pulsing green ring when paused with a loaded track
+                            Rectangle {
+                                id: playBlinkRing
+                                anchors.fill: parent
+                                anchors.margins: 1
+                                radius: width / 2
+                                color: "transparent"
+                                border.color: "#22C55E"
+                                border.width: 2.5
+                                visible: playRoundBtn.shouldBlink
+                                SequentialAnimation on opacity {
+                                    running: playRoundBtn.shouldBlink
+                                    loops: Animation.Infinite
+                                    NumberAnimation { from: 0.25; to: 1.0; duration: 480 }
+                                    NumberAnimation { from: 1.0; to: 0.25; duration: 480 }
+                                }
+                            }
 
                             // Vector Play Triangle (shown when paused)
                             Image {

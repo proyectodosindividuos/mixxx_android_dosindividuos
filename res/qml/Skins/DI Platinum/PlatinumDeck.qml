@@ -571,6 +571,7 @@ Rectangle {
                             Repeater {
                                 model: 8
                                 delegate: Item {
+                                    id: ptHcDelegate
                                     required property int index
                                     readonly property int cueNum: index + 1
                                     width: padHost.padSide
@@ -627,6 +628,46 @@ Rectangle {
                                         color: isSet ? Qt.rgba(padColor.r, padColor.g, padColor.b, 0.28) : "transparent"
                                         border.width: isSet ? 2 : 1
                                         border.color: isSet ? padColor : "#94A3B8"
+                                    }
+
+                                    // Playhead pass-over flash (white border + brief 1.0->1.08->1.0 scale)
+                                    property real lastPlayPos: -1
+                                    Mixxx.ControlProxy { id: ptHcPos; group: root.group; key: "hotcue_" + cueNum + "_position" }
+                                    Mixxx.ControlProxy { id: ptHcSamples; group: root.group; key: "track_samples" }
+                                    Rectangle {
+                                        id: ptHcFlash
+                                        anchors.fill: parent
+                                        radius: 4
+                                        color: "transparent"
+                                        border.color: "#FFFFFF"
+                                        border.width: 2.5
+                                        opacity: 0
+                                        z: 10
+                                    }
+                                    SequentialAnimation {
+                                        id: ptHcPulse
+                                        ParallelAnimation {
+                                            NumberAnimation { target: ptHcFlash; property: "opacity"; from: 0.0; to: 0.95; duration: 80 }
+                                            NumberAnimation { target: ptHcDelegate; property: "scale"; from: 1.0; to: 1.07; duration: 90 }
+                                        }
+                                        ParallelAnimation {
+                                            NumberAnimation { target: ptHcFlash; property: "opacity"; to: 0.0; duration: 170 }
+                                            NumberAnimation { target: ptHcDelegate; property: "scale"; to: 1.0; duration: 160 }
+                                        }
+                                    }
+                                    Connections {
+                                        target: playPosControl
+                                        function onValueChanged() {
+                                            if (!ptHcDelegate.isSet || playControl.value <= 0 || ptHcPos.value < 0 || ptHcSamples.value <= 0) {
+                                                ptHcDelegate.lastPlayPos = playPosControl.value;
+                                                return;
+                                            }
+                                            const cueNorm = ptHcPos.value / ptHcSamples.value;
+                                            if (ptHcDelegate.lastPlayPos >= 0 && ptHcDelegate.lastPlayPos < cueNorm && playPosControl.value >= cueNorm) {
+                                                ptHcPulse.restart();
+                                            }
+                                            ptHcDelegate.lastPlayPos = playPosControl.value;
+                                        }
                                     }
 
                                     Text {
@@ -1023,6 +1064,23 @@ Rectangle {
                 active: playControl.value > 0
                 pressed: playMa.pressed
                 activeColor: root.playGreen
+
+                // Hardware booth blink: pulsing green ring when paused with a loaded track
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    radius: 6
+                    color: "transparent"
+                    border.color: "#16A34A"
+                    border.width: 2
+                    visible: trackLoadedControl.value > 0 && playControl.value <= 0
+                    SequentialAnimation on opacity {
+                        running: trackLoadedControl.value > 0 && playControl.value <= 0
+                        loops: Animation.Infinite
+                        NumberAnimation { from: 0.25; to: 1.0; duration: 480 }
+                        NumberAnimation { from: 1.0; to: 0.25; duration: 480 }
+                    }
+                }
 
                 Row {
                     anchors.centerIn: parent
