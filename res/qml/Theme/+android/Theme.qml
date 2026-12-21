@@ -61,6 +61,7 @@ QtObject {
     property color cueActiveColor: "#ff9800"
     property string customDeckUrl: ""
     property string customMixerUrl: ""
+    property bool editHotcueColors: false
     property color padTrayColor: "transparent"
     property color playActiveColor: "#00e676"
     property color knobBackgroundColor: "#262626"
@@ -156,6 +157,7 @@ QtObject {
         pflActiveButtonColor = "#01dcfc";
         customDeckUrl = "";
         customMixerUrl = "";
+        editHotcueColors = false;
         imgPaperBackground = "";
         imgSectionBackground = "images/section.svg";
         imgButton = "images/button.svg";

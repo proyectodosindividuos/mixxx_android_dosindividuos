@@ -332,7 +332,9 @@ Item {
             }
         }
 
-        FrameAnimation {
+        Timer {
+            interval: 16
+            repeat: true
             running: root.visible && root.width > 0
             onTriggered: {
                 const labels = waveformDisplay.visibleBeatLabels();

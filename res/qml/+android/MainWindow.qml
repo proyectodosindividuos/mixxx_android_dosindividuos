@@ -949,11 +949,13 @@ Item {
                         Skin.Button {
                             id: editDeckButton
                             Layout.preferredHeight: 28
-                            Layout.preferredWidth: 40
-                            activeColor: Theme.white
+                            Layout.preferredWidth: 42
+                            activeColor: "#F59E0B"
                             checkable: true
+                            checked: Theme.editHotcueColors
+                            onCheckedChanged: Theme.editHotcueColors = checked
                             text: qsTr("Edit")
-                            visible: !root.applicationWindow.isMobile
+                            visible: true
                         }
 
                         DeckComponent.WaveStyleButton {

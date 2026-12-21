@@ -690,7 +690,7 @@ Rectangle {
                                                         hotcue.lastPlayPos = playPosControl.value;
                                                     }
                                                 }
-                                                activate: !root.isRemoteSlave && !Mixxx.ControllerLearning.active && padMa.pressedButtons === Qt.LeftButton && !padPopup.opened
+                                                activate: !root.isRemoteSlave && !Mixxx.ControllerLearning.active && !Theme.editHotcueColors && padMa.pressedButtons === Qt.LeftButton && !padPopup.opened
                                                 group: root.group
                                                 hotcueNumber: index + 1
                                                 onIsSetChanged: { if (!isSet) padPopup.close(); }
@@ -715,8 +715,8 @@ Rectangle {
                                                 anchors.fill: parent
                                                 radius: 3
                                                 color: "transparent"
-                                                border.width: 1
-                                                border.color: hotcue.isSet ? Qt.lighter(hotcue.color, 1.25) : "#2C3340"
+                                                border.width: (Theme.editHotcueColors && hotcue.isSet) ? 2 : 1
+                                                border.color: (Theme.editHotcueColors && hotcue.isSet) ? "#FBBF24" : (hotcue.isSet ? Qt.lighter(hotcue.color, 1.25) : "#2C3340")
                                             }
                                             Text {
                                                 anchors.centerIn: parent
@@ -735,17 +735,22 @@ Rectangle {
                                                         Mixxx.ControllerLearning.tapUiControl(root.group, "hotcue_" + (index + 1) + "_activate");
                                                         return;
                                                     }
+                                                    if (Theme.editHotcueColors) {
+                                                        if (hotcue.isSet) padPopup.open();
+                                                        return;
+                                                    }
                                                     if (root.isRemoteSlave) {
                                                         Mixxx.DualDeck.sendDeckCommand("hotcue_press", index + 1);
                                                     }
                                                 }
                                                 onReleased: {
-                                                    if (root.isRemoteSlave && !Mixxx.ControllerLearning.active) {
+                                                    if (root.isRemoteSlave && !Mixxx.ControllerLearning.active && !Theme.editHotcueColors) {
                                                         Mixxx.DualDeck.sendDeckCommand("hotcue_release", index + 1);
                                                     }
                                                 }
                                                 onPressAndHold: {
-                                                    if (!root.isRemoteSlave && hotcue.isSet) padPopup.open();
+                                                    // Intentionally empty: pads remain pure HOLD in live mode.
+                                                    // Use TopBar "Edit" button to change Hotcue colors safely.
                                                 }
                                             }
                                         }

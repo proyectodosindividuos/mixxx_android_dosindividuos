@@ -9,10 +9,12 @@ Popup {
 
     required property Hotcue hotcue
 
+    parent: Overlay.overlay
+    anchors.centerIn: Overlay.overlay
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
     contentHeight: colorGrid.implicitHeight + clearButton.implicitHeight + 12
     contentWidth: colorGrid.implicitWidth
-    dim: false
+    dim: true
     focus: true
     modal: true
     padding: 10
