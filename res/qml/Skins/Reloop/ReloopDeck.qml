@@ -55,6 +55,23 @@ Rectangle {
     Mixxx.ControlProxy { id: playToggleControl; group: root.group; key: "play" }
     Mixxx.ControlProxy { id: cueControl; group: root.group; key: "cue_default" }
     Mixxx.ControlProxy { id: syncControl; group: root.group; key: "sync_enabled" }
+    Mixxx.ControlProxy { id: beatSyncPhaseControl; group: root.group; key: "beatsync_phase" }
+    Mixxx.ControlProxy { id: scratchEnableControl; group: root.group; key: "scratch_position_enable" }
+    property bool syncPhaseReleased: false
+    Connections {
+        target: syncControl
+        function onValueChanged() {
+            if (syncControl.value <= 0) root.syncPhaseReleased = false;
+        }
+    }
+    Connections {
+        target: scratchEnableControl
+        function onValueChanged() {
+            if (scratchEnableControl.value > 0 && syncControl.value > 0) {
+                root.syncPhaseReleased = true;
+            }
+        }
+    }
     Mixxx.ControlProxy { id: slipControl; group: root.group; key: "slip_enabled" }
     Mixxx.ControlProxy { id: keylockControl; group: root.group; key: "keylock" }
     Mixxx.ControlProxy { id: pflControl; group: root.group; key: "pfl" }
@@ -1053,20 +1070,26 @@ Rectangle {
                             z: 4
                             active: syncControl.value > 0
                             pressed: syncMa.pressed
-                            ledColor: root.cyanLed
+                            ledColor: root.syncPhaseReleased ? "#F59E0B" : "#38BDF8"
                             Text {
                                 anchors.centerIn: parent
                                 text: "SYNC"
                                 font.bold: true
                                 font.pixelSize: 7
-                                color: parent.active ? "#E0F7FF" : "#CBD5E1"
+                                color: parent.active ? (root.syncPhaseReleased ? "#FEF3C7" : "#E0F7FF") : "#CBD5E1"
                             }
                             MouseArea {
                                 id: syncMa
                                 anchors.fill: parent
                                 onClicked: {
                                     if (Mixxx.ControllerLearning.active) { Mixxx.ControllerLearning.tapUiControl(root.group, "sync_enabled"); return; }
-                                    syncControl.value = syncControl.value > 0 ? 0 : 1;
+                                    if (syncControl.value > 0 && root.syncPhaseReleased) {
+                                        beatSyncPhaseControl.trigger();
+                                        root.syncPhaseReleased = false;
+                                    } else {
+                                        syncControl.value = syncControl.value > 0 ? 0 : 1;
+                                        root.syncPhaseReleased = false;
+                                    }
                                 }
                             }
                         }

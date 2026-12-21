@@ -34,7 +34,7 @@ Mixxx.WaveformOverview {
         return "";
     }
 
-    minuteMarkers: Mixxx.Config.waveformOverviewMinuteMarkers
+    minuteMarkers: true
     analyzerProgress: root.playerAnalyzerProgress
     normalized: Mixxx.Config.waveformOverviewNormalized
     renderer: Mixxx.Config.waveformOverviewType === 0 ? Mixxx.WaveformOverview.Renderer.Filtered : Mixxx.Config.waveformOverviewType === 1 ? Mixxx.WaveformOverview.Renderer.HSV : Mixxx.WaveformOverview.Renderer.RGB

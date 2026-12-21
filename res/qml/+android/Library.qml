@@ -136,6 +136,173 @@ Item {
     }
 
     Popup {
+        id: analyzeOptionsPopup
+        modal: true
+        focus: true
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(340, (Overlay.overlay ? Overlay.overlay.width : 380) - 32)
+        padding: 14
+
+        property bool analyzeKey: true
+        property bool analyzeBpm: true
+        property bool flexibleMode: true
+        property int bpmRangeIdx: 0
+        readonly property var bpmRanges: ["Ninguno", "68–135", "78–155", "88–175", "98–195"]
+
+        background: Rectangle {
+            color: "#14171f"
+            border.color: "#38BDF8"
+            border.width: 1
+            radius: 8
+        }
+
+        ColumnLayout {
+            width: parent.width
+            spacing: 10
+
+            Text {
+                text: qsTr("Configuración del análisis")
+                color: "#7DD3FC"
+                font.bold: true
+                font.pixelSize: 13
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 32
+                    radius: 6
+                    color: analyzeOptionsPopup.analyzeKey ? "#0F2B3A" : "#1C212C"
+                    border.color: analyzeOptionsPopup.analyzeKey ? "#38BDF8" : "#323A49"
+                    Text {
+                        anchors.centerIn: parent
+                        text: (analyzeOptionsPopup.analyzeKey ? "✓ " : "") + qsTr("Tonalidad")
+                        color: analyzeOptionsPopup.analyzeKey ? "#E0F7FF" : "#94A3B8"
+                        font.bold: true
+                        font.pixelSize: 10
+                    }
+                    MouseArea { anchors.fill: parent; onClicked: analyzeOptionsPopup.analyzeKey = !analyzeOptionsPopup.analyzeKey }
+                }
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 32
+                    radius: 6
+                    color: analyzeOptionsPopup.analyzeBpm ? "#0F2B3A" : "#1C212C"
+                    border.color: analyzeOptionsPopup.analyzeBpm ? "#38BDF8" : "#323A49"
+                    Text {
+                        anchors.centerIn: parent
+                        text: (analyzeOptionsPopup.analyzeBpm ? "✓ " : "") + qsTr("BPM / BeatGrid")
+                        color: analyzeOptionsPopup.analyzeBpm ? "#E0F7FF" : "#94A3B8"
+                        font.bold: true
+                        font.pixelSize: 10
+                    }
+                    MouseArea { anchors.fill: parent; onClicked: analyzeOptionsPopup.analyzeBpm = !analyzeOptionsPopup.analyzeBpm }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 4
+                    Text { text: qsTr("Rango de BPM"); color: "#94A3B8"; font.pixelSize: 9; font.bold: true }
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 30
+                        radius: 6
+                        color: "#0D1117"
+                        border.color: "#323A49"
+                        Text {
+                            anchors.centerIn: parent
+                            text: analyzeOptionsPopup.bpmRanges[analyzeOptionsPopup.bpmRangeIdx] + " ▾"
+                            color: "#F1F5F9"
+                            font.bold: true
+                            font.pixelSize: 10
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: analyzeOptionsPopup.bpmRangeIdx = (analyzeOptionsPopup.bpmRangeIdx + 1) % analyzeOptionsPopup.bpmRanges.length
+                        }
+                    }
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 4
+                    Text { text: qsTr("Modo BeatGrid"); color: "#94A3B8"; font.pixelSize: 9; font.bold: true }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 4
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 30
+                            radius: 6
+                            color: analyzeOptionsPopup.flexibleMode ? "#123857" : "#1C212C"
+                            border.color: analyzeOptionsPopup.flexibleMode ? "#38BDF8" : "#323A49"
+                            Text {
+                                anchors.centerIn: parent
+                                text: qsTr("Flexible")
+                                color: analyzeOptionsPopup.flexibleMode ? "#E0F7FF" : "#94A3B8"
+                                font.bold: true
+                                font.pixelSize: 10
+                            }
+                            MouseArea { anchors.fill: parent; onClicked: analyzeOptionsPopup.flexibleMode = true }
+                        }
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 30
+                            radius: 6
+                            color: !analyzeOptionsPopup.flexibleMode ? "#123857" : "#1C212C"
+                            border.color: !analyzeOptionsPopup.flexibleMode ? "#38BDF8" : "#323A49"
+                            Text {
+                                anchors.centerIn: parent
+                                text: qsTr("Fijo")
+                                color: !analyzeOptionsPopup.flexibleMode ? "#E0F7FF" : "#94A3B8"
+                                font.bold: true
+                                font.pixelSize: 10
+                            }
+                            MouseArea { anchors.fill: parent; onClicked: analyzeOptionsPopup.flexibleMode = false }
+                        }
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                Rectangle {
+                    Layout.preferredWidth: 86
+                    Layout.preferredHeight: 32
+                    radius: 6
+                    color: "#1d222d"
+                    border.color: "#323A49"
+                    Text { anchors.centerIn: parent; text: qsTr("Cerrar"); color: "#cbd5e1"; font.bold: true; font.pixelSize: 10 }
+                    MouseArea { anchors.fill: parent; onClicked: analyzeOptionsPopup.close() }
+                }
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 32
+                    radius: 6
+                    color: "#0E7490"
+                    border.color: "#38BDF8"
+                    Text { anchors.centerIn: parent; text: qsTr("Analizar biblioteca"); color: "#FFFFFF"; font.bold: true; font.pixelSize: 10 }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            Mixxx.MobileLibrary.rescanLibrary();
+                            analyzeOptionsPopup.close();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Popup {
         id: resetPlayedDialog
         modal: true
         focus: true
@@ -518,6 +685,60 @@ Item {
                                     root.applySearch();
                                 }
                             }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.fillHeight: true
+                Layout.preferredWidth: 88
+                radius: 6
+                color: "#152338"
+                border.color: "#38BDF8"
+                border.width: 1
+
+                RowLayout {
+                    anchors.fill: parent
+                    spacing: 0
+
+                    Item {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        Text {
+                            anchors.centerIn: parent
+                            text: qsTr("Analizar")
+                            color: "#E0F7FF"
+                            font.bold: true
+                            font.pixelSize: 9
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: Mixxx.MobileLibrary.rescanLibrary()
+                        }
+                    }
+
+                    Rectangle {
+                        width: 1
+                        Layout.fillHeight: true
+                        Layout.topMargin: 4
+                        Layout.bottomMargin: 4
+                        color: "#2C4C70"
+                    }
+
+                    Item {
+                        Layout.preferredWidth: 22
+                        Layout.fillHeight: true
+                        Text {
+                            anchors.centerIn: parent
+                            text: "▾"
+                            color: "#7DD3FC"
+                            font.bold: true
+                            font.pixelSize: 10
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: analyzeOptionsPopup.open()
                         }
                     }
                 }

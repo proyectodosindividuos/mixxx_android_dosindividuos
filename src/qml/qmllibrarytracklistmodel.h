@@ -24,7 +24,8 @@ class QmlLibraryTrackListModel : public QIdentityProxyModel {
         FileURL,
         CoverArt,
         Delegate,
-        PlayedInSession
+        PlayedInSession,
+        IsMissing
     };
     Q_ENUM(Roles);
 

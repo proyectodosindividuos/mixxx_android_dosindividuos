@@ -397,6 +397,7 @@ Rectangle {
             required property var display
             required property string file_url
             required property bool played_in_session
+            required property bool is_missing
             required property int row
             required property bool selected
 
@@ -411,6 +412,7 @@ Rectangle {
                 property var display: item.display
                 property url file_url: item.file_url
                 property bool played_in_session: item.played_in_session
+                property bool is_missing: item.is_missing
                 property int row: item.row
                 property bool selected: item.selected
                 property var tableView: view

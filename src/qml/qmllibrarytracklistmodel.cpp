@@ -40,6 +40,7 @@ const QHash<int, QByteArray> kRoleNames = {
         {QmlLibraryTrackListModel::FileURL, "file_url"},
         {QmlLibraryTrackListModel::CoverArt, "cover_art"},
         {QmlLibraryTrackListModel::PlayedInSession, "played_in_session"},
+        {QmlLibraryTrackListModel::IsMissing, "is_missing"},
 };
 
 QColor colorFromRgbCode(double colorValue) {
@@ -398,6 +399,25 @@ QVariant QmlLibraryTrackListModel::data(const QModelIndex& proxyIndex, int role)
             return true;
         }
         return false;
+    }
+    case IsMissing: {
+        QAbstractItemModel* pCurModel = sourceModel();
+        QModelIndex srcIdx = QIdentityProxyModel::mapToSource(proxyIndex);
+        while (auto* const pProxy = qobject_cast<QAbstractProxyModel*>(pCurModel)) {
+            srcIdx = pProxy->mapToSource(srcIdx);
+            pCurModel = pProxy->sourceModel();
+        }
+        auto* const pBaseTable = qobject_cast<BaseTrackTableModel*>(pCurModel);
+        if (pBaseTable == nullptr || !srcIdx.isValid()) {
+            return false;
+        }
+        const int missingCol = pBaseTable->fieldIndex(ColumnCache::COLUMN_TRACKLOCATIONSTABLE_FSDELETED);
+        if (missingCol < 0) {
+            return false;
+        }
+        const QModelIndex missingIdx = srcIdx.siblingAtColumn(missingCol);
+        return pBaseTable->data(missingIdx, Qt::EditRole).toBool() ||
+                pBaseTable->data(missingIdx, Qt::DisplayRole).toInt() > 0;
     }
     }
     if (pColumn->columnIdx() < 0) {

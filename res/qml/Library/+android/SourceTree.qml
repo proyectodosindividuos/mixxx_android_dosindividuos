@@ -466,6 +466,7 @@ Mixxx.LibrarySourceTree {
 
         readonly property var caps: capabilities
         readonly property bool isPlayedInSession: Boolean((cell.parent && typeof cell.parent.played_in_session !== "undefined") ? cell.parent.played_in_session : (typeof played_in_session !== "undefined" ? played_in_session : false))
+        readonly property bool isMissingTrack: Boolean((cell.parent && typeof cell.parent.is_missing !== "undefined") ? cell.parent.is_missing : (typeof is_missing !== "undefined" ? is_missing : false))
 
         LibraryComponent.Track {
             id: dragArea
@@ -492,7 +493,7 @@ Mixxx.LibrarySourceTree {
 
             anchors.fill: parent
             anchors.leftMargin: 15
-            color: selected ? Theme.white : (cell.isPlayedInSession ? "#dc2626" : Theme.textColor)
+            color: selected ? Theme.white : (cell.isMissingTrack ? "#F59E0B" : (cell.isPlayedInSession ? "#dc2626" : Theme.textColor))
             elide: Text.ElideRight
             font.pixelSize: 14
             text: display ?? ""
@@ -550,6 +551,7 @@ Mixxx.LibrarySourceTree {
 
         readonly property var caps: capabilities
         readonly property bool isPlayedInSession: Boolean((keyCell.parent && typeof keyCell.parent.played_in_session !== "undefined") ? keyCell.parent.played_in_session : (typeof played_in_session !== "undefined" ? played_in_session : false))
+        readonly property bool isMissingTrack: Boolean((keyCell.parent && typeof keyCell.parent.is_missing !== "undefined") ? keyCell.parent.is_missing : (typeof is_missing !== "undefined" ? is_missing : false))
         readonly property int compat: root.checkCamelotCompatibility(display)
 
         LibraryComponent.Track {
@@ -596,7 +598,7 @@ Mixxx.LibrarySourceTree {
                     id: keyText
                     font.bold: keyCell.compat > 0
                     font.pixelSize: 12
-                    color: selected ? Theme.white : (keyCell.isPlayedInSession ? "#dc2626" : (keyCell.compat === 2 ? Theme.libraryKeyMatchColor : (keyCell.compat === 1 ? Theme.libraryKeyHarmonicText : Theme.textColor)))
+                    color: selected ? Theme.white : (keyCell.isMissingTrack ? "#F59E0B" : (keyCell.isPlayedInSession ? "#dc2626" : (keyCell.compat === 2 ? Theme.libraryKeyMatchColor : (keyCell.compat === 1 ? Theme.libraryKeyHarmonicText : Theme.textColor))))
                     text: display ?? ""
                 }
             }
