@@ -1,10 +1,10 @@
 {
-  "version_code": 133,
-  "version_name": "2.4.23-m1.12.0",
-  "apk_name": "mixxx-android-v2.4.23-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.4.23-m1.12.0/mixxx-android-v2.4.23-m1.12.0-signed.apk",
+  "version_code": 134,
+  "version_name": "2.4.24-m1.12.0",
+  "apk_name": "mixxx-android-v2.4.24-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.4.24-m1.12.0/mixxx-android-v2.4.24-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
   "size": 307996688,
-  "sha256": "b35145595a9f11ab8002e2b64adc6ad6ff2e3fb6ee70906f30540e99c2ba69a4",
-  "notes": "v2.4.23-m1.12.0 (Actual)\n- Nuevo motor neuronal IA BeatThis Small (ONNX) para detectar beats, BPM variable y el verdadero Tiempo 1 del compas en canciones clasicas u organicas.\n- Las canciones reproducidas se pintan en rojo sangre al instante solo cuando salen al aire por Master (monitoreo en audifonos no cuenta).\n- Corregido el error de numeros de compas (-1, 1, 2, 3...) y etiquetas rojas de BPM sobre la onda RGB.\n- Incluye respaldo automatico a Queen Mary si algun archivo no puede ser procesado por el modelo IA.\n\nv2.4.22-m1.12.0\n- Altura de onda restaurada y animaciones de Play parpadeante, pulso de Hotcues, aviso de 30 s y destello al cargar.\n\nv2.4.21-m1.12.0\n- Correccion de arranque moviendo la capa de etiquetas de compas fuera del renderer de ondas."
+  "sha256": "a7666aaf36d50568cbb8d78b2a01cd786f64c6570c16acaf2c0d7243ec3573dd",
+  "notes": "v2.4.24-m1.12.0 (Actual)\n- Corregida la activacion real del motor neuronal IA BeatThis Small (ahora acepta espectrogramas 2D de logmel.onnx y detecta el verdadero Tiempo 1 en canciones viejas).\n- Numeros de compas fluidos a 60 FPS sin parpadeo mediante pool fijo reutilizable, con fondo oscuro semitransparente y borde azul electrico.\n- Pastillas rojas de cambio de BPM estables al desplazarse por el borde izquierdo de la onda.\n- Boton Reset de pistas reproducidas corregido: limpia tambien la memoria de sesion al instante y muestra su icono SVG sin caracteres rotos.\n\nv2.4.23-m1.12.0\n- Integracion inicial de IA BeatThis Small (ONNX), marcado rojo sangre solo al salir por Master y arreglo de etiquetas de compas.\n\nv2.4.22-m1.12.0\n- Altura de onda restaurada y animaciones de Play parpadeante, pulso de Hotcues, aviso de 30 s y destello al cargar."
 }
