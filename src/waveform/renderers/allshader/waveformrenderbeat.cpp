@@ -1,12 +1,15 @@
 #include "waveform/renderers/allshader/waveformrenderbeat.h"
 
 #include <QDomNode>
+#include <QVector4D>
+#include <cmath>
+#include <vector>
 
 #include "engine/engine.h"
 #include "moc_waveformrenderbeat.cpp"
 #include "rendergraph/geometry.h"
-#include "rendergraph/material/unicolormaterial.h"
-#include "rendergraph/vertexupdaters/vertexupdater.h"
+#include "rendergraph/material/rgbamaterial.h"
+#include "rendergraph/vertexupdaters/rgbavertexupdater.h"
 #include "skin/legacy/skincontext.h"
 #include "track/track.h"
 #include "waveform/renderers/waveformwidgetrenderer.h"
@@ -22,7 +25,7 @@ WaveformRenderBeat::WaveformRenderBeat(WaveformWidgetRenderer* waveformWidget,
         ::WaveformRendererAbstract::PositionSource type)
         : ::WaveformRendererAbstract(waveformWidget),
           m_isSlipRenderer(type == ::WaveformRendererAbstract::Slip) {
-    initForRectangles<UniColorMaterial>(0);
+    initForRectangles<RGBAMaterial>(0);
     setUsePreprocess(true);
 }
 
@@ -73,12 +76,10 @@ bool WaveformRenderBeat::preprocessInner() {
 #endif
 
     if (!m_color.alpha()) {
-        // Don't render the beatgrid lines is there are fully transparent
         return false;
     }
 
     const float devicePixelRatio = m_waveformRenderer->getDevicePixelRatio();
-
     const double trackSamples = m_waveformRenderer->getTrackSamples();
     if (trackSamples <= 0.0) {
         return false;
@@ -99,63 +100,110 @@ bool WaveformRenderBeat::preprocessInner() {
     }
 
     const float rendererBreadth = m_waveformRenderer->getBreadth();
+    const float H = m_isSlipRenderer ? rendererBreadth / 2.f : rendererBreadth;
+    const float tickH = H * 0.14f;
 
-    const int numVerticesPerLine = 6; // 2 triangles
+    // Collect visible beats plus one beat before and after to detect tempo anchors
+    struct BeatDraw {
+        double samplePos;
+        bool isDownbeat;
+        bool isAnchor;
+    };
 
-    // Count the number of beats in the range to reserve space in the m_vertices vector.
-    // Note that we could also use
-    //   int numBearsInRange = trackBeats->numBeatsInRange(startPosition, endPosition);
-    // for this, but there have been reports of that method failing with a DEBUG_ASSERT.
-    int numBeatsInRange = 0;
+    const mixxx::audio::FramePos firstBeat = trackBeats->firstBeat();
+    std::vector<double> visibleSamples;
+    std::vector<BeatDraw> drawList;
+    double prevSample = -1.0;
+    double prevDiff = -1.0;
+    int beatCounter = 0;
+
+    // Align bar counter relative to firstBeat
+    if (firstBeat.isValid()) {
+        const auto countStart = firstBeat <= startPosition ? firstBeat : startPosition;
+        const auto countEnd = firstBeat <= startPosition ? startPosition : firstBeat;
+        int dist = 0;
+        for (auto it = trackBeats->iteratorFrom(countStart);
+                it != trackBeats->cend() && *it < countEnd;
+                ++it) {
+            dist++;
+        }
+        beatCounter = firstBeat <= startPosition ? dist : -dist;
+    }
+
     for (auto it = trackBeats->iteratorFrom(startPosition);
             it != trackBeats->cend() && *it <= endPosition;
             ++it) {
-        numBeatsInRange++;
+        const double curSample = it->toEngineSamplePos();
+        bool isAnchor = false;
+        if (prevSample >= 0.0) {
+            const double diff = curSample - prevSample;
+            if (prevDiff > 0.0 && std::abs(diff - prevDiff) / prevDiff > 0.012) {
+                isAnchor = true;
+            }
+            prevDiff = diff;
+        }
+        const int beatInBar = ((beatCounter % 4) + 4) % 4;
+        const bool isDownbeat = (beatInBar == 0);
+        drawList.push_back({curSample, isDownbeat, isAnchor});
+        prevSample = curSample;
+        beatCounter++;
     }
 
-    const int numBoxesPerBeat = (m_isSlipRenderer && splitStemTracks)
-            ? mixxx::kMaxSupportedStems
-            : 1;
-    const int reserved = numBeatsInRange * numVerticesPerLine * numBoxesPerBeat;
-    geometry().allocate(reserved);
+    if (drawList.empty()) {
+        return false;
+    }
 
-    VertexUpdater vertexUpdater{geometry().vertexDataAs<Geometry::Point2D>()};
+    // Count exact rectangles: full line = 1 rect, tick beat = 2 rects (top + bottom)
+    int numRects = 0;
+    for (const auto& bd : drawList) {
+        if (m_isSlipRenderer && splitStemTracks) {
+            numRects += mixxx::kMaxSupportedStems;
+        } else {
+            numRects += (bd.isDownbeat || bd.isAnchor) ? 1 : 2;
+        }
+    }
+
+    const int numVerticesPerLine = 6;
+    geometry().allocate(numRects * numVerticesPerLine);
+    RGBAVertexUpdater vertexUpdater{geometry().vertexDataAs<Geometry::RGBAColoredPoint2D>()};
 
     const float boxBreadth = splitStemTracks
             ? rendererBreadth / static_cast<float>(mixxx::kMaxSupportedStems)
             : rendererBreadth;
 
-    for (auto it = trackBeats->iteratorFrom(startPosition);
-            it != trackBeats->cend() && *it <= endPosition;
-            ++it) {
-        double beatPosition = it->toEngineSamplePos();
+    // Electric blue (2 px) for beat 1, bright red (2 px) for anchors/tempo changes,
+    // crisp translucent white ticks (1 px) for beats 2, 3, 4.
+    const QVector4D blueDownbeat{0.23f, 0.51f, 0.96f, 0.95f};
+    const QVector4D redAnchor{0.94f, 0.27f, 0.27f, 1.0f};
+    const QVector4D tickWhite{1.0f, 1.0f, 1.0f, 0.55f};
+
+    for (const auto& bd : drawList) {
         double xBeatPoint =
                 m_waveformRenderer->transformSamplePositionInRendererWorld(
-                        beatPosition, positionType);
-
+                        bd.samplePos, positionType);
         xBeatPoint = qRound(xBeatPoint * devicePixelRatio) / devicePixelRatio;
 
+        const bool isStrong = bd.isDownbeat || bd.isAnchor;
         const float x1 = static_cast<float>(xBeatPoint);
-        const float x2 = x1 + 1.f;
+        const float x2 = x1 + (isStrong ? 2.0f : 1.0f);
+        const QVector4D col = bd.isAnchor ? redAnchor : (bd.isDownbeat ? blueDownbeat : tickWhite);
 
         if (m_isSlipRenderer && splitStemTracks) {
             for (int stemIdx = 0; stemIdx < mixxx::kMaxSupportedStems; ++stemIdx) {
                 const float posy1 = stemIdx * boxBreadth;
                 const float posy2 = posy1 + boxBreadth / 2.f;
-                vertexUpdater.addRectangle({x1, posy1}, {x2, posy2});
+                vertexUpdater.addRectangleHGradient({x1, posy1}, {x2, posy2}, col, col);
             }
+        } else if (isStrong) {
+            vertexUpdater.addRectangleHGradient({x1, 0.f}, {x2, H}, col, col);
         } else {
-            vertexUpdater.addRectangle({x1, 0.f},
-                    {x2, m_isSlipRenderer ? rendererBreadth / 2 : rendererBreadth});
+            vertexUpdater.addRectangleHGradient({x1, 0.f}, {x2, tickH}, col, col);
+            vertexUpdater.addRectangleHGradient({x1, H - tickH}, {x2, H}, col, col);
         }
     }
+
     markDirtyGeometry();
-
-    DEBUG_ASSERT(reserved == vertexUpdater.index());
-
-    material().setUniform(1, m_color);
     markDirtyMaterial();
-
     return true;
 }
 

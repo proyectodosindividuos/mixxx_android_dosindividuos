@@ -122,13 +122,16 @@ Rectangle {
             Text {
                 id: notesText
                 width: root.width - 36
-                text: root.update.releaseNotes
-                textFormat: Text.MarkdownText
+                text: (root.update.releaseNotes || "")
+                          .replace(/`/g, "")
+                          .replace(/\*\*/g, "")
+                          .replace(/^###\s*/gm, "")
+                          .trim()
+                textFormat: Text.PlainText
                 font.pixelSize: 11
+                lineHeight: 1.3
                 color: "#cfd8dc"
-                linkColor: "#80deea"
                 wrapMode: Text.WordWrap
-                onLinkActivated: link => Qt.openUrlExternally(link)
             }
         }
     }
