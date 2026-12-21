@@ -66,6 +66,9 @@ QtObject {
     property bool beatgridBarOnlyChanges: true
     property string quantizeGridValue: "1"
     property var favoriteFxIds: []
+    property string activeSlipmatUrl: "images/slipmats/slipmat_black_classic.png"
+    property var customSlipmats: []
+    property var hiddenSlipmatIds: []
     property color padTrayColor: "transparent"
     property color playActiveColor: "#00e676"
     property color knobBackgroundColor: "#262626"

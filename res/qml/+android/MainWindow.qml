@@ -3,6 +3,7 @@ import "Deck" as DeckComponent
 import Mixxx 1.0 as Mixxx
 import QtQuick 2.12
 import QtQuick.Controls
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import QtQuick.Window
 import QtQuick.Shapes
@@ -540,6 +541,11 @@ Item {
                             MenuItem {
                                 text: qsTr("CTL")
                                 onTriggered: root.viewMode = 0
+                            }
+                            MenuSeparator {}
+                            MenuItem {
+                                text: qsTr("Slipmats…")
+                                onTriggered: slipmatPopup.open()
                             }
                         }
                     }
@@ -2106,6 +2112,208 @@ Item {
                     border.color: "#323A49"
                     Text { anchors.centerIn: parent; text: qsTr("Cerrar"); color: "#CBD5E1"; font.bold: true; font.pixelSize: 10 }
                     MouseArea { anchors.fill: parent; onClicked: masterGainPopup.close() }
+                }
+            }
+        }
+    }
+
+    FileDialog {
+        id: slipmatFileDialog
+        title: qsTr("Seleccionar imagen de Slipmat")
+        nameFilters: ["Imágenes (*.png *.jpg *.jpeg *.webp)"]
+        fileMode: FileDialog.OpenFile
+        onAccepted: {
+            const urlStr = selectedFile.toString();
+            if (urlStr.length > 0) {
+                const list = (Theme.customSlipmats || []).slice();
+                const name = urlStr.split("/").pop().replace(/\.[^.]+$/, "") || "Custom";
+                list.push({ id: "custom_" + Date.now(), name: name, url: urlStr });
+                Theme.customSlipmats = list;
+                Theme.activeSlipmatUrl = urlStr;
+            }
+        }
+    }
+
+    Popup {
+        id: slipmatPopup
+        modal: true
+        focus: true
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(440, (Overlay.overlay ? Overlay.overlay.width : 480) - 32)
+        padding: 14
+
+        readonly property var builtInSlipmats: [
+            { id: "classic_black", name: qsTr("Clásica Negra"), url: "images/slipmats/slipmat_black_classic.png" },
+            { id: "vinyl_retro", name: qsTr("Vinilo Retro"), url: "images/slipmats/slipmat_vinyl_retro.png" },
+            { id: "neon_green", name: qsTr("Neón Verde"), url: "images/slipmats/slipmat_neon_green.png" },
+            { id: "di_geo", name: qsTr("Geométrica DI"), url: "images/slipmats/slipmat_di_geo.png" }
+        ]
+
+        function visibleSlipmats() {
+            const hidden = Theme.hiddenSlipmatIds || [];
+            const out = [];
+            for (let i = 0; i < builtInSlipmats.length; ++i) {
+                if (hidden.indexOf(builtInSlipmats[i].id) < 0) {
+                    out.push(builtInSlipmats[i]);
+                }
+            }
+            const customs = Theme.customSlipmats || [];
+            for (let j = 0; j < customs.length; ++j) {
+                out.push(customs[j]);
+            }
+            return out;
+        }
+
+        function removeSlipmat(item) {
+            const cur = visibleSlipmats();
+            if (cur.length <= 1) return;
+            if (item.id && item.id.startsWith("custom_")) {
+                Theme.customSlipmats = (Theme.customSlipmats || []).filter(function(x) { return x.id !== item.id; });
+            } else {
+                const h = (Theme.hiddenSlipmatIds || []).slice();
+                if (h.indexOf(item.id) < 0) h.push(item.id);
+                Theme.hiddenSlipmatIds = h;
+            }
+            if (Theme.activeSlipmatUrl === item.url) {
+                const nextList = visibleSlipmats();
+                if (nextList.length > 0) Theme.activeSlipmatUrl = nextList[0].url;
+            }
+        }
+
+        background: Rectangle {
+            color: "#14171f"
+            border.color: "#38BDF8"
+            border.width: 1
+            radius: 10
+        }
+
+        ColumnLayout {
+            width: parent.width
+            spacing: 10
+
+            RowLayout {
+                Layout.fillWidth: true
+                Text {
+                    text: qsTr("Selector de Slipmats")
+                    color: "#7DD3FC"
+                    font.bold: true
+                    font.pixelSize: 13
+                }
+                Item { Layout.fillWidth: true }
+                Rectangle {
+                    Layout.preferredHeight: 28
+                    Layout.preferredWidth: 118
+                    radius: 6
+                    color: "#0E7490"
+                    border.color: "#38BDF8"
+                    Text {
+                        anchors.centerIn: parent
+                        text: qsTr("+ Subir imagen")
+                        color: "#FFFFFF"
+                        font.bold: true
+                        font.pixelSize: 10
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: slipmatFileDialog.open()
+                    }
+                }
+            }
+
+            GridLayout {
+                Layout.fillWidth: true
+                columns: 4
+                columnSpacing: 8
+                rowSpacing: 8
+
+                Repeater {
+                    model: slipmatPopup.visibleSlipmats()
+                    Rectangle {
+                        required property var modelData
+                        readonly property bool isActive: Theme.activeSlipmatUrl === modelData.url
+
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 96
+                        radius: 8
+                        color: isActive ? "#0F2B3A" : "#0C1017"
+                        border.color: isActive ? "#38BDF8" : "#2A3342"
+                        border.width: isActive ? 2 : 1
+
+                        ColumnLayout {
+                            anchors.fill: parent
+                            anchors.margins: 6
+                            spacing: 4
+
+                            Image {
+                                Layout.alignment: Qt.AlignHCenter
+                                Layout.preferredWidth: 60
+                                Layout.preferredHeight: 60
+                                source: {
+                                    const u = modelData.url || "";
+                                    if (u.startsWith("file://") || u.startsWith("content://") || u.startsWith("assets:") || u.startsWith("qrc:")) {
+                                        return u;
+                                    }
+                                    return Qt.resolvedUrl("../../" + u);
+                                }
+                                fillMode: Image.PreserveAspectCrop
+                                smooth: true
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                horizontalAlignment: Text.AlignHCenter
+                                elide: Text.ElideRight
+                                text: modelData.name
+                                color: isActive ? "#E0F7FF" : "#CBD5E1"
+                                font.pixelSize: 9
+                                font.bold: isActive
+                            }
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: Theme.activeSlipmatUrl = modelData.url
+                        }
+
+                        // Delete button (top-right corner)
+                        Rectangle {
+                            anchors.top: parent.top
+                            anchors.right: parent.right
+                            anchors.margins: 3
+                            width: 18
+                            height: 18
+                            radius: 4
+                            color: "#361A1D"
+                            border.color: "#EF4444"
+                            border.width: 1
+                            z: 3
+                            Text {
+                                anchors.centerIn: parent
+                                text: "×"
+                                color: "#FCA5A5"
+                                font.bold: true
+                                font.pixelSize: 10
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: slipmatPopup.removeSlipmat(modelData)
+                            }
+                        }
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Item { Layout.fillWidth: true }
+                Rectangle {
+                    Layout.preferredWidth: 88
+                    Layout.preferredHeight: 30
+                    radius: 6
+                    color: "#1d222d"
+                    border.color: "#323A49"
+                    Text { anchors.centerIn: parent; text: qsTr("Cerrar"); color: "#CBD5E1"; font.bold: true; font.pixelSize: 10 }
+                    MouseArea { anchors.fill: parent; onClicked: slipmatPopup.close() }
                 }
             }
         }

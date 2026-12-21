@@ -1048,23 +1048,39 @@ Rectangle {
                                 group: root.group
                                 indicatorVisible: true
 
-                                // Official white-on-transparent Reloop slipmat logo extending radially from center spindle to outer vinyl ring
+                                // Perfectly centered 1:1 rotating Slipmat inside the chrome strobe ring (never overlaps groove lines or rim)
                                 indicator: Item {
                                     width: platterSpinny.width
                                     height: platterSpinny.height
 
                                     Image {
-                                        x: Math.round(parent.width * 0.52)
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        width: Math.round(parent.width * 0.35)
-                                        height: Math.round(width * 0.22)
-                                        source: Qt.resolvedUrl("images/reloop_logo.svg")
-                                        sourceSize.width: 256
-                                        sourceSize.height: 64
-                                        fillMode: Image.PreserveAspectFit
+                                        anchors.centerIn: parent
+                                        width: Math.round(parent.width * 0.82)
+                                        height: width
+                                        source: {
+                                            const u = Theme.activeSlipmatUrl || "";
+                                            if (u.startsWith("file://") || u.startsWith("content://") || u.startsWith("assets:") || u.startsWith("qrc:")) {
+                                                return u;
+                                            }
+                                            return Qt.resolvedUrl("../../../" + u);
+                                        }
+                                        fillMode: Image.PreserveAspectCrop
                                         smooth: true
+                                        mipmap: true
                                     }
                                 }
+                            }
+
+                            // Fixed metallic center spindle cap on top of the spinning slipmat
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: Math.max(6, Math.round(parent.width * 0.06))
+                                height: width
+                                radius: width / 2
+                                color: "#CBD5E1"
+                                border.color: "#475569"
+                                border.width: 1
+                                z: 2
                             }
 
                             TapHandler {
