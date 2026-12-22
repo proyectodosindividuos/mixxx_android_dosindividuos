@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="felt" cx="35%" cy="30%" r="72%">
+      <stop offset="0%" stop-color="#22262f"/>
+      <stop offset="65%" stop-color="#0e1014"/>
+      <stop offset="100%" stop-color="#060709"/>
+    </radialGradient>
+  </defs>
+  <circle cx="256" cy="256" r="248" fill="url(#felt)" stroke="#2c3340" stroke-width="2"/>
+  <circle cx="256" cy="256" r="228" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1.5"/>
+  <circle cx="256" cy="256" r="185" fill="none" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1"/>
+  <circle cx="256" cy="256" r="120" fill="none" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1"/>
+  <g transform="translate(256, 256) scale(4.531) translate(-127.6, -423.9)" fill="#FFFFFF">
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M153.5,433h-45.3v-7.7h41v-12.9h-41v-7.7h45.3c3.4,0,6.1,2.7,6.1,6.1v16.2C159.6,430.2,156.9,433,153.5,433L153.5,433z M101.7,414.9H147v7.7h-41v12.9h41v7.7h-45.3c-3.4,0-6.1-2.7-6.1-6.1V421C95.6,417.6,98.3,414.9,101.7,414.9L101.7,414.9z"/>
+  </g>
+</svg>

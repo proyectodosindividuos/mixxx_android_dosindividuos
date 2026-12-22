@@ -2150,6 +2150,9 @@ Item {
         padding: 14
 
         readonly property var builtInSlipmats: [
+            { id: "reloop_center", name: qsTr("Reloop Centrado"), url: "images/slipmats/slipmat_reloop_center.svg" },
+            { id: "reloop_edge", name: qsTr("Reloop Eje"), url: "images/slipmats/slipmat_reloop_edge.svg" },
+            { id: "reloop_emblem", name: qsTr("Reloop Imagotipo"), url: "images/slipmats/slipmat_reloop_emblem.svg" },
             { id: "classic_black", name: qsTr("Clásica Negra"), url: "images/slipmats/slipmat_black_classic.png" },
             { id: "vinyl_retro", name: qsTr("Vinilo Retro"), url: "images/slipmats/slipmat_vinyl_retro.png" },
             { id: "neon_green", name: qsTr("Neón Verde"), url: "images/slipmats/slipmat_neon_green.png" },

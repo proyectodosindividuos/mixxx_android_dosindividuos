@@ -69,7 +69,7 @@ QtObject {
     property bool syncBarAlign: true
     property int syncHoldDisableMs: 450
     property var favoriteFxIds: []
-    property string activeSlipmatUrl: "images/slipmats/slipmat_black_classic.png"
+    property string activeSlipmatUrl: "images/slipmats/slipmat_reloop_center.svg"
     property var customSlipmats: []
     property var hiddenSlipmatIds: []
     property color padTrayColor: "transparent"

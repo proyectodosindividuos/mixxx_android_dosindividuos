@@ -1,4 +1,5 @@
 import QtQuick 2.12
+import QtQuick.Controls 2.12 as Controls
 import QtQuick.Layouts
 import Mixxx 1.0 as Mixxx
 import ".." as Skin
@@ -206,7 +207,7 @@ Category {
                             titleText: qsTr("Pulsación apagar SYNC")
                             tipText: qsTr("Tiempo en milisegundos para desactivar SYNC manteniendo pulsado el botón en pantalla.")
                             valueText: Theme.syncHoldDisableMs + " ms"
-                            Slider {
+                            Controls.Slider {
                                 anchors.fill: parent
                                 from: 300; to: 1000; stepSize: 50
                                 value: Theme.syncHoldDisableMs
@@ -480,7 +481,7 @@ Category {
                             titleText: qsTr("Sensibilidad Jog")
                             tipText: qsTr("Respuesta táctil al girar o hacer scratch en el plato.")
                             valueText: Math.round(Mixxx.Config.controlJogSensitivity * 100) + "%"
-                            Slider {
+                            Controls.Slider {
                                 anchors.fill: parent
                                 from: 0.05; to: 1.0; stepSize: 0.05
                                 value: Mixxx.Config.controlJogSensitivity
@@ -492,7 +493,7 @@ Category {
                             titleText: qsTr("Rampa Pitch Bend")
                             tipText: qsTr("Velocidad de aceleración del Pitch Bend lineal.")
                             valueText: Math.round(Mixxx.Config.controlRateRampSensitivity) + ""
-                            Slider {
+                            Controls.Slider {
                                 anchors.fill: parent
                                 from: 100; to: 2500; stepSize: 100
                                 value: Mixxx.Config.controlRateRampSensitivity
@@ -505,7 +506,7 @@ Category {
                             titleText: qsTr("Paso temp. fino")
                             tipText: qsTr("Ajuste fino de los botones temporales de pitch.")
                             valueText: Mixxx.Config.controlRateTempFine.toFixed(2)
-                            Slider {
+                            Controls.Slider {
                                 anchors.fill: parent
                                 from: 0.05; to: 2.0; stepSize: 0.05
                                 value: Mixxx.Config.controlRateTempFine
@@ -518,7 +519,7 @@ Category {
                             titleText: qsTr("Paso perm. fino")
                             tipText: qsTr("Ajuste fino de los cambios permanentes de BPM.")
                             valueText: Mixxx.Config.controlRatePermFine.toFixed(2)
-                            Slider {
+                            Controls.Slider {
                                 anchors.fill: parent
                                 from: 0.05; to: 2.0; stepSize: 0.05
                                 value: Mixxx.Config.controlRatePermFine

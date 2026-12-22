@@ -1,12 +1,10 @@
-v2.4.37-m1.12.0 (Actual)
-- Nueva seccion Preferencias de DJ con 5 subpestanas compactas (Sync y Tempo, Decks y Carga, Cue y Keylock, Jog y Pitch Bend, Rejilla y Hotcues) usando tooltips (i) y diseno multi-columna sin emojis.
-- SYNC inteligente en decks y controladoras MIDI: toque 1 iguala BPM y enciende ambos SYNC (referencia fija en el otro deck), toque 2 alinea al Tiempo 1 del compas mas cercano, pulsacion larga o SHIFT+SYNC desactiva.
-- Reset automatico del fader de pitch/velocidad a 0% al cargar una nueva cancion en el mismo deck.
-- Slipmats con mascara circular exacta en el plato y en el selector (movido unicamente a Preferencias -> Apariencia -> Interfaz).
-- Limpieza de Preferencias: DVS sin barra redundante, Controladoras sin Aprender controladora ni guia inferior, Copia de seguridad en 1 fila y sin selectores de paleta innecesarios.
+v2.5.0-m1.12.0 (Actual)
+- Corregido el arranque de Preferencias de DJ (Controls.Slider nativo en lugar de Slider local).
+- Agregados 3 Slipmats oficiales en SVG puro: Reloop Centrado (imagotipo en el eje central), Reloop Eje a Borde y Reloop Imagotipo gigante.
+- Incluye Preferencias de DJ (5 subpestanas compactas con tooltips), SYNC inteligente (toque=ambos decks, segundo toque=Tiempo 1, largo/SHIFT=apagar), reset de pitch a 0% al cargar y mascara circular en Slipmats.
+
+v2.4.37-m1.12.0
+- Nueva seccion Preferencias de DJ, SYNC inteligente, reset de pitch a 0% y limpieza de Preferencias.
 
 v2.4.36-m1.12.0
 - Altura de fila compacta real (22 a 52 px) en la biblioteca, slider limpio en Interfaz y aviso de conteo alineado a la division vertical.
-
-v2.4.35-m1.12.0
-- Corregida la superposicion del footer inferior en la biblioteca y reemplazados caracteres faltantes en botones.
