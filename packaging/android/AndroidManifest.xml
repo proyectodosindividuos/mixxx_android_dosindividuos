@@ -2,8 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.mixxx"
     android:installLocation="internalOnly"
-    android:versionCode="159"
-    android:versionName="2.5.11-m1.12.0">
+    android:versionCode="160"
+    android:versionName="2.5.12-m1.12.0">
+    <uses-permission android:name="android.permission.CAMERA"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"  />
     <uses-permission android:name="android.permission.INTERNET"  />
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
@@ -89,6 +90,11 @@
                 android:name="android.app.arguments"
                 android:value="--new-ui" />
         </activity>
+        <activity
+            android:name="org.mixxx.SlipmatCameraActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
         <service
             android:name="org.mixxx.PlaybackService"
             android:exported="false"
@@ -138,5 +144,8 @@
         android:required="false" />
     <uses-feature
         android:name="android.hardware.audio.pro"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera"
         android:required="false" />
 </manifest>

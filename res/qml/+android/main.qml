@@ -23,8 +23,10 @@ ApplicationWindow {
         if (manual > 0.4) {
             return manual;
         }
-        if (root.width > 0 && root.height > 0 && (root.width < 840 || root.height < 390)) {
-            return Math.max(0.62, Math.min(root.width / 840.0, root.height / 390.0));
+        const lw = Math.max(root.width, root.height);
+        const lh = Math.min(root.width, root.height);
+        if (lw > 0 && lh > 0 && (lw < 840 || lh < 390)) {
+            return Math.max(0.62, Math.min(lw / 840.0, lh / 390.0));
         }
         return 1.0;
     }

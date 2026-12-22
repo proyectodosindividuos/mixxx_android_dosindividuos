@@ -839,7 +839,7 @@ ReloopRP8000MK2.pitchRangeInput = function(channel, _control, value, status, _gr
         if (ReloopRP8000MK2.activeDeck) {
             var group = "[Channel" + ReloopRP8000MK2.activeDeck + "]";
             var currentRange = engine.getValue(group, "rateRange");
-            var nextRange = (currentRange === 0.08) ? 0.16 : ((currentRange === 0.16) ? 0.50 : 0.08);
+            var nextRange = (currentRange < 0.12) ? 0.16 : ((currentRange < 0.30) ? 0.50 : 0.08);
             engine.setValue(group, "rateRange", nextRange);
         }
     }

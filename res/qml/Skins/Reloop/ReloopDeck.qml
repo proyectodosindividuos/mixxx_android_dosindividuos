@@ -1059,23 +1059,23 @@ Rectangle {
                             width: platterArea.platterRadius * 2
                             height: width
 
-                            Image {
-                                anchors.fill: parent
-                                source: Qt.resolvedUrl("images/platter_rp8000.png")
-                                fillMode: Image.PreserveAspectFit
-                                smooth: true
-                            }
-
                             DeckComponent.TouchSpinny {
                                 id: platterSpinny
                                 anchors.fill: parent
                                 group: root.group
                                 indicatorVisible: true
 
-                                // Perfectly centered 1:1 rotating Slipmat with strict circular mask inside the chrome strobe ring
+                                // Perfectly centered 1:1 rotating FULL platter (chrome strobe ring + slipmat)
                                 indicator: Item {
                                     width: platterSpinny.width
                                     height: platterSpinny.height
+
+                                    Image {
+                                        anchors.fill: parent
+                                        source: Qt.resolvedUrl("images/platter_rp8000.png")
+                                        fillMode: Image.PreserveAspectFit
+                                        smooth: true
+                                    }
 
                                     Item {
                                         anchors.centerIn: parent

@@ -6,6 +6,10 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.hardware.usb.UsbManager;
 import android.net.Uri;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Matrix;
+import android.media.ExifInterface;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Process;
@@ -194,21 +198,130 @@ public class MainActivity extends QtActivityBase {
         }
         act.runOnUiThread(() -> {
             try {
-                File dir = new File(act.getFilesDir(), "slipmats");
-                if (!dir.exists()) {
-                    dir.mkdirs();
-                }
-                File outFile = new File(dir, "slipmat_cam_" + System.currentTimeMillis() + ".jpg");
-                sCameraOutputFile = outFile;
-                Uri uri = FileProvider.getUriForFile(act, act.getPackageName() + ".updateprovider", outFile);
-                Intent camIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-                camIntent.putExtra(MediaStore.EXTRA_OUTPUT, uri);
-                camIntent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                Intent camIntent = new Intent(act, SlipmatCameraActivity.class);
                 act.startActivityForResult(camIntent, REQ_SLIPMAT_CAMERA);
             } catch (Exception e) {
-                Log.w(TAG, "Unable to open camera", e);
+                Log.w(TAG, "Unable to open SlipmatCameraActivity, falling back", e);
+                try {
+                    File dir = new File(act.getFilesDir(), "slipmats");
+                    if (!dir.exists()) {
+                        dir.mkdirs();
+                    }
+                    File outFile = new File(dir, "slipmat_cam_" + System.currentTimeMillis() + ".jpg");
+                    sCameraOutputFile = outFile;
+                    Uri uri = FileProvider.getUriForFile(act, act.getPackageName() + ".updateprovider", outFile);
+                    Intent extIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                    extIntent.putExtra(MediaStore.EXTRA_OUTPUT, uri);
+                    extIntent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    act.startActivityForResult(extIntent, REQ_SLIPMAT_CAMERA);
+                } catch (Exception fallbackErr) {
+                    Log.w(TAG, "Unable to open fallback camera", fallbackErr);
+                }
             }
         });
+    }
+
+    private static Bitmap autoFrameCircle1x1(Bitmap src) {
+        int w = src.getWidth();
+        int h = src.getHeight();
+        int minSide = Math.min(w, h);
+        if (minSide < 32) return src;
+
+        // Lightweight edge-based circle hint on 128x128 grayscale buffer (0 extra libs)
+        final int S = 128;
+        Bitmap small = Bitmap.createScaledBitmap(src, S, S, false);
+        int[] px = new int[S * S];
+        small.getPixels(px, 0, S, 0, 0, S, S);
+        small.recycle();
+        float[] gray = new float[S * S];
+        for (int i = 0; i < px.length; i++) {
+            int c = px[i];
+            gray[i] = 0.299f * ((c >> 16) & 0xFF) + 0.587f * ((c >> 8) & 0xFF) + 0.114f * (c & 0xFF);
+        }
+        float[] grad = new float[S * S];
+        for (int y = 1; y < S - 1; y++) {
+            for (int x = 1; x < S - 1; x++) {
+                float gx = gray[y * S + x + 1] - gray[y * S + x - 1];
+                float gy = gray[(y + 1) * S + x] - gray[(y - 1) * S + x];
+                grad[y * S + x] = (float) Math.hypot(gx, gy);
+            }
+        }
+        float bestScore = 0f;
+        int bestCx = S / 2, bestCy = S / 2, bestR = (int) (S * 0.42f);
+        for (int r = (int) (S * 0.24f); r <= (int) (S * 0.46f); r += 4) {
+            for (int cy = S / 2 - 14; cy <= S / 2 + 14; cy += 4) {
+                for (int cx = S / 2 - 14; cx <= S / 2 + 14; cx += 4) {
+                    float sum = 0f;
+                    int samples = 24;
+                    for (int k = 0; k < samples; k++) {
+                        double ang = (2.0 * Math.PI * k) / samples;
+                        int sx = (int) Math.round(cx + r * Math.cos(ang));
+                        int sy = (int) Math.round(cy + r * Math.sin(ang));
+                        if (sx >= 1 && sx < S - 1 && sy >= 1 && sy < S - 1) {
+                            sum += grad[sy * S + sx];
+                        }
+                    }
+                    float avg = sum / samples;
+                    if (avg > bestScore) {
+                        bestScore = avg;
+                        bestCx = cx;
+                        bestCy = cy;
+                        bestR = r;
+                    }
+                }
+            }
+        }
+        int cropX, cropY, cropSide;
+        if (bestScore > 26f) {
+            int cxReal = Math.round((bestCx / (float) S) * w);
+            int cyReal = Math.round((bestCy / (float) S) * h);
+            int rReal = Math.round((bestR / (float) S) * minSide * 1.04f);
+            cropSide = Math.max(64, Math.min(minSide, rReal * 2));
+            cropX = Math.max(0, Math.min(w - cropSide, cxReal - cropSide / 2));
+            cropY = Math.max(0, Math.min(h - cropSide, cyReal - cropSide / 2));
+        } else {
+            cropSide = minSide;
+            cropX = (w - cropSide) / 2;
+            cropY = (h - cropSide) / 2;
+        }
+        Bitmap sq = Bitmap.createBitmap(src, cropX, cropY, cropSide, cropSide);
+        Bitmap out = Bitmap.createScaledBitmap(sq, 1024, 1024, true);
+        if (sq != out && sq != src) sq.recycle();
+        return out;
+    }
+
+    private static void normalizeSlipmatFile(File file) {
+        try {
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(file.getAbsolutePath(), opts);
+            int maxDim = Math.max(opts.outWidth, opts.outHeight);
+            int sample = 1;
+            while (maxDim / sample > 1400) sample *= 2;
+            opts.inJustDecodeBounds = false;
+            opts.inSampleSize = sample;
+            Bitmap raw = BitmapFactory.decodeFile(file.getAbsolutePath(), opts);
+            if (raw == null) return;
+            ExifInterface exif = new ExifInterface(file.getAbsolutePath());
+            int orient = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
+            Matrix m = new Matrix();
+            if (orient == ExifInterface.ORIENTATION_ROTATE_90) m.postRotate(90);
+            else if (orient == ExifInterface.ORIENTATION_ROTATE_180) m.postRotate(180);
+            else if (orient == ExifInterface.ORIENTATION_ROTATE_270) m.postRotate(270);
+            Bitmap upright = (orient != ExifInterface.ORIENTATION_NORMAL)
+                    ? Bitmap.createBitmap(raw, 0, 0, raw.getWidth(), raw.getHeight(), m, true)
+                    : raw;
+            Bitmap framed = autoFrameCircle1x1(upright);
+            try (FileOutputStream fos = new FileOutputStream(file)) {
+                framed.compress(Bitmap.CompressFormat.JPEG, 92, fos);
+                fos.flush();
+            }
+            if (framed != upright && framed != raw) framed.recycle();
+            if (upright != raw) upright.recycle();
+            raw.recycle();
+        } catch (Exception e) {
+            Log.w(TAG, "Unable to normalize slipmat image", e);
+        }
     }
 
     public static String takePendingSlipmatPath() {
@@ -223,8 +336,16 @@ public class MainActivity extends QtActivityBase {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == REQ_SLIPMAT_CAMERA) {
-            if (resultCode == RESULT_OK && sCameraOutputFile != null && sCameraOutputFile.exists() && sCameraOutputFile.length() > 0) {
-                sPendingSlipmatPath = "file://" + sCameraOutputFile.getAbsolutePath();
+            if (resultCode == RESULT_OK) {
+                if (data != null && data.hasExtra(SlipmatCameraActivity.EXTRA_OUTPUT_PATH)) {
+                    String path = data.getStringExtra(SlipmatCameraActivity.EXTRA_OUTPUT_PATH);
+                    if (path != null && !path.isEmpty() && new File(path).exists()) {
+                        sPendingSlipmatPath = "file://" + path;
+                    }
+                } else if (sCameraOutputFile != null && sCameraOutputFile.exists() && sCameraOutputFile.length() > 0) {
+                    normalizeSlipmatFile(sCameraOutputFile);
+                    sPendingSlipmatPath = "file://" + sCameraOutputFile.getAbsolutePath();
+                }
             }
             sCameraOutputFile = null;
             return;
@@ -247,8 +368,11 @@ public class MainActivity extends QtActivityBase {
                                 out.write(buf, 0, n);
                             }
                             out.flush();
-                            sPendingSlipmatPath = "file://" + outFile.getAbsolutePath();
                         }
+                    }
+                    if (outFile.exists() && outFile.length() > 0) {
+                        normalizeSlipmatFile(outFile);
+                        sPendingSlipmatPath = "file://" + outFile.getAbsolutePath();
                     }
                 } catch (Exception e) {
                     Log.w(TAG, "Unable to copy picked slipmat image", e);

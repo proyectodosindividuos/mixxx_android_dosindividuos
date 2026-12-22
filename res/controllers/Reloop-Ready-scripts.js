@@ -187,9 +187,64 @@ Reloop_Ready.jogTurn_a = function (channel, control, value, status, group) {
     }
 };
 
-// SHIFT + turn scrolls quickly through the track.
+// SHIFT + turn scrolls quickly through the track, OR on an empty deck opens/cycles Slipmats.
+Reloop_Ready.slipmatModeActive = {};
+Reloop_Ready.slipmatTurnAccum = {};
+Reloop_Ready.slipmatIdleTimer = 0;
+
+Reloop_Ready.confirmSlipmatPicker = function () {
+    if (Reloop_Ready.slipmatIdleTimer) {
+        engine.stopTimer(Reloop_Ready.slipmatIdleTimer);
+        Reloop_Ready.slipmatIdleTimer = 0;
+    }
+    var anyActive = Reloop_Ready.slipmatModeActive["[Channel1]"] ||
+                    Reloop_Ready.slipmatModeActive["[Channel2]"];
+    Reloop_Ready.slipmatModeActive["[Channel1]"] = false;
+    Reloop_Ready.slipmatModeActive["[Channel2]"] = false;
+    Reloop_Ready.slipmatTurnAccum["[Channel1]"] = 0;
+    Reloop_Ready.slipmatTurnAccum["[Channel2]"] = 0;
+    if (anyActive) {
+        engine.setValue("[Skin]", "slipmat_picker_confirm", 1);
+    }
+};
+
+Reloop_Ready.handleEmptyDeckSlipmatJog = function (group, deckNum, delta) {
+    if (!Reloop_Ready.slipmatModeActive[group]) {
+        Reloop_Ready.slipmatModeActive[group] = true;
+        Reloop_Ready.slipmatTurnAccum[group] = 0;
+        engine.setValue("[Skin]", "slipmat_picker_request", deckNum);
+    }
+    var acc = (Reloop_Ready.slipmatTurnAccum[group] || 0) + delta;
+    while (acc >= 8) {
+        engine.setValue("[Skin]", "slipmat_picker_step", 1);
+        acc -= 8;
+    }
+    while (acc <= -8) {
+        engine.setValue("[Skin]", "slipmat_picker_step", -1);
+        acc += 8;
+    }
+    Reloop_Ready.slipmatTurnAccum[group] = acc;
+    if (Reloop_Ready.slipmatIdleTimer) {
+        engine.stopTimer(Reloop_Ready.slipmatIdleTimer);
+    }
+    Reloop_Ready.slipmatIdleTimer = engine.beginTimer(1500, function () {
+        Reloop_Ready.slipmatIdleTimer = 0;
+        Reloop_Ready.confirmSlipmatPicker();
+    }, true);
+};
+
+Reloop_Ready.shift_btn = function (channel, control, value, status, group) {
+    if (value === 0) {
+        Reloop_Ready.confirmSlipmatPicker();
+    }
+};
+
 Reloop_Ready.jogSeek_a = function (channel, control, value, status, group) {
     var delta = Reloop_Ready.jogDelta(value);
+    if (engine.getValue("[Channel1]", "track_loaded") <= 0) {
+        Reloop_Ready.handleEmptyDeckSlipmatJog("[Channel1]", 1, delta);
+        return;
+    }
     var pos = engine.getValue("[Channel1]", "playposition") || 0;
     engine.setValue("[Channel1]", "playposition",
                     Math.max(0, Math.min(1, pos + delta * 0.005)));
@@ -235,9 +290,13 @@ Reloop_Ready.jogTurn_b = function (channel, control, value, status, group) {
     }
 };
 
-// SHIFT + turn scrolls quickly through the track.
+// SHIFT + turn scrolls quickly through the track, OR on an empty deck opens/cycles Slipmats.
 Reloop_Ready.jogSeek_b = function (channel, control, value, status, group) {
     var delta = Reloop_Ready.jogDelta(value);
+    if (engine.getValue("[Channel2]", "track_loaded") <= 0) {
+        Reloop_Ready.handleEmptyDeckSlipmatJog("[Channel2]", 2, delta);
+        return;
+    }
     var pos = engine.getValue("[Channel2]", "playposition") || 0;
     engine.setValue("[Channel2]", "playposition",
                     Math.max(0, Math.min(1, pos + delta * 0.005)));
@@ -321,13 +380,13 @@ Reloop_Ready.colourValue = function (r, g, b, bright) {
 };
 
 // Light one pad. channel is 1-based, as printed in the mapping.
-// Also paint the hardware SHIFT bank (note + 0x1C) so pads never go dark when SHIFT is held.
+// Also paint the hardware SHIFT bank (note + 0x08: 0x1C..0x23) so pads never go dark when SHIFT is held.
 Reloop_Ready.setPadColour = function (channel, note, r, g, b, bright) {
     var val = Reloop_Ready.colourValue(r, g, b, bright);
     var status = 0x90 + (channel - 1);
     midi.sendShortMsg(status, note, val);
-    if (note >= 0x00 && note <= 0x07) {
-        midi.sendShortMsg(status, note + 0x1C, val);
+    if (note >= 0x14 && note <= 0x1B) {
+        midi.sendShortMsg(status, note + 0x08, val);
     }
 };
 
@@ -958,6 +1017,13 @@ Reloop_Ready.high_a = function (channel, control, value, status, group) {
     engine.setParameter("[EqualizerRack1_[Channel1]_Effect1]", "parameter3", pos);
 };
 
+// Cycle pitch range: ±8% -> ±16% -> ±50% -> ±8%
+Reloop_Ready.cyclePitchRange = function (group) {
+    var currentRange = engine.getValue(group, "rateRange");
+    var nextRange = (currentRange < 0.12) ? 0.16 : ((currentRange < 0.30) ? 0.50 : 0.08);
+    engine.setValue(group, "rateRange", nextRange);
+};
+
 // HP Cue A
 Reloop_Ready.hp_cue_a = function (channel, control, value, status, group) {
     if (value !== 127) {
@@ -965,6 +1031,14 @@ Reloop_Ready.hp_cue_a = function (channel, control, value, status, group) {
     }
     engine.setValue("[Channel1]", "pfl",
         engine.getValue("[Channel1]", "pfl") ? 0 : 1);
+};
+
+// SHIFT + HP Cue A -> Cycle pitch range on Deck 1
+Reloop_Ready.hp_cue_a_shift = function (channel, control, value, status, group) {
+    if (value !== 127) {
+        return;
+    }
+    Reloop_Ready.cyclePitchRange("[Channel1]");
 };
 
 // Key Lock A
@@ -1063,6 +1137,14 @@ Reloop_Ready.hp_cue_b = function (channel, control, value, status, group) {
     }
     engine.setValue("[Channel2]", "pfl",
         engine.getValue("[Channel2]", "pfl") ? 0 : 1);
+};
+
+// SHIFT + HP Cue B -> Cycle pitch range on Deck 2
+Reloop_Ready.hp_cue_b_shift = function (channel, control, value, status, group) {
+    if (value !== 127) {
+        return;
+    }
+    Reloop_Ready.cyclePitchRange("[Channel2]");
 };
 
 // Key Lock B

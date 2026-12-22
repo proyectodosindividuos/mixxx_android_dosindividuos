@@ -364,6 +364,38 @@
             </control>
             <control>
                 <group>[Channel1]</group>
+                <key>Reloop_Ready.hp_cue_a_shift</key>
+                <description>HP Cue A (shift)</description>
+                <status>0x90</status>
+                <midino>0x0E</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <group>[Channel1]</group>
+                <key>Reloop_Ready.hp_cue_a_shift</key>
+                <description>HP Cue A (shift) (release)</description>
+                <status>0x80</status>
+                <midino>0x0E</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <group>[Channel1]</group>
+                <key>Reloop_Ready.shift_btn</key>
+                <description>SHIFT A</description>
+                <status>0x90</status>
+                <midino>0x00</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <group>[Channel1]</group>
+                <key>Reloop_Ready.shift_btn</key>
+                <description>SHIFT A (release)</description>
+                <status>0x80</status>
+                <midino>0x00</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <group>[Channel1]</group>
                 <key>Reloop_Ready.key_lock_a</key>
                 <description>Key Lock A</description>
                 <status>0x90</status>
@@ -1144,6 +1176,38 @@
                 <description>HP Cue B (release)</description>
                 <status>0x81</status>
                 <midino>0x1B</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <group>[Channel2]</group>
+                <key>Reloop_Ready.hp_cue_b_shift</key>
+                <description>HP Cue B (shift)</description>
+                <status>0x91</status>
+                <midino>0x0E</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <group>[Channel2]</group>
+                <key>Reloop_Ready.hp_cue_b_shift</key>
+                <description>HP Cue B (shift) (release)</description>
+                <status>0x81</status>
+                <midino>0x0E</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <group>[Channel2]</group>
+                <key>Reloop_Ready.shift_btn</key>
+                <description>SHIFT B</description>
+                <status>0x91</status>
+                <midino>0x00</midino>
+                <options><script-binding/></options>
+            </control>
+            <control>
+                <group>[Channel2]</group>
+                <key>Reloop_Ready.shift_btn</key>
+                <description>SHIFT B (release)</description>
+                <status>0x81</status>
+                <midino>0x00</midino>
                 <options><script-binding/></options>
             </control>
             <control>

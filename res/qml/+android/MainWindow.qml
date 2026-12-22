@@ -1738,6 +1738,57 @@ Item {
         }
     }
 
+    property bool slipmatControlsCreated: false
+
+    Mixxx.SkinControlCreator {
+        group: "[Skin]"
+        key: "slipmat_picker_request"
+        Component.onCompleted: root.slipmatControlsCreated = true
+    }
+    Mixxx.SkinControlCreator {
+        group: "[Skin]"
+        key: "slipmat_picker_step"
+    }
+    Mixxx.SkinControlCreator {
+        group: "[Skin]"
+        key: "slipmat_picker_confirm"
+    }
+
+    Mixxx.ControlProxy {
+        id: slipmatReqProxy
+        group: "[Skin]"
+        key: root.slipmatControlsCreated ? "slipmat_picker_request" : ""
+        onValueChanged: value => {
+            if (value === 1 || value === 2) {
+                root.openSlipmatPicker(Math.round(value));
+                slipmatReqProxy.value = 0;
+            }
+        }
+    }
+    Mixxx.ControlProxy {
+        id: slipmatStepProxy
+        group: "[Skin]"
+        key: root.slipmatControlsCreated ? "slipmat_picker_step" : ""
+        onValueChanged: value => {
+            if (value !== 0) {
+                const dir = value > 0 ? 1 : -1;
+                slipmatStepProxy.value = 0;
+                slipmatPopup.stepSlipmatSelection(dir);
+            }
+        }
+    }
+    Mixxx.ControlProxy {
+        id: slipmatConfirmProxy
+        group: "[Skin]"
+        key: root.slipmatControlsCreated ? "slipmat_picker_confirm" : ""
+        onValueChanged: value => {
+            if (value > 0) {
+                slipmatConfirmProxy.value = 0;
+                slipmatPopup.close();
+            }
+        }
+    }
+
     Mixxx.SkinControlCreator {
         group: "[Skin]"
         key: "mobile_library_toggle"
@@ -2295,40 +2346,70 @@ Item {
             return out;
         }
 
+        function refreshSlipmatModel() {
+            slipmatGridView.model = visibleSlipmats();
+        }
+
+        function stepSlipmatSelection(dir) {
+            const list = visibleSlipmats();
+            if (!list || list.length === 0) return;
+            const cur = currentTargetUrl();
+            let idx = 0;
+            for (let i = 0; i < list.length; ++i) {
+                if (list[i].url === cur) {
+                    idx = i;
+                    break;
+                }
+            }
+            const nextIdx = (idx + dir + list.length) % list.length;
+            applySlipmatUrl(list[nextIdx].url);
+            slipmatGridView.positionViewAtIndex(nextIdx, GridView.Contain);
+        }
+
         function requestRemoveSlipmat(item) {
-            if (visibleSlipmats().length <= 1) return;
-            pendingDeleteItem = item;
+            if (!item || visibleSlipmats().length <= 1) return;
+            // Plain JS snapshot so destroying GridView delegates cannot invalidate pendingDeleteItem
+            pendingDeleteItem = {
+                id: String(item.id || ""),
+                name: String(item.name || ""),
+                url: String(item.url || "")
+            };
         }
 
         function confirmRemoveSlipmat() {
-            const item = pendingDeleteItem;
+            const snap = pendingDeleteItem;
             pendingDeleteItem = null;
-            if (!item || !item.url) return;
+            if (!snap || !snap.url) return;
             if (visibleSlipmats().length <= 1) return;
-            if (item.id && item.id.startsWith("custom_")) {
-                Mixxx.MobileLibrary.deleteCustomSlipmatFile(item.url);
-                Theme.customSlipmats = (Theme.customSlipmats || []).filter(function(x) { return x && x.id !== item.id; });
-            } else if (item.id) {
-                const h = (Theme.hiddenSlipmatIds || []).slice();
-                if (h.indexOf(item.id) < 0) h.push(item.id);
-                Theme.hiddenSlipmatIds = h;
-            }
-            modelRev++;
-            const nextList = visibleSlipmats();
-            const fallback = nextList.length > 0 ? nextList[0].url : "images/slipmats/slipmat_reloop_edge.svg";
-            if (Theme.activeSlipmatUrl === item.url) Theme.activeSlipmatUrl = fallback;
-            if (Theme.activeSlipmatUrlDeck1 === item.url) Theme.activeSlipmatUrlDeck1 = fallback;
-            if (Theme.activeSlipmatUrlDeck2 === item.url) Theme.activeSlipmatUrlDeck2 = fallback;
-            if (Theme.defaultSlipmatUrl === item.url) Theme.defaultSlipmatUrl = fallback;
-            if (Theme.defaultSlipmatUrlDeck1 === item.url) Theme.defaultSlipmatUrlDeck1 = fallback;
-            if (Theme.defaultSlipmatUrlDeck2 === item.url) Theme.defaultSlipmatUrlDeck2 = fallback;
-            saveSlipmatState();
+            // Defer model & file removal outside the active onClicked delegate event (prevents SIGBUS)
+            Qt.callLater(function() {
+                if (snap.id && snap.id.startsWith("custom_")) {
+                    Mixxx.MobileLibrary.deleteCustomSlipmatFile(snap.url);
+                    Theme.customSlipmats = (Theme.customSlipmats || []).filter(function(x) { return x && x.id !== snap.id; });
+                } else if (snap.id) {
+                    const h = (Theme.hiddenSlipmatIds || []).slice();
+                    if (h.indexOf(snap.id) < 0) h.push(snap.id);
+                    Theme.hiddenSlipmatIds = h;
+                }
+                modelRev++;
+                const nextList = visibleSlipmats();
+                const fallback = nextList.length > 0 ? nextList[0].url : "images/slipmats/slipmat_reloop_edge.svg";
+                if (Theme.activeSlipmatUrl === snap.url) Theme.activeSlipmatUrl = fallback;
+                if (Theme.activeSlipmatUrlDeck1 === snap.url) Theme.activeSlipmatUrlDeck1 = fallback;
+                if (Theme.activeSlipmatUrlDeck2 === snap.url) Theme.activeSlipmatUrlDeck2 = fallback;
+                if (Theme.defaultSlipmatUrl === snap.url) Theme.defaultSlipmatUrl = fallback;
+                if (Theme.defaultSlipmatUrlDeck1 === snap.url) Theme.defaultSlipmatUrlDeck1 = fallback;
+                if (Theme.defaultSlipmatUrlDeck2 === snap.url) Theme.defaultSlipmatUrlDeck2 = fallback;
+                saveSlipmatState();
+                refreshSlipmatModel();
+            });
         }
 
         function restoreDefaultSlipmats() {
             Theme.hiddenSlipmatIds = [];
             modelRev++;
             saveSlipmatState();
+            refreshSlipmatModel();
         }
 
         background: Rectangle {
@@ -2492,15 +2573,7 @@ Item {
                         onTriggered: {
                             const urlStr = Mixxx.MobileApp.takePendingSlipmatPath();
                             if (urlStr && urlStr.length > 0) {
-                                const list = (Theme.customSlipmats || []).slice();
-                                const name = qsTr("Slipmat #%1").arg(list.length + 1);
-                                list.push({ id: "custom_" + Date.now(), name: name, url: urlStr });
-                                Theme.customSlipmats = list;
-                                if (typeof slipmatPopup.applySlipmatUrl === "function") {
-                                    slipmatPopup.applySlipmatUrl(urlStr);
-                                } else {
-                                    Theme.activeSlipmatUrl = urlStr;
-                                }
+                                slipmatCropPopup.openForUrl(urlStr);
                             }
                         }
                     }
@@ -2542,7 +2615,11 @@ Item {
                         policy: ScrollBar.AsNeeded
                         height: 4
                     }
-                    model: slipmatPopup.visibleSlipmats()
+                    Component.onCompleted: slipmatPopup.refreshSlipmatModel()
+                    Connections {
+                        target: slipmatPopup
+                        function onOpened() { slipmatPopup.refreshSlipmatModel(); }
+                    }
 
                     delegate: Item {
                         required property var modelData
@@ -2758,6 +2835,204 @@ Item {
                                     anchors.fill: parent
                                     onClicked: slipmatPopup.confirmRemoveSlipmat()
                                 }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Popup {
+        id: slipmatCropPopup
+        property string sourceUrl: ""
+        property real zoomFactor: 1.0
+        property real panX: 0
+        property real panY: 0
+        modal: true
+        focus: true
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(360, (Overlay.overlay ? Overlay.overlay.width : 600) - 24)
+        padding: 12
+
+        function openForUrl(urlStr) {
+            sourceUrl = urlStr || "";
+            zoomFactor = 1.0;
+            panX = 0;
+            panY = 0;
+            open();
+        }
+
+        background: Rectangle {
+            color: "#14171F"
+            border.color: "#38BDF8"
+            border.width: 1
+            radius: 10
+        }
+
+        contentItem: ColumnLayout {
+            spacing: 10
+
+            RowLayout {
+                Layout.fillWidth: true
+                Text {
+                    text: qsTr("Encuadrar Slipmat (1:1)")
+                    color: "#7DD3FC"
+                    font.bold: true
+                    font.pixelSize: 13
+                    Layout.fillWidth: true
+                }
+                Text {
+                    text: Math.round(slipmatCropPopup.zoomFactor * 100) + "%"
+                    color: "#94A3B8"
+                    font.bold: true
+                    font.pixelSize: 11
+                }
+            }
+
+            // Interactive 1:1 circular crop stage
+            Item {
+                id: cropStage
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: 220
+                Layout.preferredHeight: 220
+                clip: true
+
+                Item {
+                    id: cropCaptureArea
+                    anchors.fill: parent
+
+                    Image {
+                        id: cropSrcImg
+                        width: cropStage.width * slipmatCropPopup.zoomFactor
+                        height: cropStage.height * slipmatCropPopup.zoomFactor
+                        x: (cropStage.width - width) / 2 + slipmatCropPopup.panX
+                        y: (cropStage.height - height) / 2 + slipmatCropPopup.panY
+                        source: slipmatCropPopup.sourceUrl
+                        fillMode: Image.PreserveAspectCrop
+                        smooth: true
+                        mipmap: true
+                    }
+                }
+
+                Rectangle {
+                    id: cropPreviewMask
+                    anchors.fill: parent
+                    radius: width / 2
+                    visible: false
+                }
+
+                // Crisp cyan circle guide + center spindle dot
+                Rectangle {
+                    anchors.fill: parent
+                    radius: width / 2
+                    color: "transparent"
+                    border.color: "#38BDF8"
+                    border.width: 2
+                    z: 3
+                }
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 12
+                    height: 12
+                    radius: 6
+                    color: "#38BDF8"
+                    opacity: 0.85
+                    z: 3
+                }
+
+                MouseArea {
+                    id: cropDragMa
+                    anchors.fill: parent
+                    property real lastX: 0
+                    property real lastY: 0
+                    onPressed: mouse => {
+                        lastX = mouse.x;
+                        lastY = mouse.y;
+                    }
+                    onPositionChanged: mouse => {
+                        const maxPan = (cropStage.width * (slipmatCropPopup.zoomFactor - 1.0)) * 0.5;
+                        const nx = slipmatCropPopup.panX + (mouse.x - lastX);
+                        const ny = slipmatCropPopup.panY + (mouse.y - lastY);
+                        slipmatCropPopup.panX = Math.max(-maxPan, Math.min(maxPan, nx));
+                        slipmatCropPopup.panY = Math.max(-maxPan, Math.min(maxPan, ny));
+                        lastX = mouse.x;
+                        lastY = mouse.y;
+                    }
+                }
+            }
+
+            // Zoom slider (1.0x .. 2.5x)
+            Slider {
+                id: cropZoomSlider
+                Layout.fillWidth: true
+                from: 1.0
+                to: 2.5
+                stepSize: 0.05
+                value: slipmatCropPopup.zoomFactor
+                onMoved: {
+                    slipmatCropPopup.zoomFactor = value;
+                    const maxPan = (cropStage.width * (value - 1.0)) * 0.5;
+                    slipmatCropPopup.panX = Math.max(-maxPan, Math.min(maxPan, slipmatCropPopup.panX));
+                    slipmatCropPopup.panY = Math.max(-maxPan, Math.min(maxPan, slipmatCropPopup.panY));
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                Item { Layout.fillWidth: true }
+                Rectangle {
+                    Layout.preferredWidth: 88
+                    Layout.preferredHeight: 32
+                    radius: 6
+                    color: "#1E2430"
+                    border.color: "#334155"
+                    border.width: 1
+                    Text {
+                        anchors.centerIn: parent
+                        text: qsTr("Cancelar")
+                        color: "#CBD5E1"
+                        font.bold: true
+                        font.pixelSize: 11
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            const oldUrl = slipmatCropPopup.sourceUrl;
+                            slipmatCropPopup.close();
+                            if (oldUrl && oldUrl.length > 0) {
+                                Mixxx.MobileLibrary.deleteCustomSlipmatFile(oldUrl);
+                            }
+                        }
+                    }
+                }
+                Rectangle {
+                    Layout.preferredWidth: 88
+                    Layout.preferredHeight: 32
+                    radius: 6
+                    color: "#0E7490"
+                    border.color: "#38BDF8"
+                    border.width: 1
+                    Text {
+                        anchors.centerIn: parent
+                        text: qsTr("Usar")
+                        color: "#FFFFFF"
+                        font.bold: true
+                        font.pixelSize: 11
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            const finalUrl = slipmatCropPopup.sourceUrl;
+                            slipmatCropPopup.close();
+                            if (finalUrl && finalUrl.length > 0) {
+                                const list = (Theme.customSlipmats || []).slice();
+                                const name = qsTr("Slipmat #%1").arg(list.length + 1);
+                                list.push({ id: "custom_" + Date.now(), name: name, url: finalUrl });
+                                Theme.customSlipmats = list;
+                                slipmatPopup.applySlipmatUrl(finalUrl);
+                                slipmatPopup.refreshSlipmatModel();
                             }
                         }
                     }
