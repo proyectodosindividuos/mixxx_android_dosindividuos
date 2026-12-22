@@ -356,6 +356,7 @@ Popup {
                             font.pixelSize: 9
                             text: qsTr("Dividir aquí")
                             onClicked: {
+                                if (Mixxx.ControllerLearning.tapUiControl(root.group, "tracksense_struct_split")) return;
                                 if (player && player.splitSectionAtPlayhead()) {
                                     root.flashStatus(qsTr("Sección dividida en beatgrid"));
                                 } else {
@@ -484,6 +485,100 @@ Popup {
                         font.bold: true
                         font.pixelSize: 10
                         text: qsTr("CORCHETES AUTOMIX 2.0 & MAGIC CUES")
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 6
+
+                        Skin.Button {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 26
+                            activeColor: "#F59E0B"
+                            backgroundColor: "#451A03"
+                            normalColor: "#FCD34D"
+                            font.bold: true
+                            font.pixelSize: 9
+                            text: qsTr(">> Pre-Disparar aquí")
+                            onClicked: {
+                                if (player) {
+                                    player.armPreTrigger("section:" + root.selectedIndex);
+                                    root.flashStatus(qsTr("Salto armado en cola Pre-Trigger"));
+                                }
+                            }
+                        }
+
+                        Skin.Button {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 26
+                            activeColor: "#0EA5E9"
+                            backgroundColor: "#0C4A6E"
+                            normalColor: "#BAE6FD"
+                            font.bold: true
+                            font.pixelSize: 9
+                            text: qsTr("Pre-Align aquí")
+                            onClicked: {
+                                if (Mixxx.ControllerLearning.tapUiControl(root.group, "tracksense_prealign")) return;
+                                if (player && player.preAlignToOtherDeck(root.selectedIndex)) {
+                                    root.flashStatus(qsTr("Deck alineado en fase con el Deck en vivo"));
+                                }
+                            }
+                        }
+                    }
+
+                    // Active Pre-Trigger Queue strip (tap chip to cancel)
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 4
+                        visible: !!(player && player.preTriggerQueue && player.preTriggerQueue.length > 0)
+
+                        Text {
+                            color: "#FCD34D"
+                            font.bold: true
+                            font.pixelSize: 8
+                            text: "COLA:"
+                        }
+
+                        Repeater {
+                            model: player ? player.preTriggerQueue : []
+                            delegate: Rectangle {
+                                required property var modelData
+                                height: 18
+                                width: qtLbl.implicitWidth + 10
+                                radius: 4
+                                color: "#451A03"
+                                border.color: "#F59E0B"
+                                border.width: 1
+                                Text {
+                                    id: qtLbl
+                                    anchors.centerIn: parent
+                                    color: "#FDE68A"
+                                    font.bold: true
+                                    font.pixelSize: 8
+                                    text: modelData.label + " x"
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: if (player) player.removePreTriggerAt(modelData.index)
+                                }
+                            }
+                        }
+
+                        Item { Layout.fillWidth: true }
+
+                        Skin.Button {
+                            Layout.preferredHeight: 18
+                            Layout.preferredWidth: 50
+                            backgroundColor: "#3B1219"
+                            normalColor: "#FCA5A5"
+                            font.bold: true
+                            font.pixelSize: 8
+                            text: qsTr("Limpiar")
+                            onClicked: {
+                                if (Mixxx.ControllerLearning.tapUiControl(root.group, "tracksense_pretrigger_clear")) return;
+                                if (player) player.clearPreTriggerQueue();
+                            }
+                        }
                     }
 
                     RowLayout {

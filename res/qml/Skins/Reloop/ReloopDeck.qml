@@ -824,6 +824,10 @@ Rectangle {
                                                         Mixxx.ControllerLearning.tapUiControl(root.group, "hotcue_" + (index + 1) + "_activate");
                                                         return;
                                                     }
+                                                    if (root.deckPlayer && root.deckPlayer.preTriggerMode) {
+                                                        root.deckPlayer.armPreTrigger("hotcue:" + (index + 1));
+                                                        return;
+                                                    }
                                                     if (Theme.editHotcueColors) {
                                                         if (hotcue.isSet) padPopup.open();
                                                         return;
@@ -865,9 +869,10 @@ Rectangle {
                                         required property var modelData
                                         Layout.fillWidth: true
                                         Layout.fillHeight: true
-                                        active: stemMute.value <= 0
+                                        readonly property bool isPtArmed: !!(root.deckPlayer && root.deckPlayer.isPreTriggerArmed("stem_mute:" + modelData.stemIdx))
+                                        active: stemMute.value <= 0 || isPtArmed
                                         pressed: stMa.pressed
-                                        ledColor: modelData.col
+                                        ledColor: isPtArmed ? "#F59E0B" : modelData.col
                                         Mixxx.ControlProxy { id: stemMute; group: "[Channel" + root.deckNum + "_Stem" + modelData.stemIdx + "]"; key: "mute" }
                                         Text {
                                             anchors.centerIn: parent
@@ -882,6 +887,10 @@ Rectangle {
                                             onClicked: {
                                                 if (Mixxx.ControllerLearning.active) {
                                                     Mixxx.ControllerLearning.tapUiControl("[Channel" + root.deckNum + "_Stem" + modelData.stemIdx + "]", "mute");
+                                                    return;
+                                                }
+                                                if (root.deckPlayer && root.deckPlayer.preTriggerMode) {
+                                                    root.deckPlayer.armPreTrigger("stem_mute:" + modelData.stemIdx);
                                                     return;
                                                 }
                                                 stemMute.value = stemMute.value > 0 ? 0 : 1;
@@ -1430,6 +1439,7 @@ Rectangle {
                                 anchors.fill: parent
                                 onClicked: {
                                     if (Mixxx.ControllerLearning.active) { Mixxx.ControllerLearning.tapUiControl(root.group, "play"); return; }
+                                    if (root.deckPlayer && root.deckPlayer.preTriggerMode) { root.deckPlayer.armPreTrigger("play_toggle"); return; }
                                     if (root.isRemoteSlave) { Mixxx.DualDeck.sendDeckCommand("play", parent.isPlaying ? 0 : 1); return; }
                                     if (playRoundBtn.isPlaying) {
                                         if (Theme.deckBrakeTimeSec > 0.01) {

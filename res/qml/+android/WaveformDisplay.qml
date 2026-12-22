@@ -722,6 +722,103 @@ Item {
                     }
                 }
 
+                // Pre-Trigger Mode (>>) button — blinks amber while armed or queued (100% MIDI Learn)
+                Rectangle {
+                    id: preTrigBtn
+                    readonly property bool ptOn: !!(root.deckPlayer && root.deckPlayer.preTriggerMode)
+                    readonly property int qCount: (root.deckPlayer && root.deckPlayer.preTriggerQueue) ? root.deckPlayer.preTriggerQueue.length : 0
+                    height: 14
+                    width: qCount > 0 ? 30 : 22
+                    anchors.verticalCenter: parent.verticalCenter
+                    radius: 3
+                    color: (ptOn || qCount > 0) ? "#451A03" : "#162030"
+                    border.width: 1
+                    border.color: (ptOn || qCount > 0) ? "#F59E0B" : "#334155"
+
+                    SequentialAnimation on opacity {
+                        running: preTrigBtn.qCount > 0
+                        loops: Animation.Infinite
+                        NumberAnimation { to: 0.45; duration: 350 }
+                        NumberAnimation { to: 1.0; duration: 350 }
+                    }
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: preTrigBtn.qCount > 0 ? (">>" + preTrigBtn.qCount) : ">>"
+                        color: (preTrigBtn.ptOn || preTrigBtn.qCount > 0) ? "#FCD34D" : "#94A3B8"
+                        font.bold: true
+                        font.pixelSize: 7
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            if (Mixxx.ControllerLearning.tapUiControl(root.group, "tracksense_pretrigger_toggle")) return;
+                            if (root.deckPlayer) root.deckPlayer.togglePreTriggerMode();
+                        }
+                        onPressAndHold: {
+                            if (root.deckPlayer) root.deckPlayer.clearPreTriggerQueue();
+                        }
+                    }
+                }
+
+                // Pre-Trigger Quantize cycle chip (1B / FR / SEC)
+                Rectangle {
+                    visible: !!(root.deckPlayer && (root.deckPlayer.preTriggerMode || (root.deckPlayer.preTriggerQueue && root.deckPlayer.preTriggerQueue.length > 0)))
+                    height: 14
+                    width: 24
+                    anchors.verticalCenter: parent.verticalCenter
+                    radius: 3
+                    color: "#1C1917"
+                    border.width: 1
+                    border.color: "#D97706"
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: {
+                            const q = root.deckPlayer ? root.deckPlayer.preTriggerQuantize : 1;
+                            return q === 0 ? "1B" : (q === 2 ? "SEC" : "FR");
+                        }
+                        color: "#FDE68A"
+                        font.bold: true
+                        font.pixelSize: 7
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            if (Mixxx.ControllerLearning.tapUiControl(root.group, "tracksense_pretrigger_quantize")) return;
+                            if (root.deckPlayer) root.deckPlayer.cyclePreTriggerQuantize();
+                        }
+                    }
+                }
+
+                // Pre-Align button (repositions incoming deck in exact phase with playing deck)
+                Rectangle {
+                    visible: trackSenseHudPill.hasTs
+                    height: 14
+                    width: 26
+                    anchors.verticalCenter: parent.verticalCenter
+                    radius: 3
+                    color: alnMa.pressed ? "#1D4ED8" : "#162030"
+                    border.width: 1
+                    border.color: "#0EA5E9"
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "ALN"
+                        color: "#7DD3FC"
+                        font.bold: true
+                        font.pixelSize: 7
+                    }
+                    MouseArea {
+                        id: alnMa
+                        anchors.fill: parent
+                        onClicked: {
+                            if (Mixxx.ControllerLearning.tapUiControl(root.group, "tracksense_prealign")) return;
+                            if (root.deckPlayer) root.deckPlayer.preAlignToOtherDeck(-1);
+                        }
+                    }
+                }
+
                 // Phrase Sync button
                 Rectangle {
                     visible: trackSenseHudPill.hasTs

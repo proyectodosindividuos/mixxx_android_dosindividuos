@@ -62,7 +62,31 @@ Rectangle {
         },
         {
             "title": qsTr("Beatgrid & TrackSense"),
-            "items": [["beats_translate_curpos", qsTr("Align beatgrid")], ["beats_translate_earlier", qsTr("Shift beatgrid −")], ["beats_translate_later", qsTr("Shift beatgrid +")], ["bpm_tap", qsTr("BPM tap")], ["tracksense_scan", qsTr("TrackSense AI Cues")]]
+            "items": [
+                ["beats_translate_curpos", qsTr("Align beatgrid")],
+                ["beats_translate_earlier", qsTr("Shift beatgrid −")],
+                ["beats_translate_later", qsTr("Shift beatgrid +")],
+                ["bpm_tap", qsTr("BPM tap")],
+                ["tracksense_scan", qsTr("TrackSense AI Cues")],
+                ["tracksense_pretrigger_toggle", qsTr("Pre-Trigger mode (>>)")],
+                ["tracksense_pretrigger_quantize", qsTr("Pre-Trigger quantize (1B/FR/SEC)")],
+                ["tracksense_prealign", qsTr("Pre-Align to playing deck")],
+                ["tracksense_pretrigger_play", qsTr("Pre-Trigger Play / Pause")],
+                ["tracksense_pretrigger_clear", qsTr("Clear Pre-Trigger queue")],
+                ["tracksense_struct_split", qsTr("Structure Editor: Split")],
+                ["tracksense_pretrigger_cue_1", qsTr("Pre-Trigger Hotcue 1")],
+                ["tracksense_pretrigger_cue_2", qsTr("Pre-Trigger Hotcue 2")],
+                ["tracksense_pretrigger_cue_3", qsTr("Pre-Trigger Hotcue 3")],
+                ["tracksense_pretrigger_cue_4", qsTr("Pre-Trigger Hotcue 4")],
+                ["tracksense_pretrigger_cue_5", qsTr("Pre-Trigger Hotcue 5")],
+                ["tracksense_pretrigger_cue_6", qsTr("Pre-Trigger Hotcue 6")],
+                ["tracksense_pretrigger_cue_7", qsTr("Pre-Trigger Hotcue 7")],
+                ["tracksense_pretrigger_cue_8", qsTr("Pre-Trigger Hotcue 8")],
+                ["tracksense_pretrigger_stem_1", qsTr("Pre-Trigger Stem 1 (Drums)")],
+                ["tracksense_pretrigger_stem_2", qsTr("Pre-Trigger Stem 2 (Bass)")],
+                ["tracksense_pretrigger_stem_3", qsTr("Pre-Trigger Stem 3 (Inst)")],
+                ["tracksense_pretrigger_stem_4", qsTr("Pre-Trigger Stem 4 (Vocals)")]
+            ]
         },
         {
             "title": qsTr("Samplers"),

@@ -621,13 +621,14 @@ Rectangle {
                                         smooth: true
                                     }
 
+                                    readonly property bool isPtArmed: !!(root.deckPlayer && root.deckPlayer.isPreTriggerArmed("hotcue:" + cueNum))
                                     Rectangle {
                                         anchors.fill: parent
                                         anchors.margins: 1
                                         radius: 4
                                         color: isSet ? Qt.rgba(padColor.r, padColor.g, padColor.b, 0.28) : "transparent"
-                                        border.width: isSet ? 2 : 1
-                                        border.color: isSet ? padColor : "#94A3B8"
+                                        border.width: (isPtArmed || isSet) ? 2 : 1
+                                        border.color: isPtArmed ? "#F59E0B" : (isSet ? padColor : "#94A3B8")
                                     }
 
                                     // Playhead pass-over flash (white border + brief 1.0->1.08->1.0 scale)
@@ -682,6 +683,10 @@ Rectangle {
                                         anchors.fill: parent
                                         onPressed: {
                                             if (Mixxx.ControllerLearning.tapUiControl(root.group, "hotcue_" + cueNum + "_activate")) return;
+                                            if (root.deckPlayer && root.deckPlayer.preTriggerMode) {
+                                                root.deckPlayer.armPreTrigger("hotcue:" + cueNum);
+                                                return;
+                                            }
                                             if (root.isRemoteSlave) {
                                                 Mixxx.DualDeck.sendDeckCommand(root.deckNum, "hotcue_" + cueNum + "_activate", 1);
                                             } else {
@@ -736,10 +741,11 @@ Rectangle {
                                         key: "mute"
                                     }
                                     readonly property bool muted: stemMute.value > 0
+                                    readonly property bool isPtArmed: !!(root.deckPlayer && root.deckPlayer.isPreTriggerArmed("stem_mute:" + modelData.stem))
 
                                     color: muted ? "#1E293B" : Qt.tint("#0F172A", Qt.rgba(Qt.color(modelData.col).r, Qt.color(modelData.col).g, Qt.color(modelData.col).b, 0.32))
-                                    border.width: 1
-                                    border.color: muted ? "#475569" : modelData.col
+                                    border.width: isPtArmed ? 2 : 1
+                                    border.color: isPtArmed ? "#F59E0B" : (muted ? "#475569" : modelData.col)
                                     opacity: muted ? 0.55 : 1.0
 
                                     Text {
@@ -753,6 +759,10 @@ Rectangle {
                                         anchors.fill: parent
                                         onClicked: {
                                             if (Mixxx.ControllerLearning.tapUiControl(stemGroup, "mute")) return;
+                                            if (root.deckPlayer && root.deckPlayer.preTriggerMode) {
+                                                root.deckPlayer.armPreTrigger("stem_mute:" + modelData.stem);
+                                                return;
+                                            }
                                             stemMute.value = muted ? 0 : 1;
                                         }
                                     }
@@ -1119,6 +1129,10 @@ Rectangle {
                     anchors.fill: parent
                     onClicked: {
                         if (Mixxx.ControllerLearning.tapUiControl(root.group, "play")) return;
+                        if (root.deckPlayer && root.deckPlayer.preTriggerMode) {
+                            root.deckPlayer.armPreTrigger("play_toggle");
+                            return;
+                        }
                         if (root.isRemoteSlave) {
                             Mixxx.DualDeck.sendDeckCommand(root.deckNum, "play", playControl.value > 0 ? 0 : 1);
                         } else {

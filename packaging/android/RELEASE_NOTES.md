@@ -1,11 +1,10 @@
-v2.5.13-m1.12.0 (Actual)
-- Beatjump en ReloopDeck dividido en botones [÷2] [16B] [×2] mapeados a beatjump_size_halve y beatjump_size_double reales (ya no queda fijo en 1B).
-- Deteccion automatica al iniciar la app de controladores USB/MIDI ya conectados sin necesidad de desconectar el cable.
-- Fix definitivo de SHIFT + girar jog vacio para Slipmats usando botones Trigger nativos de Mixxx (funciona igual en Deck 1 y Deck 2).
-- Camara SlipmatCameraActivity en modo fullSensor (vertical, horizontal e invertido) con proporcion real sin deformar, obturador ergonomico abajo/derecha y JPEG 1024x1024 q88 (~80-160 KB).
+v2.5.14-m1.12.0 (Actual)
+- Fase 2 TrackSense — Pre-Triggering completo (>>): arma saltos de seccion encadenables, Hotcues 1-8, Stems 1-4, Loops y Play/Pause del Deck entrante para disparar exactos en el limite cuantizado (1B / Frase / Seccion) con indicador ambar parpadeante y cola cancelable.
+- Pre-Align instantaneo (ALN): reubica de inmediato el cabezal del Deck entrante para empatar en fase la seccion elegida con el cambio de frase/seccion del Deck en vivo.
+- Cobertura MIDI Learn completa: nuevos controles mapeables por Deck (Pre-Trigger >>, cuantizacion 1B/FR/SEC, Pre-Align, Play, Clear, Split, Cues 1-8 y Stems 1-4) registrados en LearnController y en pantalla.
 
-v2.5.12-m1.12.0
-- Reloop Ready SHIFT hotcues+pitch, plato giratorio completo en ReloopDeck, Camara 1:1 con guia circular y fix SIGBUS/uiScale al borrar slipmats.
+v2.5.13-m1.12.0
+- Mejoras y ajustes recientes de la rama custom/dj-setup.
 
-v2.5.11-m1.12.0
-- Descarga paralela HTTP Range de 6 hilos en actualizador APK con respaldo DownloadManager.
+v2.5.10-m1.12.0
+- Song Structure Editor (EDIT) corregido para abrir al instante, LOAD sale siempre de AutoMix y barra superior de AutoMix limpia sin recortes.
