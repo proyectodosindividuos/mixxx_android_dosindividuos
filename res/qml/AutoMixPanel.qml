@@ -71,16 +71,16 @@ Rectangle {
                     RowLayout {
                         id: actionButtonsRow
                         height: parent.height
-                        spacing: 5
+                        spacing: 4
 
                         Skin.Button {
                             Layout.preferredHeight: 30
-                            Layout.preferredWidth: Math.max(122, implicitWidth + 10)
+                            Layout.preferredWidth: Mixxx.MobileLibrary.autoDjEnabled ? 72 : 104
                             activeColor: Mixxx.MobileLibrary.autoDjEnabled ? "#ef4444" : "#22c55e"
                             backgroundColor: Mixxx.MobileLibrary.autoDjEnabled ? "#7f1d1d" : "#15803d"
                             normalColor: "#ffffff"
                             font.bold: true
-                            font.pixelSize: 10
+                            font.pixelSize: 9
                             text: Mixxx.MobileLibrary.autoDjEnabled
                                     ? qsTr("DETENER")
                                     : qsTr("ACTIVAR EN DJ")
@@ -97,13 +97,13 @@ Rectangle {
 
                         Skin.Button {
                             Layout.preferredHeight: 30
-                            Layout.preferredWidth: Math.max(96, implicitWidth + 12)
+                            Layout.preferredWidth: 88
                             activeColor: "#3898EC"
                             backgroundColor: "#14273D"
                             normalColor: "#BAE6FD"
                             font.bold: true
-                            font.pixelSize: 10
-                            text: qsTr("LISTA / CAJA ▾")
+                            font.pixelSize: 9
+                            text: qsTr("LISTA / CAJA")
                             onClicked: {
                                 collectionPickerPopup.collections = Mixxx.MobileLibrary.autoDjCollections();
                                 collectionPickerPopup.open();
@@ -112,52 +112,52 @@ Rectangle {
 
                         Skin.Button {
                             Layout.preferredHeight: 30
-                            Layout.preferredWidth: Math.max(70, implicitWidth + 10)
+                            Layout.preferredWidth: 64
                             enabled: Mixxx.MobileLibrary.autoDjEnabled
                             activeColor: "#38bdf8"
                             backgroundColor: "#1a2333"
                             normalColor: enabled ? "#e2e8f0" : "#64748b"
                             font.bold: true
-                            font.pixelSize: 10
+                            font.pixelSize: 9
                             text: qsTr("MEZCLAR")
                             onClicked: Mixxx.MobileLibrary.fadeAutoDjNow()
                         }
 
                         Skin.Button {
                             Layout.preferredHeight: 30
-                            Layout.preferredWidth: Math.max(60, implicitWidth + 10)
+                            Layout.preferredWidth: 56
                             enabled: Mixxx.MobileLibrary.autoDjQueueCount > 0
                             activeColor: "#38bdf8"
                             backgroundColor: "#1a2333"
                             normalColor: enabled ? "#e2e8f0" : "#64748b"
                             font.bold: true
-                            font.pixelSize: 10
+                            font.pixelSize: 9
                             text: qsTr("SALTAR")
                             onClicked: Mixxx.MobileLibrary.skipAutoDjNext()
                         }
 
                         Skin.Button {
                             Layout.preferredHeight: 30
-                            Layout.preferredWidth: Math.max(72, implicitWidth + 10)
+                            Layout.preferredWidth: 68
                             enabled: Mixxx.MobileLibrary.autoDjQueueCount > 1
                             activeColor: "#38bdf8"
                             backgroundColor: "#1a2333"
                             normalColor: enabled ? "#e2e8f0" : "#64748b"
                             font.bold: true
-                            font.pixelSize: 10
+                            font.pixelSize: 9
                             text: qsTr("ALEATORIO")
                             onClicked: Mixxx.MobileLibrary.shuffleAutoDjQueue()
                         }
 
                         Skin.Button {
                             Layout.preferredHeight: 30
-                            Layout.preferredWidth: Math.max(78, implicitWidth + 10)
+                            Layout.preferredWidth: 72
                             enabled: Mixxx.MobileLibrary.autoDjQueueCount > 2
                             activeColor: "#38bdf8"
                             backgroundColor: "#102836"
                             normalColor: enabled ? "#7dd3fc" : "#64748b"
                             font.bold: true
-                            font.pixelSize: 10
+                            font.pixelSize: 9
                             text: qsTr("FLOW SORT")
                             onClicked: {
                                 const n = Mixxx.MobileLibrary.sortAutoDjByHarmony();
@@ -212,10 +212,10 @@ Rectangle {
                             return qsTr("Fuente: %1 · %2 pistas").arg(Mixxx.MobileLibrary.autoDjSourceLabel).arg(cnt);
                         }
                         if (cnt === 0) {
-                            return qsTr("Cola vacía — pulsa LISTA / CAJA ▾ para elegir qué música sonará");
+                            return qsTr("Cola vacía — pulsa LISTA / CAJA para elegir qué música sonará");
                         }
                         if (cnt > 500) {
-                            return qsTr("Cola manual · %1 pistas — pulsa VACIAR o elige en LISTA / CAJA ▾").arg(cnt);
+                            return qsTr("Cola manual · %1 pistas — pulsa VACIAR o elige en LISTA / CAJA").arg(cnt);
                         }
                         return qsTr("Cola manual · %1 pistas").arg(cnt);
                     }
@@ -445,7 +445,7 @@ Rectangle {
                 color: "#64748b"
                 font.pixelSize: 12
                 horizontalAlignment: Text.AlignHCenter
-                text: qsTr("La cola de AutoMix está vacía.\nUsa 'LISTA / CAJA ▾' arriba o '+ AUTO ▾' en la Biblioteca para elegir qué música sonará.")
+                text: qsTr("La cola de AutoMix está vacía.\nUsa 'LISTA / CAJA' arriba o '+ AUTO' en la Biblioteca para elegir qué música sonará.")
             }
         }
     }

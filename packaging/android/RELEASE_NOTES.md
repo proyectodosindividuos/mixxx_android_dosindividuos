@@ -1,11 +1,10 @@
-v2.5.9-m1.12.0 (Actual)
-- Plato de Reloop mas grande y zona superior mas compacta, aprovechando el espacio inferior sin tocar SYNC, DVS, CUE ni PLAY.
-- Franja central TransientSyncStrip (22 px) separada entre Deck 1 y Deck 2 en vistas DJ y WAVE sin recortar etiquetas de la onda 2.
-- Deteccion de transientes RGB mejorada para mostrar picos nitidos de ataques incluso en pistas comprimidas.
-- Blindaje de alturas en SplitView y borrado seguro de slipmats (incluye archivos de galeria y camara) sin descuadrar las ondas.
+v2.5.10-m1.12.0 (Actual)
+- Correccion critica del boton EDIT (Song Structure Editor): eliminado required property incompatible con Loader para que el modal se abra al instante al tocar EDIT o la insignia de seccion, y margen superior ajustado en Deck 2 para evitar recortes.
+- Correccion del boton LOAD tras abrir AutoMix: ahora siempre cierra la vista AutoMix y abre correctamente la lista de canciones de la Biblioteca.
+- Barra de acciones de AutoMix limpia y sin recortes: botones compactados para que FLOW SORT sea 100% visible junto a VACIAR, y eliminado el caracter Unicode roto en LISTA / CAJA.
 
-v2.5.8-m1.12.0
-- Zoom tactil invertido, selector de filtro sin prefijo Color y nuevo selector nativo de Slipmats con Galeria y Camara.
+v2.5.9-m1.12.0
+- Plato Reloop mas grande, TransientSyncStrip sin recortes, borrado seguro de slipmats y limite SplitView.
 
-v2.5.7-m1.12.0
-- MIDI Learn universal para modos de pad, submodulo GRID, Preferencias y menus contextuales de Biblioteca.
+v2.5.6-m1.12.0
+- Song Structure Editor (Fase 1 TrackSense), corchetes MIX-IN/MIX-OUT para Automix 2.0, HUD compacto en zona de ondas y Magic Cues seguros.

@@ -12,7 +12,7 @@ import QtQuick.Layouts
 Popup {
     id: root
 
-    required property string group
+    property string group: "[Channel1]"
     readonly property var player: Mixxx.PlayerManager.getPlayer(root.group)
     readonly property var sections: player ? player.trackSections : []
     readonly property bool hasStructure: !!(player && player.hasTrackSense && sections.length > 0)

@@ -63,7 +63,15 @@ Item {
         }
         root.quickLoadTarget = (group && group.length > 0) ? group : "[Channel1]";
         root.quickLoadActive = true;
+        if (library.item && library.item.showAutoMixView) {
+            library.item.showAutoMixView = false;
+        }
         root.viewMode = 2;
+        Qt.callLater(() => {
+            if (library.item && library.item.showAutoMixView) {
+                library.item.showAutoMixView = false;
+            }
+        });
     }
 
     function toggleSeratoCrates() {

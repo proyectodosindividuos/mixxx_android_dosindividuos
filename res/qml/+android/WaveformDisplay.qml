@@ -647,9 +647,9 @@ Item {
             readonly property bool loaded: !!(root.deckPlayer && root.deckPlayer.trackLoaded)
             visible: loaded && root.width >= 300
             anchors.right: parent.right
-            anchors.rightMargin: 5
+            anchors.rightMargin: 6
             anchors.top: parent.top
-            anchors.topMargin: 3
+            anchors.topMargin: 6
             height: 20
             width: tsHudRow.implicitWidth + 10
             radius: 5
@@ -688,8 +688,12 @@ Item {
                             if (!trackSenseHudPill.hasTs && root.deckPlayer) {
                                 root.deckPlayer.scanTrackSense(false);
                             } else {
-                                structureEditorLoader.active = true;
-                                if (structureEditorLoader.item) structureEditorLoader.item.open();
+                                if (structureEditorLoader.item) {
+                                    structureEditorLoader.item.group = root.group;
+                                    structureEditorLoader.item.open();
+                                } else {
+                                    structureEditorLoader.setSource(Qt.resolvedUrl("Deck/SongStructureEditorPopup.qml"), { "group": root.group });
+                                }
                             }
                         }
                     }
@@ -767,8 +771,12 @@ Item {
                             if (!trackSenseHudPill.hasTs && root.deckPlayer) {
                                 root.deckPlayer.scanTrackSense(false);
                             }
-                            structureEditorLoader.active = true;
-                            if (structureEditorLoader.item) structureEditorLoader.item.open();
+                            if (structureEditorLoader.item) {
+                                structureEditorLoader.item.group = root.group;
+                                structureEditorLoader.item.open();
+                            } else {
+                                structureEditorLoader.setSource(Qt.resolvedUrl("Deck/SongStructureEditorPopup.qml"), { "group": root.group });
+                            }
                         }
                     }
                 }
@@ -779,11 +787,9 @@ Item {
     // Lazy-loaded Song Structure Editor Modal (zero startup cost)
     Loader {
         id: structureEditorLoader
-        active: false
-        source: Qt.resolvedUrl("Deck/SongStructureEditorPopup.qml")
         onLoaded: {
             if (item) {
-                item.group = Qt.binding(() => root.group);
+                item.group = root.group;
                 item.open();
             }
         }
