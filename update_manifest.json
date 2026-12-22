@@ -1,10 +1,10 @@
 {
-  "version_code": 150,
-  "version_name": "2.5.2-m1.12.0",
-  "apk_name": "mixxx-android-v2.5.2-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.2-m1.12.0/mixxx-android-v2.5.2-m1.12.0-signed.apk",
+  "version_code": 151,
+  "version_name": "2.5.3-m1.12.0",
+  "apk_name": "mixxx-android-v2.5.3-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.3-m1.12.0/mixxx-android-v2.5.3-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
-  "size": 311315639,
-  "sha256": "cce1d4d7bc2be5d5505f13a52d875667769bfbe9e793eead3755b9873e59b644",
-  "notes": "v2.5.2-m1.12.0 (Actual)\n- Slipmats independientes por tornamesa o ambos iguales (selector Ambos / Deck 1 / Deck 2), acceso rapido dejando pulsada una tornamesa vacia y boton Slipmats conectado por senal directa en Preferencias.\n- Beatgrid mas preciso en el golpe de bombo (compensacion de ataque BeatThis -13 ms).\n- CUE inicial evita quedar en silencio (usa primer sonido o primer Hotcue 1: Intro si intro_start es 0).\n\nv2.5.1-m1.12.0\n- Compactacion real multi-columna en Preferencias (Apariencia, Timecode DVS con tooltips y Ondas con 3 sliders por fila) y ruta corregida de miniaturas SVG de Slipmats.\n\nv2.5.0-m1.12.0\n- Arreglado Controls.Slider en Preferencias de DJ y agregados los 3 Slipmats oficiales en SVG puro (Reloop Centrado, Eje e Imagotipo)."
+  "size": 334041719,
+  "sha256": "f6611f711bbf9868afeeb1651b62d0b8f75752cdd51719e76b8761632ad29c16",
+  "notes": "v2.5.3-m1.12.0 (Actual)\n- Las canciones reproducidas en rojo sangre ahora persisten al cerrar, reiniciar o actualizar la app (solo se limpian al pulsar Reiniciar sesion).\n- Agregados 7 nuevos Slipmats en alta resolucion con textura real de fieltro (Optico Chevron Azul y Oro, Arcade Fantasmas Retro, Smiley Acid Negro/Amarillo, OVNI Rayo Arcoiris, Optico Laberinto 3D B/N, Mandala Radial Psicodelico y Koi Yin-Yang Oro y Negro).\n- Limpieza automatica de fondo y agujero central transparente sin halos en los nuevos slipmats PNG.\n\nv2.5.2-m1.12.0\n- Slipmats independientes por tornamesa o ambos iguales, acceso rapido dejando pulsada una tornamesa vacia, beatgrid -13 ms y CUE inicial sin silencio.\n\nv2.5.1-m1.12.0\n- Compactacion real multi-columna en Preferencias (Apariencia, Timecode DVS y Ondas) y ruta corregida de miniaturas SVG de Slipmats."
 }
