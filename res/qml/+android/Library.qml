@@ -218,7 +218,7 @@ Item {
                         border.color: "#323A49"
                         Text {
                             anchors.centerIn: parent
-                            text: analyzeOptionsPopup.bpmRanges[analyzeOptionsPopup.bpmRangeIdx] + " ▾"
+                            text: analyzeOptionsPopup.bpmRanges[analyzeOptionsPopup.bpmRangeIdx] + " v"
                             color: "#F1F5F9"
                             font.bold: true
                             font.pixelSize: 10
@@ -761,7 +761,7 @@ Item {
                         Layout.fillHeight: true
                         Text {
                             anchors.centerIn: parent
-                            text: "▾"
+                            text: "v"
                             color: "#7DD3FC"
                             font.bold: true
                             font.pixelSize: 10
@@ -836,7 +836,7 @@ Item {
     Item {
         id: sourceContentContainer
         anchors.top: sourceSelectorBar.bottom
-        anchors.bottom: parent.bottom
+        anchors.bottom: libraryStatusFooter.top
         anchors.left: parent.left
         anchors.right: parent.right
 
@@ -1045,7 +1045,7 @@ Item {
                                 elide: Text.ElideRight
                                 text: syncCratesBtn.syncMsg.length > 0
                                         ? syncCratesBtn.syncMsg
-                                        : qsTr("⟳ Sincronizar Crates _Serato_")
+                                        : qsTr("Sincronizar Crates _Serato_")
                                 color: syncCratesBtn.syncMsg.length > 0 ? "#86EFAC" : "#93C5FD"
                                 font.bold: true
                                 font.pixelSize: 9
@@ -1281,7 +1281,7 @@ Item {
         id: purgeResultBanner
         visible: false
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
+        anchors.bottom: libraryStatusFooter.top
         anchors.bottomMargin: 14
         z: 50
         height: 38
@@ -1587,7 +1587,7 @@ Item {
 
         visible: false
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
+        anchors.bottom: libraryStatusFooter.top
         anchors.bottomMargin: 58
         width: Math.min(460, parent.width - 28)
         height: 54

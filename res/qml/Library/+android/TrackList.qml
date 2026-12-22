@@ -558,7 +558,7 @@ Rectangle {
                 normalColor: quickLoadBar.hasTracks ? Theme.libraryActionText : Theme.libraryActionDisabledText
                 enabled: quickLoadBar.hasTracks
                 font.bold: true
-                text: quickLoadBar.hasTrack ? qsTr("+ CRATE ▾") : qsTr("+ ALL")
+                text: quickLoadBar.hasTrack ? qsTr("+ CRATE v") : qsTr("+ ALL")
 
                 onClicked: playlistPopup.openFor(quickLoadBar.hasTrack ? quickLoadBar.selectedUrls[0] : "")
             }
@@ -581,7 +581,7 @@ Rectangle {
                 normalColor: flashAdded ? "#69f0ae" : (quickLoadBar.hasTracks ? Theme.libraryActionText : Theme.libraryActionDisabledText)
                 enabled: quickLoadBar.hasTracks
                 font.bold: true
-                text: flashAdded ? qsTr("✓ AUTO") : qsTr("+ AUTO ▾")
+                text: flashAdded ? qsTr("AUTO OK") : qsTr("+ AUTO v")
 
                 Timer {
                     id: autoAddedTimer
