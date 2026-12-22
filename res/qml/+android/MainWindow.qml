@@ -582,7 +582,7 @@ Item {
                         checked: true
                         text: root.singleDeckLinkMode ? "1D" : "2D / MIX"
                         font.bold: true
-                        font.pixelSize: 9.5
+                        font.pixelSize: 10
                         onClicked: {
                             // Simplified: only 2 Decks WITH Mixer <-> 1 Deck Booth (no 2D-without-mixer, no 1D1/1D2 cycle)
                             root.hideMixerForHardware = false;

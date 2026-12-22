@@ -5,6 +5,7 @@ import QtQuick 2.12
 import QtQuick.Controls 2.12
 import QtQuick.Layouts
 import Qt5Compat.GraphicalEffects
+import "../../Effects" as Effects
 import "../../Theme"
 import "../../CamelotUtils.js" as CamelotUtils
 
@@ -288,13 +289,13 @@ Rectangle {
         }
     }
 
-    // Reusable FX Slot Row inside the right panel
+    // Reusable FX Slot Row inside the right panel (uses real Mixxx EffectSlotProxy + EffectSelector)
     component FxSlotRow: RowLayout {
         id: fxSlot
         property int slotNum: 1
         readonly property string slotGroup: "[EffectRack1_EffectUnit" + root.fxUnitNum + "_Effect" + slotNum + "]"
+        readonly property Mixxx.EffectSlotProxy slotProxy: Mixxx.EffectsManager.getEffectSlot(root.fxUnitNum, slotNum)
         Mixxx.ControlProxy { id: slotEnCtrl; group: fxSlot.slotGroup; key: "enabled" }
-        Mixxx.ControlProxy { id: slotPresetCtrl; group: fxSlot.slotGroup; key: "loaded_effect" }
         spacing: 5
         Layout.fillWidth: true
         Layout.preferredHeight: 30
@@ -317,17 +318,10 @@ Rectangle {
             }
         }
 
-        Skin.ComboBox {
+        Effects.EffectSelector {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            clip: true
-            currentIndex: slotPresetCtrl.value < 0 ? 0 : slotPresetCtrl.value
-            model: Mixxx.EffectsManager.availableEffectsModel
-            textRole: "display"
-            font.pixelSize: 9
-            popupWidth: 190
-            popupMaxItem: 8
-            onActivated: index => { slotPresetCtrl.value = index; }
+            slot: fxSlot.slotProxy
         }
 
         Item {
