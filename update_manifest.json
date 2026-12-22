@@ -1,10 +1,10 @@
 {
-  "version_code": 161,
-  "version_name": "2.5.13-m1.12.0",
-  "apk_name": "mixxx-android-v2.5.13-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.13-m1.12.0/mixxx-android-v2.5.13-m1.12.0-signed.apk",
+  "version_code": 162,
+  "version_name": "2.5.14-m1.12.0",
+  "apk_name": "mixxx-android-v2.5.14-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.14-m1.12.0/mixxx-android-v2.5.14-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
-  "size": 334136376,
-  "sha256": "adc9497106c96db65dc517370701a4903307b39e267279fbfc0d17c231963160",
-  "notes": "v2.5.13-m1.12.0 (Actual)\n- Beatjump en ReloopDeck dividido en botones [÷2] [16B] [×2] mapeados a beatjump_size_halve y beatjump_size_double reales (ya no queda fijo en 1B).\n- Deteccion automatica al iniciar la app de controladores USB/MIDI ya conectados sin necesidad de desconectar el cable.\n- Fix definitivo de SHIFT + girar jog vacio para Slipmats usando botones Trigger nativos de Mixxx (funciona igual en Deck 1 y Deck 2).\n- Camara SlipmatCameraActivity en modo fullSensor (vertical, horizontal e invertido) con proporcion real sin deformar, obturador ergonomico abajo/derecha y JPEG 1024x1024 q88 (~80-160 KB).\n\nv2.5.12-m1.12.0\n- Reloop Ready SHIFT hotcues+pitch, plato giratorio completo en ReloopDeck, Camara 1:1 con guia circular y fix SIGBUS/uiScale al borrar slipmats.\n\nv2.5.11-m1.12.0\n- Descarga paralela HTTP Range de 6 hilos en actualizador APK con respaldo DownloadManager."
+  "size": 334156856,
+  "sha256": "3aa66a3137af3be1f5b3644dda9fdf3990e5470b566c3ce62330f7b4ae89c1e1",
+  "notes": "v2.5.14-m1.12.0 (Actual)\n- Fase 2 TrackSense — Pre-Triggering completo (>>): arma saltos de seccion encadenables, Hotcues 1-8, Stems 1-4, Loops y Play/Pause del Deck entrante para disparar exactos en el limite cuantizado (1B / Frase / Seccion) con indicador ambar parpadeante y cola cancelable.\n- Pre-Align instantaneo (ALN): reubica de inmediato el cabezal del Deck entrante para empatar en fase la seccion elegida con el cambio de frase/seccion del Deck en vivo.\n- Cobertura MIDI Learn completa: nuevos controles mapeables por Deck (Pre-Trigger >>, cuantizacion 1B/FR/SEC, Pre-Align, Play, Clear, Split, Cues 1-8 y Stems 1-4) registrados en LearnController y en pantalla.\n\nv2.5.13-m1.12.0\n- Mejoras y ajustes recientes de la rama custom/dj-setup.\n\nv2.5.10-m1.12.0\n- Song Structure Editor (EDIT) corregido para abrir al instante, LOAD sale siempre de AutoMix y barra superior de AutoMix limpia sin recortes."
 }
