@@ -327,17 +327,21 @@ void QmlPlayerProxy::rebuildSectionsVariant() {
     const auto& res = *m_trackSenseResult;
     const double totalFrames = std::max(1.0, res.totalFrames);
     const double sr = std::max(1.0, res.sampleRate);
+    const double effBpm = res.bpm > 20.0 ? res.bpm : 120.0;
+    const double secPerBar = (4.0 * 60.0) / effBpm;
     for (int i = 0; i < static_cast<int>(res.sections.size()); ++i) {
         const auto& s = res.sections[i];
         QVariantMap map;
         map[QStringLiteral("index")] = i;
         map[QStringLiteral("type")] = analyzer::TrackSenseDsp::sectionTypeToString(s.type);
+        map[QStringLiteral("typeInt")] = static_cast<int>(s.type);
         map[QStringLiteral("label")] = s.label;
         map[QStringLiteral("color")] = QColor::fromRgb(s.colorRgb);
         map[QStringLiteral("startFraction")] = std::clamp(s.startFrame / totalFrames, 0.0, 1.0);
         map[QStringLiteral("endFraction")] = std::clamp(s.endFrame / totalFrames, 0.0, 1.0);
         map[QStringLiteral("startSeconds")] = s.startFrame / sr;
         map[QStringLiteral("endSeconds")] = s.endFrame / sr;
+        map[QStringLiteral("bars")] = std::max(1, static_cast<int>(std::lround(((s.endFrame - s.startFrame) / sr) / secPerBar)));
         map[QStringLiteral("energy")] = s.energy;
         m_trackSectionsVariant.append(map);
     }
@@ -797,6 +801,200 @@ void QmlPlayerProxy::clearMagicCues() {
         return;
     }
     AnalyzerTrackSense::clearAiMagicCues(m_pCurrentTrack);
+}
+
+namespace {
+void renumberSectionLabels(std::vector<analyzer::TrackSenseSection>& sections) {
+    QHash<int, int> counts;
+    for (const auto& s : sections) {
+        counts[static_cast<int>(s.type)] += 1;
+    }
+    QHash<int, int> seen;
+    for (auto& s : sections) {
+        const int key = static_cast<int>(s.type);
+        const QString base = analyzer::TrackSenseDsp::defaultLabelForType(s.type);
+        seen[key] += 1;
+        if (counts.value(key) > 1 &&
+                s.type != analyzer::TrackSenseSectionType::Intro &&
+                s.type != analyzer::TrackSenseSectionType::Outro) {
+            s.label = QStringLiteral("%1 %2").arg(base).arg(seen.value(key));
+        } else {
+            s.label = base;
+        }
+    }
+}
+} // namespace
+
+bool QmlPlayerProxy::splitSectionAtPlayhead() {
+    if (!m_pTrackPlayer || !m_pCurrentTrack || !m_trackSenseResult.has_value() ||
+            !m_trackSenseResult->isValid()) {
+        return false;
+    }
+    auto& res = *m_trackSenseResult;
+    const QString group = m_pTrackPlayer->getGroup();
+    const double playPos = std::clamp(
+            ControlObject::get(ConfigKey(group, QStringLiteral("playposition"))),
+            0.0,
+            1.0);
+    double splitFrame = playPos * res.totalFrames;
+
+    // Snap split point to nearest downbeat / bar boundary on beatgrid if available
+    const double effBpm = res.bpm > 20.0 ? res.bpm : 120.0;
+    const double framesPerBar = ((4.0 * 60.0) / effBpm) * res.sampleRate;
+    if (framesPerBar > 100.0) {
+        const double barsFromFirst = std::round((splitFrame - res.firstBeatFrame) / framesPerBar);
+        splitFrame = std::clamp(res.firstBeatFrame + barsFromFirst * framesPerBar, 0.0, res.totalFrames);
+    }
+
+    int targetIdx = -1;
+    for (int i = 0; i < static_cast<int>(res.sections.size()); ++i) {
+        if (splitFrame > res.sections[i].startFrame + framesPerBar * 0.5 &&
+                splitFrame < res.sections[i].endFrame - framesPerBar * 0.5) {
+            targetIdx = i;
+            break;
+        }
+    }
+    if (targetIdx < 0) {
+        return false;
+    }
+
+    analyzer::TrackSenseSection second = res.sections[targetIdx];
+    second.startFrame = splitFrame;
+    res.sections[targetIdx].endFrame = splitFrame;
+    res.sections.insert(res.sections.begin() + targetIdx + 1, second);
+
+    if (res.mixInSectionIndex > targetIdx) {
+        res.mixInSectionIndex += 1;
+    }
+    if (res.mixOutSectionIndex > targetIdx) {
+        res.mixOutSectionIndex += 1;
+    }
+    renumberSectionLabels(res.sections);
+    res.userEdited = true;
+
+    analyzer::TrackSenseStore::save(m_pCurrentTrack->getLocation(), res);
+    rebuildSectionsVariant();
+    emit trackSenseChanged();
+    updatePhraseState();
+    return true;
+}
+
+bool QmlPlayerProxy::mergeSectionWithPrevious(int sectionIndex) {
+    if (!m_pCurrentTrack || !m_trackSenseResult.has_value() || !m_trackSenseResult->isValid()) {
+        return false;
+    }
+    auto& res = *m_trackSenseResult;
+    if (sectionIndex <= 0 || sectionIndex >= static_cast<int>(res.sections.size())) {
+        return false;
+    }
+    res.sections[sectionIndex - 1].endFrame = res.sections[sectionIndex].endFrame;
+    res.sections.erase(res.sections.begin() + sectionIndex);
+
+    if (res.mixInSectionIndex == sectionIndex) {
+        res.mixInSectionIndex = sectionIndex - 1;
+    } else if (res.mixInSectionIndex > sectionIndex) {
+        res.mixInSectionIndex -= 1;
+    }
+    if (res.mixOutSectionIndex == sectionIndex) {
+        res.mixOutSectionIndex = sectionIndex - 1;
+    } else if (res.mixOutSectionIndex > sectionIndex) {
+        res.mixOutSectionIndex -= 1;
+    }
+    renumberSectionLabels(res.sections);
+    res.userEdited = true;
+
+    analyzer::TrackSenseStore::save(m_pCurrentTrack->getLocation(), res);
+    rebuildSectionsVariant();
+    emit trackSenseChanged();
+    updatePhraseState();
+    return true;
+}
+
+bool QmlPlayerProxy::setSectionType(int sectionIndex, int typeEnum) {
+    if (!m_pCurrentTrack || !m_trackSenseResult.has_value() || !m_trackSenseResult->isValid()) {
+        return false;
+    }
+    auto& res = *m_trackSenseResult;
+    if (sectionIndex < 0 || sectionIndex >= static_cast<int>(res.sections.size()) ||
+            typeEnum < 0 || typeEnum > static_cast<int>(analyzer::TrackSenseSectionType::Bridge)) {
+        return false;
+    }
+    const auto newType = static_cast<analyzer::TrackSenseSectionType>(typeEnum);
+    res.sections[sectionIndex].type = newType;
+    res.sections[sectionIndex].colorRgb = analyzer::TrackSenseDsp::defaultColorForType(newType);
+    renumberSectionLabels(res.sections);
+    res.userEdited = true;
+
+    analyzer::TrackSenseStore::save(m_pCurrentTrack->getLocation(), res);
+    rebuildSectionsVariant();
+    emit trackSenseChanged();
+    updatePhraseState();
+    return true;
+}
+
+bool QmlPlayerProxy::nudgeSectionStart(int sectionIndex, int deltaBars) {
+    if (!m_pCurrentTrack || !m_trackSenseResult.has_value() || !m_trackSenseResult->isValid() ||
+            deltaBars == 0) {
+        return false;
+    }
+    auto& res = *m_trackSenseResult;
+    if (sectionIndex <= 0 || sectionIndex >= static_cast<int>(res.sections.size())) {
+        return false;
+    }
+    const double effBpm = res.bpm > 20.0 ? res.bpm : 120.0;
+    const double framesPerBar = ((4.0 * 60.0) / effBpm) * res.sampleRate;
+    const double candidate = res.sections[sectionIndex].startFrame + deltaBars * framesPerBar;
+    const double minAllowed = res.sections[sectionIndex - 1].startFrame + framesPerBar;
+    const double maxAllowed = res.sections[sectionIndex].endFrame - framesPerBar;
+    if (candidate < minAllowed || candidate > maxAllowed) {
+        return false;
+    }
+    res.sections[sectionIndex - 1].endFrame = candidate;
+    res.sections[sectionIndex].startFrame = candidate;
+    res.userEdited = true;
+
+    analyzer::TrackSenseStore::save(m_pCurrentTrack->getLocation(), res);
+    rebuildSectionsVariant();
+    emit trackSenseChanged();
+    updatePhraseState();
+    return true;
+}
+
+void QmlPlayerProxy::setMixInSection(int sectionIndex) {
+    if (!m_pCurrentTrack || !m_trackSenseResult.has_value() || !m_trackSenseResult->isValid()) {
+        return;
+    }
+    auto& res = *m_trackSenseResult;
+    if (sectionIndex < -1 || sectionIndex >= static_cast<int>(res.sections.size())) {
+        return;
+    }
+    res.mixInSectionIndex = (res.mixInSectionIndex == sectionIndex) ? -1 : sectionIndex;
+    res.userEdited = true;
+    analyzer::TrackSenseStore::save(m_pCurrentTrack->getLocation(), res);
+    emit trackSenseChanged();
+}
+
+void QmlPlayerProxy::setMixOutSection(int sectionIndex) {
+    if (!m_pCurrentTrack || !m_trackSenseResult.has_value() || !m_trackSenseResult->isValid()) {
+        return;
+    }
+    auto& res = *m_trackSenseResult;
+    if (sectionIndex < -1 || sectionIndex >= static_cast<int>(res.sections.size())) {
+        return;
+    }
+    res.mixOutSectionIndex = (res.mixOutSectionIndex == sectionIndex) ? -1 : sectionIndex;
+    res.userEdited = true;
+    analyzer::TrackSenseStore::save(m_pCurrentTrack->getLocation(), res);
+    emit trackSenseChanged();
+}
+
+void QmlPlayerProxy::applyMagicCuesWithRules(bool overwriteManual) {
+    if (!m_pCurrentTrack || !m_trackSenseResult.has_value() || !m_trackSenseResult->isValid()) {
+        return;
+    }
+    AnalyzerTrackSense::applyStructureToTrack(
+            m_pCurrentTrack, *m_trackSenseResult, true, overwriteManual);
+    refreshHotcueLabels();
 }
 
 void QmlPlayerProxy::scanTrackSense(bool replaceAiCues) {

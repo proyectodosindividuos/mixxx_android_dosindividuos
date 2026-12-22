@@ -33,6 +33,10 @@ class QmlPlayerProxy : public QObject {
     Q_PROPERTY(bool hasTrackSense READ hasTrackSense NOTIFY trackSenseChanged)
     Q_PROPERTY(bool trackSenseAnalyzing READ trackSenseAnalyzing NOTIFY trackSenseAnalyzingChanged)
     Q_PROPERTY(QVariantList trackSections READ trackSections NOTIFY trackSenseChanged)
+    Q_PROPERTY(int mixInSectionIndex READ mixInSectionIndex NOTIFY trackSenseChanged)
+    Q_PROPERTY(int mixOutSectionIndex READ mixOutSectionIndex NOTIFY trackSenseChanged)
+    Q_PROPERTY(bool trackSenseUserEdited READ trackSenseUserEdited NOTIFY trackSenseChanged)
+    Q_PROPERTY(int currentSectionIndex READ currentSectionIndex NOTIFY phraseStateChanged)
     Q_PROPERTY(QString currentSectionLabel READ currentSectionLabel NOTIFY phraseStateChanged)
     Q_PROPERTY(QColor currentSectionColor READ currentSectionColor NOTIFY phraseStateChanged)
     Q_PROPERTY(QString nextSectionLabel READ nextSectionLabel NOTIFY phraseStateChanged)
@@ -67,6 +71,18 @@ class QmlPlayerProxy : public QObject {
     }
     QVariantList trackSections() const {
         return m_trackSectionsVariant;
+    }
+    int mixInSectionIndex() const {
+        return m_trackSenseResult.has_value() ? m_trackSenseResult->mixInSectionIndex : -1;
+    }
+    int mixOutSectionIndex() const {
+        return m_trackSenseResult.has_value() ? m_trackSenseResult->mixOutSectionIndex : -1;
+    }
+    bool trackSenseUserEdited() const {
+        return m_trackSenseResult.has_value() && m_trackSenseResult->userEdited;
+    }
+    int currentSectionIndex() const {
+        return m_phraseState.currentSectionIndex;
     }
     QString currentSectionLabel() const {
         return m_phraseState.currentSectionLabel;
@@ -109,6 +125,15 @@ class QmlPlayerProxy : public QObject {
     Q_INVOKABLE void scanTrackSense(bool replaceAiCues = true);
     Q_INVOKABLE void clearMagicCues();
     Q_INVOKABLE void reanalyzeTrackSense();
+
+    // Song Structure Editor (Fase 1: beat-locked split/merge/type/nudge + Automix 2.0 brackets)
+    Q_INVOKABLE bool splitSectionAtPlayhead();
+    Q_INVOKABLE bool mergeSectionWithPrevious(int sectionIndex);
+    Q_INVOKABLE bool setSectionType(int sectionIndex, int typeEnum);
+    Q_INVOKABLE bool nudgeSectionStart(int sectionIndex, int deltaBars);
+    Q_INVOKABLE void setMixInSection(int sectionIndex);
+    Q_INVOKABLE void setMixOutSection(int sectionIndex);
+    Q_INVOKABLE void applyMagicCuesWithRules(bool overwriteManual = false);
 
     // Anchored Dynamic Beatgrid Editor (BeatMap-1.0, no SQLite schema change)
     Q_PROPERTY(int beatgridAnchorCount READ beatgridAnchorCount NOTIFY beatgridEditChanged)

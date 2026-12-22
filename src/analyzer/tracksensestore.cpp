@@ -72,6 +72,15 @@ QByteArray TrackSenseStore::toJson(const TrackSenseResult& result) {
     root[QStringLiteral("bpm")] = result.bpm;
     root[QStringLiteral("bp")] = result.barsPerPhrase;
     root[QStringLiteral("fb")] = result.firstBeatFrame;
+    if (result.mixInSectionIndex >= 0) {
+        root[QStringLiteral("mi")] = result.mixInSectionIndex;
+    }
+    if (result.mixOutSectionIndex >= 0) {
+        root[QStringLiteral("mo")] = result.mixOutSectionIndex;
+    }
+    if (result.userEdited) {
+        root[QStringLiteral("ue")] = true;
+    }
     root[QStringLiteral("sec")] = sectionsArr;
     return QJsonDocument(root).toJson(QJsonDocument::Compact);
 }
@@ -97,6 +106,9 @@ std::optional<TrackSenseResult> TrackSenseStore::fromJson(const QByteArray& byte
     result.bpm = root.value(QStringLiteral("bpm")).toDouble(128.0);
     result.barsPerPhrase = root.value(QStringLiteral("bp")).toInt(8);
     result.firstBeatFrame = root.value(QStringLiteral("fb")).toDouble(0.0);
+    result.mixInSectionIndex = root.value(QStringLiteral("mi")).toInt(-1);
+    result.mixOutSectionIndex = root.value(QStringLiteral("mo")).toInt(-1);
+    result.userEdited = root.value(QStringLiteral("ue")).toBool(false);
 
     const QJsonArray arr = root.value(QStringLiteral("sec")).toArray();
     result.sections.reserve(arr.size());

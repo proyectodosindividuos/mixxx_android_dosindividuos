@@ -53,6 +53,9 @@ struct TrackSenseResult {
     double bpm{120.0};
     int barsPerPhrase{8};
     double firstBeatFrame{0.0};
+    int mixInSectionIndex{-1};  // -1 = auto, >=0 = user Mix-In bracket section for Automix 2.0
+    int mixOutSectionIndex{-1}; // -1 = auto, >=0 = user Mix-Out bracket section for Automix 2.0
+    bool userEdited{false};     // true = preserve manual Song Structure Editor changes
     std::vector<TrackSenseSection> sections;
 
     bool isValid() const {

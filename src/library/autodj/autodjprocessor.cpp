@@ -1644,6 +1644,13 @@ bool AutoDJProcessor::calculateSectionTransition(DeckAttributes* pFromDeck,
     const auto mixOut = [&](const TrackSenseResult& result,
                                 DeckAttributes* pDeck,
                                 double bar) -> std::pair<double, double> {
+        if (result.mixOutSectionIndex >= 0 &&
+                result.mixOutSectionIndex < static_cast<int>(result.sections.size())) {
+            const auto& sec = result.sections[result.mixOutSectionIndex];
+            const double secStart = std::max(0.0, seconds(sec.startFrame, pDeck));
+            const double secEnd = std::max(secStart + bar, seconds(sec.endFrame, pDeck));
+            return {secStart, secEnd};
+        }
         const double end = getLastSoundSecond(pDeck);
         const double duration = getEndSecond(pDeck);
         double start = -1.0;
@@ -1687,11 +1694,17 @@ bool AutoDJProcessor::calculateSectionTransition(DeckAttributes* pFromDeck,
         return false;
     }
 
-    // Where the next track comes in: from its intro, so that its first main
-    // section starts when the transition ends
-    const double inStart = seconds(toSections->sections.front().startFrame, pToDeck);
+    // Where the next track comes in: respect explicit Mix-In bracket if set by Song Structure Editor,
+    // else use its intro so that its first main section starts when the transition ends
+    double inStart = seconds(toSections->sections.front().startFrame, pToDeck);
     double landing = inStart;
-    if (toSections->sections.front().type == TrackSenseSectionType::Intro) {
+    if (toSections->mixInSectionIndex >= 0 &&
+            toSections->mixInSectionIndex < static_cast<int>(toSections->sections.size())) {
+        const auto& inSec = toSections->sections[toSections->mixInSectionIndex];
+        inStart = seconds(inSec.startFrame, pToDeck);
+        landing = seconds(inSec.endFrame, pToDeck);
+    } else if (toSections->sections.front().type == TrackSenseSectionType::Intro &&
+            toSections->sections.size() > 1) {
         landing = seconds(toSections->sections[1].startFrame, pToDeck);
     }
     const double introLength = landing - inStart;

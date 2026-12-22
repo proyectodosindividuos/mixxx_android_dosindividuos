@@ -1,11 +1,11 @@
-v2.5.5-m1.12.0 (Actual)
-- Nueva franja central real de transitorios RGB opuestos (Deck 1 arriba, Deck 2 abajo) con escala y tamano fijos (22 px, 12 s) independientes del zoom de las ondas.
-- Alineacion real al Tiempo 1 del compas en el segundo toque de SYNC usando el Beatgrid y anclaje bar1Frame de cada cancion (ya no cuenta desde el silencio inicial).
-- Ondas 100% seguras para hacer zoom: desactivado el scratch accidental sobre la onda (scratch y navegacion solo desde los platos).
-- Nuevos ajustes FRENADO en Preferencias de DJ (Tiempo de inicio y Tiempo de frenado, 0.0 s rapido a 4.0 s lento).
+v2.5.6-m1.12.0 (Actual)
+- Nuevo Song Structure Editor (Fase 1 TrackSense): divide secciones en el beatgrid, une cortes, desplaza limites por compas (-1B/+1B) y cambia el tipo entre Intro, Verse, Buildup, Drop, Chorus, Breakdown, Bridge y Outro con guardado permanente.
+- Corchetes MIX-IN y MIX-OUT para Automix 2.0: elige manualmente que seccion marca la entrada y salida de cada cancion, respetados en tiempo real por el motor de transiciones por secciones.
+- HUD compacto de TrackSense en la zona superior de Ondas (visible en Reloop, DI Platinum y Classic sin achicar platos ni pads) con fraseo en vivo, Phrase Sync y acceso directo al editor.
+- Magic Cues seguros desde el editor: aplica Hotcues por estructura respetando siempre tus Hotcues manuales existentes, con opcion separada para regenerarlos.
+
+v2.5.5-m1.12.0
+- Franja central de transitorios RGB opuestos, alineacion real al Tiempo 1 del compas en SYNC, ondas seguras para zoom y ajustes de frenado de plato.
 
 v2.5.2-m1.12.0
-- Slipmats independientes por tornamesa o ambos iguales, acceso directo dejando pulsada una tornamesa vacia, BeatThis -13 ms y CUE fuera del silencio.
-
-v2.5.1-m1.12.0
-- Compactacion real multi-columna en Preferencias (Apariencia, Timecode DVS con tooltips y Ondas con 3 sliders por fila) y ruta corregida de miniaturas SVG.
+- Slipmats independientes por tornamesa, acceso directo dejando pulsada una tornamesa vacia, BeatThis -13 ms y CUE fuera del silencio.

@@ -639,6 +639,154 @@ Item {
                 font.pixelSize: 10
             }
         }
+
+        // Compact TrackSense HUD (top-right of each waveform row — visible in Reloop, DI Platinum & Classic)
+        Rectangle {
+            id: trackSenseHudPill
+            readonly property bool hasTs: !!(root.deckPlayer && root.deckPlayer.hasTrackSense)
+            readonly property bool loaded: !!(root.deckPlayer && root.deckPlayer.trackLoaded)
+            visible: loaded && root.width >= 300
+            anchors.right: parent.right
+            anchors.rightMargin: 5
+            anchors.top: parent.top
+            anchors.topMargin: 3
+            height: 20
+            width: tsHudRow.implicitWidth + 10
+            radius: 5
+            color: "#D80D121B"
+            border.width: 1
+            border.color: hasTs ? root.deckPlayer.currentSectionColor : "#2A3547"
+
+            Row {
+                id: tsHudRow
+                anchors.centerIn: parent
+                spacing: 4
+
+                // Section badge + bars countdown (tap opens Song Structure Editor)
+                Rectangle {
+                    height: 14
+                    width: tsSecLbl.implicitWidth + 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    radius: 3
+                    color: trackSenseHudPill.hasTs ? Qt.darker(root.deckPlayer.currentSectionColor, 2.0) : "#1E293B"
+                    border.width: 1
+                    border.color: trackSenseHudPill.hasTs ? root.deckPlayer.currentSectionColor : "#475569"
+
+                    Text {
+                        id: tsSecLbl
+                        anchors.centerIn: parent
+                        color: "#FFFFFF"
+                        font.bold: true
+                        font.pixelSize: 8
+                        text: trackSenseHudPill.hasTs
+                                ? (root.deckPlayer.currentSectionLabel.toUpperCase() + (root.deckPlayer.barsUntilNextSection > 0 ? (" -" + root.deckPlayer.barsUntilNextSection + "B") : ""))
+                                : (root.deckPlayer && root.deckPlayer.trackSenseAnalyzing ? "SCAN..." : "TS")
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            if (!trackSenseHudPill.hasTs && root.deckPlayer) {
+                                root.deckPlayer.scanTrackSense(false);
+                            } else {
+                                structureEditorLoader.active = true;
+                                if (structureEditorLoader.item) structureEditorLoader.item.open();
+                            }
+                        }
+                    }
+                }
+
+                // Compact 8-bar Phrase Meter LEDs
+                Row {
+                    visible: trackSenseHudPill.hasTs && root.width >= 440
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 2
+
+                    Repeater {
+                        model: root.deckPlayer ? Math.min(8, Math.max(4, root.deckPlayer.barsPerPhrase)) : 8
+                        Rectangle {
+                            required property int index
+                            readonly property int barNum: index + 1
+                            readonly property bool isCur: root.deckPlayer && root.deckPlayer.currentBarInPhrase === barNum
+                            readonly property bool isPast: root.deckPlayer && root.deckPlayer.currentBarInPhrase > barNum
+                            width: 7
+                            height: 7
+                            radius: 2
+                            color: isCur
+                                    ? root.deckPlayer.currentSectionColor
+                                    : (isPast ? Qt.rgba(root.deckPlayer.currentSectionColor.r, root.deckPlayer.currentSectionColor.g, root.deckPlayer.currentSectionColor.b, 0.45) : "#1F2937")
+                        }
+                    }
+                }
+
+                // Phrase Sync button
+                Rectangle {
+                    visible: trackSenseHudPill.hasTs
+                    height: 14
+                    width: 34
+                    anchors.verticalCenter: parent.verticalCenter
+                    radius: 3
+                    color: psMa.pressed ? "#1D4ED8" : "#162030"
+                    border.width: 1
+                    border.color: "#334155"
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "P.SYNC"
+                        color: "#93C5FD"
+                        font.bold: true
+                        font.pixelSize: 7
+                    }
+                    MouseArea {
+                        id: psMa
+                        anchors.fill: parent
+                        onClicked: if (root.deckPlayer) root.deckPlayer.phraseSync()
+                    }
+                }
+
+                // Song Structure Editor button
+                Rectangle {
+                    height: 14
+                    width: 32
+                    anchors.verticalCenter: parent.verticalCenter
+                    radius: 3
+                    color: edMa.pressed ? "#1D4ED8" : "#172554"
+                    border.width: 1
+                    border.color: "#3898EC"
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "EDIT"
+                        color: "#BAE6FD"
+                        font.bold: true
+                        font.pixelSize: 7
+                    }
+                    MouseArea {
+                        id: edMa
+                        anchors.fill: parent
+                        onClicked: {
+                            if (!trackSenseHudPill.hasTs && root.deckPlayer) {
+                                root.deckPlayer.scanTrackSense(false);
+                            }
+                            structureEditorLoader.active = true;
+                            if (structureEditorLoader.item) structureEditorLoader.item.open();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Lazy-loaded Song Structure Editor Modal (zero startup cost)
+    Loader {
+        id: structureEditorLoader
+        active: false
+        source: Qt.resolvedUrl("Deck/SongStructureEditorPopup.qml")
+        onLoaded: {
+            if (item) {
+                item.group = Qt.binding(() => root.group);
+                item.open();
+            }
+        }
     }
 }
 
