@@ -636,12 +636,12 @@ bool QmlPlayerProxy::alignToNearestBar() {
         outNextBeat = pBeats->findNextBeat(outClosestBeat + 1.0);
         // Determine real Bar 1 anchor (AnchorStore or first beat in grid)
         mixxx::audio::FramePos bar1;
-        const auto anchorData = beatgrid::AnchorStore::load(pTrack->getLocation());
-        if (anchorData.bar1Frame > 0.0) {
-            bar1 = pBeats->findClosestBeat(mixxx::audio::FramePos(anchorData.bar1Frame));
+        const double bar1Frame = beatgrid::AnchorStore::instance().bar1(pTrack->getLocation());
+        if (bar1Frame > 0.0) {
+            bar1 = pBeats->findClosestBeat(mixxx::audio::FramePos(bar1Frame));
         }
         if (!bar1.isValid()) {
-            bar1 = pBeats->findFirstBeat();
+            bar1 = pBeats->firstBeat();
         }
         if (!bar1.isValid()) {
             return 0;
