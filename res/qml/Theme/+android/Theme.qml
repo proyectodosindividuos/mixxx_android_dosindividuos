@@ -68,6 +68,8 @@ QtObject {
     property bool smartSyncMode: true
     property bool syncBarAlign: true
     property int syncHoldDisableMs: 450
+    property real deckStartTimeSec: 0.0
+    property real deckBrakeTimeSec: 0.0
     property var favoriteFxIds: []
     property string activeSlipmatUrl: "images/slipmats/slipmat_reloop_edge.svg"
     property string activeSlipmatUrlDeck1: "images/slipmats/slipmat_reloop_edge.svg"

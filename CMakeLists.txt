@@ -4205,6 +4205,7 @@ if(QML)
       src/qml/qmlvisibleeffectsmodel.cpp
       src/qml/qmlwaveformdisplay.cpp
       src/qml/qmlwaveformoverview.cpp
+      src/qml/qmltransientsyncstrip.cpp
       src/qml/qmlwaveformrenderer.cpp
       src/qml/qmlsettingparameter.cpp
       src/qml/qmlskincontrolcreator.cpp

@@ -1216,44 +1216,21 @@ Item {
                     z: -1
                 }
 
-                // Ultra-thin 10px Beat Phase Sync Strip centered between Deck 1 and Deck 2
-                Rectangle {
+                // Fixed-scale 22px Beat Match Display with opposing RGB transient spikes (Deck 1 UP, Deck 2 DOWN)
+                Mixxx.TransientSyncStrip {
                     id: beatPhaseSyncStrip
                     visible: !root.show4decks && root.viewMode === 1 && height > 0
                     anchors.left: parent.left
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    height: 8
-                    color: "#070A0F"
+                    height: 22
                     z: 20
-
-                    Mixxx.ControlProxy { id: d1BeatDist; group: "[Channel1]"; key: "beat_distance"; updateInterval: 33 }
-                    Mixxx.ControlProxy { id: d2BeatDist; group: "[Channel2]"; key: "beat_distance"; updateInterval: 33 }
-
-                    readonly property bool inPhase: Math.min(Math.abs(d1BeatDist.value - d2BeatDist.value), 1.0 - Math.abs(d1BeatDist.value - d2BeatDist.value)) < 0.08
-
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 2
-                        height: parent.height
-                        color: beatPhaseSyncStrip.inPhase ? "#22C55E" : "#475569"
-                    }
-                    Rectangle {
-                        y: 0
-                        width: 8
-                        height: 3
-                        radius: 1
-                        x: Math.max(0, Math.min(parent.width - width, (d1BeatDist.value * parent.width) - width / 2))
-                        color: beatPhaseSyncStrip.inPhase ? "#22C55E" : "#38BDF8"
-                    }
-                    Rectangle {
-                        y: 5
-                        width: 8
-                        height: 3
-                        radius: 1
-                        x: Math.max(0, Math.min(parent.width - width, (d2BeatDist.value * parent.width) - width / 2))
-                        color: beatPhaseSyncStrip.inPhase ? "#22C55E" : "#FB923C"
-                    }
+                    group1: "[Channel1]"
+                    group2: "[Channel2]"
+                    track1: Mixxx.PlayerManager.getPlayer("[Channel1]")?.currentTrack ?? null
+                    track2: Mixxx.PlayerManager.getPlayer("[Channel2]")?.currentTrack ?? null
+                    windowSeconds: 12.0
+                    playMarkerPosition: Mixxx.Config.waveformPlayMarkerPosition
                 }
 
                 Loader {

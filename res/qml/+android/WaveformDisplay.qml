@@ -406,8 +406,9 @@ Item {
         property real anchorX: 0
 
         acceptedButtons: Qt.LeftButton
-        // Do not scratch while the user is pinching to zoom.
-        enabled: !zoomPinchHandler.active
+        // Scratch & navigation live strictly on the turntables/jogwheels so
+        // pinching to zoom on the waveforms never stops or scratches a live track.
+        enabled: false
 
         onActiveChanged: {
             if (scratchHandler.active) {

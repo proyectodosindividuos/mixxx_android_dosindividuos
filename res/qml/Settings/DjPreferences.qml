@@ -314,6 +314,30 @@ Category {
                                 onClicked: Mixxx.Config.controlTimeFormat = (cur + 1) % labels.length
                             }
                         }
+
+                        SliderCell {
+                            titleText: qsTr("Tiempo de inicio")
+                            tipText: qsTr("Velocidad con la que una canción arranca imitando un tocadiscos antiguo. 0.0 s es arranque instantáneo; hacia la derecha es más lento.")
+                            valueText: Theme.deckStartTimeSec <= 0.01 ? qsTr("Rápido") : Theme.deckStartTimeSec.toFixed(1) + " s"
+                            Controls.Slider {
+                                anchors.fill: parent
+                                from: 0.0; to: 4.0; stepSize: 0.1
+                                value: Theme.deckStartTimeSec
+                                onMoved: Theme.deckStartTimeSec = Math.round(value * 10) / 10
+                            }
+                        }
+
+                        SliderCell {
+                            titleText: qsTr("Tiempo de frenado")
+                            tipText: qsTr("Velocidad con la que una canción se detiene simulando el sonido del vinilo. 0.0 s es frenado instantáneo; hacia la derecha es más lento.")
+                            valueText: Theme.deckBrakeTimeSec <= 0.01 ? qsTr("Rápido") : Theme.deckBrakeTimeSec.toFixed(1) + " s"
+                            Controls.Slider {
+                                anchors.fill: parent
+                                from: 0.0; to: 4.0; stepSize: 0.1
+                                value: Theme.deckBrakeTimeSec
+                                onMoved: Theme.deckBrakeTimeSec = Math.round(value * 10) / 10
+                            }
+                        }
                     }
                 }
             }

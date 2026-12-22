@@ -1318,13 +1318,77 @@ Rectangle {
                                 }
                             }
 
+                            Mixxx.ControlProxy { id: rateRatioControl; group: root.group; key: "rate_ratio" }
+                            property bool brakingActive: false
+                            property bool startingActive: false
+                            property real savedRateRatio: 1.0
+                            property real rampElapsedMs: 0
+                            Timer {
+                                id: turntableRampTimer
+                                interval: 20
+                                repeat: true
+                                onTriggered: {
+                                    const durMs = playRoundBtn.brakingActive
+                                                  ? (Theme.deckBrakeTimeSec * 1000)
+                                                  : (Theme.deckStartTimeSec * 1000);
+                                    playRoundBtn.rampElapsedMs += interval;
+                                    const t = Math.min(1.0, durMs > 0 ? playRoundBtn.rampElapsedMs / durMs : 1.0);
+                                    if (playRoundBtn.brakingActive) {
+                                        rateRatioControl.value = Math.max(0.01, playRoundBtn.savedRateRatio * (1.0 - t));
+                                        if (t >= 1.0) {
+                                            turntableRampTimer.stop();
+                                            playRoundBtn.brakingActive = false;
+                                            playToggleControl.value = 0;
+                                            rateRatioControl.value = playRoundBtn.savedRateRatio;
+                                        }
+                                    } else if (playRoundBtn.startingActive) {
+                                        rateRatioControl.value = Math.max(0.01, playRoundBtn.savedRateRatio * t);
+                                        if (t >= 1.0) {
+                                            turntableRampTimer.stop();
+                                            playRoundBtn.startingActive = false;
+                                            rateRatioControl.value = playRoundBtn.savedRateRatio;
+                                        }
+                                    } else {
+                                        turntableRampTimer.stop();
+                                    }
+                                }
+                            }
+
                             MouseArea {
                                 id: playMa
                                 anchors.fill: parent
                                 onClicked: {
                                     if (Mixxx.ControllerLearning.active) { Mixxx.ControllerLearning.tapUiControl(root.group, "play"); return; }
                                     if (root.isRemoteSlave) { Mixxx.DualDeck.sendDeckCommand("play", parent.isPlaying ? 0 : 1); return; }
-                                    playToggleControl.value = playToggleControl.value > 0 ? 0 : 1;
+                                    if (playRoundBtn.isPlaying) {
+                                        if (Theme.deckBrakeTimeSec > 0.01) {
+                                            if (!playRoundBtn.brakingActive && !playRoundBtn.startingActive) {
+                                                playRoundBtn.savedRateRatio = rateRatioControl.value > 0.05 ? rateRatioControl.value : 1.0;
+                                            }
+                                            playRoundBtn.startingActive = false;
+                                            playRoundBtn.brakingActive = true;
+                                            playRoundBtn.rampElapsedMs = 0;
+                                            turntableRampTimer.restart();
+                                        } else {
+                                            turntableRampTimer.stop();
+                                            playRoundBtn.brakingActive = false;
+                                            playToggleControl.value = 0;
+                                        }
+                                    } else {
+                                        if (Theme.deckStartTimeSec > 0.01) {
+                                            playRoundBtn.savedRateRatio = rateRatioControl.value > 0.05 ? rateRatioControl.value : 1.0;
+                                            rateRatioControl.value = 0.02;
+                                            playToggleControl.value = 1;
+                                            playRoundBtn.brakingActive = false;
+                                            playRoundBtn.startingActive = true;
+                                            playRoundBtn.rampElapsedMs = 0;
+                                            turntableRampTimer.restart();
+                                        } else {
+                                            turntableRampTimer.stop();
+                                            playRoundBtn.startingActive = false;
+                                            playToggleControl.value = 1;
+                                        }
+                                    }
                                 }
                             }
                         }

@@ -1,11 +1,11 @@
-v2.5.4-m1.12.0 (Actual)
-- Selector de Slipmats redisenado para movil horizontal: 1 sola fila superior compacta con boton SVG de subir imagen (sin texto) y cuadricula de 2 filas con scroll horizontal (todos visibles sin recorte).
-- Eliminados Reloop Centrado y Neon Verde (nuevo predeterminado: Reloop Eje). Confirmacion rapida al eliminar y boton SVG para restaurar predeterminados.
-- Persistencia total tras reinicios y actualizaciones (fotos externas copiadas en la app, predeterminados elegidos con estrella SVG por deck o ambos, y eliminados).
-- Nuevo boton manual Sync Slipmats en LINK para enviar/recibir slipmats personalizados entre ambos telefonos.
-
-v2.5.3-m1.12.0
-- Persistencia de canciones reproducidas en rojo sangre y 7 nuevos slipmats de fieltro en alta resolucion.
+v2.5.5-m1.12.0 (Actual)
+- Nueva franja central real de transitorios RGB opuestos (Deck 1 arriba, Deck 2 abajo) con escala y tamano fijos (22 px, 12 s) independientes del zoom de las ondas.
+- Alineacion real al Tiempo 1 del compas en el segundo toque de SYNC usando el Beatgrid y anclaje bar1Frame de cada cancion (ya no cuenta desde el silencio inicial).
+- Ondas 100% seguras para hacer zoom: desactivado el scratch accidental sobre la onda (scratch y navegacion solo desde los platos).
+- Nuevos ajustes FRENADO en Preferencias de DJ (Tiempo de inicio y Tiempo de frenado, 0.0 s rapido a 4.0 s lento).
 
 v2.5.2-m1.12.0
-- Slipmats independientes por tornamesa, beatgrid -13 ms y CUE inicial sin silencio.
+- Slipmats independientes por tornamesa o ambos iguales, acceso directo dejando pulsada una tornamesa vacia, BeatThis -13 ms y CUE fuera del silencio.
+
+v2.5.1-m1.12.0
+- Compactacion real multi-columna en Preferencias (Apariencia, Timecode DVS con tooltips y Ondas con 3 sliders por fila) y ruta corregida de miniaturas SVG.
