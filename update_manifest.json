@@ -1,10 +1,10 @@
 {
-  "version_code": 167,
-  "version_name": "2.5.19-m1.12.0",
-  "apk_name": "mixxx-android-v2.5.19-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.19-m1.12.0/mixxx-android-v2.5.19-m1.12.0-signed.apk",
+  "version_code": 168,
+  "version_name": "2.5.20-m1.12.0",
+  "apk_name": "mixxx-android-v2.5.20-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.20-m1.12.0/mixxx-android-v2.5.20-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
-  "size": 334193776,
-  "sha256": "93d2d007209fd1cf2d7fc966b590d706abca38046f4da8f60086258b7743899a",
-  "notes": "v2.5.19-m1.12.0 (Actual)\n- Galeria de Slipmats integrada dentro de la app (slipmatGalleryPopup con MediaStore): elige fotos al instante sin salir de Mixxx ni sufrir el parpadeo surfaceDestroyed.\n- Fotos de galeria conservan el 100% de su imagen original (solo corrige EXIF y escala a 1600 px sin recortar caras ni bordes).\n- Editor circular slipmatCropPopup usa PreserveAspectFit para mostrar y encuadrar libremente toda la foto dentro del aro cian.\n\nv2.5.18-m1.12.0\n- Fix definitivo SIGSEGV al cargar o borrar slipmats migrando slipmatGridView a ListModel nativo sin Connections redundante.\n\nv2.5.17-m1.12.0\n- MIDI Learn en PAD TACTIL XY y FX Station + editor circular de Slipmats con mascara OpacityMask, zoom 50%-400% y guardado real."
+  "size": 334206250,
+  "sha256": "6325a957f08ae1c3cef8b4f75c2b8d711dafba947c69627383c4d81144741c85",
+  "notes": "v2.5.20-m1.12.0 (Actual)\n- Nueva vista ancha 1 Deck Modo LINK (1D1 / 1D2) en skin Reloop con orden espejo del plato y Mixer de 2 columnas sin etiqueta VOL.\n- Pads RGB 1:1 con 7 modos bidireccionales (Hot Cue sin numeros, Stems, Auto Loop, Manual Loop, Sampler, Loop Roll y Pitch Play).\n- Pantalla LCD 7-segmentos RP-8000 MK2 de Pitch con boton ciclico unico (+/-8%, +/-16%, +/-50%) y selector manual de Key (< / >).\n- 12 botones completos de Beatgrid + unidad FX real de 3 ranuras y boton PLAY grande que titila en pausa y cambia a icono pausa.\n- Selector directo [D1] [D2] al final de la InfoBar; boton superior simplificado a 2D / MIX y 1D.\n\nv2.5.19-m1.12.0\n- Galeria de Slipmats integrada dentro de la app con MediaStore, conservando foto completa sin recortar y PreserveAspectFit.\n\nv2.5.18-m1.12.0\n- Fix definitivo SIGSEGV al cargar o borrar slipmats migrando slipmatGridView a ListModel nativo sin Connections redundante."
 }
