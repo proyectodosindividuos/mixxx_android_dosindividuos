@@ -1,4 +1,5 @@
 v2.5.3-m1.12.0 (Actual)
+- Las canciones reproducidas en rojo sangre ahora persisten al cerrar, reiniciar o actualizar la app (solo se limpian al pulsar Reiniciar sesion).
 - Agregados 7 nuevos Slipmats en alta resolucion con textura real de fieltro (Optico Chevron Azul y Oro, Arcade Fantasmas Retro, Smiley Acid Negro/Amarillo, OVNI Rayo Arcoiris, Optico Laberinto 3D B/N, Mandala Radial Psicodelico y Koi Yin-Yang Oro y Negro).
 - Limpieza automatica de fondo y agujero central transparente sin halos en los nuevos slipmats PNG.
 

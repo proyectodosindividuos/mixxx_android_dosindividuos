@@ -4,12 +4,20 @@
 
 #include <QAbstractProxyModel>
 #include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonParseError>
 #include <QObject>
 #include <QPointer>
 #include <QQmlEngine>
+#include <QSaveFile>
 #include <QSet>
 #include <QSortFilterProxyModel>
 #include <QStandardItemModel>
+#include <QStandardPaths>
 #include <QTimer>
 #include <QVariant>
 #include <functional>
@@ -115,11 +123,62 @@ class AudiblePlayedTracker {
                 }
             }
         }
+        saveToDisk();
         notifyListeners();
     }
 
   private:
+    static QString storageFilePath() {
+        const QString baseDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+        if (baseDir.isEmpty()) {
+            return {};
+        }
+        return QDir(baseDir).filePath(QStringLiteral("played_session_paths.json"));
+    }
+
+    void loadFromDisk() {
+        const QString filePath = storageFilePath();
+        if (filePath.isEmpty()) {
+            return;
+        }
+        QFile file(filePath);
+        if (!file.open(QIODevice::ReadOnly)) {
+            return;
+        }
+        QJsonParseError parseError;
+        const QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &parseError);
+        if (parseError.error != QJsonParseError::NoError || !doc.isArray()) {
+            return;
+        }
+        const QJsonArray arr = doc.array();
+        for (const QJsonValue& val : arr) {
+            const QString path = val.toString();
+            if (!path.isEmpty()) {
+                m_playedPaths.insert(path);
+            }
+        }
+    }
+
+    void saveToDisk() const {
+        const QString filePath = storageFilePath();
+        if (filePath.isEmpty()) {
+            return;
+        }
+        QDir().mkpath(QFileInfo(filePath).absolutePath());
+        QSaveFile file(filePath);
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+            return;
+        }
+        QJsonArray arr;
+        for (const QString& path : m_playedPaths) {
+            arr.append(path);
+        }
+        file.write(QJsonDocument(arr).toJson(QJsonDocument::Compact));
+        file.commit();
+    }
+
     AudiblePlayedTracker() {
+        loadFromDisk();
         auto* pTimer = new QTimer(QCoreApplication::instance());
         pTimer->setInterval(250);
         QObject::connect(pTimer, &QTimer::timeout, pTimer, [this]() {
@@ -193,6 +252,7 @@ class AudiblePlayedTracker {
             }
         }
         if (changed) {
+            saveToDisk();
             notifyListeners();
         }
     }
