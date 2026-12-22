@@ -1,10 +1,10 @@
 {
-  "version_code": 153,
-  "version_name": "2.5.5-m1.12.0",
-  "apk_name": "mixxx-android-v2.5.5-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.5-m1.12.0/mixxx-android-v2.5.5-m1.12.0-signed.apk",
+  "version_code": 155,
+  "version_name": "2.5.7-m1.12.0",
+  "apk_name": "mixxx-android-v2.5.7-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.7-m1.12.0/mixxx-android-v2.5.7-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
-  "size": 334095326,
-  "sha256": "251e62af849b0c82b016e9b8609cead6636acfd7f296896c80a06230d6ca7a0f",
-  "notes": "v2.5.5-m1.12.0 (Actual)\n- Nueva franja central real de transitorios RGB opuestos (Deck 1 arriba, Deck 2 abajo) con escala y tamano fijos (22 px, 12 s) independientes del zoom de las ondas.\n- Alineacion real al Tiempo 1 del compas en el segundo toque de SYNC usando el Beatgrid y anclaje bar1Frame de cada cancion (ya no cuenta desde el silencio inicial).\n- Ondas 100% seguras para hacer zoom: desactivado el scratch accidental sobre la onda (scratch y navegacion solo desde los platos).\n- Nuevos ajustes FRENADO en Preferencias de DJ (Tiempo de inicio y Tiempo de frenado, 0.0 s rapido a 4.0 s lento).\n\nv2.5.2-m1.12.0\n- Slipmats independientes por tornamesa o ambos iguales, acceso directo dejando pulsada una tornamesa vacia, BeatThis -13 ms y CUE fuera del silencio.\n\nv2.5.1-m1.12.0\n- Compactacion real multi-columna en Preferencias (Apariencia, Timecode DVS con tooltips y Ondas con 3 sliders por fila) y ruta corregida de miniaturas SVG."
+  "size": 334103608,
+  "sha256": "229321b5134b53cb6efb8e31324e84949036cfc5cc2c3b22c2f25c638f36bb12",
+  "notes": "v2.5.7-m1.12.0 (Actual)\n- MIDI Learn universal: mapea los botones de modo de pad (CUE, STEM, LOOP, GRID) y todas las acciones dentro de GRID (INICIO, COMPAS, BEAT, BORRAR, AJ, MV, x2, /2, cancelar y OK).\n- Nuevo boton MIDI directamente en la barra superior de Preferencias para mapear ajustes sin salir de configuracion.\n- Mapeo MIDI de menus contextuales de Biblioteca (Analizar y Volver a analizar rejilla) con ControlPushButton reales creados en QmlControllerLearningProxy.\n\nv2.5.5-m1.12.0\n- Nueva franja central real de transitorios RGB opuestos (22 px, 12 s fijos), alineacion real al Tiempo 1 del compas, zoom seguro sin scratch en ondas y FRENADO (inicio/frenado) en Preferencias de DJ.\n\nv2.5.2-m1.12.0\n- Slipmats independientes por tornamesa o ambos iguales, acceso directo dejando pulsada una tornamesa vacia, BeatThis -13 ms y CUE fuera del silencio."
 }
