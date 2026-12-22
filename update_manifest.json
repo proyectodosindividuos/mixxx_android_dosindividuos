@@ -1,10 +1,10 @@
 {
-  "version_code": 156,
-  "version_name": "2.5.8-m1.12.0",
-  "apk_name": "mixxx-android-v2.5.8-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.8-m1.12.0/mixxx-android-v2.5.8-m1.12.0-signed.apk",
+  "version_code": 157,
+  "version_name": "2.5.9-m1.12.0",
+  "apk_name": "mixxx-android-v2.5.9-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.9-m1.12.0/mixxx-android-v2.5.9-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
-  "size": 334103608,
-  "sha256": "c119e571aa48fbdcc36c5b76fbb98eb5329040bfd3f892dc967ddb59fb2db426",
-  "notes": "v2.5.8-m1.12.0 (Actual)\n- Zoom tactil en ondas invertido (ahora separar los dedos acerca la onda y juntarlos la aleja de forma natural).\n- Selector de filtro en ReloopMixer sin el prefijo \"Color \" (muestra solo el nombre limpio del efecto).\n- Nuevo selector nativo de imagenes para Slipmats en Android: boton Galeria / Apps (selector de aplicaciones del telefono) y boton Camara (con copia local persistente).\n\nv2.5.7-m1.12.0\n- MIDI Learn universal: modos de pad (CUE, STEM, LOOP, GRID), submodulo GRID completo, boton MIDI en Preferencias y menus contextuales de Biblioteca.\n\nv2.5.5-m1.12.0\n- Nueva franja central real de transitorios RGB opuestos (22 px, 12 s fijos), alineacion real al Tiempo 1 del compas, zoom seguro sin scratch en ondas y FRENADO (inicio/frenado) en Preferencias de DJ."
+  "size": 334119992,
+  "sha256": "772b1fb5adee0e5e0acecb5bea3e4b381df1f2d3f64b6aaf91e0590b8a7aadf8",
+  "notes": "v2.5.9-m1.12.0 (Actual)\n- Plato de Reloop mas grande y zona superior mas compacta, aprovechando el espacio inferior sin tocar SYNC, DVS, CUE ni PLAY.\n- Franja central TransientSyncStrip (22 px) separada entre Deck 1 y Deck 2 en vistas DJ y WAVE sin recortar etiquetas de la onda 2.\n- Deteccion de transientes RGB mejorada para mostrar picos nitidos de ataques incluso en pistas comprimidas.\n- Blindaje de alturas en SplitView y borrado seguro de slipmats (incluye archivos de galeria y camara) sin descuadrar las ondas.\n\nv2.5.8-m1.12.0\n- Zoom tactil invertido, selector de filtro sin prefijo Color y nuevo selector nativo de Slipmats con Galeria y Camara.\n\nv2.5.7-m1.12.0\n- MIDI Learn universal para modos de pad, submodulo GRID, Preferencias y menus contextuales de Biblioteca."
 }
