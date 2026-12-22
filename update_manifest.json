@@ -1,10 +1,10 @@
 {
-  "version_code": 162,
-  "version_name": "2.5.14-m1.12.0",
-  "apk_name": "mixxx-android-v2.5.14-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.14-m1.12.0/mixxx-android-v2.5.14-m1.12.0-signed.apk",
+  "version_code": 163,
+  "version_name": "2.5.15-m1.12.0",
+  "apk_name": "mixxx-android-v2.5.15-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.15-m1.12.0/mixxx-android-v2.5.15-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
-  "size": 334156856,
-  "sha256": "3aa66a3137af3be1f5b3644dda9fdf3990e5470b566c3ce62330f7b4ae89c1e1",
-  "notes": "v2.5.14-m1.12.0 (Actual)\n- Fase 2 TrackSense — Pre-Triggering completo (>>): arma saltos de seccion encadenables, Hotcues 1-8, Stems 1-4, Loops y Play/Pause del Deck entrante para disparar exactos en el limite cuantizado (1B / Frase / Seccion) con indicador ambar parpadeante y cola cancelable.\n- Pre-Align instantaneo (ALN): reubica de inmediato el cabezal del Deck entrante para empatar en fase la seccion elegida con el cambio de frase/seccion del Deck en vivo.\n- Cobertura MIDI Learn completa: nuevos controles mapeables por Deck (Pre-Trigger >>, cuantizacion 1B/FR/SEC, Pre-Align, Play, Clear, Split, Cues 1-8 y Stems 1-4) registrados en LearnController y en pantalla.\n\nv2.5.13-m1.12.0\n- Mejoras y ajustes recientes de la rama custom/dj-setup.\n\nv2.5.10-m1.12.0\n- Song Structure Editor (EDIT) corregido para abrir al instante, LOAD sale siempre de AutoMix y barra superior de AutoMix limpia sin recortes."
+  "size": 334189680,
+  "sha256": "10bfd6a7ca3b4789f133cdf361527fc5621f3010152c258bf4b76a90e878cc16",
+  "notes": "v2.5.15-m1.12.0 (Actual)\n- Calibracion 1:1 del jog wheel en Reloop Ready (96 ticks/vuelta), modo VINYL activo por defecto al conectar y backspin real por inercia fisica.\n- Selector de Slipmat corregido en Reloop Ready: abre con SHIFT + mantener mano 0.7s en el jog (pausado o vacio) o SHIFT + girar jog en deck vacio, recorre con el jog y confirma al soltar SHIFT.\n- Todos los controles de Preferencias de DJ en Jog y Pitch Bend (Rango Pitch, Invertir Pitch, Pitch Bend, Rampa, Pasos finos y Sensibilidad Jog 50-200%) ahora aplican en tiempo real al motor, Reloop Ready y plato tactil.\n- Actualizador in-app acelerado con via rapida por Wi-Fi local (servidor LAN) y cola dinamica de bloques de 8 MB con 6 reintentos para descargas desde GitHub.\n\nv2.5.14-m1.12.0\n- TrackSense Fase 2 con Pre-Triggering (>>), Pre-Align (ALN) y cobertura MIDI Learn completa.\n\nv2.5.13-m1.12.0\n- Beatjump [÷2][16B][×2], reescaneo USB al iniciar y selector de slipmats con SHIFT+jog."
 }
