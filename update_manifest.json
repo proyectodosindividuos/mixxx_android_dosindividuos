@@ -1,10 +1,10 @@
 {
-  "version_code": 166,
-  "version_name": "2.5.18-m1.12.0",
-  "apk_name": "mixxx-android-v2.5.18-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.18-m1.12.0/mixxx-android-v2.5.18-m1.12.0-signed.apk",
+  "version_code": 167,
+  "version_name": "2.5.19-m1.12.0",
+  "apk_name": "mixxx-android-v2.5.19-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.19-m1.12.0/mixxx-android-v2.5.19-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
   "size": 334193776,
-  "sha256": "90da9e351fce4cc5ed1c39581cac80f22f51cdc9184c8abe7767ab577af2c69e",
-  "notes": "v2.5.18-m1.12.0 (Actual)\n- Fix definitivo de reinicios SIGSEGV al cargar o borrar slipmats: migrado slipmatGridView a ListModel nativo (append/remove de 1 solo item sin reconstruir la grilla ni destruir OpacityMask).\n- Eliminado bloque Connections redundante en slipmatGridView que disparaba null pointer en QQmlConnections::connectSignalsToMethods.\n\nv2.5.17-m1.12.0\n- MIDI Learn en PAD TACTIL XY y FX Station + editor circular de Slipmats con mascara OpacityMask, zoom 50%-400% y guardado real.\n\nv2.5.16-m1.12.0\n- Fix de recorte derecho en Preferencias, fisica independiente plato/slipmat en ReloopDeck y FX1/FX2 por defecto persistentes con Favoritos."
+  "sha256": "93d2d007209fd1cf2d7fc966b590d706abca38046f4da8f60086258b7743899a",
+  "notes": "v2.5.19-m1.12.0 (Actual)\n- Galeria de Slipmats integrada dentro de la app (slipmatGalleryPopup con MediaStore): elige fotos al instante sin salir de Mixxx ni sufrir el parpadeo surfaceDestroyed.\n- Fotos de galeria conservan el 100% de su imagen original (solo corrige EXIF y escala a 1600 px sin recortar caras ni bordes).\n- Editor circular slipmatCropPopup usa PreserveAspectFit para mostrar y encuadrar libremente toda la foto dentro del aro cian.\n\nv2.5.18-m1.12.0\n- Fix definitivo SIGSEGV al cargar o borrar slipmats migrando slipmatGridView a ListModel nativo sin Connections redundante.\n\nv2.5.17-m1.12.0\n- MIDI Learn en PAD TACTIL XY y FX Station + editor circular de Slipmats con mascara OpacityMask, zoom 50%-400% y guardado real."
 }
