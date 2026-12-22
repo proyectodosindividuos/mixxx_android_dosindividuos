@@ -156,6 +156,7 @@ Rectangle {
         }
 
         Skin.ComboBox {
+            id: fxCombo
             Layout.fillWidth: true
             Layout.fillHeight: false
             Layout.preferredHeight: 16
@@ -163,10 +164,11 @@ Rectangle {
             Layout.maximumHeight: 16
             clip: true
             currentIndex: fxSelect.value == -1 ? 0 : fxSelect.value
+            displayText: (currentText || "").replace(/^Color\s+/i, "")
             font.pixelSize: 7
             indicator.width: 0
             model: Mixxx.EffectsManager.quickChainPresetModel
-            popupMaxItem: 8
+            popupMaxItem: 10
             popupWidth: 185
             spacing: 1
             textRole: "display"

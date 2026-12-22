@@ -463,9 +463,9 @@ Item {
             if (!zoomPinchHandler.active) {
                 return;
             }
-            // Spreading the fingers shows more detail, i.e. a higher zoom
-            // factor, which is what the waveform_zoom control counts.
-            const zoom = zoomPinchHandler.zoomOnActivation * zoomPinchHandler.currentScale;
+            // In Mixxx, zoom=1 is zoomed IN (largest waveform) and zoom=10 is zoomed OUT.
+            // Dividing by currentScale makes spreading fingers zoom IN naturally.
+            const zoom = zoomPinchHandler.zoomOnActivation / Math.max(0.05, zoomPinchHandler.currentScale);
             zoomControl.value = Math.max(1, Math.min(10, zoom));
         }
     }

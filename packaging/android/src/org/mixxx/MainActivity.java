@@ -5,19 +5,30 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.hardware.usb.UsbManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Process;
+import android.provider.MediaStore;
 import android.util.Log;
 import android.view.WindowManager;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import org.qtproject.qt.android.QtActivityBase;
 
 public class MainActivity extends QtActivityBase {
     private static final String TAG = "MixxxMainActivity";
+    private static final int REQ_SLIPMAT_GALLERY = 9101;
+    private static final int REQ_SLIPMAT_CAMERA = 9102;
+    private static volatile MainActivity sInstance = null;
+    private static volatile String sPendingSlipmatPath = "";
+    private static volatile File sCameraOutputFile = null;
 
     private final BroadcastReceiver mUsbHotplugReceiver = new BroadcastReceiver() {
         @Override
@@ -49,6 +60,7 @@ public class MainActivity extends QtActivityBase {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        sInstance = this;
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             getWindow().setPreferMinimalPostProcessing(true);
@@ -152,5 +164,98 @@ public class MainActivity extends QtActivityBase {
         if (UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(intent.getAction())) {
             UsbPermission.notifyDevicesChanged();
         }
+    }
+
+    public static void pickSlipmatFromGallery() {
+        final MainActivity act = sInstance;
+        if (act == null) {
+            return;
+        }
+        act.runOnUiThread(() -> {
+            try {
+                Intent getIntent = new Intent(Intent.ACTION_GET_CONTENT);
+                getIntent.setType("image/*");
+                getIntent.addCategory(Intent.CATEGORY_OPENABLE);
+                Intent pickIntent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+                pickIntent.setType("image/*");
+                Intent chooser = Intent.createChooser(getIntent, "Seleccionar imagen de Slipmat");
+                chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[] { pickIntent });
+                act.startActivityForResult(chooser, REQ_SLIPMAT_GALLERY);
+            } catch (Exception e) {
+                Log.w(TAG, "Unable to open gallery chooser", e);
+            }
+        });
+    }
+
+    public static void captureSlipmatFromCamera() {
+        final MainActivity act = sInstance;
+        if (act == null) {
+            return;
+        }
+        act.runOnUiThread(() -> {
+            try {
+                File dir = new File(act.getFilesDir(), "slipmats");
+                if (!dir.exists()) {
+                    dir.mkdirs();
+                }
+                File outFile = new File(dir, "slipmat_cam_" + System.currentTimeMillis() + ".jpg");
+                sCameraOutputFile = outFile;
+                Uri uri = FileProvider.getUriForFile(act, act.getPackageName() + ".updateprovider", outFile);
+                Intent camIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                camIntent.putExtra(MediaStore.EXTRA_OUTPUT, uri);
+                camIntent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                act.startActivityForResult(camIntent, REQ_SLIPMAT_CAMERA);
+            } catch (Exception e) {
+                Log.w(TAG, "Unable to open camera", e);
+            }
+        });
+    }
+
+    public static String takePendingSlipmatPath() {
+        String p = sPendingSlipmatPath;
+        if (p != null && !p.isEmpty()) {
+            sPendingSlipmatPath = "";
+            return p;
+        }
+        return "";
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQ_SLIPMAT_CAMERA) {
+            if (resultCode == RESULT_OK && sCameraOutputFile != null && sCameraOutputFile.exists() && sCameraOutputFile.length() > 0) {
+                sPendingSlipmatPath = "file://" + sCameraOutputFile.getAbsolutePath();
+            }
+            sCameraOutputFile = null;
+            return;
+        }
+        if (requestCode == REQ_SLIPMAT_GALLERY) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                final Uri srcUri = data.getData();
+                try {
+                    File dir = new File(getFilesDir(), "slipmats");
+                    if (!dir.exists()) {
+                        dir.mkdirs();
+                    }
+                    File outFile = new File(dir, "slipmat_" + System.currentTimeMillis() + ".jpg");
+                    try (InputStream in = getContentResolver().openInputStream(srcUri);
+                         FileOutputStream out = new FileOutputStream(outFile)) {
+                        if (in != null) {
+                            byte[] buf = new byte[16384];
+                            int n;
+                            while ((n = in.read(buf)) > 0) {
+                                out.write(buf, 0, n);
+                            }
+                            out.flush();
+                            sPendingSlipmatPath = "file://" + outFile.getAbsolutePath();
+                        }
+                    }
+                } catch (Exception e) {
+                    Log.w(TAG, "Unable to copy picked slipmat image", e);
+                }
+            }
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 }

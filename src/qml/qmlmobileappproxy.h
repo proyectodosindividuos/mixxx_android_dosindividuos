@@ -76,6 +76,9 @@ class QmlMobileAppProxy : public QObject {
     void setScreenOrientation(const QString& mode);
     Q_INVOKABLE bool skinSupportsPortrait(const QString& skinName) const;
     Q_INVOKABLE void applyScreenOrientation() const;
+    Q_INVOKABLE void pickSlipmatFromGallery() const;
+    Q_INVOKABLE void captureSlipmatFromCamera() const;
+    Q_INVOKABLE QString takePendingSlipmatPath() const;
 
   signals:
     void skinChanged();

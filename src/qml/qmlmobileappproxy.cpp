@@ -288,4 +288,31 @@ void QmlMobileAppProxy::applyScreenOrientation() const {
 }
 
 } // namespace qml
+void QmlMobileAppProxy::pickSlipmatFromGallery() const {
+#ifdef Q_OS_ANDROID
+    QJniObject::callStaticMethod<void>(
+            "org/mixxx/MainActivity", "pickSlipmatFromGallery", "()V");
+#endif
+}
+
+void QmlMobileAppProxy::captureSlipmatFromCamera() const {
+#ifdef Q_OS_ANDROID
+    QJniObject::callStaticMethod<void>(
+            "org/mixxx/MainActivity", "captureSlipmatFromCamera", "()V");
+#endif
+}
+
+QString QmlMobileAppProxy::takePendingSlipmatPath() const {
+#ifdef Q_OS_ANDROID
+    const QJniObject res = QJniObject::callStaticObjectMethod(
+            "org/mixxx/MainActivity",
+            "takePendingSlipmatPath",
+            "()Ljava/lang/String;");
+    if (res.isValid()) {
+        return res.toString();
+    }
+#endif
+    return {};
+}
+
 } // namespace mixxx

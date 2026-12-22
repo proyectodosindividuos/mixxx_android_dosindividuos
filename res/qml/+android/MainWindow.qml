@@ -2438,7 +2438,55 @@ Item {
                         }
                         MouseArea {
                             anchors.fill: parent
-                            onClicked: slipmatFileDialog.open()
+                            onClicked: {
+                                if (Qt.platform.os === "android") {
+                                    Mixxx.MobileApp.pickSlipmatFromGallery();
+                                } else {
+                                    slipmatFileDialog.open();
+                                }
+                            }
+                        }
+                    }
+
+                    // Camera capture button (Android native camera intent)
+                    Rectangle {
+                        Layout.preferredHeight: 28
+                        Layout.preferredWidth: 56
+                        visible: Qt.platform.os === "android"
+                        radius: 6
+                        color: "#1E293B"
+                        border.color: "#38BDF8"
+                        border.width: 1
+                        Text {
+                            anchors.centerIn: parent
+                            text: qsTr("Cámara")
+                            color: "#E0F7FF"
+                            font.bold: true
+                            font.pixelSize: 9
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: Mixxx.MobileApp.captureSlipmatFromCamera()
+                        }
+                    }
+
+                    Timer {
+                        interval: 450
+                        repeat: true
+                        running: slipmatPopup.visible && Qt.platform.os === "android"
+                        onTriggered: {
+                            const urlStr = Mixxx.MobileApp.takePendingSlipmatPath();
+                            if (urlStr && urlStr.length > 0) {
+                                const list = (Theme.customSlipmats || []).slice();
+                                const name = qsTr("Slipmat #%1").arg(list.length + 1);
+                                list.push({ id: "custom_" + Date.now(), name: name, url: urlStr });
+                                Theme.customSlipmats = list;
+                                if (typeof slipmatPopup.applySlipmatUrl === "function") {
+                                    slipmatPopup.applySlipmatUrl(urlStr);
+                                } else {
+                                    Theme.activeSlipmatUrl = urlStr;
+                                }
+                            }
                         }
                     }
 
