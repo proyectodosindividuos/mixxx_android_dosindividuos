@@ -1,10 +1,10 @@
 {
-  "version_code": 157,
-  "version_name": "2.5.9-m1.12.0",
-  "apk_name": "mixxx-android-v2.5.9-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.9-m1.12.0/mixxx-android-v2.5.9-m1.12.0-signed.apk",
+  "version_code": 158,
+  "version_name": "2.5.10-m1.12.0",
+  "apk_name": "mixxx-android-v2.5.10-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.10-m1.12.0/mixxx-android-v2.5.10-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
   "size": 334119992,
-  "sha256": "772b1fb5adee0e5e0acecb5bea3e4b381df1f2d3f64b6aaf91e0590b8a7aadf8",
-  "notes": "v2.5.9-m1.12.0 (Actual)\n- Plato de Reloop mas grande y zona superior mas compacta, aprovechando el espacio inferior sin tocar SYNC, DVS, CUE ni PLAY.\n- Franja central TransientSyncStrip (22 px) separada entre Deck 1 y Deck 2 en vistas DJ y WAVE sin recortar etiquetas de la onda 2.\n- Deteccion de transientes RGB mejorada para mostrar picos nitidos de ataques incluso en pistas comprimidas.\n- Blindaje de alturas en SplitView y borrado seguro de slipmats (incluye archivos de galeria y camara) sin descuadrar las ondas.\n\nv2.5.8-m1.12.0\n- Zoom tactil invertido, selector de filtro sin prefijo Color y nuevo selector nativo de Slipmats con Galeria y Camara.\n\nv2.5.7-m1.12.0\n- MIDI Learn universal para modos de pad, submodulo GRID, Preferencias y menus contextuales de Biblioteca."
+  "sha256": "d204e18337cc168c124a0334d3e9eef48a03a5448c803c76397ba94bafc35a6f",
+  "notes": "v2.5.10-m1.12.0 (Actual)\n- Correccion critica del boton EDIT (Song Structure Editor): eliminado required property incompatible con Loader para que el modal se abra al instante al tocar EDIT o la insignia de seccion, y margen superior ajustado en Deck 2 para evitar recortes.\n- Correccion del boton LOAD tras abrir AutoMix: ahora siempre cierra la vista AutoMix y abre correctamente la lista de canciones de la Biblioteca.\n- Barra de acciones de AutoMix limpia y sin recortes: botones compactados para que FLOW SORT sea 100% visible junto a VACIAR, y eliminado el caracter Unicode roto en LISTA / CAJA.\n\nv2.5.9-m1.12.0\n- Plato Reloop mas grande, TransientSyncStrip sin recortes, borrado seguro de slipmats y limite SplitView.\n\nv2.5.6-m1.12.0\n- Song Structure Editor (Fase 1 TrackSense), corchetes MIX-IN/MIX-OUT para Automix 2.0, HUD compacto en zona de ondas y Magic Cues seguros."
 }
