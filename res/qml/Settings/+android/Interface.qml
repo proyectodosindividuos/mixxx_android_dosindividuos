@@ -56,7 +56,7 @@ Category {
         searchCompletionInput.selected = Mixxx.Config.libraryEnableSearchCompletions ? "on" : "off";
         searchHistoryKeyboardInput.selected = Mixxx.Config.libraryEnableSearchHistoryShortcuts ? "on" : "off";
         bpmPrecisionInput.value = Mixxx.Config.libraryBpmColumnPrecision;
-        libraryRowHeightInput.value = Mixxx.Config.libraryRowHeight;
+        libraryRowHeightInput.value = (Mixxx.Config.libraryRowHeight >= 22 && Mixxx.Config.libraryRowHeight <= 52) ? Mixxx.Config.libraryRowHeight : 26;
         trackPaletteComboBox.currentIndex = Math.max(0, trackPaletteComboBox.model.indexOf(Mixxx.Config.configTrackColorPalette));
         hotcuePaletteComboBox.currentIndex = Math.max(0, hotcuePaletteComboBox.model.indexOf(Mixxx.Config.configHotcueColorPalette));
         keyPaletteInput.selected = Mixxx.Config.configKeyColorsEnabled ? "on" : "off";
@@ -631,13 +631,18 @@ Category {
                                 Text { Layout.fillWidth: true; text: qsTr("Track row height"); color: Theme.white; font.pixelSize: 13 }
                                 SettingComponents.Slider {
                                     id: libraryRowHeightInput
-                                    Layout.preferredWidth: 200
-                                    markers: [24, 30, 38, 50]
-                                    max: 60
-                                    min: 24
+                                    Layout.preferredWidth: 250
+                                    markers: [22, 34, 52]
+                                    max: 52
+                                    min: 22
                                     suffix: "px"
-                                    value: 38
-                                    onValueChanged: themeColorTab.dirty = true
+                                    value: 26
+                                    onValueChanged: {
+                                        themeColorTab.dirty = true;
+                                        if (value >= 22 && value <= 52) {
+                                            Mixxx.Config.libraryRowHeight = value;
+                                        }
+                                    }
                                 }
                             }
                         }

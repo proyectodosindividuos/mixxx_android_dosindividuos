@@ -492,10 +492,10 @@ Mixxx.LibrarySourceTree {
             id: value
 
             anchors.fill: parent
-            anchors.leftMargin: 15
+            anchors.leftMargin: 10
             color: selected ? Theme.white : (cell.isMissingTrack ? "#F59E0B" : (cell.isPlayedInSession ? "#dc2626" : Theme.textColor))
             elide: Text.ElideRight
-            font.pixelSize: 14
+            font.pixelSize: Math.max(10, Math.min(14, Math.round(((Mixxx.Config.libraryRowHeight >= 22 && Mixxx.Config.libraryRowHeight <= 52) ? Mixxx.Config.libraryRowHeight : 26) * 0.44)))
             text: display ?? ""
             verticalAlignment: Text.AlignVCenter
         }
@@ -577,7 +577,7 @@ Mixxx.LibrarySourceTree {
         Rectangle {
             anchors.centerIn: parent
             width: Math.min(parent.width - 6, keyText.implicitWidth + (keyCell.compat === 2 ? 22 : 14))
-            height: 24
+            height: Math.min(22, Math.max(16, ((Mixxx.Config.libraryRowHeight >= 22 && Mixxx.Config.libraryRowHeight <= 52) ? Mixxx.Config.libraryRowHeight : 26) - 6))
             radius: 4
             color: keyCell.compat === 2 ? Theme.libraryKeyMatchBackground : (keyCell.compat === 1 ? Theme.libraryKeyHarmonicBackground : "transparent")
             border.color: keyCell.compat === 2 ? Theme.libraryKeyMatchColor : (keyCell.compat === 1 ? Theme.libraryKeyHarmonicColor : "transparent")

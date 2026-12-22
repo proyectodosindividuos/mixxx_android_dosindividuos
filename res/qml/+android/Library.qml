@@ -1691,7 +1691,7 @@ Item {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left
-            anchors.leftMargin: 10
+            anchors.leftMargin: (root.librarySourceMode === 0 && sideBarSplitView.visible) ? (sideBarSplitView.width + 10) : 10
             color: "#94A3B8"
             font.pixelSize: 10
             font.family: "monospace"
