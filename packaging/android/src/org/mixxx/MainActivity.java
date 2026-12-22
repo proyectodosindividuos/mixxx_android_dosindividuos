@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.database.Cursor;
 import android.hardware.usb.UsbManager;
 import android.net.Uri;
 import android.graphics.Bitmap;
@@ -299,14 +300,14 @@ public class MainActivity extends QtActivityBase {
         return out;
     }
 
-    private static void normalizeSlipmatFile(File file) {
+    private static void normalizeSlipmatFile(File file, boolean autoCropCircle) {
         try {
             BitmapFactory.Options opts = new BitmapFactory.Options();
             opts.inJustDecodeBounds = true;
             BitmapFactory.decodeFile(file.getAbsolutePath(), opts);
             int maxDim = Math.max(opts.outWidth, opts.outHeight);
             int sample = 1;
-            while (maxDim / sample > 1400) sample *= 2;
+            while (maxDim / sample > 1600) sample *= 2;
             opts.inJustDecodeBounds = false;
             opts.inSampleSize = sample;
             Bitmap raw = BitmapFactory.decodeFile(file.getAbsolutePath(), opts);
@@ -320,16 +321,115 @@ public class MainActivity extends QtActivityBase {
             Bitmap upright = (orient != ExifInterface.ORIENTATION_NORMAL)
                     ? Bitmap.createBitmap(raw, 0, 0, raw.getWidth(), raw.getHeight(), m, true)
                     : raw;
-            Bitmap framed = autoFrameCircle1x1(upright);
+            Bitmap outBmp;
+            if (autoCropCircle) {
+                outBmp = autoFrameCircle1x1(upright);
+            } else {
+                // Keep 100% of original photo aspect ratio (NO premature crop!)
+                int uw = upright.getWidth();
+                int uh = upright.getHeight();
+                int maxU = Math.max(uw, uh);
+                if (maxU > 1600) {
+                    float scale = 1600f / maxU;
+                    outBmp = Bitmap.createScaledBitmap(
+                            upright,
+                            Math.max(1, Math.round(uw * scale)),
+                            Math.max(1, Math.round(uh * scale)),
+                            true);
+                } else {
+                    outBmp = upright;
+                }
+            }
             try (FileOutputStream fos = new FileOutputStream(file)) {
-                framed.compress(Bitmap.CompressFormat.JPEG, 92, fos);
+                outBmp.compress(Bitmap.CompressFormat.JPEG, 90, fos);
                 fos.flush();
             }
-            if (framed != upright && framed != raw) framed.recycle();
+            if (outBmp != upright && outBmp != raw) outBmp.recycle();
             if (upright != raw) upright.recycle();
             raw.recycle();
         } catch (Exception e) {
             Log.w(TAG, "Unable to normalize slipmat image", e);
+        }
+    }
+
+    /// Fast in-app gallery listing (avoids leaving Mixxx / surfaceDestroyed flicker!)
+    public static String listDeviceImagesJson(int limit) {
+        final MainActivity act = sInstance;
+        if (act == null) {
+            return "[]";
+        }
+        int maxItems = Math.max(1, Math.min(limit > 0 ? limit : 80, 200));
+        StringBuilder sb = new StringBuilder("[");
+        String[] projection = new String[] {
+            MediaStore.Images.Media.DATA,
+            MediaStore.Images.Media.DISPLAY_NAME
+        };
+        try (Cursor cursor = act.getContentResolver().query(
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                projection,
+                null,
+                null,
+                MediaStore.Images.Media.DATE_MODIFIED + " DESC")) {
+            if (cursor != null) {
+                int dataCol = cursor.getColumnIndex(MediaStore.Images.Media.DATA);
+                int nameCol = cursor.getColumnIndex(MediaStore.Images.Media.DISPLAY_NAME);
+                int added = 0;
+                while (cursor.moveToNext() && added < maxItems) {
+                    if (dataCol < 0) break;
+                    String path = cursor.getString(dataCol);
+                    if (path == null || path.isEmpty()) continue;
+                    File f = new File(path);
+                    if (!f.exists() || !f.canRead()) continue;
+                    String name = (nameCol >= 0 && cursor.getString(nameCol) != null)
+                            ? cursor.getString(nameCol)
+                            : f.getName();
+                    if (added > 0) sb.append(',');
+                    sb.append("{\"path\":\"")
+                      .append(escapeJson(path))
+                      .append("\",\"name\":\"")
+                      .append(escapeJson(name))
+                      .append("\"}");
+                    added++;
+                }
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Unable to list device images", e);
+        }
+        sb.append(']');
+        return sb.toString();
+    }
+
+    private static String escapeJson(String s) {
+        if (s == null) return "";
+        return s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "").replace("\r", "");
+    }
+
+    /// Copies a locally picked image preserving 100% of its aspect ratio (EXIF fixed, no crop)
+    public static String importLocalSlipmatNoCrop(String srcPath) {
+        final MainActivity act = sInstance;
+        if (act == null || srcPath == null || srcPath.isEmpty()) {
+            return "";
+        }
+        try {
+            File src = new File(srcPath.replace("file://", ""));
+            if (!src.exists() || !src.canRead()) return "";
+            File dir = new File(act.getFilesDir(), "slipmats");
+            if (!dir.exists()) dir.mkdirs();
+            File outFile = new File(dir, "slipmat_" + System.currentTimeMillis() + ".jpg");
+            try (InputStream in = new java.io.FileInputStream(src);
+                 FileOutputStream out = new FileOutputStream(outFile)) {
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    out.write(buf, 0, n);
+                }
+                out.flush();
+            }
+            normalizeSlipmatFile(outFile, false);
+            return "file://" + outFile.getAbsolutePath();
+        } catch (Exception e) {
+            Log.w(TAG, "Unable to import local slipmat", e);
+            return "";
         }
     }
 
@@ -352,7 +452,7 @@ public class MainActivity extends QtActivityBase {
                         sPendingSlipmatPath = "file://" + path;
                     }
                 } else if (sCameraOutputFile != null && sCameraOutputFile.exists() && sCameraOutputFile.length() > 0) {
-                    normalizeSlipmatFile(sCameraOutputFile);
+                    normalizeSlipmatFile(sCameraOutputFile, true);
                     sPendingSlipmatPath = "file://" + sCameraOutputFile.getAbsolutePath();
                 }
             }
@@ -380,7 +480,7 @@ public class MainActivity extends QtActivityBase {
                         }
                     }
                     if (outFile.exists() && outFile.length() > 0) {
-                        normalizeSlipmatFile(outFile);
+                        normalizeSlipmatFile(outFile, false);
                         sPendingSlipmatPath = "file://" + outFile.getAbsolutePath();
                     }
                 } catch (Exception e) {

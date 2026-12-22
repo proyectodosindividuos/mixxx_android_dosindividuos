@@ -79,6 +79,8 @@ class QmlMobileAppProxy : public QObject {
     Q_INVOKABLE void pickSlipmatFromGallery() const;
     Q_INVOKABLE void captureSlipmatFromCamera() const;
     Q_INVOKABLE QString takePendingSlipmatPath() const;
+    Q_INVOKABLE QString listDeviceImagesJson(int limit = 80) const;
+    Q_INVOKABLE QString importLocalSlipmatNoCrop(const QString& srcPath) const;
 
   signals:
     void skinChanged();

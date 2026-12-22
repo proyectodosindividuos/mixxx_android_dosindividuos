@@ -1,9 +1,10 @@
-v2.5.18-m1.12.0 (Actual)
-- Fix definitivo de reinicios SIGSEGV al cargar o borrar slipmats: migrado slipmatGridView a ListModel nativo (append/remove de 1 solo item sin reconstruir la grilla ni destruir OpacityMask).
-- Eliminado bloque Connections redundante en slipmatGridView que disparaba null pointer en QQmlConnections::connectSignalsToMethods.
+v2.5.19-m1.12.0 (Actual)
+- Galeria de Slipmats integrada dentro de la app (slipmatGalleryPopup con MediaStore): elige fotos al instante sin salir de Mixxx ni sufrir el parpadeo surfaceDestroyed.
+- Fotos de galeria conservan el 100% de su imagen original (solo corrige EXIF y escala a 1600 px sin recortar caras ni bordes).
+- Editor circular slipmatCropPopup usa PreserveAspectFit para mostrar y encuadrar libremente toda la foto dentro del aro cian.
+
+v2.5.18-m1.12.0
+- Fix definitivo SIGSEGV al cargar o borrar slipmats migrando slipmatGridView a ListModel nativo sin Connections redundante.
 
 v2.5.17-m1.12.0
 - MIDI Learn en PAD TACTIL XY y FX Station + editor circular de Slipmats con mascara OpacityMask, zoom 50%-400% y guardado real.
-
-v2.5.16-m1.12.0
-- Fix de recorte derecho en Preferencias, fisica independiente plato/slipmat en ReloopDeck y FX1/FX2 por defecto persistentes con Favoritos.

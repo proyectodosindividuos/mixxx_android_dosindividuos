@@ -2603,7 +2603,7 @@ Item {
                             anchors.fill: parent
                             onClicked: {
                                 if (Qt.platform.os === "android") {
-                                    Mixxx.MobileApp.pickSlipmatFromGallery();
+                                    slipmatGalleryPopup.openPicker();
                                 } else {
                                     slipmatFileDialog.open();
                                 }
@@ -2910,6 +2910,149 @@ Item {
     }
 
     Popup {
+        id: slipmatGalleryPopup
+        modal: true
+        focus: true
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(Math.round((Overlay.overlay ? Overlay.overlay.width : 800) * 0.94), 900)
+        height: Math.min(Math.round((Overlay.overlay ? Overlay.overlay.height : 500) * 0.88), 460)
+        padding: 10
+
+        ListModel {
+            id: deviceImagesModel
+        }
+
+        function openPicker() {
+            deviceImagesModel.clear();
+            try {
+                const raw = Mixxx.MobileApp.listDeviceImagesJson(80);
+                const arr = JSON.parse(raw || "[]");
+                for (let i = 0; i < arr.length; ++i) {
+                    if (arr[i] && arr[i].path) {
+                        deviceImagesModel.append({
+                            imgPath: String(arr[i].path),
+                            imgName: String(arr[i].name || "")
+                        });
+                    }
+                }
+            } catch (e) {}
+            open();
+        }
+
+        background: Rectangle {
+            color: "#14171F"
+            border.color: "#38BDF8"
+            border.width: 1
+            radius: 10
+        }
+
+        contentItem: ColumnLayout {
+            spacing: 8
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                Text {
+                    text: qsTr("Elegir foto del teléfono")
+                    color: "#7DD3FC"
+                    font.bold: true
+                    font.pixelSize: 13
+                    Layout.fillWidth: true
+                }
+                Rectangle {
+                    Layout.preferredHeight: 28
+                    Layout.preferredWidth: 108
+                    radius: 6
+                    color: "#1E293B"
+                    border.color: "#38BDF8"
+                    border.width: 1
+                    Text {
+                        anchors.centerIn: parent
+                        text: qsTr("Más apps / Drive")
+                        color: "#E0F7FF"
+                        font.bold: true
+                        font.pixelSize: 10
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            slipmatGalleryPopup.close();
+                            Mixxx.MobileApp.pickSlipmatFromGallery();
+                        }
+                    }
+                }
+                Rectangle {
+                    Layout.preferredWidth: 30
+                    Layout.preferredHeight: 28
+                    radius: 6
+                    color: "#1D222D"
+                    border.color: "#323A49"
+                    border.width: 1
+                    Image {
+                        anchors.centerIn: parent
+                        width: 14
+                        height: 14
+                        source: Qt.resolvedUrl("images/icons/tabler/x.svg")
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: slipmatGalleryPopup.close()
+                    }
+                }
+            }
+
+            GridView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                cellWidth: Math.max(92, Math.floor(width / 6))
+                cellHeight: cellWidth
+                model: deviceImagesModel
+                ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+
+                delegate: Item {
+                    width: GridView.view.cellWidth
+                    height: GridView.view.cellHeight
+
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 3
+                        radius: 6
+                        color: "#0C1017"
+                        border.color: "#2A3342"
+                        border.width: 1
+                        clip: true
+
+                        Image {
+                            anchors.fill: parent
+                            anchors.margins: 2
+                            source: "file://" + (model.imgPath || "")
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            cache: true
+                            sourceSize: Qt.size(160, 160)
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                const picked = model.imgPath || "";
+                                slipmatGalleryPopup.close();
+                                const urlStr = Mixxx.MobileApp.importLocalSlipmatNoCrop(picked);
+                                if (urlStr && urlStr.length > 0) {
+                                    slipmatCropPopup.openForUrl(urlStr);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Popup {
         id: slipmatCropPopup
         property string sourceUrl: ""
         property real zoomFactor: 1.0
@@ -2998,7 +3141,7 @@ Item {
                         y: (cropStage.height - height) / 2 + slipmatCropPopup.panY
                         rotation: slipmatCropPopup.rotDeg
                         source: slipmatCropPopup.sourceUrl
-                        fillMode: Image.PreserveAspectCrop
+                        fillMode: Image.PreserveAspectFit
                         smooth: true
                         mipmap: true
                     }

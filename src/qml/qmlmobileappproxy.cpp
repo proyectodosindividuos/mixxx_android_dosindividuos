@@ -315,4 +315,35 @@ QString qml::QmlMobileAppProxy::takePendingSlipmatPath() const {
     return {};
 }
 
+QString qml::QmlMobileAppProxy::listDeviceImagesJson(int limit) const {
+#ifdef Q_OS_ANDROID
+    const QJniObject res = QJniObject::callStaticObjectMethod(
+            "org/mixxx/MainActivity",
+            "listDeviceImagesJson",
+            "(I)Ljava/lang/String;",
+            static_cast<jint>(limit));
+    if (res.isValid()) {
+        return res.toString();
+    }
+#endif
+    Q_UNUSED(limit);
+    return QStringLiteral("[]");
+}
+
+QString qml::QmlMobileAppProxy::importLocalSlipmatNoCrop(const QString& srcPath) const {
+#ifdef Q_OS_ANDROID
+    const QJniObject jPath = QJniObject::fromString(srcPath);
+    const QJniObject res = QJniObject::callStaticObjectMethod(
+            "org/mixxx/MainActivity",
+            "importLocalSlipmatNoCrop",
+            "(Ljava/lang/String;)Ljava/lang/String;",
+            jPath.object<jstring>());
+    if (res.isValid()) {
+        return res.toString();
+    }
+#endif
+    Q_UNUSED(srcPath);
+    return {};
+}
+
 } // namespace mixxx
