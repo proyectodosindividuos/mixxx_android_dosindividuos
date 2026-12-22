@@ -433,6 +433,62 @@ public class MainActivity extends QtActivityBase {
         }
     }
 
+    /// Pure CPU crop (replaces QML grabToImage on hidden Item to prevent UI reset/flicker).
+    /// Renders a 1024x1024 JPEG matching PreserveAspectFit * zoom + pan + rotDeg.
+    public static String saveCroppedSlipmat(String srcUrl, float zoom, float panXNorm, float panYNorm, float rotDeg) {
+        final MainActivity act = sInstance;
+        if (act == null || srcUrl == null || srcUrl.isEmpty()) {
+            return "";
+        }
+        try {
+            File srcFile = new File(srcUrl.replace("file://", ""));
+            if (!srcFile.exists() || !srcFile.canRead()) {
+                return "";
+            }
+            android.graphics.Bitmap src = android.graphics.BitmapFactory.decodeFile(srcFile.getAbsolutePath());
+            if (src == null) {
+                return "";
+            }
+            final int outSize = 1024;
+            android.graphics.Bitmap outBmp = android.graphics.Bitmap.createBitmap(
+                    outSize, outSize, android.graphics.Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas canvas = new android.graphics.Canvas(outBmp);
+            canvas.drawColor(android.graphics.Color.parseColor("#090C12"));
+
+            float bw = src.getWidth();
+            float bh = src.getHeight();
+            float fitScale = Math.min((float) outSize / bw, (float) outSize / bh);
+            float safeZoom = Math.max(0.5f, Math.min(4.0f, zoom));
+            float totalScale = fitScale * safeZoom;
+
+            android.graphics.Matrix m = new android.graphics.Matrix();
+            m.postTranslate(-bw * 0.5f, -bh * 0.5f);
+            m.postScale(totalScale, totalScale);
+            if (Math.abs(rotDeg) > 0.01f) {
+                m.postRotate(rotDeg);
+            }
+            m.postTranslate(outSize * 0.5f + panXNorm * outSize, outSize * 0.5f + panYNorm * outSize);
+
+            android.graphics.Paint paint = new android.graphics.Paint(
+                    android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
+            canvas.drawBitmap(src, m, paint);
+            src.recycle();
+
+            File dir = new File(act.getFilesDir(), "slipmats");
+            if (!dir.exists()) dir.mkdirs();
+            File outFile = new File(dir, "slipmat_final_" + System.currentTimeMillis() + ".jpg");
+            try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                outBmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, fos);
+                fos.flush();
+            }
+            outBmp.recycle();
+            return "file://" + outFile.getAbsolutePath();
+        } catch (Throwable t) {
+            Log.w(TAG, "Unable to save cropped slipmat", t);
+            return "";
+        }
+    }
+
     public static String takePendingSlipmatPath() {
         String p = sPendingSlipmatPath;
         if (p != null && !p.isEmpty()) {

@@ -3335,26 +3335,32 @@ Item {
                         anchors.fill: parent
                         onClicked: {
                             const origUrl = slipmatCropPopup.sourceUrl;
-                            const outPath = origUrl.replace(/^file:\/\//, "").replace(/(\.[^.\/]+)?$/, "_crop_" + Date.now() + ".png");
-                            cropCaptureArea.grabToImage(function(result) {
-                                let finalUrl = origUrl;
-                                if (result && result.saveToFile(outPath)) {
-                                    finalUrl = "file://" + outPath;
-                                    if (origUrl && origUrl !== finalUrl) {
+                            const panXNorm = cropStage.width > 0 ? (slipmatCropPopup.panX / cropStage.width) : 0;
+                            const panYNorm = cropStage.height > 0 ? (slipmatCropPopup.panY / cropStage.height) : 0;
+                            let finalUrl = Mixxx.MobileApp.saveCroppedSlipmat(
+                                    origUrl,
+                                    slipmatCropPopup.zoomFactor,
+                                    panXNorm,
+                                    panYNorm,
+                                    slipmatCropPopup.rotDeg);
+                            if (!finalUrl || finalUrl.length === 0) {
+                                finalUrl = origUrl;
+                            }
+                            slipmatCropPopup.close();
+                            if (finalUrl && finalUrl.length > 0) {
+                                const list = (Theme.customSlipmats || []).slice();
+                                const newId = "custom_" + Date.now();
+                                const name = qsTr("Slipmat #%1").arg(list.length + 1);
+                                list.push({ id: newId, name: name, url: finalUrl });
+                                Theme.customSlipmats = list;
+                                slipmatPopup.applySlipmatUrl(finalUrl);
+                                slipmatPopup.appendSlipmatItem(newId, name, finalUrl);
+                                if (origUrl && origUrl !== finalUrl) {
+                                    Qt.callLater(function() {
                                         Mixxx.MobileLibrary.deleteCustomSlipmatFile(origUrl);
-                                    }
+                                    });
                                 }
-                                slipmatCropPopup.close();
-                                if (finalUrl && finalUrl.length > 0) {
-                                    const list = (Theme.customSlipmats || []).slice();
-                                    const newId = "custom_" + Date.now();
-                                    const name = qsTr("Slipmat #%1").arg(list.length + 1);
-                                    list.push({ id: newId, name: name, url: finalUrl });
-                                    Theme.customSlipmats = list;
-                                    slipmatPopup.applySlipmatUrl(finalUrl);
-                                    slipmatPopup.appendSlipmatItem(newId, name, finalUrl);
-                                }
-                            }, Qt.size(768, 768));
+                            }
                         }
                     }
                 }

@@ -346,4 +346,33 @@ QString qml::QmlMobileAppProxy::importLocalSlipmatNoCrop(const QString& srcPath)
     return {};
 }
 
+QString qml::QmlMobileAppProxy::saveCroppedSlipmat(
+        const QString& srcUrl,
+        double zoom,
+        double panXNorm,
+        double panYNorm,
+        double rotDeg) const {
+#ifdef Q_OS_ANDROID
+    const QJniObject jUrl = QJniObject::fromString(srcUrl);
+    const QJniObject res = QJniObject::callStaticObjectMethod(
+            "org/mixxx/MainActivity",
+            "saveCroppedSlipmat",
+            "(Ljava/lang/String;FFFF)Ljava/lang/String;",
+            jUrl.object<jstring>(),
+            static_cast<jfloat>(zoom),
+            static_cast<jfloat>(panXNorm),
+            static_cast<jfloat>(panYNorm),
+            static_cast<jfloat>(rotDeg));
+    if (res.isValid()) {
+        return res.toString();
+    }
+#endif
+    Q_UNUSED(srcUrl);
+    Q_UNUSED(zoom);
+    Q_UNUSED(panXNorm);
+    Q_UNUSED(panYNorm);
+    Q_UNUSED(rotDeg);
+    return {};
+}
+
 } // namespace mixxx
