@@ -1,10 +1,10 @@
 {
-  "version_code": 147,
-  "version_name": "2.4.37-m1.12.0",
-  "apk_name": "mixxx-android-v2.4.37-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.4.37-m1.12.0/mixxx-android-v2.4.37-m1.12.0-signed.apk",
+  "version_code": 148,
+  "version_name": "2.5.0-m1.12.0",
+  "apk_name": "mixxx-android-v2.5.0-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.0-m1.12.0/mixxx-android-v2.5.0-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
-  "size": 311311251,
-  "sha256": "53965ebafb4b6bc2652d980a589f58e05539ae1d4995b67ffa79594c5aa77631",
-  "notes": "v2.4.37-m1.12.0 (Actual)\n- Nueva seccion Preferencias de DJ con 5 subpestanas compactas (Sync y Tempo, Decks y Carga, Cue y Keylock, Jog y Pitch Bend, Rejilla y Hotcues) usando tooltips (i) y diseno multi-columna sin emojis.\n- SYNC inteligente en decks y controladoras MIDI: toque 1 iguala BPM y enciende ambos SYNC (referencia fija en el otro deck), toque 2 alinea al Tiempo 1 del compas mas cercano, pulsacion larga o SHIFT+SYNC desactiva.\n- Reset automatico del fader de pitch/velocidad a 0% al cargar una nueva cancion en el mismo deck.\n- Slipmats con mascara circular exacta en el plato y en el selector (movido unicamente a Preferencias -> Apariencia -> Interfaz).\n- Limpieza de Preferencias: DVS sin barra redundante, Controladoras sin Aprender controladora ni guia inferior, Copia de seguridad en 1 fila y sin selectores de paleta innecesarios.\n\nv2.4.36-m1.12.0\n- Altura de fila compacta real (22 a 52 px) en la biblioteca, slider limpio en Interfaz y aviso de conteo alineado a la division vertical.\n\nv2.4.35-m1.12.0\n- Corregida la superposicion del footer inferior en la biblioteca y reemplazados caracteres faltantes en botones."
+  "size": 311315639,
+  "sha256": "4c95f82b0423d87aa0d4f57b25458b6f5ba41176f1a38de8301142c79024b0e3",
+  "notes": "v2.5.0-m1.12.0 (Actual)\n- Corregido el arranque de Preferencias de DJ (Controls.Slider nativo en lugar de Slider local).\n- Agregados 3 Slipmats oficiales en SVG puro: Reloop Centrado (imagotipo en el eje central), Reloop Eje a Borde y Reloop Imagotipo gigante.\n- Incluye Preferencias de DJ (5 subpestanas compactas con tooltips), SYNC inteligente (toque=ambos decks, segundo toque=Tiempo 1, largo/SHIFT=apagar), reset de pitch a 0% al cargar y mascara circular en Slipmats.\n\nv2.4.37-m1.12.0\n- Nueva seccion Preferencias de DJ, SYNC inteligente, reset de pitch a 0% y limpieza de Preferencias.\n\nv2.4.36-m1.12.0\n- Altura de fila compacta real (22 a 52 px) en la biblioteca, slider limpio en Interfaz y aviso de conteo alineado a la division vertical."
 }
