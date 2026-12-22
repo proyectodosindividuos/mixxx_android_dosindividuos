@@ -10,6 +10,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkInterface>
+#include <QSaveFile>
 #include <QSettings>
 #include <QSqlDatabase>
 #include <QSqlQuery>
@@ -882,6 +883,21 @@ void QmlDualDeckProxy::handleSlaveJson(QTcpSocket* client, const QJsonObject& ob
             const double qVal = obj.value(QStringLiteral("value")).toDouble(0.0) > 0.0 ? 1.0 : 0.0;
             for (int d = 1; d <= 4; ++d) {
                 ControlObject::set(ConfigKey(QStringLiteral("[Channel%1]").arg(d), QStringLiteral("quantize")), qVal);
+            }
+        }
+        return;
+    }
+
+    if (type == QLatin1String("slipmat_sync_push")) {
+        const int added = applySlipmatSyncPayload(obj);
+        setStatus(tr("Slipmats sincronizados (%1 nuevos)").arg(added));
+        emit slipmatsSynced();
+        // Broadcast to other slaves so everyone stays in sync
+        const QByteArray forward = encodeWsTextFrame(
+                QJsonDocument(obj).toJson(QJsonDocument::Compact));
+        for (auto it = m_clients.begin(); it != m_clients.end(); ++it) {
+            if (it.key() != client && it.value().wsHandshaked) {
+                it.key()->write(forward);
             }
         }
         return;
@@ -1804,6 +1820,177 @@ void QmlDualDeckProxy::handleMasterJson(const QJsonObject& obj) {
     } else if (type == QLatin1String("browser_results")) {
         m_masterSearchResults = obj.value(QStringLiteral("items")).toArray().toVariantList();
         emit browserUpdated();
+    } else if (type == QLatin1String("slipmat_sync_push")) {
+        const int added = applySlipmatSyncPayload(obj);
+        setStatus(tr("Slipmats sincronizados (%1 nuevos)").arg(added));
+        emit slipmatsSynced();
+    }
+}
+
+QJsonObject QmlDualDeckProxy::buildSlipmatSyncPayload() const {
+    QJsonObject payload;
+    payload[QStringLiteral("type")] = QStringLiteral("slipmat_sync_push");
+
+    const QString baseDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    if (baseDir.isEmpty()) {
+        return payload;
+    }
+    const QString statePath = QDir(baseDir).filePath(QStringLiteral("slipmat_state.json"));
+    QFile sf(statePath);
+    if (sf.open(QIODevice::ReadOnly)) {
+        const QJsonDocument doc = QJsonDocument::fromJson(sf.readAll());
+        if (doc.isObject()) {
+            payload[QStringLiteral("state")] = doc.object();
+        }
+    }
+
+    QJsonArray filesArr;
+    const QString customDir = QDir(baseDir).filePath(QStringLiteral("custom_slipmats"));
+    QDir dir(customDir);
+    if (dir.exists()) {
+        const QFileInfoList entries = dir.entryInfoList(QDir::Files | QDir::Readable);
+        for (const QFileInfo& fi : entries) {
+            if (fi.size() <= 0 || fi.size() > 8 * 1024 * 1024) {
+                continue;
+            }
+            QFile f(fi.absoluteFilePath());
+            if (f.open(QIODevice::ReadOnly)) {
+                QJsonObject fo;
+                fo[QStringLiteral("name")] = fi.fileName();
+                fo[QStringLiteral("b64")] = QString::fromLatin1(f.readAll().toBase64());
+                filesArr.append(fo);
+            }
+        }
+    }
+    payload[QStringLiteral("files")] = filesArr;
+    return payload;
+}
+
+int QmlDualDeckProxy::applySlipmatSyncPayload(const QJsonObject& obj) {
+    const QString baseDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    if (baseDir.isEmpty()) {
+        return 0;
+    }
+    const QString customDir = QDir(baseDir).filePath(QStringLiteral("custom_slipmats"));
+    QDir().mkpath(customDir);
+
+    int addedFiles = 0;
+    const QJsonArray filesArr = obj.value(QStringLiteral("files")).toArray();
+    for (const QJsonValue& fv : filesArr) {
+        const QJsonObject fo = fv.toObject();
+        const QString rawName = QFileInfo(fo.value(QStringLiteral("name")).toString()).fileName();
+        const QString b64 = fo.value(QStringLiteral("b64")).toString();
+        if (rawName.isEmpty() || b64.isEmpty()) {
+            continue;
+        }
+        const QString destPath = QDir(customDir).filePath(rawName);
+        if (QFile::exists(destPath)) {
+            continue;
+        }
+        const QByteArray bytes = QByteArray::fromBase64(b64.toLatin1());
+        if (bytes.isEmpty()) {
+            continue;
+        }
+        QSaveFile out(destPath);
+        if (out.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+            out.write(bytes);
+            if (out.commit()) {
+                addedFiles++;
+            }
+        }
+    }
+
+    const QJsonObject incomingState = obj.value(QStringLiteral("state")).toObject();
+    if (!incomingState.isEmpty()) {
+        const QString statePath = QDir(baseDir).filePath(QStringLiteral("slipmat_state.json"));
+        QJsonObject mergedState = incomingState;
+
+        // Normalize customSlipmats URLs to point to this device's custom_slipmats dir
+        QJsonArray mergedCustoms;
+        QSet<QString> seenIds;
+        const QJsonArray incCustoms = incomingState.value(QStringLiteral("customSlipmats")).toArray();
+        for (const QJsonValue& cv : incCustoms) {
+            QJsonObject co = cv.toObject();
+            const QString id = co.value(QStringLiteral("id")).toString();
+            const QString oldUrl = co.value(QStringLiteral("url")).toString();
+            const QString fn = QFileInfo(QUrl(oldUrl).isLocalFile() ? QUrl(oldUrl).toLocalFile() : oldUrl).fileName();
+            if (!fn.isEmpty()) {
+                const QString localDest = QDir(customDir).filePath(fn);
+                if (QFile::exists(localDest)) {
+                    co[QStringLiteral("url")] = QUrl::fromLocalFile(localDest).toString();
+                }
+            }
+            if (!id.isEmpty() && !seenIds.contains(id)) {
+                seenIds.insert(id);
+                mergedCustoms.append(co);
+            }
+        }
+
+        // Preserve any local custom slipmats that the sender didn't have
+        QFile existingFile(statePath);
+        if (existingFile.open(QIODevice::ReadOnly)) {
+            const QJsonDocument exDoc = QJsonDocument::fromJson(existingFile.readAll());
+            if (exDoc.isObject()) {
+                const QJsonArray exCustoms = exDoc.object().value(QStringLiteral("customSlipmats")).toArray();
+                for (const QJsonValue& cv : exCustoms) {
+                    const QJsonObject co = cv.toObject();
+                    const QString id = co.value(QStringLiteral("id")).toString();
+                    if (!id.isEmpty() && !seenIds.contains(id)) {
+                        seenIds.insert(id);
+                        mergedCustoms.append(co);
+                    }
+                }
+            }
+        }
+        mergedState[QStringLiteral("customSlipmats")] = mergedCustoms;
+
+        // Rewrite active/default URLs if they point to a custom_slipmats file
+        const QStringList urlKeys = {
+                QStringLiteral("activeSlipmatUrl"),
+                QStringLiteral("activeSlipmatUrlDeck1"),
+                QStringLiteral("activeSlipmatUrlDeck2"),
+                QStringLiteral("defaultSlipmatUrl"),
+                QStringLiteral("defaultSlipmatUrlDeck1"),
+                QStringLiteral("defaultSlipmatUrlDeck2")};
+        for (const QString& key : urlKeys) {
+            const QString u = mergedState.value(key).toString();
+            if (u.contains(QLatin1String("custom_slipmats/"))) {
+                const QString fn = QFileInfo(QUrl(u).isLocalFile() ? QUrl(u).toLocalFile() : u).fileName();
+                const QString localDest = QDir(customDir).filePath(fn);
+                if (QFile::exists(localDest)) {
+                    mergedState[key] = QUrl::fromLocalFile(localDest).toString();
+                }
+            }
+        }
+
+        QSaveFile sf(statePath);
+        if (sf.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+            sf.write(QJsonDocument(mergedState).toJson(QJsonDocument::Compact));
+            sf.commit();
+        }
+    }
+    return addedFiles;
+}
+
+void QmlDualDeckProxy::syncSlipmatsWithPeer() {
+    const QJsonObject payload = buildSlipmatSyncPayload();
+    const QByteArray frame = encodeWsTextFrame(
+            QJsonDocument(payload).toJson(QJsonDocument::Compact));
+    if (isMaster()) {
+        int sent = 0;
+        for (auto it = m_clients.begin(); it != m_clients.end(); ++it) {
+            if (it.value().wsHandshaked) {
+                it.key()->write(frame);
+                sent++;
+            }
+        }
+        setStatus(sent > 0 ? tr("Slipmats enviados a %1 dispositivo(s)").arg(sent)
+                           : tr("No hay esclavos conectados"));
+    } else if (isSlave() && m_pSlaveSocket && m_slaveWsHandshaked) {
+        m_pSlaveSocket->write(frame);
+        setStatus(tr("Slipmats enviados al Maestro"));
+    } else {
+        setStatus(tr("Conecta ambos teléfonos por LINK primero"));
     }
 }
 

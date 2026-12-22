@@ -133,6 +133,7 @@ class QmlDualDeckProxy : public QObject {
     Q_INVOKABLE void searchMasterLibrary(const QString& query, int playlistId = -1, const QString& crateName = QString());
     Q_INVOKABLE void loadTrackOnMaster(const QVariantMap& trackItem, int targetDeck);
     Q_INVOKABLE void extractAndLoadTrack(const QVariantMap& trackItem, int targetDeck);
+    Q_INVOKABLE void syncSlipmatsWithPeer();
 
   signals:
     void stateChanged();
@@ -143,6 +144,7 @@ class QmlDualDeckProxy : public QObject {
     void discoveryUpdated();
     void downloadStateChanged();
     void trackReadyForLocalDeck(const QString& localFileUrl, int deck);
+    void slipmatsSynced();
 
   private slots:
     void onNewConnection();
@@ -170,6 +172,8 @@ class QmlDualDeckProxy : public QObject {
     QString cacheDirectory() const;
     void handleSlaveJson(QTcpSocket* client, const QJsonObject& obj);
     void handleMasterJson(const QJsonObject& obj);
+    QJsonObject buildSlipmatSyncPayload() const;
+    int applySlipmatSyncPayload(const QJsonObject& obj);
 
     QJsonArray queryMasterPlaylistsJson() const;
     QJsonArray queryMasterTracksJson(const QString& query, int playlistId, const QString& crateName) const;

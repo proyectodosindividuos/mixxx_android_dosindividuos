@@ -69,9 +69,12 @@ QtObject {
     property bool syncBarAlign: true
     property int syncHoldDisableMs: 450
     property var favoriteFxIds: []
-    property string activeSlipmatUrl: "images/slipmats/slipmat_reloop_center.svg"
-    property string activeSlipmatUrlDeck1: "images/slipmats/slipmat_reloop_center.svg"
-    property string activeSlipmatUrlDeck2: "images/slipmats/slipmat_reloop_center.svg"
+    property string activeSlipmatUrl: "images/slipmats/slipmat_reloop_edge.svg"
+    property string activeSlipmatUrlDeck1: "images/slipmats/slipmat_reloop_edge.svg"
+    property string activeSlipmatUrlDeck2: "images/slipmats/slipmat_reloop_edge.svg"
+    property string defaultSlipmatUrl: "images/slipmats/slipmat_reloop_edge.svg"
+    property string defaultSlipmatUrlDeck1: "images/slipmats/slipmat_reloop_edge.svg"
+    property string defaultSlipmatUrlDeck2: "images/slipmats/slipmat_reloop_edge.svg"
     property bool syncSlipmatsBothDecks: true
     property var customSlipmats: []
     property var hiddenSlipmatIds: []

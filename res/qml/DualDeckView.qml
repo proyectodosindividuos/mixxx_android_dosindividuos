@@ -114,6 +114,19 @@ Rectangle {
                 }
             }
 
+            Skin.Button {
+                Layout.preferredHeight: 28
+                Layout.preferredWidth: 112
+                activeColor: "#38BDF8"
+                backgroundColor: Mixxx.DualDeck.connected ? "#0E7490" : "#1c222e"
+                normalColor: Mixxx.DualDeck.connected ? "#ffffff" : "#64748b"
+                enabled: Mixxx.DualDeck.connected
+                text: qsTr("Sync Slipmats")
+                font.bold: true
+                font.pixelSize: 10
+                onClicked: Mixxx.DualDeck.syncSlipmatsWithPeer()
+            }
+
             Item {
                 Layout.fillWidth: true
             }
