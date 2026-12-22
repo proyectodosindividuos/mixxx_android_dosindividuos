@@ -1,10 +1,10 @@
-v2.5.10-m1.12.0 (Actual)
-- Correccion critica del boton EDIT (Song Structure Editor): eliminado required property incompatible con Loader para que el modal se abra al instante al tocar EDIT o la insignia de seccion, y margen superior ajustado en Deck 2 para evitar recortes.
-- Correccion del boton LOAD tras abrir AutoMix: ahora siempre cierra la vista AutoMix y abre correctamente la lista de canciones de la Biblioteca.
-- Barra de acciones de AutoMix limpia y sin recortes: botones compactados para que FLOW SORT sea 100% visible junto a VACIAR, y eliminado el caracter Unicode roto en LISTA / CAJA.
+v2.5.11-m1.12.0 (Actual)
+- Descargas de actualizaciones in-app mucho mas rapidas con 6 conexiones HTTP Range en paralelo y buffers de 64 KB.
+- Resolucion automatica de redirecciones de GitHub Releases con reintentos por bloque y escritura atomica en archivo temporal.
+- Fallback automatico a DownloadManager si el servidor no soporta Range o falla la descarga paralela, manteniendo intacto el instalador.
+
+v2.5.10-m1.12.0
+- Correccion del editor EDIT (Song Structure Editor), apertura de LOAD tras AutoMix y botones compactos en la barra de AutoMix.
 
 v2.5.9-m1.12.0
 - Plato Reloop mas grande, TransientSyncStrip sin recortes, borrado seguro de slipmats y limite SplitView.
-
-v2.5.6-m1.12.0
-- Song Structure Editor (Fase 1 TrackSense), corchetes MIX-IN/MIX-OUT para Automix 2.0, HUD compacto en zona de ondas y Magic Cues seguros.
