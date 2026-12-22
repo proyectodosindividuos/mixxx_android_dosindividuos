@@ -871,6 +871,12 @@ Popup {
                             librarySection.activated.connect(function() { categoryList.currentIndex = 3; root.subTabIndex = 0; });
                             stemsSection.activated.connect(function() { categoryList.currentIndex = 3; root.subTabIndex = 1; });
                             interfaceSection.activated.connect(function() { categoryList.currentIndex = 4; root.subTabIndex = 0; });
+                            interfaceSection.requestOpenSlipmats.connect(function() {
+                                if (root.mainWindow && typeof root.mainWindow.openSlipmatPicker === "function") {
+                                    root.close();
+                                    root.mainWindow.openSlipmatPicker(0);
+                                }
+                            });
                             waveformSection.activated.connect(function() { root.advancedMode = true; categoryList.currentIndex = 4; root.subTabIndex = 1; });
                             aboutSection.activated.connect(function() { categoryList.currentIndex = 4; root.subTabIndex = root.advancedMode ? 2 : 1; });
                             mixerEffectSection.activated.connect(function() { root.advancedMode = true; categoryList.currentIndex = 5; root.subTabIndex = 0; });

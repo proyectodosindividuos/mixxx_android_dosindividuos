@@ -372,14 +372,18 @@ bool AnalyzerBeatThis::runOnnxInference() {
         const double p3 = beatFrames.size() > 3 ? downbeatProbs[static_cast<size_t>(beatFrames[3])] : 0.0;
 
         const double framesToSamples = static_cast<double>(m_sampleRate.value()) / kFramesPerSecond;
+        // Compensate logmel center-frame offset so bars snap tightly to the leading kick transient.
+        const double onsetLeadSamples = 0.65 * framesToSamples;
         m_resultBeats.reserve(static_cast<qsizetype>(beatFrames.size() - firstBeatIdx));
         for (size_t i = firstBeatIdx; i < beatFrames.size(); ++i) {
-            m_resultBeats.append(mixxx::audio::FramePos(beatFrames[i] * framesToSamples));
+            const double pos = std::max(0.0, beatFrames[i] * framesToSamples - onsetLeadSamples);
+            m_resultBeats.append(mixxx::audio::FramePos(pos));
         }
 
         m_resultDownbeats.reserve(static_cast<qsizetype>(downbeatFrames.size()));
         for (int df : downbeatFrames) {
-            m_resultDownbeats.append(mixxx::audio::FramePos(df * framesToSamples));
+            const double pos = std::max(0.0, df * framesToSamples - onsetLeadSamples);
+            m_resultDownbeats.append(mixxx::audio::FramePos(pos));
         }
         qInfo() << "AnalyzerBeatThis: ONNX OK frames=" << totalFrames
                 << "rawBeats=" << rawBeatCount

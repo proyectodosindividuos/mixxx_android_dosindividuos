@@ -2113,7 +2113,8 @@ Item {
         }
     }
 
-    function openSlipmatPicker() {
+    function openSlipmatPicker(deck) {
+        slipmatPopup.targetDeck = (deck === 1 || deck === 2) ? deck : 0;
         slipmatPopup.open();
     }
 
@@ -2136,18 +2137,40 @@ Item {
                 if (!name) name = qsTr("Slipmat #%1").arg(list.length + 1);
                 list.push({ id: "custom_" + Date.now(), name: name, url: urlStr });
                 Theme.customSlipmats = list;
-                Theme.activeSlipmatUrl = urlStr;
+                slipmatPopup.applySlipmatUrl(urlStr);
             }
         }
     }
 
     Popup {
         id: slipmatPopup
+        property int targetDeck: 0 // 0 = Ambos, 1 = Deck 1, 2 = Deck 2
         modal: true
         focus: true
         anchors.centerIn: Overlay.overlay
         width: Math.min(440, (Overlay.overlay ? Overlay.overlay.width : 480) - 32)
         padding: 14
+
+        function applySlipmatUrl(url) {
+            if (targetDeck === 1) {
+                Theme.syncSlipmatsBothDecks = false;
+                Theme.activeSlipmatUrlDeck1 = url;
+            } else if (targetDeck === 2) {
+                Theme.syncSlipmatsBothDecks = false;
+                Theme.activeSlipmatUrlDeck2 = url;
+            } else {
+                Theme.syncSlipmatsBothDecks = true;
+                Theme.activeSlipmatUrl = url;
+                Theme.activeSlipmatUrlDeck1 = url;
+                Theme.activeSlipmatUrlDeck2 = url;
+            }
+        }
+
+        function currentTargetUrl() {
+            if (targetDeck === 1) return Theme.activeSlipmatUrlDeck1 || Theme.activeSlipmatUrl;
+            if (targetDeck === 2) return Theme.activeSlipmatUrlDeck2 || Theme.activeSlipmatUrl;
+            return Theme.activeSlipmatUrl;
+        }
 
         readonly property var builtInSlipmats: [
             { id: "reloop_center", name: qsTr("Reloop Centrado"), url: "images/slipmats/slipmat_reloop_center.svg" },
@@ -2230,6 +2253,46 @@ Item {
                 }
             }
 
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 6
+                Text {
+                    text: qsTr("Aplicar en:")
+                    color: "#94A3B8"
+                    font.pixelSize: 10
+                    font.bold: true
+                }
+                Repeater {
+                    model: [
+                        { label: qsTr("Ambos"), val: 0 },
+                        { label: qsTr("Deck 1"), val: 1 },
+                        { label: qsTr("Deck 2"), val: 2 }
+                    ]
+                    Rectangle {
+                        required property var modelData
+                        readonly property bool sel: slipmatPopup.targetDeck === modelData.val
+                        Layout.preferredHeight: 24
+                        Layout.preferredWidth: 66
+                        radius: 6
+                        color: sel ? "#0E7490" : "#1E2430"
+                        border.color: sel ? "#38BDF8" : "#334155"
+                        border.width: 1
+                        Text {
+                            anchors.centerIn: parent
+                            text: modelData.label
+                            color: sel ? "#FFFFFF" : "#CBD5E1"
+                            font.pixelSize: 10
+                            font.bold: true
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: slipmatPopup.targetDeck = modelData.val
+                        }
+                    }
+                }
+                Item { Layout.fillWidth: true }
+            }
+
             GridLayout {
                 Layout.fillWidth: true
                 columns: 4
@@ -2240,7 +2303,7 @@ Item {
                     model: slipmatPopup.visibleSlipmats()
                     Rectangle {
                         required property var modelData
-                        readonly property bool isActive: Theme.activeSlipmatUrl === modelData.url
+                        readonly property bool isActive: slipmatPopup.currentTargetUrl() === modelData.url
 
                         Layout.fillWidth: true
                         Layout.preferredHeight: 96
@@ -2304,7 +2367,7 @@ Item {
 
                         MouseArea {
                             anchors.fill: parent
-                            onClicked: Theme.activeSlipmatUrl = modelData.url
+                            onClicked: slipmatPopup.applySlipmatUrl(modelData.url)
                         }
 
                         // Delete button (top-right corner)

@@ -1063,7 +1063,9 @@ Rectangle {
                                             anchors.fill: parent
                                             visible: false
                                             source: {
-                                                const u = Theme.activeSlipmatUrl || "";
+                                                const u = Theme.syncSlipmatsBothDecks
+                                                          ? (Theme.activeSlipmatUrl || "")
+                                                          : ((root.isDeck1 ? Theme.activeSlipmatUrlDeck1 : Theme.activeSlipmatUrlDeck2) || Theme.activeSlipmatUrl || "");
                                                 if (u.startsWith("file://") || u.startsWith("content://") || u.startsWith("assets:") || u.startsWith("qrc:")) {
                                                     return u;
                                                 }
@@ -1105,6 +1107,28 @@ Rectangle {
                             TapHandler {
                                 enabled: Mixxx.ControllerLearning.active
                                 onTapped: Mixxx.ControllerLearning.tapUiControl(root.group, "jog")
+                            }
+
+                            // Long-press on empty turntable (no track loaded) opens per-deck Slipmat selector
+                            MouseArea {
+                                anchors.fill: parent
+                                enabled: !Mixxx.ControllerLearning.active && trackLoadedControl.value <= 0
+                                pressAndHoldInterval: 450
+                                propagateComposedEvents: true
+                                onPressed: mouse => mouse.accepted = true
+                                onPressAndHold: {
+                                    let p = root.parent;
+                                    while (p) {
+                                        if (typeof p.openSlipmatPicker === "function") {
+                                            p.openSlipmatPicker(root.isDeck1 ? 1 : (root.isDeck2 ? 2 : 0));
+                                            return;
+                                        }
+                                        p = p.parent;
+                                    }
+                                    if (root.Window.window && typeof root.Window.window.openSlipmatPicker === "function") {
+                                        root.Window.window.openSlipmatPicker(root.isDeck1 ? 1 : (root.isDeck2 ? 2 : 0));
+                                    }
+                                }
                             }
                         }
 

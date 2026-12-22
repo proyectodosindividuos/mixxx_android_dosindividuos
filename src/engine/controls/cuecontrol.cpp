@@ -687,8 +687,20 @@ void CueControl::trackLoaded(TrackPointer pNewTrack) {
         const auto introStartPosition =
                 mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
                         m_pIntroStartPosition->get());
-        if (introStartPosition.isValid()) {
+        if (introStartPosition.isValid() && introStartPosition > mixxx::audio::kStartFramePos) {
             seekOnLoad(introStartPosition);
+            return;
+        }
+        // Avoid landing CUE in leading silence: fall back to first sound or first hotcue.
+        CuePointer pN60dBSound = pNewTrack->findCueByType(mixxx::CueType::N60dBSound);
+        if (pN60dBSound && pN60dBSound->getPosition().isValid()) {
+            seekOnLoad(pN60dBSound->getPosition());
+            return;
+        }
+        const auto firstHotcuePos = mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
+                pNewTrack->getHotcuePositionByIndex(0).toEngineSamplePosMaybeInvalid());
+        if (firstHotcuePos.isValid() && firstHotcuePos > mixxx::audio::kStartFramePos) {
+            seekOnLoad(firstHotcuePos);
             return;
         }
         break;

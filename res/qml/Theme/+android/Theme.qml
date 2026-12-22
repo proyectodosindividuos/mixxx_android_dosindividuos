@@ -70,6 +70,9 @@ QtObject {
     property int syncHoldDisableMs: 450
     property var favoriteFxIds: []
     property string activeSlipmatUrl: "images/slipmats/slipmat_reloop_center.svg"
+    property string activeSlipmatUrlDeck1: "images/slipmats/slipmat_reloop_center.svg"
+    property string activeSlipmatUrlDeck2: "images/slipmats/slipmat_reloop_center.svg"
+    property bool syncSlipmatsBothDecks: true
     property var customSlipmats: []
     property var hiddenSlipmatIds: []
     property color padTrayColor: "transparent"

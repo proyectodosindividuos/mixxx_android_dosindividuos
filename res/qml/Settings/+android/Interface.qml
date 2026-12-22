@@ -136,6 +136,7 @@ Category {
     }
 
     label: qsTr("Interface")
+    signal requestOpenSlipmats()
     selectedIndex: 0
     tabs: [qsTr("Appearance & Colors"), qsTr("Decks & Playback")]
 
@@ -713,16 +714,7 @@ Category {
                                     accentColor: "#38BDF8"
                                     checked: true
                                     text: qsTr("Slipmats...")
-                                    onClicked: {
-                                        let p = root;
-                                        while (p) {
-                                            if (typeof p.openSlipmatPicker === "function") {
-                                                p.openSlipmatPicker();
-                                                return;
-                                            }
-                                            p = p.mainWindow || p.parent;
-                                        }
-                                    }
+                                    onClicked: root.requestOpenSlipmats()
                                 }
                             }
 
