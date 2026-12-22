@@ -697,11 +697,13 @@ void CueControl::trackLoaded(TrackPointer pNewTrack) {
             seekOnLoad(pN60dBSound->getPosition());
             return;
         }
-        const auto firstHotcuePos = mixxx::audio::FramePos::fromEngineSamplePosMaybeInvalid(
-                pNewTrack->getHotcuePositionByIndex(0).toEngineSamplePosMaybeInvalid());
-        if (firstHotcuePos.isValid() && firstHotcuePos > mixxx::audio::kStartFramePos) {
-            seekOnLoad(firstHotcuePos);
-            return;
+        HotcueControl* pFirstHotcue = m_hotcueControls.value(0, nullptr);
+        if (pFirstHotcue) {
+            const auto firstHotcuePos = pFirstHotcue->getPosition();
+            if (firstHotcuePos.isValid() && firstHotcuePos > mixxx::audio::kStartFramePos) {
+                seekOnLoad(firstHotcuePos);
+                return;
+            }
         }
         break;
     }
