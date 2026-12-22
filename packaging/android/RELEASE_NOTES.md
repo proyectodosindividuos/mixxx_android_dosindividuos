@@ -1,11 +1,10 @@
-v2.5.16-m1.12.0 (Actual)
-- Fix de recorte en el borde derecho de Preferencias (boton X, subpestanas desplazables y columnas 50/50 exactas en DjPreferences).
-- Fisica independiente en ReloopDeck: el plato metalico gira por motor (33 1/3 RPM + pitch + start/brake + borde) y la felpa slipmat se detiene con audio/scratch/DVS.
-- Efectos FX: FX 1 asignado a Deck 1 y FX 2 a Deck 2 por defecto, persistencia inmediata de las 6 casillas (fx_state.json) y estrella SVG de Favoritos en el selector.
-- Refuerzo extra al eliminar slipmats (desvincula URLs y modelo antes de borrar el archivo en disco).
+v2.5.17-m1.12.0 (Actual)
+- PAD TACTIL XY: seguimiento en vivo desde faders/perillas MIDI y botones MIDI Learn directos para Eje X (Filtro), Eje Y (FX Wet), DECK 1/2, SNAP y RESET.
+- FX Station: cobertura MIDI Learn en todas las perillas (FxStationKnob) y botones principales (FxButton: ISOLATE, SCENE, X-PAD, RELEASE, BPM).
+- Editor circular de Slipmats redisenado: mascara circular real (OpacityMask), zoom 50%-400% con pellizco y arrastre, rotacion 90, Reset, slider cian limpio y guardado real del recorte exacto.
+
+v2.5.16-m1.12.0
+- Fix de recorte derecho en Preferencias, fisica independiente plato/slipmat en ReloopDeck, FX1/FX2 por defecto persistentes con Favoritos y borrado seguro de slipmats.
 
 v2.5.15-m1.12.0
 - Reloop Ready 1:1 jog/backspin/slipmat, ajustes en vivo JOG y Pitch, actualizador LAN rapido y cola de 8 MB.
-
-v2.5.14-m1.12.0
-- TrackSense Fase 2 Pre-Triggering (>>), Pre-Align (ALN) y controles MIDI Learn completos.

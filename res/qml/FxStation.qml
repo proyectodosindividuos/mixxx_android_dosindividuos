@@ -36,6 +36,8 @@ Rectangle {
         property bool active: false
         property color activeColor: "#00e5ff"
         property bool enabledLook: true
+        property string learnGroup: "[FxStation]"
+        property string learnKey: ""
         signal clicked
         signal pressed
         signal released
@@ -71,13 +73,22 @@ Rectangle {
             longPressThreshold: 3600
 
             onPressedChanged: {
+                if (Mixxx.ControllerLearning.active && button.learnKey.length > 0) {
+                    return;
+                }
                 if (buttonTap.pressed) {
                     button.pressed();
                 } else {
                     button.released();
                 }
             }
-            onTapped: button.clicked()
+            onTapped: {
+                if (Mixxx.ControllerLearning.active && button.learnKey.length > 0) {
+                    Mixxx.ControllerLearning.tapUiControl(button.learnGroup, button.learnKey);
+                    return;
+                }
+                button.clicked();
+            }
         }
     }
 
@@ -335,6 +346,7 @@ Rectangle {
                 height: 18
                 text: "INPUT"
                 width: 52
+                learnKey: "source_input"
                 onClicked: sourceInputControl.value = sourceInputControl.value > 0 ? 0 : 1
             },
             FxButton {
@@ -343,6 +355,7 @@ Rectangle {
                 height: 18
                 text: "X-PAD"
                 width: 52
+                learnKey: "source_xpad"
                 onClicked: sourceXPadControl.value = sourceXPadControl.value > 0 ? 0 : 1
             }
         ]
@@ -374,6 +387,7 @@ Rectangle {
                         active: sceneOnControl.value > 0 && sceneTypeControl.value === index
                         activeColor: "#ffab40"
                         text: modelData
+                        learnKey: "scene_effect"
                         onClicked: sceneSection.select(index)
                     }
                 }
@@ -401,6 +415,7 @@ Rectangle {
                         active: sceneOnControl.value > 0 && sceneTypeControl.value === index + 5
                         activeColor: "#40c4ff"
                         text: modelData
+                        learnKey: "scene_effect"
                         onClicked: sceneSection.select(index + 5)
                     }
                 }
@@ -478,6 +493,7 @@ Rectangle {
                         active: isolateModeControl.value === index
                         activeColor: "#69f0ae"
                         text: modelData
+                        learnKey: "isolate_mode"
                         onClicked: isolateModeControl.value = index
                     }
                 }
@@ -543,6 +559,7 @@ Rectangle {
                 text: "RELOAD"
                 visible: xpadSection.showReload
                 width: 64
+                learnKey: "reload"
                 onPressed: reloadControl.value = 1
                 onReleased: reloadControl.value = 0
             }
@@ -575,6 +592,7 @@ Rectangle {
                         active: instrumentControl.value === index
                         activeColor: "#ff4081"
                         text: muteControl.value > 0 ? modelData + " ✕" : modelData
+                        learnKey: "xpad_instrument"
                         onClicked: instrumentControl.value = index
 
                         Mixxx.ControlProxy {
@@ -693,6 +711,7 @@ Rectangle {
                             activeColor: "#ff4081"
                             enabledLook: index === 0 || bankSounds.value > 0
                             text: "BANK " + (index + 1)
+                            learnKey: "xpad_bank"
                             onClicked: bankControl.value = index
 
                             Mixxx.ControlProxy {
@@ -738,6 +757,7 @@ Rectangle {
                         active: overdubControl.value > 0
                         activeColor: "#ff1744"
                         text: loopStepsControl.value > 0 ? "OVERDUB ●" : "OVERDUB"
+                        learnKey: "xpad_overdub"
                         onClicked: overdubControl.value = overdubControl.value > 0 ? 0 : 1
                     }
                     FxButton {
@@ -746,6 +766,7 @@ Rectangle {
                         active: selectedMute.value > 0
                         activeColor: "#ffd740"
                         text: "MUTE " + xpadSection.instruments[Math.max(0, Math.min(3, instrumentControl.value))]
+                        learnKey: selectedMute ? selectedMute.key : ""
                         onClicked: selectedMute.value = selectedMute.value > 0 ? 0 : 1
 
                         Mixxx.ControlProxy {
@@ -759,6 +780,7 @@ Rectangle {
                         Layout.fillHeight: true
                         Layout.fillWidth: true
                         text: "CLEAR"
+                        learnKey: "xpad_clear"
                         onPressed: clearControl.value = 1
                         onReleased: clearControl.value = 0
                     }
@@ -855,12 +877,14 @@ Rectangle {
                     Layout.fillWidth: true
                     active: bpmAutoControl.value > 0
                     text: "AUTO"
+                    learnKey: "bpm_auto"
                     onClicked: bpmAutoControl.value = bpmAutoControl.value > 0 ? 0 : 1
                 }
                 FxButton {
                     Layout.fillHeight: true
                     Layout.fillWidth: true
                     text: "TAP"
+                    learnKey: "bpm_tap"
                     onPressed: tapControl.value = 1
                     onReleased: tapControl.value = 0
                 }
@@ -869,12 +893,14 @@ Rectangle {
                     Layout.fillWidth: true
                     active: quantizeControl.value > 0
                     text: "QUANTIZE"
+                    learnKey: "quantize"
                     onClicked: quantizeControl.value = quantizeControl.value > 0 ? 0 : 1
                 }
                 FxButton {
                     Layout.fillHeight: true
                     Layout.fillWidth: true
                     text: "NUDGE −"
+                    learnKey: "bpm_nudge"
                     onPressed: nudgeControl.value = -1
                     onReleased: nudgeControl.value = 0
                 }
@@ -882,6 +908,7 @@ Rectangle {
                     Layout.fillHeight: true
                     Layout.fillWidth: true
                     text: "NUDGE +"
+                    learnKey: "bpm_nudge"
                     onPressed: nudgeControl.value = 1
                     onReleased: nudgeControl.value = 0
                 }

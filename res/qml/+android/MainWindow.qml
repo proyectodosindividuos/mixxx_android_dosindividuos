@@ -2879,10 +2879,11 @@ Item {
         property real zoomFactor: 1.0
         property real panX: 0
         property real panY: 0
+        property real rotDeg: 0
         modal: true
         focus: true
         anchors.centerIn: Overlay.overlay
-        width: Math.min(360, (Overlay.overlay ? Overlay.overlay.width : 600) - 24)
+        width: Math.min(390, (Overlay.overlay ? Overlay.overlay.width : 600) - 24)
         padding: 12
 
         function openForUrl(urlStr) {
@@ -2890,7 +2891,15 @@ Item {
             zoomFactor = 1.0;
             panX = 0;
             panY = 0;
+            rotDeg = 0;
             open();
+        }
+
+        function resetView() {
+            zoomFactor = 1.0;
+            panX = 0;
+            panY = 0;
+            rotDeg = 0;
         }
 
         background: Rectangle {
@@ -2901,10 +2910,11 @@ Item {
         }
 
         contentItem: ColumnLayout {
-            spacing: 10
+            spacing: 8
 
             RowLayout {
                 Layout.fillWidth: true
+                spacing: 6
                 Text {
                     text: qsTr("Encuadrar Slipmat (1:1)")
                     color: "#7DD3FC"
@@ -2914,23 +2924,35 @@ Item {
                 }
                 Text {
                     text: Math.round(slipmatCropPopup.zoomFactor * 100) + "%"
-                    color: "#94A3B8"
+                    color: "#38BDF8"
                     font.bold: true
                     font.pixelSize: 11
                 }
             }
 
-            // Interactive 1:1 circular crop stage
+            // Interactive 1:1 circular crop stage with real OpacityMask preview
             Item {
                 id: cropStage
                 Layout.alignment: Qt.AlignHCenter
-                Layout.preferredWidth: 220
-                Layout.preferredHeight: 220
+                Layout.preferredWidth: 232
+                Layout.preferredHeight: 232
                 clip: true
+
+                Rectangle {
+                    anchors.fill: parent
+                    color: "#090C12"
+                    radius: 8
+                }
 
                 Item {
                     id: cropCaptureArea
                     anchors.fill: parent
+                    visible: false
+
+                    Rectangle {
+                        anchors.fill: parent
+                        color: "#090C12"
+                    }
 
                     Image {
                         id: cropSrcImg
@@ -2938,6 +2960,7 @@ Item {
                         height: cropStage.height * slipmatCropPopup.zoomFactor
                         x: (cropStage.width - width) / 2 + slipmatCropPopup.panX
                         y: (cropStage.height - height) / 2 + slipmatCropPopup.panY
+                        rotation: slipmatCropPopup.rotDeg
                         source: slipmatCropPopup.sourceUrl
                         fillMode: Image.PreserveAspectCrop
                         smooth: true
@@ -2950,6 +2973,13 @@ Item {
                     anchors.fill: parent
                     radius: width / 2
                     visible: false
+                }
+
+                // Exact round slipmat preview (corners masked cleanly dark)
+                OpacityMask {
+                    anchors.fill: parent
+                    source: cropCaptureArea
+                    maskSource: cropPreviewMask
                 }
 
                 // Crisp cyan circle guide + center spindle dot
@@ -2971,6 +3001,17 @@ Item {
                     z: 3
                 }
 
+                PinchHandler {
+                    id: cropPinch
+                    target: null
+                    property real startZoom: 1.0
+                    onActiveChanged: if (active) startZoom = slipmatCropPopup.zoomFactor
+                    onActiveScaleChanged: {
+                        if (!active) return;
+                        slipmatCropPopup.zoomFactor = Math.max(0.5, Math.min(4.0, startZoom * activeScale));
+                    }
+                }
+
                 MouseArea {
                     id: cropDragMa
                     anchors.fill: parent
@@ -2981,7 +3022,7 @@ Item {
                         lastY = mouse.y;
                     }
                     onPositionChanged: mouse => {
-                        const maxPan = (cropStage.width * (slipmatCropPopup.zoomFactor - 1.0)) * 0.5;
+                        const maxPan = cropStage.width * Math.max(0.5, slipmatCropPopup.zoomFactor * 0.55);
                         const nx = slipmatCropPopup.panX + (mouse.x - lastX);
                         const ny = slipmatCropPopup.panY + (mouse.y - lastY);
                         slipmatCropPopup.panX = Math.max(-maxPan, Math.min(maxPan, nx));
@@ -2992,28 +3033,96 @@ Item {
                 }
             }
 
-            // Zoom slider (1.0x .. 2.5x)
+            // Clean custom cyan Zoom Slider (50% .. 400%)
             Slider {
                 id: cropZoomSlider
                 Layout.fillWidth: true
-                from: 1.0
-                to: 2.5
+                Layout.preferredHeight: 28
+                from: 0.5
+                to: 4.0
                 stepSize: 0.05
                 value: slipmatCropPopup.zoomFactor
+                background: Rectangle {
+                    x: cropZoomSlider.leftPadding
+                    y: cropZoomSlider.topPadding + cropZoomSlider.availableHeight / 2 - height / 2
+                    width: cropZoomSlider.availableWidth
+                    height: 4
+                    radius: 2
+                    color: "#27303F"
+                    Rectangle {
+                        width: cropZoomSlider.visualPosition * parent.width
+                        height: parent.height
+                        color: "#38BDF8"
+                        radius: 2
+                    }
+                }
+                handle: Rectangle {
+                    x: cropZoomSlider.leftPadding + cropZoomSlider.visualPosition * (cropZoomSlider.availableWidth - width)
+                    y: cropZoomSlider.topPadding + cropZoomSlider.availableHeight / 2 - height / 2
+                    width: 20
+                    height: 20
+                    radius: 10
+                    color: cropZoomSlider.pressed ? "#7DD3FC" : "#0E7490"
+                    border.color: "#38BDF8"
+                    border.width: 2
+                }
                 onMoved: {
                     slipmatCropPopup.zoomFactor = value;
-                    const maxPan = (cropStage.width * (value - 1.0)) * 0.5;
-                    slipmatCropPopup.panX = Math.max(-maxPan, Math.min(maxPan, slipmatCropPopup.panX));
-                    slipmatCropPopup.panY = Math.max(-maxPan, Math.min(maxPan, slipmatCropPopup.panY));
                 }
             }
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 8
-                Item { Layout.fillWidth: true }
+                spacing: 6
+
+                // Rotate 90 deg button
                 Rectangle {
-                    Layout.preferredWidth: 88
+                    Layout.preferredWidth: 34
+                    Layout.preferredHeight: 32
+                    radius: 6
+                    color: "#1E2430"
+                    border.color: "#334155"
+                    border.width: 1
+                    Image {
+                        anchors.centerIn: parent
+                        width: 16
+                        height: 16
+                        source: Qt.resolvedUrl("images/icons/tabler/rotate.svg")
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: slipmatCropPopup.rotDeg = (slipmatCropPopup.rotDeg + 90) % 360
+                    }
+                }
+
+                // Reset view button
+                Rectangle {
+                    Layout.preferredWidth: 34
+                    Layout.preferredHeight: 32
+                    radius: 6
+                    color: "#1E2430"
+                    border.color: "#334155"
+                    border.width: 1
+                    Image {
+                        anchors.centerIn: parent
+                        width: 16
+                        height: 16
+                        source: Qt.resolvedUrl("images/icons/tabler/rotate-ccw.svg")
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: slipmatCropPopup.resetView()
+                    }
+                }
+
+                Item { Layout.fillWidth: true }
+
+                Rectangle {
+                    Layout.preferredWidth: 82
                     Layout.preferredHeight: 32
                     radius: 6
                     color: "#1E2430"
@@ -3038,7 +3147,7 @@ Item {
                     }
                 }
                 Rectangle {
-                    Layout.preferredWidth: 88
+                    Layout.preferredWidth: 82
                     Layout.preferredHeight: 32
                     radius: 6
                     color: "#0E7490"
@@ -3054,16 +3163,26 @@ Item {
                     MouseArea {
                         anchors.fill: parent
                         onClicked: {
-                            const finalUrl = slipmatCropPopup.sourceUrl;
-                            slipmatCropPopup.close();
-                            if (finalUrl && finalUrl.length > 0) {
-                                const list = (Theme.customSlipmats || []).slice();
-                                const name = qsTr("Slipmat #%1").arg(list.length + 1);
-                                list.push({ id: "custom_" + Date.now(), name: name, url: finalUrl });
-                                Theme.customSlipmats = list;
-                                slipmatPopup.applySlipmatUrl(finalUrl);
-                                slipmatPopup.refreshSlipmatModel();
-                            }
+                            const origUrl = slipmatCropPopup.sourceUrl;
+                            const outPath = origUrl.replace(/^file:\/\//, "").replace(/(\.[^.\/]+)?$/, "_crop_" + Date.now() + ".png");
+                            cropCaptureArea.grabToImage(function(result) {
+                                let finalUrl = origUrl;
+                                if (result && result.saveToFile(outPath)) {
+                                    finalUrl = "file://" + outPath;
+                                    if (origUrl && origUrl !== finalUrl) {
+                                        Mixxx.MobileLibrary.deleteCustomSlipmatFile(origUrl);
+                                    }
+                                }
+                                slipmatCropPopup.close();
+                                if (finalUrl && finalUrl.length > 0) {
+                                    const list = (Theme.customSlipmats || []).slice();
+                                    const name = qsTr("Slipmat #%1").arg(list.length + 1);
+                                    list.push({ id: "custom_" + Date.now(), name: name, url: finalUrl });
+                                    Theme.customSlipmats = list;
+                                    slipmatPopup.applySlipmatUrl(finalUrl);
+                                    slipmatPopup.refreshSlipmatModel();
+                                }
+                            }, Qt.size(768, 768));
                         }
                     }
                 }

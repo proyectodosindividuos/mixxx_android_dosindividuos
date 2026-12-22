@@ -42,6 +42,11 @@ Rectangle {
         id: filterProxy
         group: "[QuickEffectRack1_" + root.targetDeck + "]"
         key: "super1"
+        onValueChanged: {
+            if (!root.isTouching) {
+                root.currentX = Math.max(0.0, Math.min(1.0, filterProxy.value));
+            }
+        }
     }
     Mixxx.ControlProxy {
         id: filterDeck1Proxy
@@ -58,6 +63,54 @@ Rectangle {
         id: fxMixProxy
         group: "[EffectRack1_EffectUnit1]"
         key: "mix"
+        onValueChanged: {
+            if (!root.isTouching) {
+                root.currentY = Math.max(0.0, Math.min(1.0, fxMixProxy.value));
+            }
+        }
+    }
+
+    property bool xyControlsCreated: false
+    Mixxx.SkinControlCreator {
+        group: "[Skin]"
+        key: "xypad_target_d1"
+        buttonMode: Mixxx.SkinControlCreator.Trigger
+    }
+    Mixxx.SkinControlCreator {
+        group: "[Skin]"
+        key: "xypad_target_d2"
+        buttonMode: Mixxx.SkinControlCreator.Trigger
+    }
+    Mixxx.SkinControlCreator {
+        group: "[Skin]"
+        key: "xypad_snap_toggle"
+        buttonMode: Mixxx.SkinControlCreator.Trigger
+    }
+    Mixxx.SkinControlCreator {
+        group: "[Skin]"
+        key: "xypad_reset"
+        buttonMode: Mixxx.SkinControlCreator.Trigger
+        Component.onCompleted: root.xyControlsCreated = true
+    }
+    Mixxx.ControlProxy {
+        group: "[Skin]"
+        key: root.xyControlsCreated ? "xypad_target_d1" : ""
+        onValueChanged: value => { if (value > 0) root.targetDeck = "[Channel1]"; }
+    }
+    Mixxx.ControlProxy {
+        group: "[Skin]"
+        key: root.xyControlsCreated ? "xypad_target_d2" : ""
+        onValueChanged: value => { if (value > 0) root.targetDeck = "[Channel2]"; }
+    }
+    Mixxx.ControlProxy {
+        group: "[Skin]"
+        key: root.xyControlsCreated ? "xypad_snap_toggle" : ""
+        onValueChanged: value => { if (value > 0) root.holdMode = !root.holdMode; }
+    }
+    Mixxx.ControlProxy {
+        group: "[Skin]"
+        key: root.xyControlsCreated ? "xypad_reset" : ""
+        onValueChanged: value => { if (value > 0) root.resetNeutral(); }
     }
 
     // One proxy per deck, so the routing of the previous deck can be
@@ -209,7 +262,13 @@ Rectangle {
 
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: root.targetDeck = "[Channel1]"
+                    onClicked: {
+                        if (Mixxx.ControllerLearning.active) {
+                            Mixxx.ControllerLearning.tapUiControl("[Skin]", "xypad_target_d1");
+                            return;
+                        }
+                        root.targetDeck = "[Channel1]";
+                    }
                 }
             }
 
@@ -231,7 +290,13 @@ Rectangle {
 
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: root.targetDeck = "[Channel2]"
+                    onClicked: {
+                        if (Mixxx.ControllerLearning.active) {
+                            Mixxx.ControllerLearning.tapUiControl("[Skin]", "xypad_target_d2");
+                            return;
+                        }
+                        root.targetDeck = "[Channel2]";
+                    }
                 }
             }
 
@@ -246,7 +311,7 @@ Rectangle {
 
                 Text {
                     anchors.centerIn: parent
-                    text: root.holdMode ? "🔒 HOLD" : "SNAP"
+                    text: root.holdMode ? "HOLD" : "SNAP"
                     font.bold: true
                     font.pixelSize: 10
                     color: root.holdMode ? "#ffffff" : root.buttonTextColor
@@ -254,7 +319,13 @@ Rectangle {
 
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: root.holdMode = !root.holdMode
+                    onClicked: {
+                        if (Mixxx.ControllerLearning.active) {
+                            Mixxx.ControllerLearning.tapUiControl("[Skin]", "xypad_snap_toggle");
+                            return;
+                        }
+                        root.holdMode = !root.holdMode;
+                    }
                 }
             }
 
@@ -278,7 +349,13 @@ Rectangle {
                 MouseArea {
                     id: resetMouse
                     anchors.fill: parent
-                    onClicked: root.resetNeutral()
+                    onClicked: {
+                        if (Mixxx.ControllerLearning.active) {
+                            Mixxx.ControllerLearning.tapUiControl("[Skin]", "xypad_reset");
+                            return;
+                        }
+                        root.resetNeutral();
+                    }
                 }
             }
 
@@ -321,6 +398,54 @@ Rectangle {
             border.color: root.isTouching ? root.accentColor : root.surfaceBorderColor
             border.width: 1
             clip: true
+
+            // MIDI Learn overlay: direct tap targets for mapping X (Filter) and Y (FX Wet) to physical faders/knobs
+            Row {
+                visible: Mixxx.ControllerLearning.active
+                anchors.centerIn: parent
+                spacing: 16
+                z: 40
+
+                Rectangle {
+                    width: 150
+                    height: 44
+                    radius: 8
+                    color: "#D90C4A6E"
+                    border.color: "#38BDF8"
+                    border.width: 2
+                    Text {
+                        anchors.centerIn: parent
+                        text: qsTr("EJE X · FILTRO")
+                        color: "#E0F7FF"
+                        font.bold: true
+                        font.pixelSize: 12
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: Mixxx.ControllerLearning.tapUiControl("[QuickEffectRack1_" + root.targetDeck + "]", "super1")
+                    }
+                }
+
+                Rectangle {
+                    width: 150
+                    height: 44
+                    radius: 8
+                    color: "#D9581C87"
+                    border.color: "#E879F9"
+                    border.width: 2
+                    Text {
+                        anchors.centerIn: parent
+                        text: qsTr("EJE Y · FX WET")
+                        color: "#FAE8FF"
+                        font.bold: true
+                        font.pixelSize: 12
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: Mixxx.ControllerLearning.tapUiControl("[EffectRack1_EffectUnit1]", "mix")
+                    }
+                }
+            }
 
             // Grid lines
             Rectangle {

@@ -139,7 +139,17 @@ Item {
         TapHandler {
             id: tapHandler
 
-            onDoubleTapped: control.value = root.defaultValue
+            onTapped: {
+                if (Mixxx.ControllerLearning.active && root.group.length > 0 && root.key.length > 0) {
+                    Mixxx.ControllerLearning.tapUiControl(root.group, root.key);
+                }
+            }
+            onDoubleTapped: {
+                if (Mixxx.ControllerLearning.active) {
+                    return;
+                }
+                control.value = root.defaultValue;
+            }
         }
     }
     Text {
