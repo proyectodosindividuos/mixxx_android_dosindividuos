@@ -132,15 +132,135 @@ Reloop_Ready.refreshOutputs = function () {
 // platter scratches. Mixxx has no control for the combination, so it
 // is assembled here.
 
-Reloop_Ready.JOG_TICKS = 256;    // ticks per revolution (calibrado 1:1 para Reloop Ready)
+Reloop_Ready.JOG_TICKS = 96;     // ticks per revolution (calibrado 1:1 real para Reloop Ready)
 Reloop_Ready.JOG_RPM = 33.3333;
 Reloop_Ready.JOG_ALPHA = 0.5;      // 0.5 para respuesta directa 1:1 sin retardo de filtrado
 Reloop_Ready.JOG_BETA = 0.015625;  // ALPHA / 32
+Reloop_Ready.BACKSPIN_THRESHOLD = 2;  // |delta| minimo al soltar para mantener inercia de backspin
+Reloop_Ready.BACKSPIN_TIMEOUT_MS = 110;
+Reloop_Ready.SLIPMAT_HOLD_MS = 700;
 
 // VINYL arms the touch sensor. It is a mode the mapping holds, not a
 // Mixxx control, so its LED is driven from here.
 Reloop_Ready.vinylMode = {};
 Reloop_Ready.scratching = {};
+Reloop_Ready.coasting = {};
+Reloop_Ready.lastDelta = {};
+Reloop_Ready.backspinTimer = {};
+Reloop_Ready.shiftHeld = false;
+Reloop_Ready.slipmatHoldTimer = {};
+
+Reloop_Ready.stopSlipmatHoldTimer = function (group) {
+    if (Reloop_Ready.slipmatHoldTimer[group]) {
+        engine.stopTimer(Reloop_Ready.slipmatHoldTimer[group]);
+        Reloop_Ready.slipmatHoldTimer[group] = 0;
+    }
+};
+
+Reloop_Ready.jogSensitivity = function () {
+    var s = engine.getValue("[Controls]", "jog_sensitivity");
+    if (!s || isNaN(s) || s < 0.5) {
+        return 1.0;
+    }
+    return Math.min(2.0, s);
+};
+
+Reloop_Ready.stopBackspinTimer = function (group) {
+    if (Reloop_Ready.backspinTimer[group]) {
+        engine.stopTimer(Reloop_Ready.backspinTimer[group]);
+        Reloop_Ready.backspinTimer[group] = 0;
+    }
+};
+
+Reloop_Ready.scheduleBackspinStop = function (group, deckNum) {
+    Reloop_Ready.stopBackspinTimer(group);
+    Reloop_Ready.backspinTimer[group] = engine.beginTimer(Reloop_Ready.BACKSPIN_TIMEOUT_MS, function () {
+        Reloop_Ready.backspinTimer[group] = 0;
+        Reloop_Ready.coasting[group] = false;
+        Reloop_Ready.scratching[group] = false;
+        Reloop_Ready.lastDelta[group] = 0;
+        engine.scratchDisable(deckNum, true);
+    }, true);
+};
+
+Reloop_Ready.handleJogTouch = function (group, deckNum, value) {
+    // If slipmat picker is already open, tapping the jog confirms and closes it
+    if (Reloop_Ready.slipmatModeActive[group]) {
+        if (value > 0 && !Reloop_Ready.shiftHeld) {
+            Reloop_Ready.confirmSlipmatPicker();
+        }
+        return;
+    }
+
+    // SHIFT + hold hand 0.7s on jog (when deck is paused or empty) opens Slipmat picker
+    if (value > 0 && Reloop_Ready.shiftHeld && engine.getValue(group, "play") <= 0) {
+        Reloop_Ready.stopSlipmatHoldTimer(group);
+        Reloop_Ready.slipmatHoldTimer[group] = engine.beginTimer(Reloop_Ready.SLIPMAT_HOLD_MS, function () {
+            Reloop_Ready.slipmatHoldTimer[group] = 0;
+            if (!Reloop_Ready.shiftHeld) {
+                return;
+            }
+            // Release scratch cleanly before opening picker
+            Reloop_Ready.stopBackspinTimer(group);
+            if (Reloop_Ready.scratching[group]) {
+                engine.scratchDisable(deckNum, false);
+                Reloop_Ready.scratching[group] = false;
+                Reloop_Ready.coasting[group] = false;
+            }
+            Reloop_Ready.slipmatModeActive[group] = true;
+            Reloop_Ready.slipmatTurnAccum[group] = 0;
+            Reloop_Ready.pulseSkin(deckNum === 2 ? "slipmat_picker_open_d2" : "slipmat_picker_open_d1");
+        }, true);
+    } else if (value === 0) {
+        Reloop_Ready.stopSlipmatHoldTimer(group);
+    }
+
+    if (!Reloop_Ready.vinylMode[group]) {
+        return;   // platter is not armed; the rim still nudges
+    }
+    if (value > 0) {
+        Reloop_Ready.stopBackspinTimer(group);
+        Reloop_Ready.coasting[group] = false;
+        if (!Reloop_Ready.scratching[group]) {
+            engine.scratchEnable(deckNum, Reloop_Ready.JOG_TICKS, Reloop_Ready.JOG_RPM,
+                                 Reloop_Ready.JOG_ALPHA, Reloop_Ready.JOG_BETA, true);
+        }
+        Reloop_Ready.scratching[group] = true;
+        Reloop_Ready.lastDelta[group] = 0;
+    } else if (Reloop_Ready.scratching[group]) {
+        // Real capacitive backspin: if platter was flicked fast before release,
+        // keep scratchTick active while physical coasting ticks keep arriving.
+        if (Math.abs(Reloop_Ready.lastDelta[group] || 0) >= Reloop_Ready.BACKSPIN_THRESHOLD) {
+            Reloop_Ready.coasting[group] = true;
+            Reloop_Ready.scheduleBackspinStop(group, deckNum);
+        } else {
+            Reloop_Ready.stopBackspinTimer(group);
+            Reloop_Ready.coasting[group] = false;
+            Reloop_Ready.scratching[group] = false;
+            Reloop_Ready.lastDelta[group] = 0;
+            engine.scratchDisable(deckNum, true);
+        }
+    }
+};
+
+Reloop_Ready.handleJogTurn = function (group, deckNum, value) {
+    var delta = Reloop_Ready.jogDelta(value);
+    if (Reloop_Ready.slipmatModeActive[group]) {
+        Reloop_Ready.handleEmptyDeckSlipmatJog(group, deckNum, delta);
+        return;
+    }
+    var sens = Reloop_Ready.jogSensitivity();
+    Reloop_Ready.lastDelta[group] = delta;
+    if (Reloop_Ready.scratching[group]) {
+        engine.scratchTick(deckNum, delta * sens);
+        if (Reloop_Ready.coasting[group]) {
+            Reloop_Ready.scheduleBackspinStop(group, deckNum);
+        }
+    } else {
+        // Not scratching: nudge playback rate (or brisk rewind/forward when paused)
+        engine.setValue(group, "jog", delta * sens);
+    }
+};
 
 // A relative tick: 1 is one step forward, 127 one step back.
 Reloop_Ready.jogDelta = function (value) {
@@ -163,28 +283,11 @@ Reloop_Ready.vinyl_a = function (channel, control, value, status, group) {
 };
 
 Reloop_Ready.jogTouch_a = function (channel, control, value, status, group) {
-    if (!Reloop_Ready.vinylMode["[Channel1]"]) {
-        return;   // platter is not armed; the rim still nudges
-    }
-    if (value > 0) {
-        engine.scratchEnable(1, Reloop_Ready.JOG_TICKS, Reloop_Ready.JOG_RPM,
-                             Reloop_Ready.JOG_ALPHA, Reloop_Ready.JOG_BETA, true);
-        Reloop_Ready.scratching["[Channel1]"] = true;
-    } else {
-        engine.scratchDisable(1, true);
-        Reloop_Ready.scratching["[Channel1]"] = false;
-    }
+    Reloop_Ready.handleJogTouch("[Channel1]", 1, value);
 };
 
 Reloop_Ready.jogTurn_a = function (channel, control, value, status, group) {
-    var delta = Reloop_Ready.jogDelta(value);
-    if (Reloop_Ready.scratching["[Channel1]"]) {
-        engine.scratchTick(1, delta);
-    } else {
-        // Not scratching: nudge the playback rate, which is what the
-        // rim does in pitch-bend mode.
-        engine.setValue("[Channel1]", "jog", delta);
-    }
+    Reloop_Ready.handleJogTurn("[Channel1]", 1, value);
 };
 
 // SHIFT + turn scrolls quickly through the track, OR on an empty deck opens/cycles Slipmats.
@@ -222,33 +325,36 @@ Reloop_Ready.handleEmptyDeckSlipmatJog = function (group, deckNum, delta) {
         Reloop_Ready.pulseSkin(deckNum === 2 ? "slipmat_picker_open_d2" : "slipmat_picker_open_d1");
     }
     var acc = (Reloop_Ready.slipmatTurnAccum[group] || 0) + delta;
-    while (acc >= 8) {
+    while (acc >= 4) {
         Reloop_Ready.pulseSkin("slipmat_picker_next");
-        acc -= 8;
+        acc -= 4;
     }
-    while (acc <= -8) {
+    while (acc <= -4) {
         Reloop_Ready.pulseSkin("slipmat_picker_prev");
-        acc += 8;
+        acc += 4;
     }
     Reloop_Ready.slipmatTurnAccum[group] = acc;
     if (Reloop_Ready.slipmatIdleTimer) {
         engine.stopTimer(Reloop_Ready.slipmatIdleTimer);
     }
-    Reloop_Ready.slipmatIdleTimer = engine.beginTimer(1500, function () {
+    Reloop_Ready.slipmatIdleTimer = engine.beginTimer(1800, function () {
         Reloop_Ready.slipmatIdleTimer = 0;
         Reloop_Ready.confirmSlipmatPicker();
     }, true);
 };
 
 Reloop_Ready.shift_btn = function (channel, control, value, status, group) {
+    Reloop_Ready.shiftHeld = (value > 0);
     if (value === 0) {
+        Reloop_Ready.stopSlipmatHoldTimer("[Channel1]");
+        Reloop_Ready.stopSlipmatHoldTimer("[Channel2]");
         Reloop_Ready.confirmSlipmatPicker();
     }
 };
 
 Reloop_Ready.jogSeek_a = function (channel, control, value, status, group) {
     var delta = Reloop_Ready.jogDelta(value);
-    if (engine.getValue("[Channel1]", "track_loaded") <= 0) {
+    if (Reloop_Ready.slipmatModeActive["[Channel1]"] || engine.getValue("[Channel1]", "track_loaded") <= 0) {
         Reloop_Ready.handleEmptyDeckSlipmatJog("[Channel1]", 1, delta);
         return;
     }
@@ -273,34 +379,17 @@ Reloop_Ready.vinyl_b = function (channel, control, value, status, group) {
 };
 
 Reloop_Ready.jogTouch_b = function (channel, control, value, status, group) {
-    if (!Reloop_Ready.vinylMode["[Channel2]"]) {
-        return;   // platter is not armed; the rim still nudges
-    }
-    if (value > 0) {
-        engine.scratchEnable(2, Reloop_Ready.JOG_TICKS, Reloop_Ready.JOG_RPM,
-                             Reloop_Ready.JOG_ALPHA, Reloop_Ready.JOG_BETA, true);
-        Reloop_Ready.scratching["[Channel2]"] = true;
-    } else {
-        engine.scratchDisable(2, true);
-        Reloop_Ready.scratching["[Channel2]"] = false;
-    }
+    Reloop_Ready.handleJogTouch("[Channel2]", 2, value);
 };
 
 Reloop_Ready.jogTurn_b = function (channel, control, value, status, group) {
-    var delta = Reloop_Ready.jogDelta(value);
-    if (Reloop_Ready.scratching["[Channel2]"]) {
-        engine.scratchTick(2, delta);
-    } else {
-        // Not scratching: nudge the playback rate, which is what the
-        // rim does in pitch-bend mode.
-        engine.setValue("[Channel2]", "jog", delta);
-    }
+    Reloop_Ready.handleJogTurn("[Channel2]", 2, value);
 };
 
 // SHIFT + turn scrolls quickly through the track, OR on an empty deck opens/cycles Slipmats.
 Reloop_Ready.jogSeek_b = function (channel, control, value, status, group) {
     var delta = Reloop_Ready.jogDelta(value);
-    if (engine.getValue("[Channel2]", "track_loaded") <= 0) {
+    if (Reloop_Ready.slipmatModeActive["[Channel2]"] || engine.getValue("[Channel2]", "track_loaded") <= 0) {
         Reloop_Ready.handleEmptyDeckSlipmatJog("[Channel2]", 2, delta);
         return;
     }
@@ -310,8 +399,8 @@ Reloop_Ready.jogSeek_b = function (channel, control, value, status, group) {
 };
 
 Reloop_Ready.initJogs = function () {
-    Reloop_Ready.setVinyl_a(false);
-    Reloop_Ready.setVinyl_b(false);
+    Reloop_Ready.setVinyl_a(true);
+    Reloop_Ready.setVinyl_b(true);
 };
 
 // ---------------------------------------------------------------

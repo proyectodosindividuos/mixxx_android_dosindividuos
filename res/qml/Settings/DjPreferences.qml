@@ -101,6 +101,8 @@ Category {
                     color: "#38BDF8"
                     font.pixelSize: 10
                     font.bold: true
+                    horizontalAlignment: Text.AlignRight
+                    Layout.minimumWidth: 40
                     text: sCell.valueText
                 }
             }
@@ -511,11 +513,11 @@ Category {
 
                         SliderCell {
                             titleText: qsTr("Sensibilidad Jog")
-                            tipText: qsTr("Respuesta táctil al girar o hacer scratch en el plato.")
+                            tipText: qsTr("Multiplicador en vivo para scratch, retroceso y plato táctil (100% = 1:1 vinilo real).")
                             valueText: Math.round(Mixxx.Config.controlJogSensitivity * 100) + "%"
                             Controls.Slider {
                                 anchors.fill: parent
-                                from: 0.05; to: 1.0; stepSize: 0.05
+                                from: 0.50; to: 2.00; stepSize: 0.05
                                 value: Mixxx.Config.controlJogSensitivity
                                 onMoved: Mixxx.Config.controlJogSensitivity = value
                             }

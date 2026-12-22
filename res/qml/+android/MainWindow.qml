@@ -1744,7 +1744,6 @@ Item {
         group: "[Skin]"
         key: "slipmat_picker_open_d1"
         buttonMode: Mixxx.SkinControlCreator.Trigger
-        Component.onCompleted: root.slipmatControlsCreated = true
     }
     Mixxx.SkinControlCreator {
         group: "[Skin]"
@@ -1765,6 +1764,7 @@ Item {
         group: "[Skin]"
         key: "slipmat_picker_confirm"
         buttonMode: Mixxx.SkinControlCreator.Trigger
+        Component.onCompleted: root.slipmatControlsCreated = true
     }
 
     Mixxx.ControlProxy {

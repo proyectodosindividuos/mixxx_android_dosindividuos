@@ -173,6 +173,7 @@ Item {
         id: scratchHandler
 
         property real lastAngle: 0
+        property real lastVelocityDelta: 0
 
         function getAngle(position) {
             return Math.atan2(position.y - root.height / 2, position.x - root.width / 2);
@@ -185,7 +186,15 @@ Item {
         onActiveChanged: {
             if (scratchHandler.active) {
                 scratchPositionControl.value = 0.0;
+                scratchHandler.lastVelocityDelta = 0.0;
                 scratchHandler.lastAngle = scratchHandler.getAngle(scratchHandler.point.position);
+            } else if (Math.abs(scratchHandler.lastVelocityDelta) > 0.14 &&
+                       !isNaN(sampleRateControl.value) && sampleRateControl.value > 0) {
+                // Preserve flick momentum on finger-lift so PositionScratchController enters backspin inertia
+                const sens = (Mixxx.Config && Mixxx.Config.controlJogSensitivity >= 0.5)
+                        ? Mixxx.Config.controlJogSensitivity : 1.0;
+                scratchPositionControl.value += scratchHandler.lastVelocityDelta * 2.2 * sens * root.frameRate / root.rps;
+                scratchHandler.lastVelocityDelta = 0.0;
             }
         }
 
@@ -205,11 +214,14 @@ Item {
             while (delta < -Math.PI) delta += 2 * Math.PI;
 
             scratchHandler.lastAngle = currentAngle;
+            if (Math.abs(delta) > 0.002) {
+                scratchHandler.lastVelocityDelta = scratchHandler.lastVelocityDelta * 0.55 + delta * 0.45;
+            }
 
-            // Convert angular delta (radians) to samples:
-            // samples = radians * (frameRate * 2) / (2π * rps)
-            //         = radians * frameRate / (π * rps)
-            scratchPositionControl.value += delta * root.frameRate / root.rps;
+            // Convert angular delta (radians) to samples, scaled by live Jog Sensitivity (50%..200%):
+            const sens = (Mixxx.Config && Mixxx.Config.controlJogSensitivity >= 0.5)
+                    ? Mixxx.Config.controlJogSensitivity : 1.0;
+            scratchPositionControl.value += delta * sens * root.frameRate / root.rps;
         }
     }
 }

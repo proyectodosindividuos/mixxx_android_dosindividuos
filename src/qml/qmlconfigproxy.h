@@ -616,6 +616,7 @@ class QmlConfigProxy : public QmlConfigProxyBase {
     const UserSettingsPointer m_pConfig;
     std::unique_ptr<ControlObject> m_pOverviewStereoControl;
     std::unique_ptr<ControlObject> m_pOverviewMinuteMarkersControl;
+    std::unique_ptr<ControlObject> m_pJogSensitivityControl;
 };
 
 } // namespace qml

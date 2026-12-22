@@ -194,7 +194,22 @@ QmlConfigProxy::QmlConfigProxy(
         m_pOverviewStereoControl->setReadOnly();
         m_pOverviewStereoControl->forceSet(waveformOverviewStereo());
     }
-    RateControl::setJogSensitivity(controlJogSensitivity());
+    const double initialJogSens = controlJogSensitivity();
+    RateControl::setJogSensitivity(initialJogSens * 0.25);
+    RateControl::setRateRampMode(controlPitchBendBehaviour());
+    RateControl::setRateRampSensitivity(static_cast<int>(controlRateRampSensitivity()));
+    RateControl::setTemporaryRateChangeFineAmount(controlRateTempFine());
+    RateControl::setPermanentRateChangeFineAmount(controlRatePermFine());
+
+    const ConfigKey jogSensKey(kControlGroup, QStringLiteral("jog_sensitivity"));
+    if (!ControlObject::exists(jogSensKey)) {
+        m_pJogSensitivityControl = std::make_unique<ControlObject>(jogSensKey);
+        m_pJogSensitivityControl->setReadOnly();
+        m_pJogSensitivityControl->forceSet(initialJogSens);
+    } else {
+        ControlObject::set(jogSensKey, initialJogSens);
+    }
+
     const ConfigKey overviewMinuteMarkersKey(kWaveformGroup, kOverviewMinuteMarkersKey);
     if (!ControlObject::exists(overviewMinuteMarkersKey)) {
         m_pOverviewMinuteMarkersControl = std::make_unique<ControlObject>(
@@ -946,28 +961,107 @@ PROPERTY_IMPL(kControlGroup,
         KeyunlockMode,
         controlKeyunlockMode,
         KeyunlockMode::ResetLockedKey);
-PROPERTY_IMPL(kControlGroup, kRateRampSensitivityKey, double, controlRateRampSensitivity, 250);
+PROPERTY_IMPL_GETTER(kControlGroup, kRateRampSensitivityKey, double, controlRateRampSensitivity, 250);
+void QmlConfigProxy::set_controlRateRampSensitivity(double value) {
+    const double sanitizedValue = std::clamp(value, 100.0, 2500.0);
+    setConfigValueAndNotify<double>(kControlGroup,
+            kRateRampSensitivityKey,
+            sanitizedValue,
+            250.0,
+            &QmlConfigProxy::controlRateRampSensitivityChanged);
+    RateControl::setRateRampSensitivity(static_cast<int>(sanitizedValue));
+}
 PROPERTY_IMPL(kControlGroup, kRateTempCoarseKey, double, controlRateTempCoarse, 4.00);
-PROPERTY_IMPL(kControlGroup, kRateTempFineKey, double, controlRateTempFine, 2.00);
+PROPERTY_IMPL_GETTER(kControlGroup, kRateTempFineKey, double, controlRateTempFine, 2.00);
+void QmlConfigProxy::set_controlRateTempFine(double value) {
+    const double sanitizedValue = std::clamp(value, 0.01, 10.0);
+    setConfigValueAndNotify<double>(kControlGroup,
+            kRateTempFineKey,
+            sanitizedValue,
+            2.00,
+            &QmlConfigProxy::controlRateTempFineChanged);
+    RateControl::setTemporaryRateChangeFineAmount(sanitizedValue);
+}
 PROPERTY_IMPL(kControlGroup, kRatePermCoarseKey, double, controlRatePermCoarse, 0.50);
-PROPERTY_IMPL(kControlGroup, kRatePermFineKey, double, controlRatePermFine, 0.05);
-PROPERTY_IMPL(kControlGroup, kRateRangeKey, int, controlRateRange, 8);
-PROPERTY_IMPL_GETTER(kControlGroup, kJogSensitivityKey, double, controlJogSensitivity, 0.1);
+PROPERTY_IMPL_GETTER(kControlGroup, kRatePermFineKey, double, controlRatePermFine, 0.05);
+void QmlConfigProxy::set_controlRatePermFine(double value) {
+    const double sanitizedValue = std::clamp(value, 0.01, 10.0);
+    setConfigValueAndNotify<double>(kControlGroup,
+            kRatePermFineKey,
+            sanitizedValue,
+            0.05,
+            &QmlConfigProxy::controlRatePermFineChanged);
+    RateControl::setPermanentRateChangeFineAmount(sanitizedValue);
+}
+PROPERTY_IMPL_GETTER(kControlGroup, kRateRangeKey, int, controlRateRange, 8);
+void QmlConfigProxy::set_controlRateRange(int value) {
+    const int sanitizedValue = std::clamp(value, 1, 90);
+    setConfigValueAndNotify<int>(kControlGroup,
+            kRateRangeKey,
+            sanitizedValue,
+            8,
+            &QmlConfigProxy::controlRateRangeChanged);
+    const double rangeFraction = sanitizedValue / 100.0;
+    for (int i = 1; i <= 4; ++i) {
+        const ConfigKey key(QStringLiteral("[Channel%1]").arg(i), QStringLiteral("rateRange"));
+        if (ControlObject::exists(key)) {
+            ControlObject::set(key, rangeFraction);
+        }
+    }
+}
+double QmlConfigProxy::controlJogSensitivity() const {
+    const double raw = m_pConfig->getValue<double>(ConfigKey(kControlGroup, kJogSensitivityKey), 1.0);
+    // Migrate legacy pre-v2.5.15 values (< 0.49) cleanly to 1.0 (100% 1:1 vinyl calibration)
+    if (raw < 0.49 || raw > 2.0) {
+        return 1.0;
+    }
+    return raw;
+}
 void QmlConfigProxy::set_controlJogSensitivity(double value) {
-    const double sanitizedValue = std::clamp(value, 0.01, 1.0);
+    const double sanitizedValue = std::clamp(value, 0.5, 2.0);
     setConfigValueAndNotify<double>(kControlGroup,
             kJogSensitivityKey,
             sanitizedValue,
-            0.1,
+            1.0,
             &QmlConfigProxy::controlJogSensitivityChanged);
-    RateControl::setJogSensitivity(sanitizedValue);
+    RateControl::setJogSensitivity(sanitizedValue * 0.25);
+    if (m_pJogSensitivityControl) {
+        m_pJogSensitivityControl->forceSet(sanitizedValue);
+    } else {
+        const ConfigKey jogSensKey(kControlGroup, QStringLiteral("jog_sensitivity"));
+        if (ControlObject::exists(jogSensKey)) {
+            ControlObject::set(jogSensKey, sanitizedValue);
+        }
+    }
 }
-PROPERTY_IMPL(kControlGroup, kRateDirKey, bool, controlRateDir, true);
-PROPERTY_IMPL(kControlGroup,
+PROPERTY_IMPL_GETTER(kControlGroup, kRateDirKey, bool, controlRateDir, true);
+void QmlConfigProxy::set_controlRateDir(bool value) {
+    setConfigValueAndNotify<bool>(kControlGroup,
+            kRateDirKey,
+            value,
+            true,
+            &QmlConfigProxy::controlRateDirChanged);
+    const double dir = value ? -1.0 : 1.0;
+    for (int i = 1; i <= 4; ++i) {
+        const ConfigKey key(QStringLiteral("[Channel%1]").arg(i), QStringLiteral("rate_dir"));
+        if (ControlObject::exists(key)) {
+            ControlObject::set(key, dir);
+        }
+    }
+}
+PROPERTY_IMPL_GETTER(kControlGroup,
         kRateRampKey,
         RateControl::RampMode,
         controlPitchBendBehaviour,
         RateControl::RampMode::Stepping);
+void QmlConfigProxy::set_controlPitchBendBehaviour(RateControl::RampMode value) {
+    setConfigValueAndNotify<RateControl::RampMode>(kControlGroup,
+            kRateRampKey,
+            value,
+            RateControl::RampMode::Stepping,
+            &QmlConfigProxy::controlPitchBendBehaviourChanged);
+    RateControl::setRateRampMode(value);
+}
 
 // Config group
 PROPERTY_IMPL(kConfigGroup,

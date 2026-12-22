@@ -290,8 +290,8 @@ double RateControl::getPermanentRateChangeFineAmount() {
 void RateControl::setJogSensitivity(double v) {
     if (v < 0.01) {
         v = 0.01;
-    } else if (v > 1.0) {
-        v = 1.0;
+    } else if (v > 2.0) {
+        v = 2.0;
     }
     m_dJogSensitivity.setValue(v);
 }

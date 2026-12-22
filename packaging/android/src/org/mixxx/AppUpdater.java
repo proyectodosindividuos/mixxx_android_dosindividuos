@@ -29,6 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -44,13 +45,17 @@ public class AppUpdater {
     private static final String APK_MIME_TYPE = "application/vnd.android.package-archive";
     private static final String UPDATES_DIR = "updates";
     private static final int CONNECT_TIMEOUT_MILLIS = 10000;
-    private static final int READ_TIMEOUT_MILLIS = 15000;
+    private static final int READ_TIMEOUT_MILLIS = 25000;
     private static final int PARALLEL_THREADS = 6;
     private static final int CHUNK_BUFFER_SIZE = 65536;
+    private static final int LAN_BUFFER_SIZE = 262144;
     private static final int MAX_REDIRECTS = 8;
-    private static final int MAX_CHUNK_RETRIES = 3;
+    private static final int MAX_CHUNK_RETRIES = 6;
+    private static final long CHUNK_SIZE_BYTES = 8L * 1024L * 1024L;
     private static final long MIN_PARALLEL_BYTES = 1024L * 1024L;
     private static final long PARALLEL_ID_BASE = 1_000_000_000L;
+    private static final String LAN_BASE_URL = "http://192.168.1.46:8765/";
+    private static final int LAN_PROBE_TIMEOUT_MILLIS = 1200;
 
     private static final AtomicLong sNextParallelId = new AtomicLong(PARALLEL_ID_BASE);
     private static final Map<Long, ParallelDownloadTask> sParallelTasks =
@@ -272,7 +277,8 @@ public class AppUpdater {
                     throw e;
                 }
                 try {
-                    Thread.sleep(400L * attempt);
+                    long backoffMs = Math.min(8000L, 400L * (1L << Math.min(attempt - 1, 4)));
+                    Thread.sleep(backoffMs);
                 } catch (InterruptedException ie) {
                     Thread.currentThread().interrupt();
                     throw new IOException("Interrupted", ie);
@@ -286,9 +292,96 @@ public class AppUpdater {
         throw lastError != null ? lastError : new IOException("Chunk " + chunkIndex + " failed");
     }
 
-    /// Starts downloading url to fileName in updatesDir() using parallel HTTP Range
-    /// requests (6 threads), falling back automatically to DownloadManager if Range
-    /// is unsupported or if parallel download fails.
+    /// Probes http://192.168.1.46:8765/<fileName> with a 1.2s timeout.
+    /// If the local LAN server responds 200 OK with > 1 MB, downloads directly over LAN
+    /// and returns true. Otherwise returns false immediately so GitHub queue runs.
+    private static boolean tryLanDownload(ParallelDownloadTask task) {
+        final String lanUrl = LAN_BASE_URL + task.fileName;
+        HttpURLConnection head = null;
+        long totalBytes = -1;
+        try {
+            head = (HttpURLConnection) new URL(lanUrl).openConnection();
+            head.setRequestMethod("HEAD");
+            head.setConnectTimeout(LAN_PROBE_TIMEOUT_MILLIS);
+            head.setReadTimeout(LAN_PROBE_TIMEOUT_MILLIS);
+            head.setRequestProperty("User-Agent", "Mixxx-Android-Updater");
+            int code = head.getResponseCode();
+            if (code == HttpURLConnection.HTTP_OK) {
+                totalBytes = head.getContentLengthLong();
+            }
+        } catch (IOException e) {
+            return false;
+        } finally {
+            if (head != null) {
+                head.disconnect();
+            }
+        }
+        if (totalBytes < MIN_PARALLEL_BYTES || task.cancelled.get()) {
+            return false;
+        }
+
+        Log.i(TAG, "LAN fast-path available (" + totalBytes + " bytes): " + lanUrl);
+        long startMs = System.currentTimeMillis();
+        task.totalBytes = totalBytes;
+        task.downloadedBytes.set(0);
+        task.partFile.delete();
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) new URL(lanUrl).openConnection();
+            conn.setConnectTimeout(LAN_PROBE_TIMEOUT_MILLIS);
+            conn.setReadTimeout(READ_TIMEOUT_MILLIS);
+            conn.setRequestProperty("User-Agent", "Mixxx-Android-Updater");
+            if (conn.getResponseCode() != HttpURLConnection.HTTP_OK) {
+                return false;
+            }
+            try (InputStream in = conn.getInputStream();
+                 RandomAccessFile raf = new RandomAccessFile(task.partFile, "rw")) {
+                raf.setLength(totalBytes);
+                byte[] buffer = new byte[LAN_BUFFER_SIZE];
+                int read;
+                long written = 0;
+                while ((read = in.read(buffer)) != -1) {
+                    if (task.cancelled.get()) {
+                        return false;
+                    }
+                    raf.write(buffer, 0, read);
+                    written += read;
+                    task.downloadedBytes.set(written);
+                }
+                if (written < totalBytes) {
+                    Log.w(TAG, "LAN fast-path incomplete (" + written + "/" + totalBytes + "), switching to GitHub");
+                    task.partFile.delete();
+                    task.downloadedBytes.set(0);
+                    return false;
+                }
+            }
+            if (task.targetFile.exists()) {
+                task.targetFile.delete();
+            }
+            if (!task.partFile.renameTo(task.targetFile)) {
+                return false;
+            }
+            double secs = Math.max(0.1, (System.currentTimeMillis() - startMs) / 1000.0);
+            double mbps = (totalBytes / (1024.0 * 1024.0)) / secs;
+            Log.i(TAG, String.format("LAN fast-path completed in %.1fs (%.2f MB/s): %s",
+                    secs, mbps, task.targetFile.getAbsolutePath()));
+            task.status = DownloadManager.STATUS_SUCCESSFUL;
+            return true;
+        } catch (IOException e) {
+            Log.w(TAG, "LAN fast-path failed, switching to GitHub 8MB queue: " + e.getMessage());
+            task.partFile.delete();
+            task.downloadedBytes.set(0);
+            return false;
+        } finally {
+            if (conn != null) {
+                conn.disconnect();
+            }
+        }
+    }
+
+    /// Starts downloading url to fileName in updatesDir() using LAN fast-path first,
+    /// then a dynamic 8 MB chunk queue (6 threads, 6 retries with exponential backoff)
+    /// for GitHub, falling back to DownloadManager only if HTTP Range is unsupported.
     public static long startDownload(Context context, String url, String fileName, String title) {
         final Context appContext = context.getApplicationContext();
         final File targetFile = new File(updatesDir(appContext), fileName);
@@ -302,6 +395,14 @@ public class AppUpdater {
         new Thread(() -> {
             ExecutorService pool = null;
             try {
+                if (tryLanDownload(task)) {
+                    return;
+                }
+                if (task.cancelled.get()) {
+                    task.status = DownloadManager.STATUS_FAILED;
+                    return;
+                }
+
                 String resolvedUrl = resolveFinalUrl(url);
                 long totalBytes = probeRangeSupport(resolvedUrl);
                 if (task.cancelled.get()) {
@@ -318,26 +419,35 @@ public class AppUpdater {
                     return;
                 }
 
+                long startMs = System.currentTimeMillis();
                 task.totalBytes = totalBytes;
+                task.downloadedBytes.set(0);
                 task.partFile.delete();
                 try (RandomAccessFile raf = new RandomAccessFile(task.partFile, "rw")) {
                     raf.setLength(totalBytes);
                 }
 
-                Log.i(TAG, "Starting " + PARALLEL_THREADS + "-thread download (" + totalBytes + " bytes): " + fileName);
+                final ConcurrentLinkedQueue<long[]> queue = new ConcurrentLinkedQueue<>();
+                int chunkIdx = 0;
+                for (long start = 0; start < totalBytes; start += CHUNK_SIZE_BYTES) {
+                    long end = Math.min(totalBytes - 1, start + CHUNK_SIZE_BYTES - 1);
+                    queue.add(new long[] {start, end, chunkIdx++});
+                }
+
+                Log.i(TAG, "GitHub 8MB queue starting (" + PARALLEL_THREADS + " threads, "
+                        + chunkIdx + " chunks, " + totalBytes + " bytes): " + fileName);
                 pool = Executors.newFixedThreadPool(PARALLEL_THREADS);
                 task.pool = pool;
-                long chunkSize = (totalBytes + PARALLEL_THREADS - 1) / PARALLEL_THREADS;
                 List<Future<?>> futures = new ArrayList<>(PARALLEL_THREADS);
                 for (int i = 0; i < PARALLEL_THREADS; i++) {
-                    final int idx = i;
-                    final long start = i * chunkSize;
-                    final long end = Math.min(totalBytes - 1, start + chunkSize - 1);
-                    if (start > end) {
-                        continue;
-                    }
                     futures.add(pool.submit(() -> {
-                        downloadChunkWithRetry(task, resolvedUrl, start, end, idx);
+                        long[] job;
+                        while ((job = queue.poll()) != null) {
+                            if (task.cancelled.get()) {
+                                throw new IOException("Cancelled");
+                            }
+                            downloadChunkWithRetry(task, resolvedUrl, job[0], job[1], (int) job[2]);
+                        }
                         return null;
                     }));
                 }
@@ -355,7 +465,10 @@ public class AppUpdater {
                 if (!task.partFile.renameTo(task.targetFile)) {
                     throw new IOException("Failed to rename " + task.partFile + " to " + task.targetFile);
                 }
-                Log.i(TAG, "Parallel download completed: " + task.targetFile.getAbsolutePath());
+                double secs = Math.max(0.1, (System.currentTimeMillis() - startMs) / 1000.0);
+                double mbps = (totalBytes / (1024.0 * 1024.0)) / secs;
+                Log.i(TAG, String.format("GitHub 8MB queue completed in %.1fs (%.2f MB/s): %s",
+                        secs, mbps, task.targetFile.getAbsolutePath()));
                 task.status = DownloadManager.STATUS_SUCCESSFUL;
             } catch (Throwable e) {
                 task.partFile.delete();
@@ -363,7 +476,7 @@ public class AppUpdater {
                     task.status = DownloadManager.STATUS_FAILED;
                     return;
                 }
-                Log.w(TAG, "Parallel download failed, falling back to DownloadManager", e);
+                Log.w(TAG, "GitHub 8MB queue failed, falling back to DownloadManager", e);
                 long dmId = startDownloadManagerFallback(appContext, url, fileName, title);
                 task.fallbackDownloadId = dmId;
                 if (dmId < 0) {
