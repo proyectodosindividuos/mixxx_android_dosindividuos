@@ -1,10 +1,10 @@
 {
-  "version_code": 144,
-  "version_name": "2.4.34-m1.12.0",
-  "apk_name": "mixxx-android-v2.4.34-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.4.34-m1.12.0/mixxx-android-v2.4.34-m1.12.0-signed.apk",
+  "version_code": 145,
+  "version_name": "2.4.35-m1.12.0",
+  "apk_name": "mixxx-android-v2.4.35-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.4.35-m1.12.0/mixxx-android-v2.4.35-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
   "size": 311290688,
-  "sha256": "09a87380973ac8fb75aef0835046cc8219b0ffe5b70442537926797106f6ed61",
-  "notes": "v2.4.34-m1.12.0 (Actual)\n- Blindaje total del boton OK en el editor de BeatGrid: sanitiza, ordena y deduplica estrictamente los beats antes de guardar para que nunca desaparezca la rejilla al confirmar cambios.\n- Bandera explicita de borrado completo: OK solo borra la rejilla si el usuario mantuvo pulsado BORRAR (600 ms); si algo falla restaura el snapshot previo.\n- Diagnostico ampliado en IA BeatThis Small (primeros 4 pulsos y probabilidades de Tiempo 1) para afinar aun mas la fase del compas 1.\n\nv2.4.33-m1.12.0\n- COMPAS elastico (1 toque = 1 linea roja), BEAT fino sin linea roja extra y chequeo sostenido de tempo >6% (fin al 84/210/120).\n\nv2.4.32-m1.12.0\n- Nuevo sistema de Slipmats circulares 1:1 centrados en Reloop con selector en DJ v, 4 felpas base, subida de imagen y borrado."
+  "sha256": "1a37d2ac367f19262c57a0c17e82686a1c9624fe091fabba05856a4ff62c9e1d",
+  "notes": "v2.4.35-m1.12.0 (Actual)\n- Corregida la superposicion en la biblioteca: el contenedor de contenido y los avisos ahora se anclan arriba de la barra inferior (libraryStatusFooter.top), dejando visibles al 100% + CRATE, + AUTO, STEMS, DECK 1, DECK 2 y Grabaciones.\n- Reemplazados caracteres faltantes (cuadros vacios) en Analizar, Sincronizar Crates, + CRATE y + AUTO.\n\nv2.4.34-m1.12.0\n- Blindaje total de OK en el editor BeatGrid (sanitizacion estricta, bandera de borrado explicito y diagnostico p0..3 de IA BeatThis).\n\nv2.4.33-m1.12.0\n- COMPAS elastico (1 toque = 1 linea roja), BEAT fino sin linea roja extra y chequeo sostenido de tempo >6% (fin al 84/210/120)."
 }
