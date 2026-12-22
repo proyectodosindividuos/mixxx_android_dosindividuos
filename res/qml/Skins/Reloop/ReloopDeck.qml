@@ -135,17 +135,17 @@ Rectangle {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 3
-        spacing: 3
+        anchors.margins: 2
+        spacing: 2
 
         // 1. SPACIOUS RELOOP OLED INFOBAR (BPM/%Pitch, Time, Key, PFL, LOAD, Eject — full title lives on Waveform)
         RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: false
-            Layout.preferredHeight: 32
-            Layout.minimumHeight: 32
-            Layout.maximumHeight: 32
-            spacing: 3
+            Layout.preferredHeight: 28
+            Layout.minimumHeight: 28
+            Layout.maximumHeight: 28
+            spacing: 2
 
             // BPM + %Pitch Box
             Rectangle {
@@ -385,13 +385,13 @@ Rectangle {
             }
         }
 
-        // 2. SPACIOUS UTILITY & BEATJUMP / LOOP BAR (Proportional, NO duplicate Q — Q is in TopBar)
+        // 2. COMPACT UTILITY & BEATJUMP / LOOP BAR (Proportional, NO duplicate Q — Q is in TopBar)
         RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: false
-            Layout.preferredHeight: 20
-            Layout.minimumHeight: 20
-            Layout.maximumHeight: 20
+            Layout.preferredHeight: 18
+            Layout.minimumHeight: 18
+            Layout.maximumHeight: 18
             spacing: 2
 
             // SLIP
@@ -1036,14 +1036,14 @@ Rectangle {
                         clip: true
 
                         readonly property real btnMargin: 2
-                        readonly property real btnGap: 5
+                        readonly property real btnGap: 4
                         readonly property real syncSize: 26
                         readonly property real dvsSize: 26
                         readonly property real cueSize: 34
                         readonly property real playSize: 42
 
                         readonly property real cx: width / 2
-                        readonly property real cy: Math.round(height * 0.45)
+                        readonly property real cy: Math.round(height * 0.50)
 
                         readonly property real rTopLeft: Math.hypot(cx - (btnMargin + syncSize / 2), cy - (btnMargin + syncSize / 2)) - syncSize / 2 - btnGap
                         readonly property real rTopRight: Math.hypot((width - btnMargin - dvsSize / 2) - cx, cy - (btnMargin + dvsSize / 2)) - dvsSize / 2 - btnGap

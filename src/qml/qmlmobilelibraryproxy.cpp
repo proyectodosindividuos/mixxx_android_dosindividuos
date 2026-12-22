@@ -3111,11 +3111,14 @@ bool QmlMobileLibraryProxy::deleteCustomSlipmatFile(const QString& localUrl) {
     if (baseDir.isEmpty()) {
         return false;
     }
-    const QString allowedDir = QDir::cleanPath(
+    const QString allowedCustomDir = QDir::cleanPath(
             QDir(baseDir).filePath(QStringLiteral("custom_slipmats")));
+    const QString allowedNativeDir = QDir::cleanPath(
+            QDir(baseDir).filePath(QStringLiteral("slipmats")));
     const QUrl url(localUrl);
     const QString filePath = QDir::cleanPath(url.isLocalFile() ? url.toLocalFile() : localUrl);
-    if (!filePath.startsWith(allowedDir + QLatin1Char('/'))) {
+    if (!filePath.startsWith(allowedCustomDir + QLatin1Char('/')) &&
+            !filePath.startsWith(allowedNativeDir + QLatin1Char('/'))) {
         return false;
     }
     return QFile::remove(filePath);

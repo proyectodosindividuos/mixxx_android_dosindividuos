@@ -1,10 +1,11 @@
-v2.5.8-m1.12.0 (Actual)
-- Zoom tactil en ondas invertido (ahora separar los dedos acerca la onda y juntarlos la aleja de forma natural).
-- Selector de filtro en ReloopMixer sin el prefijo "Color " (muestra solo el nombre limpio del efecto).
-- Nuevo selector nativo de imagenes para Slipmats en Android: boton Galeria / Apps (selector de aplicaciones del telefono) y boton Camara (con copia local persistente).
+v2.5.9-m1.12.0 (Actual)
+- Plato de Reloop mas grande y zona superior mas compacta, aprovechando el espacio inferior sin tocar SYNC, DVS, CUE ni PLAY.
+- Franja central TransientSyncStrip (22 px) separada entre Deck 1 y Deck 2 en vistas DJ y WAVE sin recortar etiquetas de la onda 2.
+- Deteccion de transientes RGB mejorada para mostrar picos nitidos de ataques incluso en pistas comprimidas.
+- Blindaje de alturas en SplitView y borrado seguro de slipmats (incluye archivos de galeria y camara) sin descuadrar las ondas.
+
+v2.5.8-m1.12.0
+- Zoom tactil invertido, selector de filtro sin prefijo Color y nuevo selector nativo de Slipmats con Galeria y Camara.
 
 v2.5.7-m1.12.0
-- MIDI Learn universal: modos de pad (CUE, STEM, LOOP, GRID), submodulo GRID completo, boton MIDI en Preferencias y menus contextuales de Biblioteca.
-
-v2.5.5-m1.12.0
-- Nueva franja central real de transitorios RGB opuestos (22 px, 12 s fijos), alineacion real al Tiempo 1 del compas, zoom seguro sin scratch en ondas y FRENADO (inicio/frenado) en Preferencias de DJ.
+- MIDI Learn universal para modos de pad, submodulo GRID, Preferencias y menus contextuales de Biblioteca.

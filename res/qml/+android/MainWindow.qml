@@ -1195,14 +1195,18 @@ Item {
 
                 readonly property real waveDeckBarHeight: root.viewMode === 3 ? Math.min(115, Math.max(86, Math.round(parent.height * 0.38))) : 0
                 readonly property real scrollingHeight: Math.max(0, height - waveDeckBarHeight)
+                readonly property bool showSyncStrip: !root.show4decks && !root.hideOtherWaveformInLink && (root.viewMode === 1 || root.viewMode === 3) && scrollingHeight > 44
+                readonly property real syncStripHeight: showSyncStrip ? 22 : 0
+                readonly property real availWaveHeight: Math.max(0, scrollingHeight - syncStripHeight)
 
                 SplitView.fillHeight: root.viewMode === 3 || (root.viewMode === 1 && !library.visible)
                 SplitView.minimumHeight: (root.viewMode === 1 && !root.maximizeLibrary && !root.autoMixOpenInLibrary) ? 56 : 0
+                SplitView.maximumHeight: (root.viewMode === 1 && !root.maximizeLibrary && !root.autoMixOpenInLibrary) ? Math.max(100, Math.round(splitView.height * 0.38)) : Number.POSITIVE_INFINITY
                 SplitView.preferredHeight: {
                     if (root.viewMode === 2 || root.maximizeLibrary || root.autoMixOpenInLibrary) return 0;
                     if (root.viewMode === 3) return splitView.height;
                     if (root.viewMode === 0) return Math.round(splitView.height * 0.42);
-                    return Math.max(56, Math.min(100, Math.round(splitView.height * 0.22)));
+                    return Math.max(56, Math.min(122, Math.round(splitView.height * 0.28)));
                 }
                 visible: root.viewMode !== 2 && !root.maximizeLibrary && !root.autoMixOpenInLibrary
 
@@ -1216,23 +1220,6 @@ Item {
                     z: -1
                 }
 
-                // Fixed-scale 22px Beat Match Display with opposing RGB transient spikes (Deck 1 UP, Deck 2 DOWN)
-                Mixxx.TransientSyncStrip {
-                    id: beatPhaseSyncStrip
-                    visible: !root.show4decks && root.viewMode === 1 && height > 0
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    height: 22
-                    z: 20
-                    group1: "[Channel1]"
-                    group2: "[Channel2]"
-                    track1: Mixxx.PlayerManager.getPlayer("[Channel1]")?.currentTrack ?? null
-                    track2: Mixxx.PlayerManager.getPlayer("[Channel2]")?.currentTrack ?? null
-                    windowSeconds: 12.0
-                    playMarkerPosition: Mixxx.Config.waveformPlayMarkerPosition
-                }
-
                 Loader {
                     id: deck3waveform
 
@@ -1240,7 +1227,7 @@ Item {
 
                     active: root.show4decks
                     anchors.top: parent.top
-                    height: waveforms.scrollingHeight / 4
+                    height: waveforms.availWaveHeight / 4
                     width: root.width
 
                     sourceComponent: Component {
@@ -1260,24 +1247,44 @@ Item {
                     anchors.top: root.show4decks ? deck3waveform.bottom : parent.top
                     group: "[Channel1]"
                     height: root.stackedLinkWaveforms
-                            ? Math.round(waveforms.scrollingHeight * (root.singleDeckNumber === 1 ? 0.70 : 0.30))
+                            ? Math.round(waveforms.availWaveHeight * (root.singleDeckNumber === 1 ? 0.70 : 0.30))
                             : (root.hideOtherWaveformInLink
-                               ? (root.singleDeckNumber === 1 ? waveforms.scrollingHeight : 0)
-                               : (waveforms.scrollingHeight / (root.show4decks ? 4 : 2)))
+                               ? (root.singleDeckNumber === 1 ? waveforms.availWaveHeight : 0)
+                               : (waveforms.availWaveHeight / (root.show4decks ? 4 : 2)))
                     isTouchMode: root.viewMode === 1 && (!root.singleDeckLinkMode || root.singleDeckNumber === 1)
                     visible: !root.hideOtherWaveformInLink || root.singleDeckNumber === 1
                     width: root.width
                 }
+
+                // Fixed-scale 22px Beat Match Display reserved BETWEEN Deck 1 and Deck 2 (zero overlap/clipping)
+                Mixxx.TransientSyncStrip {
+                    id: beatPhaseSyncStrip
+                    visible: waveforms.showSyncStrip
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: deck1waveform.bottom
+                    height: waveforms.syncStripHeight
+                    z: 2
+                    group1: "[Channel1]"
+                    group2: "[Channel2]"
+                    track1: Mixxx.PlayerManager.getPlayer("[Channel1]")?.currentTrack ?? null
+                    track2: Mixxx.PlayerManager.getPlayer("[Channel2]")?.currentTrack ?? null
+                    windowSeconds: 12.0
+                    playMarkerPosition: Mixxx.Config.waveformPlayMarkerPosition
+                }
+
                 Skin.WaveformDisplay {
                     id: deck2waveform
 
-                    anchors.top: (root.hideOtherWaveformInLink && root.singleDeckNumber === 2) ? parent.top : deck1waveform.bottom
+                    anchors.top: (root.hideOtherWaveformInLink && root.singleDeckNumber === 2)
+                                 ? parent.top
+                                 : (beatPhaseSyncStrip.visible ? beatPhaseSyncStrip.bottom : deck1waveform.bottom)
                     group: "[Channel2]"
                     height: root.stackedLinkWaveforms
-                            ? Math.round(waveforms.scrollingHeight * (root.singleDeckNumber === 2 ? 0.70 : 0.30))
+                            ? Math.round(waveforms.availWaveHeight * (root.singleDeckNumber === 2 ? 0.70 : 0.30))
                             : (root.hideOtherWaveformInLink
-                               ? (root.singleDeckNumber === 2 ? waveforms.scrollingHeight : 0)
-                               : (waveforms.scrollingHeight / (root.show4decks ? 4 : 2)))
+                               ? (root.singleDeckNumber === 2 ? waveforms.availWaveHeight : 0)
+                               : (waveforms.availWaveHeight / (root.show4decks ? 4 : 2)))
                     isTouchMode: root.viewMode === 1 && (!root.singleDeckLinkMode || root.singleDeckNumber === 2)
                     visible: !root.hideOtherWaveformInLink || root.singleDeckNumber === 2
                     width: root.width
@@ -1289,7 +1296,7 @@ Item {
 
                     active: root.show4decks
                     anchors.top: deck2waveform.bottom
-                    height: waveforms.scrollingHeight / 4
+                    height: waveforms.availWaveHeight / 4
                     width: root.width
 
                     sourceComponent: Component {
@@ -2288,12 +2295,12 @@ Item {
         function confirmRemoveSlipmat() {
             const item = pendingDeleteItem;
             pendingDeleteItem = null;
-            if (!item) return;
+            if (!item || !item.url) return;
             if (visibleSlipmats().length <= 1) return;
             if (item.id && item.id.startsWith("custom_")) {
                 Mixxx.MobileLibrary.deleteCustomSlipmatFile(item.url);
-                Theme.customSlipmats = (Theme.customSlipmats || []).filter(function(x) { return x.id !== item.id; });
-            } else {
+                Theme.customSlipmats = (Theme.customSlipmats || []).filter(function(x) { return x && x.id !== item.id; });
+            } else if (item.id) {
                 const h = (Theme.hiddenSlipmatIds || []).slice();
                 if (h.indexOf(item.id) < 0) h.push(item.id);
                 Theme.hiddenSlipmatIds = h;

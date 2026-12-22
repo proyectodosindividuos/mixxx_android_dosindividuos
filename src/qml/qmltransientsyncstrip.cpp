@@ -153,21 +153,23 @@ void QmlTransientSyncStrip::drawTrackTransients(QPainter* painter,
 
         const double energy = static_cast<double>(maxAll) / 255.0;
         const double onset = energy - prevEnergy;
-        prevEnergy = energy * 0.78 + prevEnergy * 0.22;
+        prevEnergy = energy * 0.35 + prevEnergy * 0.65;
 
-        // Emphasize sharp audio transients (kicks, snares, percussion attacks).
-        if (onset < 0.07 || energy < 0.14) {
+        // Emphasize sharp audio transients (kicks, snares, percussion attacks)
+        // while staying visible on loud/compressed tracks.
+        if (energy < 0.06 || onset < 0.025) {
             continue;
         }
-        const double strength = std::clamp((onset * 2.8) + (energy * 0.25), 0.15, 1.0);
+        const double strength = std::clamp((onset * 4.2) + (energy * 0.35), 0.22, 1.0);
         const double spikeH = strength * maxSpikeH;
 
-        const int r = std::clamp(static_cast<int>(maxLow * 1.15), 40, 255);
-        const int g = std::clamp(static_cast<int>(maxMid * 1.1), 40, 255);
-        const int b = std::clamp(static_cast<int>(maxHigh * 1.25), 40, 255);
-        const QColor spikeColor(r, g, b, static_cast<int>(155 + strength * 100));
+        const double colorScale = 1.35;
+        const int r = std::clamp(static_cast<int>(maxLow * colorScale), 35, 255);
+        const int g = std::clamp(static_cast<int>(maxMid * colorScale), 35, 255);
+        const int b = std::clamp(static_cast<int>(maxHigh * 1.45), 35, 255);
+        const QColor spikeColor(r, g, b, static_cast<int>(175 + strength * 80));
 
-        painter->setPen(QPen(spikeColor, 1.4));
+        painter->setPen(QPen(spikeColor, 1.6));
         if (drawUpward) {
             painter->drawLine(QPointF(x, midY), QPointF(x, midY - spikeH));
         } else {
