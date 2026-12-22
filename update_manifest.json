@@ -1,10 +1,10 @@
 {
-  "version_code": 158,
-  "version_name": "2.5.10-m1.12.0",
-  "apk_name": "mixxx-android-v2.5.10-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.10-m1.12.0/mixxx-android-v2.5.10-m1.12.0-signed.apk",
+  "version_code": 159,
+  "version_name": "2.5.11-m1.12.0",
+  "apk_name": "mixxx-android-v2.5.11-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.11-m1.12.0/mixxx-android-v2.5.11-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
-  "size": 334119992,
-  "sha256": "d204e18337cc168c124a0334d3e9eef48a03a5448c803c76397ba94bafc35a6f",
-  "notes": "v2.5.10-m1.12.0 (Actual)\n- Correccion critica del boton EDIT (Song Structure Editor): eliminado required property incompatible con Loader para que el modal se abra al instante al tocar EDIT o la insignia de seccion, y margen superior ajustado en Deck 2 para evitar recortes.\n- Correccion del boton LOAD tras abrir AutoMix: ahora siempre cierra la vista AutoMix y abre correctamente la lista de canciones de la Biblioteca.\n- Barra de acciones de AutoMix limpia y sin recortes: botones compactados para que FLOW SORT sea 100% visible junto a VACIAR, y eliminado el caracter Unicode roto en LISTA / CAJA.\n\nv2.5.9-m1.12.0\n- Plato Reloop mas grande, TransientSyncStrip sin recortes, borrado seguro de slipmats y limite SplitView.\n\nv2.5.6-m1.12.0\n- Song Structure Editor (Fase 1 TrackSense), corchetes MIX-IN/MIX-OUT para Automix 2.0, HUD compacto en zona de ondas y Magic Cues seguros."
+  "size": 334136376,
+  "sha256": "090da9f0c0aea559457b106d4a62eb22b2ca85320e633607c513286fc2ed8702",
+  "notes": "v2.5.11-m1.12.0 (Actual)\n- Descargas de actualizaciones in-app mucho mas rapidas con 6 conexiones HTTP Range en paralelo y buffers de 64 KB.\n- Resolucion automatica de redirecciones de GitHub Releases con reintentos por bloque y escritura atomica en archivo temporal.\n- Fallback automatico a DownloadManager si el servidor no soporta Range o falla la descarga paralela, manteniendo intacto el instalador.\n\nv2.5.10-m1.12.0\n- Correccion del editor EDIT (Song Structure Editor), apertura de LOAD tras AutoMix y botones compactos en la barra de AutoMix.\n\nv2.5.9-m1.12.0\n- Plato Reloop mas grande, TransientSyncStrip sin recortes, borrado seguro de slipmats y limite SplitView."
 }
