@@ -628,52 +628,75 @@ Popup {
                     }
                 }
 
-                // Right Content Area: Sub-tabs + Compact Status Chip + Category Page
+                // Right Content Area: Scrollable Sub-tabs + Compact Status Chip + Category Page
                 ColumnLayout {
+                    id: rightPane
                     Layout.fillHeight: true
                     Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    clip: true
                     spacing: 6
 
                     RowLayout {
                         Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        Layout.preferredHeight: 32
                         spacing: 6
 
-                        Repeater {
-                            model: categoryList.currentIndex === 0
-                                   ? [qsTr("SYNC Y TEMPO"), qsTr("DECKS Y CARGA"), qsTr("CUE Y KEYLOCK"), qsTr("JOG Y PITCH"), qsTr("REJILLA Y CUES")]
-                                   : (categoryList.currentIndex === 1
-                                      ? [qsTr("TIMECODE / DVS"), qsTr("AUDIO Y SALIDAS")]
-                                      : (categoryList.currentIndex === 2
-                                         ? [qsTr("PERFILES Y USB")]
-                                         : (categoryList.currentIndex === 3
-                                            ? [qsTr("BIBLIOTECA"), qsTr("STEMS")]
-                                            : (categoryList.currentIndex === 7
-                                               ? [qsTr("GRABACIÓN"), qsTr("EMISIÓN"), qsTr("AUTODJ")]
-                                               : (categoryList.currentIndex === 4
-                                                  ? (root.advancedMode
-                                                     ? [qsTr("INTERFAZ"), qsTr("ONDAS"), qsTr("INFO")]
-                                                     : [qsTr("INTERFAZ"), qsTr("INFO")])
-                                                  : [])))))
+                        Flickable {
+                            id: subTabsFlick
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            Layout.preferredHeight: 32
+                            contentWidth: subTabsInnerRow.implicitWidth
+                            contentHeight: 32
+                            clip: true
+                            flickableDirection: Flickable.HorizontalFlick
+                            boundsBehavior: Flickable.StopAtBounds
 
-                            Settings.UiButton {
-                                required property int index
-                                required property string modelData
-                                Layout.preferredHeight: 30
-                                accentColor: root.activeAccent
-                                checked: root.subTabIndex === index
-                                text: modelData
-                                fontSize: 10
-                                horizontalPadding: 14
-                                onClicked: root.subTabIndex = index
+                            Row {
+                                id: subTabsInnerRow
+                                height: 32
+                                spacing: 4
+
+                                Repeater {
+                                    model: categoryList.currentIndex === 0
+                                           ? [qsTr("SYNC Y TEMPO"), qsTr("DECKS Y CARGA"), qsTr("CUE Y KEYLOCK"), qsTr("JOG Y PITCH"), qsTr("REJILLA Y CUES")]
+                                           : (categoryList.currentIndex === 1
+                                              ? [qsTr("TIMECODE / DVS"), qsTr("AUDIO Y SALIDAS")]
+                                              : (categoryList.currentIndex === 2
+                                                 ? [qsTr("PERFILES Y USB")]
+                                                 : (categoryList.currentIndex === 3
+                                                    ? [qsTr("BIBLIOTECA"), qsTr("STEMS")]
+                                                    : (categoryList.currentIndex === 7
+                                                       ? [qsTr("GRABACIÓN"), qsTr("EMISIÓN"), qsTr("AUTODJ")]
+                                                       : (categoryList.currentIndex === 4
+                                                          ? (root.advancedMode
+                                                             ? [qsTr("INTERFAZ"), qsTr("ONDAS"), qsTr("INFO")]
+                                                             : [qsTr("INTERFAZ"), qsTr("INFO")])
+                                                          : [])))))
+
+                                    Settings.UiButton {
+                                        required property int index
+                                        required property string modelData
+                                        height: 30
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        accentColor: root.activeAccent
+                                        checked: root.subTabIndex === index
+                                        text: modelData
+                                        fontSize: 10
+                                        horizontalPadding: 10
+                                        onClicked: root.subTabIndex = index
+                                    }
+                                }
                             }
                         }
 
-                        Item { Layout.fillWidth: true }
-
-                        // Compact auto-save status chip (replaces bulky bottom bars)
+                        // Compact auto-save status chip (shown only when there is comfortable width)
                         Rectangle {
+                            visible: rightPane.width >= 680
                             Layout.preferredHeight: 28
-                            Layout.preferredWidth: statusChipRow.implicitWidth + 18
+                            Layout.preferredWidth: statusChipRow.implicitWidth + 16
                             radius: 6
                             color: "#222730"
                             border.color: "#38404E"

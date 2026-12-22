@@ -1115,23 +1115,40 @@ Rectangle {
                             width: platterArea.platterRadius * 2
                             height: width
 
+                            // Motor-driven metal strobe platter (33 1/3 RPM = 200 deg/s, scaled by pitch/start/brake/rim nudge).
+                            // Independent of vinyl scratch: when the DJ holds the slipmat in vinyl mode, the metal platter keeps spinning!
+                            property real platterMotorAngle: 0
+                            Mixxx.ControlProxy { id: jogNudgeControl; group: root.group; key: "jog" }
+                            Timer {
+                                interval: 16
+                                repeat: true
+                                running: (playControl.value > 0) || playRoundBtn.brakingActive || playRoundBtn.startingActive
+                                onTriggered: {
+                                    const ratio = Math.max(0.0, rateRatioControl.value || 0.0);
+                                    const nudge = Math.max(-0.5, Math.min(0.5, (jogNudgeControl.value || 0.0) * 0.06));
+                                    const degPerSec = 200.0 * Math.max(0.0, ratio + nudge);
+                                    platterContainer.platterMotorAngle = (platterContainer.platterMotorAngle + degPerSec * 0.016) % 360.0;
+                                }
+                            }
+
+                            Image {
+                                anchors.fill: parent
+                                source: Qt.resolvedUrl("images/platter_rp8000.png")
+                                fillMode: Image.PreserveAspectFit
+                                smooth: true
+                                rotation: platterContainer.platterMotorAngle
+                            }
+
                             DeckComponent.TouchSpinny {
                                 id: platterSpinny
                                 anchors.fill: parent
                                 group: root.group
                                 indicatorVisible: true
 
-                                // Perfectly centered 1:1 rotating FULL platter (chrome strobe ring + slipmat)
+                                // Slipmat layer: follows actual audio/scratch/DVS position independently from the metal platter
                                 indicator: Item {
                                     width: platterSpinny.width
                                     height: platterSpinny.height
-
-                                    Image {
-                                        anchors.fill: parent
-                                        source: Qt.resolvedUrl("images/platter_rp8000.png")
-                                        fillMode: Image.PreserveAspectFit
-                                        smooth: true
-                                    }
 
                                     Item {
                                         anchors.centerIn: parent

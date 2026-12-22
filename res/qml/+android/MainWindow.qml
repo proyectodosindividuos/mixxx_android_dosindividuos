@@ -2405,10 +2405,9 @@ Item {
             pendingDeleteItem = null;
             if (!snap || !snap.url) return;
             if (visibleSlipmats().length <= 1) return;
-            // Defer model & file removal outside the active onClicked delegate event (prevents SIGBUS)
+            // Step 1: detach active URLs and GridView model BEFORE unlinking file on disk
             Qt.callLater(function() {
                 if (snap.id && snap.id.startsWith("custom_")) {
-                    Mixxx.MobileLibrary.deleteCustomSlipmatFile(snap.url);
                     Theme.customSlipmats = (Theme.customSlipmats || []).filter(function(x) { return x && x.id !== snap.id; });
                 } else if (snap.id) {
                     const h = (Theme.hiddenSlipmatIds || []).slice();
@@ -2424,8 +2423,15 @@ Item {
                 if (Theme.defaultSlipmatUrl === snap.url) Theme.defaultSlipmatUrl = fallback;
                 if (Theme.defaultSlipmatUrlDeck1 === snap.url) Theme.defaultSlipmatUrlDeck1 = fallback;
                 if (Theme.defaultSlipmatUrlDeck2 === snap.url) Theme.defaultSlipmatUrlDeck2 = fallback;
+                slipmatGridView.model = [];
                 saveSlipmatState();
-                refreshSlipmatModel();
+                // Step 2: refresh model and unlink file only after Qt drops references
+                Qt.callLater(function() {
+                    refreshSlipmatModel();
+                    if (snap.id && snap.id.startsWith("custom_")) {
+                        Mixxx.MobileLibrary.deleteCustomSlipmatFile(snap.url);
+                    }
+                });
             });
         }
 

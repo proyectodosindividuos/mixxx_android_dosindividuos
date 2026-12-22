@@ -22,7 +22,10 @@ Category {
         default property alias controlData: ctrlRow.data
 
         Layout.fillWidth: true
+        Layout.preferredWidth: 1
+        Layout.minimumWidth: 0
         Layout.preferredHeight: 44
+        clip: true
         color: "#141922"
         border.color: cellBorder
         border.width: 1
@@ -40,7 +43,8 @@ Category {
                 font.bold: true
                 text: cell.titleText
                 elide: Text.ElideRight
-                Layout.maximumWidth: cell.width * 0.48
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
             }
 
             InfoBubble {
@@ -48,8 +52,6 @@ Category {
                 tooltipTitle: cell.tipTitle.length > 0 ? cell.tipTitle : cell.titleText
                 tooltipText: cell.tipText
             }
-
-            Item { Layout.fillWidth: true }
 
             RowLayout {
                 id: ctrlRow
@@ -67,7 +69,10 @@ Category {
         default property alias sliderData: sBox.data
 
         Layout.fillWidth: true
+        Layout.preferredWidth: 1
+        Layout.minimumWidth: 0
         Layout.preferredHeight: 54
+        clip: true
         color: "#141922"
         border.color: "#27303F"
         border.width: 1
