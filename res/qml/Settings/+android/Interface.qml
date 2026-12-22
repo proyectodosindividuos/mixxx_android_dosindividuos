@@ -233,129 +233,176 @@ Category {
                                     fontSize: 10
                                     horizontalPadding: 10
                                     variant: "secondary"
-                                    text: qsTr("↺ Restablecer")
+                                    iconSource: "../images/icons/tabler/rotate.svg"
+                                    text: qsTr("Restablecer")
                                     onClicked: root.resetInterface()
                                 }
                             }
 
-                            // Applied immediately, independently of the Save button
-                            RowLayout {
+                            // 2-column compact grid for core appearance options
+                            GridLayout {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Idioma"); color: "#EEF2F7"; font.pixelSize: 13 }
-                                Skin.ComboBox {
-                                    id: languageInput
+                                columns: root.width >= 480 ? 2 : 1
+                                columnSpacing: 8
+                                rowSpacing: 8
 
-                                    function syncCurrentIndex() {
-                                        currentIndex = Math.max(0, indexOfValue(Mixxx.Language.locale));
-                                    }
-
-                                    Layout.preferredWidth: 220
-                                    popupMaxItem: 10
-                                    textRole: "label"
-                                    valueRole: "locale"
-                                    model: [{
-                                            "locale": "",
-                                            "label": qsTr("System default")
-                                        }].concat(Mixxx.Language.availableLocales.map(entry => ({
-                                                "locale": entry.locale,
-                                                "label": entry.nativeName === entry.name ? entry.name : `${entry.nativeName} – ${entry.name}`
-                                            })))
-
-                                    Component.onCompleted: syncCurrentIndex()
-                                    onModelChanged: Qt.callLater(syncCurrentIndex)
-                                    // Wait for the popup to close: the texts of its items are
-                                    // rebuilt by the change.
-                                    onActivated: {
-                                        const locale = currentValue;
-                                        Qt.callLater(() => {
-                                            if (locale !== Mixxx.Language.locale) {
-                                                languageRestartHint.visible = true;
-                                                Mixxx.Language.locale = locale;
-                                            }
-                                        });
-                                    }
-
-                                    Connections {
-                                        function onLocaleChanged() {
-                                            languageInput.syncCurrentIndex();
+                                // Idioma
+                                Rectangle {
+                                    Layout.fillWidth: true; Layout.preferredHeight: 44
+                                    color: "#141922"; border.color: "#27303F"; radius: 6
+                                    RowLayout {
+                                        anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 6; spacing: 6
+                                        Text { text: qsTr("Idioma"); color: "#EEF2F7"; font.pixelSize: 11; font.bold: true }
+                                        SettingComponents.InfoBubble {
+                                            tooltipTitle: qsTr("Idioma")
+                                            tooltipText: qsTr("Los nombres de biblioteca y efectos se actualizan al reiniciar Mixxx.")
                                         }
+                                        Item { Layout.fillWidth: true }
+                                        Skin.ComboBox {
+                                            id: languageInput
 
-                                        target: Mixxx.Language
+                                            function syncCurrentIndex() {
+                                                currentIndex = Math.max(0, indexOfValue(Mixxx.Language.locale));
+                                            }
+
+                                            Layout.preferredWidth: 165
+                                            Layout.preferredHeight: 30
+                                            popupMaxItem: 10
+                                            textRole: "label"
+                                            valueRole: "locale"
+                                            model: [{
+                                                    "locale": "",
+                                                    "label": qsTr("Sistema")
+                                                }].concat(Mixxx.Language.availableLocales.map(entry => ({
+                                                        "locale": entry.locale,
+                                                        "label": entry.nativeName === entry.name ? entry.name : `${entry.nativeName} – ${entry.name}`
+                                                    })))
+
+                                            Component.onCompleted: syncCurrentIndex()
+                                            onModelChanged: Qt.callLater(syncCurrentIndex)
+                                            onActivated: {
+                                                const locale = currentValue;
+                                                Qt.callLater(() => {
+                                                    if (locale !== Mixxx.Language.locale) {
+                                                        languageRestartHint.visible = true;
+                                                        Mixxx.Language.locale = locale;
+                                                    }
+                                                });
+                                            }
+
+                                            Connections {
+                                                function onLocaleChanged() {
+                                                    languageInput.syncCurrentIndex();
+                                                }
+                                                target: Mixxx.Language
+                                            }
+                                        }
+                                    }
+                                }
+
+                                // Skin / Piel visual
+                                Rectangle {
+                                    Layout.fillWidth: true; Layout.preferredHeight: 44
+                                    color: "#141922"; border.color: "#27303F"; radius: 6
+                                    RowLayout {
+                                        anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 6; spacing: 6
+                                        Text { text: qsTr("Skin visual"); color: "#EEF2F7"; font.pixelSize: 11; font.bold: true }
+                                        Item { Layout.fillWidth: true }
+                                        Skin.ComboBox {
+                                            id: skinInput
+                                            readonly property var skins: Mixxx.MobileApp.skinsIn(Qt.resolvedUrl("../Skins/"))
+                                            Layout.preferredWidth: 165
+                                            Layout.preferredHeight: 30
+                                            model: skins.map(skin => skin === "Classic" ? qsTr("Classic") : skin)
+                                            currentIndex: Math.max(0, skins.indexOf(Mixxx.MobileApp.skin))
+                                            onActivated: index => {
+                                                Mixxx.MobileApp.skin = skins[index];
+                                            }
+                                        }
+                                    }
+                                }
+
+                                // Orientación
+                                Rectangle {
+                                    Layout.fillWidth: true; Layout.preferredHeight: 44
+                                    color: "#141922"; border.color: "#27303F"; radius: 6
+                                    RowLayout {
+                                        anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 6; spacing: 4
+                                        Text { text: qsTr("Orientación"); color: "#EEF2F7"; font.pixelSize: 11; font.bold: true }
+                                        Item { Layout.fillWidth: true }
+                                        RatioChoice {
+                                            accentColor: "#A78BFA"
+                                            readonly property var orientationValues: ["auto", "landscape", "portrait"]
+                                            options: [qsTr("Auto"), qsTr("Horiz."), qsTr("Vert.")]
+                                            selected: options[Math.max(0, orientationValues.indexOf(Mixxx.MobileApp.screenOrientation))]
+                                            onSelectedChanged: {
+                                                const idx = options.indexOf(selected);
+                                                if (idx >= 0 && orientationValues[idx] !== Mixxx.MobileApp.screenOrientation) {
+                                                    Mixxx.MobileApp.screenOrientation = orientationValues[idx];
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                // Crossfader
+                                Rectangle {
+                                    Layout.fillWidth: true; Layout.preferredHeight: 44
+                                    color: "#141922"; border.color: "#27303F"; radius: 6
+                                    RowLayout {
+                                        anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 6; spacing: 4
+                                        Text { text: qsTr("Crossfader"); color: "#EEF2F7"; font.pixelSize: 11; font.bold: true }
+                                        Item { Layout.fillWidth: true }
+                                        RatioChoice {
+                                            accentColor: "#A78BFA"
+                                            options: [qsTr("ON"), qsTr("OFF")]
+                                            selected: xfaderDisabledControl.value > 0 ? options[1] : options[0]
+                                            onSelectedChanged: {
+                                                const disabled = selected === options[1] ? 1 : 0;
+                                                if (xfaderDisabledControl.value !== disabled) {
+                                                    xfaderDisabledControl.value = disabled;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                // Mantener pantalla encendida
+                                Rectangle {
+                                    Layout.fillWidth: true; Layout.preferredHeight: 44
+                                    Layout.columnSpan: root.width >= 480 ? 2 : 1
+                                    color: "#141922"; border.color: "#27303F"; radius: 6
+                                    RowLayout {
+                                        anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 6; spacing: 6
+                                        Text { text: qsTr("Mantener pantalla encendida"); color: "#EEF2F7"; font.pixelSize: 11; font.bold: true }
+                                        Item { Layout.fillWidth: true }
+                                        RatioChoice {
+                                            id: disableScreensaverInput
+                                            accentColor: "#A78BFA"
+                                            options: ["no", "while running", "while playing"]
+                                            displayLabels: [qsTr("No"), qsTr("Siempre"), qsTr("Al reproducir")]
+                                            onSelectedChanged: {
+                                                const idx = options.indexOf(selected);
+                                                if (idx >= 0 && Mixxx.Config.libraryInhibitScreensaver !== idx) {
+                                                    Mixxx.Config.libraryInhibitScreensaver = idx;
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
 
                             Text {
                                 id: languageRestartHint
-
                                 Layout.fillWidth: true
                                 visible: false
-                                text: qsTr("Library and effect names change after restarting Mixxx.")
+                                text: qsTr("Reinicia Mixxx para actualizar nombres de biblioteca y efectos.")
                                 color: "#ffb74d"
                                 font.pixelSize: 11
                                 wrapMode: Text.WordWrap
                             }
 
                             RowLayout {
-                                Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Skin / Piel visual"); color: "#EEF2F7"; font.pixelSize: 13 }
-                                // Applied immediately, like the language: the
-                                // interface is reloaded with the other skin
-                                Skin.ComboBox {
-                                    id: skinInput
-
-                                    readonly property var skins: Mixxx.MobileApp.skinsIn(Qt.resolvedUrl("../Skins/"))
-
-                                    Layout.preferredWidth: 220
-                                    model: skins.map(skin => skin === "Classic" ? qsTr("Classic") : skin)
-                                    currentIndex: Math.max(0, skins.indexOf(Mixxx.MobileApp.skin))
-                                    onActivated: index => {
-                                        Mixxx.MobileApp.skin = skins[index];
-                                    }
-                                }
-                            }
-
-                            // [AI-GENERATED DISCLAIMER START: Autonomously generated by an AI agent]
-                            GridLayout {
-                                Layout.fillWidth: true
-                                columns: root.width < 520 ? 1 : 2
-                                columnSpacing: 8
-                                rowSpacing: 6
-                                Text { Layout.fillWidth: true; text: qsTr("Orientación de pantalla"); color: "#EEF2F7"; font.pixelSize: 13 }
-                                RatioChoice {
-                                    Layout.alignment: root.width < 520 ? Qt.AlignLeft : Qt.AlignRight
-                                    accentColor: "#A78BFA"
-                                    readonly property var orientationValues: ["auto", "landscape", "portrait"]
-                                    options: [qsTr("Auto"), qsTr("Horizontal"), qsTr("Vertical")]
-                                    selected: options[Math.max(0, orientationValues.indexOf(Mixxx.MobileApp.screenOrientation))]
-                                    onSelectedChanged: {
-                                        const idx = options.indexOf(selected);
-                                        if (idx >= 0 && orientationValues[idx] !== Mixxx.MobileApp.screenOrientation) {
-                                            Mixxx.MobileApp.screenOrientation = orientationValues[idx];
-                                        }
-                                    }
-                                }
-                            }
-                            // [AI-GENERATED DISCLAIMER END: Autonomously generated by an AI agent]
-
-                                RowLayout {
-                                    Layout.fillWidth: true
-                                    Text { Layout.fillWidth: true; text: qsTr("Crossfader"); color: "#EEF2F7"; font.pixelSize: 13 }
-                                    RatioChoice {
-                                        accentColor: "#A78BFA"
-                                        options: [qsTr("Activado"), qsTr("Desactivado")]
-                                        selected: xfaderDisabledControl.value > 0 ? options[1] : options[0]
-                                        onSelectedChanged: {
-                                            const disabled = selected === options[1] ? 1 : 0;
-                                            if (xfaderDisabledControl.value !== disabled) {
-                                                xfaderDisabledControl.value = disabled;
-                                            }
-                                        }
-                                    }
-                                }
-
-                                RowLayout {
-                                    // Not used on Android (no light theme yet)
                                 visible: false
                                 Layout.fillWidth: true
                                 Text { Layout.fillWidth: true; text: qsTr("Theme color"); color: Theme.white; font.pixelSize: 13 }
@@ -368,7 +415,6 @@ Category {
                             }
 
                             RowLayout {
-                                // Not used on Android (the skins have one layout)
                                 visible: false
                                 Layout.fillWidth: true
                                 Text { Layout.fillWidth: true; text: qsTr("Layout"); color: Theme.white; font.pixelSize: 13 }
@@ -381,7 +427,6 @@ Category {
                             }
 
                             RowLayout {
-                                // Not used on Android (no mouse to hover with)
                                 visible: false
                                 Layout.fillWidth: true
                                 Text { Layout.fillWidth: true; text: qsTr("Tooltips"); color: Theme.white; font.pixelSize: 13 }
@@ -389,23 +434,6 @@ Category {
                                     id: tooltipsInput
                                     options: ["off", "library", "all"]
                                     onSelectedChanged: themeColorTab.dirty = true
-                                }
-                            }
-
-                            RowLayout {
-                                Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Mantener pantalla encendida"); color: "#EEF2F7"; font.pixelSize: 13 }
-                                RatioChoice {
-                                    id: disableScreensaverInput
-                                    accentColor: "#A78BFA"
-                                    options: ["no", "while running", "while playing"]
-                                    displayLabels: [qsTr("No"), qsTr("Siempre"), qsTr("Al reproducir")]
-                                    onSelectedChanged: {
-                                        const idx = options.indexOf(selected);
-                                        if (idx >= 0 && Mixxx.Config.libraryInhibitScreensaver !== idx) {
-                                            Mixxx.Config.libraryInhibitScreensaver = idx;
-                                        }
-                                    }
                                 }
                             }
 

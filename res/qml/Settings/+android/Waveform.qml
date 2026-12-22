@@ -176,65 +176,74 @@ Category {
             Text {
                 Layout.fillWidth: true
                 color: Theme.white
-                font.pixelSize: 14
+                font.pixelSize: 13
                 font.weight: Font.DemiBold
-                text: qsTr("Overview Waveforms")
+                text: qsTr("Vista general de onda")
             }
-            RowLayout {
+            GridLayout {
                 Layout.fillWidth: true
+                columns: content.width >= 480 ? 2 : 1
+                columnSpacing: 8
+                rowSpacing: 8
 
-                WaveformSettingParameter {
-                    label: qsTr("Type")
+                Rectangle {
+                    Layout.fillWidth: true; Layout.preferredHeight: 44
+                    color: "#141922"; border.color: "#27303F"; radius: 6
+                    RowLayout {
+                        anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 6; spacing: 6
+                        Text { text: qsTr("Tipo"); color: "#E2E8F0"; font.pixelSize: 11; font.bold: true }
+                        Item { Layout.fillWidth: true }
+                        Skin.ComboBox {
+                            id: overviewTypeInput
+                            Layout.preferredWidth: 130
+                            Layout.preferredHeight: 28
+                            model: [qsTr("Filtrada"), "HSV", "RGB"]
+                            onCurrentIndexChanged: root.markDirty()
+                        }
+                    }
                 }
-                Skin.ComboBox {
-                    id: overviewTypeInput
-
-                    Layout.preferredWidth: 180
-                    model: [qsTr("Filtered"), "HSV", "RGB"]
-
-                    onCurrentIndexChanged: root.markDirty()
+                Rectangle {
+                    Layout.fillWidth: true; Layout.preferredHeight: 44
+                    color: "#141922"; border.color: "#27303F"; radius: 6
+                    RowLayout {
+                        anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 6; spacing: 6
+                        Text { text: qsTr("Estéreo"); color: "#E2E8F0"; font.pixelSize: 11; font.bold: true }
+                        Item { Layout.fillWidth: true }
+                        RatioChoice {
+                            id: overviewStereoInput
+                            options: ["on", "off"]
+                            onSelectedChanged: root.markDirty()
+                        }
+                    }
                 }
-            }
-            RowLayout {
-                Layout.fillWidth: true
-
-                WaveformSettingParameter {
-                    label: qsTr("Stereo channels")
+                Rectangle {
+                    Layout.fillWidth: true; Layout.preferredHeight: 44
+                    color: "#141922"; border.color: "#27303F"; radius: 6
+                    RowLayout {
+                        anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 6; spacing: 6
+                        Text { text: qsTr("Marcas de minuto"); color: "#E2E8F0"; font.pixelSize: 11; font.bold: true }
+                        Item { Layout.fillWidth: true }
+                        RatioChoice {
+                            id: overviewMinuteMarkersInput
+                            options: ["on", "off"]
+                            onSelectedChanged: root.markDirty()
+                        }
+                    }
                 }
-                RatioChoice {
-                    id: overviewStereoInput
-
-                    options: ["on", "off"]
-
-                    onSelectedChanged: root.markDirty()
-                }
-            }
-            RowLayout {
-                Layout.fillWidth: true
-
-                WaveformSettingParameter {
-                    label: qsTr("Minute markers")
-                }
-                RatioChoice {
-                    id: overviewMinuteMarkersInput
-
-                    options: ["on", "off"]
-
-                    onSelectedChanged: root.markDirty()
-                }
-            }
-            RowLayout {
-                Layout.fillWidth: true
-
-                WaveformSettingParameter {
-                    label: qsTr("Gain scaling")
-                }
-                RatioChoice {
-                    id: overviewScalingInput
-
-                    options: ["normalize", "global gain"]
-
-                    onSelectedChanged: root.markDirty()
+                Rectangle {
+                    Layout.fillWidth: true; Layout.preferredHeight: 44
+                    color: "#141922"; border.color: "#27303F"; radius: 6
+                    RowLayout {
+                        anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 6; spacing: 6
+                        Text { text: qsTr("Ganancia"); color: "#E2E8F0"; font.pixelSize: 11; font.bold: true }
+                        Item { Layout.fillWidth: true }
+                        RatioChoice {
+                            id: overviewScalingInput
+                            options: ["normalize", "global gain"]
+                            displayLabels: [qsTr("Norm."), qsTr("Global")]
+                            onSelectedChanged: root.markDirty()
+                        }
+                    }
                 }
             }
             Rectangle {
@@ -348,93 +357,92 @@ Category {
                     onSelectedChanged: root.markDirty()
                 }
             }
-            WaveformSliderRow {
-                id: defaultZoomInput
+            GridLayout {
+                Layout.fillWidth: true
+                columns: content.width >= 600 ? 3 : (content.width >= 380 ? 2 : 1)
+                columnSpacing: 8
+                rowSpacing: 8
 
-                decimals: 0
-                label: qsTr("Default zoom")
-                max: 10
-                min: 1
-                suffix: "x"
-
-                onValueChanged: root.markDirty()
-            }
-            WaveformSliderRow {
-                id: endOfTrackWarningInput
-
-                decimals: 0
-                label: qsTr("End-of-track warning")
-                max: 120
-                min: 0
-                suffix: "s"
-
-                onValueChanged: root.markDirty()
-            }
-            WaveformSliderRow {
-                id: beatGridAlphaInput
-
-                decimals: 0
-                label: qsTr("Beat-grid opacity")
-                max: 100
-                min: 0
-                suffix: "%"
-
-                onValueChanged: root.markDirty()
-            }
-            WaveformSliderRow {
-                id: playMarkerPositionInput
-
-                decimals: 0
-                label: qsTr("Play-marker position")
-                max: 100
-                min: 0
-                suffix: "%"
-
-                onValueChanged: root.markDirty()
-            }
-            WaveformSliderRow {
-                id: visualGainAllInput
-
-                decimals: 2
-                label: qsTr("Visual gain (all)")
-                max: 3
-                min: 0
-                suffix: "x"
-
-                onValueChanged: root.markDirty()
-            }
-            WaveformSliderRow {
-                id: visualGainLowInput
-
-                decimals: 2
-                label: qsTr("Visual gain (low)")
-                max: 3
-                min: 0
-                suffix: "x"
-
-                onValueChanged: root.markDirty()
-            }
-            WaveformSliderRow {
-                id: visualGainMidInput
-
-                decimals: 2
-                label: qsTr("Visual gain (mid)")
-                max: 3
-                min: 0
-                suffix: "x"
-
-                onValueChanged: root.markDirty()
-            }
-            WaveformSliderRow {
-                id: visualGainHighInput
-
-                decimals: 2
-                label: qsTr("Visual gain (high)")
-                max: 3
-                min: 0
-                suffix: "x"
-
-                onValueChanged: root.markDirty()
+                WaveformSliderRow {
+                    id: defaultZoomInput
+                    Layout.fillWidth: true
+                    decimals: 0
+                    label: qsTr("Zoom")
+                    max: 10
+                    min: 1
+                    suffix: "x"
+                    onValueChanged: root.markDirty()
+                }
+                WaveformSliderRow {
+                    id: endOfTrackWarningInput
+                    Layout.fillWidth: true
+                    decimals: 0
+                    label: qsTr("Aviso fin")
+                    max: 120
+                    min: 0
+                    suffix: "s"
+                    onValueChanged: root.markDirty()
+                }
+                WaveformSliderRow {
+                    id: beatGridAlphaInput
+                    Layout.fillWidth: true
+                    decimals: 0
+                    label: qsTr("Opacidad grid")
+                    max: 100
+                    min: 0
+                    suffix: "%"
+                    onValueChanged: root.markDirty()
+                }
+                WaveformSliderRow {
+                    id: playMarkerPositionInput
+                    Layout.fillWidth: true
+                    decimals: 0
+                    label: qsTr("Marcador")
+                    max: 100
+                    min: 0
+                    suffix: "%"
+                    onValueChanged: root.markDirty()
+                }
+                WaveformSliderRow {
+                    id: visualGainAllInput
+                    Layout.fillWidth: true
+                    decimals: 2
+                    label: qsTr("Gan. todo")
+                    max: 3
+                    min: 0
+                    suffix: "x"
+                    onValueChanged: root.markDirty()
+                }
+                WaveformSliderRow {
+                    id: visualGainLowInput
+                    Layout.fillWidth: true
+                    decimals: 2
+                    label: qsTr("Gan. graves")
+                    max: 3
+                    min: 0
+                    suffix: "x"
+                    onValueChanged: root.markDirty()
+                }
+                WaveformSliderRow {
+                    id: visualGainMidInput
+                    Layout.fillWidth: true
+                    decimals: 2
+                    label: qsTr("Gan. medios")
+                    max: 3
+                    min: 0
+                    suffix: "x"
+                    onValueChanged: root.markDirty()
+                }
+                WaveformSliderRow {
+                    id: visualGainHighInput
+                    Layout.fillWidth: true
+                    decimals: 2
+                    label: qsTr("Gan. agudos")
+                    max: 3
+                    min: 0
+                    suffix: "x"
+                    onValueChanged: root.markDirty()
+                }
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -800,13 +808,7 @@ Category {
                     spacing: 8
 
                     Text {
-                        text: root.dirty ? "💾" : "✓"
-                        font.pixelSize: 14
-                        color: "#ffffff"
-                    }
-
-                    Text {
-                        text: root.dirty ? qsTr("Save waveforms") : qsTr("Saved")
+                        text: root.dirty ? qsTr("Guardar ondas") : qsTr("Guardado")
                         font.bold: true
                         font.pixelSize: 13
                         color: "#ffffff"
@@ -839,7 +841,8 @@ Category {
             verticalAlignment: Text.AlignVCenter
         }
     }
-    component WaveformSliderRow: RowLayout {
+    component WaveformSliderRow: Rectangle {
+        id: wsRow
         property alias decimals: slider.decimals
         required property string label
         property alias max: slider.max
@@ -848,14 +851,34 @@ Category {
         property alias value: slider.value
 
         Layout.fillWidth: true
+        Layout.preferredHeight: 54
+        color: "#141922"
+        border.color: "#27303F"
+        border.width: 1
+        radius: 6
 
-        WaveformSettingParameter {
-            label: parent.label
-        }
-        Setting.Slider {
-            id: slider
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 8
+            anchors.rightMargin: 8
+            anchors.topMargin: 4
+            anchors.bottomMargin: 4
+            spacing: 2
 
-            Layout.preferredWidth: 260
+            Text {
+                Layout.fillWidth: true
+                color: "#E2E8F0"
+                font.pixelSize: 10
+                font.bold: true
+                elide: Text.ElideRight
+                text: wsRow.label
+            }
+
+            Setting.Slider {
+                id: slider
+                Layout.fillWidth: true
+                Layout.preferredHeight: 26
+            }
         }
     }
 }

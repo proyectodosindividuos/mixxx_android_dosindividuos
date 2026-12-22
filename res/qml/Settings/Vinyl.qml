@@ -572,7 +572,7 @@ Category {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 10
+                    spacing: 8
 
                     Text {
                         text: qsTr("DECK %1").arg(deckCard.deck + 1)
@@ -580,98 +580,185 @@ Category {
                         font.pixelSize: 13
                         color: "#00e5ff"
                     }
-                    Text {
-                        Layout.fillWidth: true
-                        elide: Text.ElideRight
-                        font.pixelSize: 11
+                    Rectangle {
+                        width: 7; height: 7; radius: 4
                         color: deckCard.settings.inputConnected ? "#81c784" : "#ffb74d"
-                        text: deckCard.settings.inputConnected ? qsTr("● input routed") : qsTr("● no input routed: see the steps above")
                     }
+                    Text {
+                        font.pixelSize: 10
+                        font.bold: true
+                        color: deckCard.settings.inputConnected ? "#81c784" : "#ffb74d"
+                        text: deckCard.settings.inputConnected ? qsTr("Entrada lista") : qsTr("Sin entrada")
+                    }
+                    InfoBubble {
+                        visible: !deckCard.settings.inputConnected
+                        tooltipTitle: qsTr("Sin entrada asignada")
+                        tooltipText: qsTr("Conecta tu interfaz USB y usa Configurar DVS 1 toque o asigna los canales de vinilo en Audio y salidas.")
+                    }
+                    Item { Layout.fillWidth: true }
                     Skin.Button {
-                        implicitWidth: 96
-                        implicitHeight: 32
+                        implicitWidth: 92
+                        implicitHeight: 28
                         activeColor: "#ffffff"
                         backgroundColor: enabledControl.value > 0 ? "#1b5e20" : "#222733"
                         normalColor: enabledControl.value > 0 ? "#ffffff" : "#90a4ae"
                         highlight: enabledControl.value > 0
                         font.bold: true
-                        font.pixelSize: 11
+                        font.pixelSize: 10
                         text: enabledControl.value > 0 ? qsTr("VINYL ON") : qsTr("VINYL OFF")
                         onClicked: enabledControl.value = enabledControl.value > 0 ? 0 : 1
                     }
                 }
 
-                RowLayout {
+                // Fila 1 (3 columnas compactas): Timecode | Velocidad | Lead-in
+                GridLayout {
                     Layout.fillWidth: true
-                    spacing: 8
+                    columns: deckCard.width >= 540 ? 3 : 2
+                    columnSpacing: 8
+                    rowSpacing: 6
 
-                    Text {
-                        Layout.preferredWidth: 130
-                        text: qsTr("Timecode")
-                        color: "#ffffff"
-                        font.pixelSize: 12
+                    Rectangle {
+                        Layout.fillWidth: true; Layout.preferredHeight: 44
+                        color: "#141922"; border.color: "#27303F"; radius: 6
+                        RowLayout {
+                            anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 6; spacing: 4
+                            Text { text: qsTr("Timecode"); color: "#E2E8F0"; font.pixelSize: 10; font.bold: true }
+                            Skin.ComboBox {
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 28
+                                model: root.vinylTypes
+                                currentIndex: root.vinylTypes.indexOf(deckCard.settings.type)
+                                onActivated: index => {
+                                    const type = root.vinylTypes[index];
+                                    deckCard.save({
+                                        "type": type,
+                                        "leadIn": Mixxx.MobileAudio.vinylDefaultLeadIn(type)
+                                    });
+                                }
+                            }
+                        }
                     }
-                    Skin.ComboBox {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 34
-                        model: root.vinylTypes
-                        currentIndex: root.vinylTypes.indexOf(deckCard.settings.type)
 
-                        onActivated: index => {
-                            const type = root.vinylTypes[index];
-                            deckCard.save({
-                                "type": type,
-                                "leadIn": Mixxx.MobileAudio.vinylDefaultLeadIn(type)
-                            });
+                    Rectangle {
+                        Layout.fillWidth: true; Layout.preferredHeight: 44
+                        color: "#141922"; border.color: "#27303F"; radius: 6
+                        RowLayout {
+                            anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 6; spacing: 4
+                            Text { text: qsTr("Vel."); color: "#E2E8F0"; font.pixelSize: 10; font.bold: true }
+                            InfoBubble {
+                                tooltipTitle: qsTr("Velocidad")
+                                tooltipText: qsTr("Velocidad del disco de vinilo; los CDJ funcionan como 33.")
+                            }
+                            Item { Layout.fillWidth: true }
+                            Repeater {
+                                model: [
+                                    { value: 33, text: "33" },
+                                    { value: 45, text: "45" }
+                                ]
+                                UiButton {
+                                    required property var modelData
+                                    Layout.preferredWidth: 38; Layout.preferredHeight: 26; fontSize: 10
+                                    accentColor: "#3898EC"
+                                    checked: Number(deckCard.settings.speed) === modelData.value
+                                    text: modelData.text
+                                    onClicked: deckCard.save({"speed": modelData.value})
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true; Layout.preferredHeight: 44
+                        color: "#141922"; border.color: "#27303F"; radius: 6
+                        RowLayout {
+                            anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 6; spacing: 4
+                            Text { text: qsTr("Lead-in"); color: "#E2E8F0"; font.pixelSize: 10; font.bold: true }
+                            InfoBubble {
+                                tooltipTitle: qsTr("Lead-in")
+                                tooltipText: qsTr("Segundos del principio del disco que se ignoran.")
+                            }
+                            Item { Layout.fillWidth: true }
+                            UiButton {
+                                Layout.preferredWidth: 26; Layout.preferredHeight: 26; fontSize: 12; text: "-"
+                                onClicked: deckCard.save({"leadIn": Math.max(0, (deckCard.settings.leadIn || 0) - 1)})
+                            }
+                            Text {
+                                text: (deckCard.settings.leadIn || 0) + "s"
+                                color: "#F2F4F7"; font.pixelSize: 11; font.bold: true
+                                Layout.preferredWidth: 30; horizontalAlignment: Text.AlignHCenter
+                            }
+                            UiButton {
+                                Layout.preferredWidth: 26; Layout.preferredHeight: 26; fontSize: 12; text: "+"
+                                onClicked: deckCard.save({"leadIn": Math.min(120, (deckCard.settings.leadIn || 0) + 1)})
+                            }
                         }
                     }
                 }
 
-                ChoiceRow {
-                    label: qsTr("Speed")
-                    hint: qsTr("Of the record; CDJs play like 33")
-                    value: String(deckCard.settings.speed)
-                    choices: [
-                        {value: "33", text: "33⅓"},
-                        {value: "45", text: "45"}
-                    ]
-                    onChosen: value => deckCard.save({"speed": Number(value)})
-                }
+                // Fila 2 (2 columnas compactas): Modo | Cueing
+                GridLayout {
+                    Layout.fillWidth: true
+                    columns: deckCard.width >= 440 ? 2 : 1
+                    columnSpacing: 8
+                    rowSpacing: 6
 
-                ChoiceRow {
-                    label: qsTr("Mode")
-                    hint: qsTr("ABS: the needle position is the track position. REL: only the speed, needle drops don't jump. CONST: plays on at a constant speed")
-                    value: String(modeControl.value)
-                    choices: [
-                        {value: "0", text: "ABS"},
-                        {value: "1", text: "REL"},
-                        {value: "2", text: "CONST"}
-                    ]
-                    onChosen: value => deckCard.save({"mode": Number(value)})
-                }
+                    Rectangle {
+                        Layout.fillWidth: true; Layout.preferredHeight: 44
+                        color: "#141922"; border.color: "#27303F"; radius: 6
+                        RowLayout {
+                            anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 6; spacing: 4
+                            Text { text: qsTr("Modo"); color: "#E2E8F0"; font.pixelSize: 10; font.bold: true }
+                            InfoBubble {
+                                tooltipTitle: qsTr("Modo Timecode")
+                                tooltipText: qsTr("ABS: la posición de la aguja es la de la pista. REL: solo velocidad, mover la aguja no salta. CONST: sigue sonando a velocidad constante.")
+                            }
+                            Item { Layout.fillWidth: true }
+                            Repeater {
+                                model: [
+                                    { value: 0, text: "ABS" },
+                                    { value: 1, text: "REL" },
+                                    { value: 2, text: "CONST" }
+                                ]
+                                UiButton {
+                                    required property var modelData
+                                    Layout.preferredWidth: 46; Layout.preferredHeight: 26; fontSize: 9
+                                    accentColor: "#3898EC"
+                                    checked: Number(modeControl.value) === modelData.value
+                                    text: modelData.text
+                                    onClicked: deckCard.save({"mode": modelData.value})
+                                }
+                            }
+                        }
+                    }
 
-                ChoiceRow {
-                    label: qsTr("Cueing")
-                    hint: qsTr("In REL mode, dropping the needle can jump to the cue point (ONE) or to the nearest hotcue (HOT)")
-                    value: String(cueingControl.value)
-                    choices: [
-                        {value: "0", text: "OFF"},
-                        {value: "1", text: "ONE"},
-                        {value: "2", text: "HOT"}
-                    ]
-                    onChosen: value => deckCard.save({"cueing": Number(value)})
-                }
-
-                Stepper {
-                    label: qsTr("Lead-in")
-                    hint: qsTr("Seconds at the start of the record that aren't used")
-                    value: deckCard.settings.leadIn || 0
-                    min: 0
-                    max: 120
-                    step: 1
-                    suffix: " s"
-
-                    onChanged: newValue => deckCard.save({"leadIn": newValue})
+                    Rectangle {
+                        Layout.fillWidth: true; Layout.preferredHeight: 44
+                        color: "#141922"; border.color: "#27303F"; radius: 6
+                        RowLayout {
+                            anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 6; spacing: 4
+                            Text { text: qsTr("Cueing"); color: "#E2E8F0"; font.pixelSize: 10; font.bold: true }
+                            InfoBubble {
+                                tooltipTitle: qsTr("Cueing en REL")
+                                tooltipText: qsTr("En modo REL, al soltar la aguja puede saltar al punto cue (ONE) o al hotcue más cercano (HOT).")
+                            }
+                            Item { Layout.fillWidth: true }
+                            Repeater {
+                                model: [
+                                    { value: 0, text: "OFF" },
+                                    { value: 1, text: "ONE" },
+                                    { value: 2, text: "HOT" }
+                                ]
+                                UiButton {
+                                    required property var modelData
+                                    Layout.preferredWidth: 42; Layout.preferredHeight: 26; fontSize: 9
+                                    accentColor: "#3898EC"
+                                    checked: Number(cueingControl.value) === modelData.value
+                                    text: modelData.text
+                                    onClicked: deckCard.save({"cueing": modelData.value})
+                                }
+                            }
+                        }
+                    }
                 }
             }
 
