@@ -135,10 +135,49 @@ Rectangle {
         }
     }
 
+    readonly property bool isSingleDeckBooth: root.hardwareMode && root.width > root.height * 2.35
+
+    Loader {
+        id: singleDeckBoothLoader
+        anchors.fill: parent
+        z: 10
+        active: root.isSingleDeckBooth
+        visible: active
+        source: Qt.resolvedUrl("ReloopSingleDeckBooth.qml")
+        onLoaded: {
+            if (item) {
+                item.group = Qt.binding(function() { return root.group; });
+                item.currentTrack = Qt.binding(function() { return root.currentTrack; });
+                item.padMode = root.padMode;
+                item.requestSwitchDeck.connect(function(targetDeck) {
+                    var p = root.parent;
+                    while (p) {
+                        if (typeof p.manualSingleDeck === "number") {
+                            p.manualSingleDeck = targetDeck;
+                            return;
+                        }
+                        p = p.parent;
+                    }
+                });
+                item.requestOpenQuickLoad.connect(function(deckGroup) {
+                    var p = root.parent;
+                    while (p) {
+                        if (typeof p.openQuickLoad === "function") {
+                            p.openQuickLoad(deckGroup);
+                            return;
+                        }
+                        p = p.parent;
+                    }
+                });
+            }
+        }
+    }
+
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 2
         spacing: 2
+        visible: !root.isSingleDeckBooth
 
         // 1. SPACIOUS RELOOP OLED INFOBAR (BPM/%Pitch, Time, Key, PFL, LOAD, Eject — full title lives on Waveform)
         RowLayout {

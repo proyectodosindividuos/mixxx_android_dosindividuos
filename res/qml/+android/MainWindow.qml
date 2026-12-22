@@ -574,30 +574,22 @@ Item {
                     Skin.Button {
                         id: mixerToggleButton
                         Layout.preferredHeight: 28
-                        Layout.preferredWidth: 38
+                        Layout.preferredWidth: 48
                         activeColor: root.manualSingleDeckMode ? "#f97316" : "#22c55e"
-                        backgroundColor: root.manualSingleDeckMode ? "#7c2d12" : (!root.hideMixerForHardware ? "#14532d" : (Theme.dayMode ? "#dbe2ec" : "#181d27"))
-                        normalColor: (root.manualSingleDeckMode || !root.hideMixerForHardware) ? "#ffffff" : (Theme.dayMode ? "#1e293b" : "#b0bec5")
+                        backgroundColor: root.manualSingleDeckMode ? "#7c2d12" : "#14532d"
+                        normalColor: "#ffffff"
                         checkable: false
-                        checked: !root.hideMixerForHardware || root.manualSingleDeckMode
-                        text: root.manualSingleDeck === 1 ? "1D1" : (root.manualSingleDeck === 2 ? "1D2" : (root.hideMixerForHardware ? "2D" : "MIX"))
+                        checked: true
+                        text: root.singleDeckLinkMode ? "1D" : "2D / MIX"
                         font.bold: true
-                        font.pixelSize: 10
+                        font.pixelSize: 9.5
                         onClicked: {
-                            if (root.dualLinkSlaveActive || root.dualLinkMasterActive) {
-                                root.hideMixerForHardware = !root.hideMixerForHardware;
-                                return;
-                            }
-                            if (!root.hideMixerForHardware && root.manualSingleDeck === 0) {
-                                root.hideMixerForHardware = true;
+                            // Simplified: only 2 Decks WITH Mixer <-> 1 Deck Booth (no 2D-without-mixer, no 1D1/1D2 cycle)
+                            root.hideMixerForHardware = false;
+                            if (root.manualSingleDeckMode) {
                                 root.manualSingleDeck = 0;
-                            } else if (root.hideMixerForHardware && root.manualSingleDeck === 0) {
-                                root.manualSingleDeck = 1;
-                            } else if (root.manualSingleDeck === 1) {
-                                root.manualSingleDeck = 2;
                             } else {
-                                root.manualSingleDeck = 0;
-                                root.hideMixerForHardware = false;
+                                root.manualSingleDeck = 1;
                             }
                         }
                     }
