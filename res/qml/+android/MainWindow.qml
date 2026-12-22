@@ -2179,7 +2179,14 @@ Item {
             { id: "classic_black", name: qsTr("Clásica Negra"), url: "images/slipmats/slipmat_black_classic.png" },
             { id: "vinyl_retro", name: qsTr("Vinilo Retro"), url: "images/slipmats/slipmat_vinyl_retro.png" },
             { id: "neon_green", name: qsTr("Neón Verde"), url: "images/slipmats/slipmat_neon_green.png" },
-            { id: "di_geo", name: qsTr("Geométrica DI"), url: "images/slipmats/slipmat_di_geo.png" }
+            { id: "di_geo", name: qsTr("Geométrica DI"), url: "images/slipmats/slipmat_di_geo.png" },
+            { id: "opart_chevron_blue_gold", name: qsTr("Óptico Chevron Azul y Oro"), url: "images/slipmats/slipmat_opart_chevron_blue_gold.png" },
+            { id: "arcade_chomp_ghosts", name: qsTr("Arcade Fantasmas Retro"), url: "images/slipmats/slipmat_arcade_chomp_ghosts.png" },
+            { id: "acid_smiley_black_yellow", name: qsTr("Smiley Acid Negro/Amarillo"), url: "images/slipmats/slipmat_acid_smiley_black_yellow.png" },
+            { id: "ufo_rainbow_beam", name: qsTr("OVNI Rayo Arcoíris"), url: "images/slipmats/slipmat_ufo_rainbow_beam.png" },
+            { id: "opart_turing_dome_bw", name: qsTr("Óptico Laberinto 3D B/N"), url: "images/slipmats/slipmat_opart_turing_dome_bw.png" },
+            { id: "psychedelic_mandala_monochrome", name: qsTr("Mandala Radial Psicodélico"), url: "images/slipmats/slipmat_psychedelic_mandala_monochrome.png" },
+            { id: "koi_yin_yang_gold_black", name: qsTr("Koi Yin-Yang Oro y Negro"), url: "images/slipmats/slipmat_koi_yin_yang_gold_black.png" }
         ]
 
         function visibleSlipmats() {
