@@ -2371,8 +2371,34 @@ Item {
         }
 
         function refreshSlipmatModel() {
-            slipmatGridView.model = visibleSlipmats();
+            const list = visibleSlipmats();
+            slipmatListModel.clear();
+            for (let i = 0; i < list.length; ++i) {
+                slipmatListModel.append({
+                    slipId: String(list[i].id || ""),
+                    name: String(list[i].name || ""),
+                    url: String(list[i].url || "")
+                });
+            }
+            slipmatCount = slipmatListModel.count;
         }
+
+        function appendSlipmatItem(idStr, nameStr, urlStr) {
+            slipmatListModel.append({
+                slipId: String(idStr || ""),
+                name: String(nameStr || ""),
+                url: String(urlStr || "")
+            });
+            slipmatCount = slipmatListModel.count;
+        }
+
+        ListModel {
+            id: slipmatListModel
+        }
+
+        property int slipmatCount: 0
+
+        onOpened: refreshSlipmatModel()
 
         function stepSlipmatSelection(dir) {
             const list = visibleSlipmats();
@@ -2390,13 +2416,12 @@ Item {
             slipmatGridView.positionViewAtIndex(nextIdx, GridView.Contain);
         }
 
-        function requestRemoveSlipmat(item) {
-            if (!item || visibleSlipmats().length <= 1) return;
-            // Plain JS snapshot so destroying GridView delegates cannot invalidate pendingDeleteItem
+        function requestRemoveSlipmat(idStr, nameStr, urlStr) {
+            if (slipmatListModel.count <= 1) return;
             pendingDeleteItem = {
-                id: String(item.id || ""),
-                name: String(item.name || ""),
-                url: String(item.url || "")
+                id: String(idStr || ""),
+                name: String(nameStr || ""),
+                url: String(urlStr || "")
             };
         }
 
@@ -2404,9 +2429,27 @@ Item {
             const snap = pendingDeleteItem;
             pendingDeleteItem = null;
             if (!snap || !snap.url) return;
-            if (visibleSlipmats().length <= 1) return;
-            // Step 1: detach active URLs and GridView model BEFORE unlinking file on disk
+            if (slipmatListModel.count <= 1) return;
             Qt.callLater(function() {
+                // Remove ONLY the single matching item from native ListModel (zero full rebuild!)
+                let remIdx = -1;
+                for (let i = 0; i < slipmatListModel.count; ++i) {
+                    const row = slipmatListModel.get(i);
+                    if (row && ((snap.id && row.slipId === snap.id) || row.url === snap.url)) {
+                        remIdx = i;
+                        break;
+                    }
+                }
+                const fallback = (slipmatListModel.count > 1)
+                                 ? (remIdx === 0 ? slipmatListModel.get(1).url : slipmatListModel.get(0).url)
+                                 : "images/slipmats/slipmat_reloop_edge.svg";
+                if (Theme.activeSlipmatUrl === snap.url) Theme.activeSlipmatUrl = fallback;
+                if (Theme.activeSlipmatUrlDeck1 === snap.url) Theme.activeSlipmatUrlDeck1 = fallback;
+                if (Theme.activeSlipmatUrlDeck2 === snap.url) Theme.activeSlipmatUrlDeck2 = fallback;
+                if (Theme.defaultSlipmatUrl === snap.url) Theme.defaultSlipmatUrl = fallback;
+                if (Theme.defaultSlipmatUrlDeck1 === snap.url) Theme.defaultSlipmatUrlDeck1 = fallback;
+                if (Theme.defaultSlipmatUrlDeck2 === snap.url) Theme.defaultSlipmatUrlDeck2 = fallback;
+
                 if (snap.id && snap.id.startsWith("custom_")) {
                     Theme.customSlipmats = (Theme.customSlipmats || []).filter(function(x) { return x && x.id !== snap.id; });
                 } else if (snap.id) {
@@ -2414,24 +2457,18 @@ Item {
                     if (h.indexOf(snap.id) < 0) h.push(snap.id);
                     Theme.hiddenSlipmatIds = h;
                 }
-                modelRev++;
-                const nextList = visibleSlipmats();
-                const fallback = nextList.length > 0 ? nextList[0].url : "images/slipmats/slipmat_reloop_edge.svg";
-                if (Theme.activeSlipmatUrl === snap.url) Theme.activeSlipmatUrl = fallback;
-                if (Theme.activeSlipmatUrlDeck1 === snap.url) Theme.activeSlipmatUrlDeck1 = fallback;
-                if (Theme.activeSlipmatUrlDeck2 === snap.url) Theme.activeSlipmatUrlDeck2 = fallback;
-                if (Theme.defaultSlipmatUrl === snap.url) Theme.defaultSlipmatUrl = fallback;
-                if (Theme.defaultSlipmatUrlDeck1 === snap.url) Theme.defaultSlipmatUrlDeck1 = fallback;
-                if (Theme.defaultSlipmatUrlDeck2 === snap.url) Theme.defaultSlipmatUrlDeck2 = fallback;
-                slipmatGridView.model = [];
                 saveSlipmatState();
-                // Step 2: refresh model and unlink file only after Qt drops references
-                Qt.callLater(function() {
-                    refreshSlipmatModel();
-                    if (snap.id && snap.id.startsWith("custom_")) {
+
+                if (remIdx >= 0) {
+                    slipmatListModel.remove(remIdx);
+                }
+                slipmatCount = slipmatListModel.count;
+
+                if (snap.id && snap.id.startsWith("custom_")) {
+                    Qt.callLater(function() {
                         Mixxx.MobileLibrary.deleteCustomSlipmatFile(snap.url);
-                    }
-                });
+                    });
+                }
             });
         }
 
@@ -2479,7 +2516,7 @@ Item {
                         Text {
                             id: countLbl
                             anchors.centerIn: parent
-                            text: String(slipmatPopup.visibleSlipmats().length)
+                            text: String(slipmatPopup.slipmatCount)
                             color: "#94A3B8"
                             font.pixelSize: 10
                             font.bold: true
@@ -2645,19 +2682,18 @@ Item {
                         policy: ScrollBar.AsNeeded
                         height: 4
                     }
+                    model: slipmatListModel
                     Component.onCompleted: slipmatPopup.refreshSlipmatModel()
-                    Connections {
-                        target: slipmatPopup
-                        function onOpened() { slipmatPopup.refreshSlipmatModel(); }
-                    }
 
                     delegate: Item {
-                        required property var modelData
                         width: slipmatGridView.cellWidth
                         height: slipmatGridView.cellHeight
 
-                        readonly property bool isActive: slipmatPopup.currentTargetUrl() === modelData.url
-                        readonly property bool isDefault: slipmatPopup.currentDefaultUrl() === modelData.url
+                        readonly property string itemId: model.slipId || ""
+                        readonly property string itemName: model.name || ""
+                        readonly property string itemUrl: model.url || ""
+                        readonly property bool isActive: slipmatPopup.currentTargetUrl() === itemUrl
+                        readonly property bool isDefault: slipmatPopup.currentDefaultUrl() === itemUrl
 
                         Rectangle {
                             anchors.fill: parent
@@ -2681,7 +2717,7 @@ Item {
                                         id: slipThumbSrc
                                         anchors.fill: parent
                                         visible: false
-                                        source: slipmatPopup.resolveSlipmatSource(modelData.url)
+                                        source: slipmatPopup.resolveSlipmatSource(itemUrl)
                                         fillMode: Image.PreserveAspectCrop
                                         smooth: true
                                     }
@@ -2704,7 +2740,7 @@ Item {
                                     Layout.fillWidth: true
                                     horizontalAlignment: Text.AlignHCenter
                                     elide: Text.ElideRight
-                                    text: modelData.name
+                                    text: itemName
                                     color: isActive ? "#E0F7FF" : "#CBD5E1"
                                     font.pixelSize: 9
                                     font.bold: isActive
@@ -2713,7 +2749,7 @@ Item {
 
                             MouseArea {
                                 anchors.fill: parent
-                                onClicked: slipmatPopup.applySlipmatUrl(modelData.url)
+                                onClicked: slipmatPopup.applySlipmatUrl(itemUrl)
                             }
 
                             // Top-left: SVG Star button (set as default for Ambos/D1/D2)
@@ -2738,13 +2774,13 @@ Item {
                                 }
                                 MouseArea {
                                     anchors.fill: parent
-                                    onClicked: slipmatPopup.setDefaultSlipmatUrl(modelData.url)
+                                    onClicked: slipmatPopup.setDefaultSlipmatUrl(itemUrl)
                                 }
                             }
 
                             // Top-right: SVG Delete button (opens quick confirmation)
                             Rectangle {
-                                visible: slipmatPopup.visibleSlipmats().length > 1
+                                visible: slipmatPopup.slipmatCount > 1
                                 anchors.top: parent.top
                                 anchors.right: parent.right
                                 anchors.margins: 3
@@ -2765,7 +2801,7 @@ Item {
                                 }
                                 MouseArea {
                                     anchors.fill: parent
-                                    onClicked: slipmatPopup.requestRemoveSlipmat(modelData)
+                                    onClicked: slipmatPopup.requestRemoveSlipmat(itemId, itemName, itemUrl)
                                 }
                             }
                         }
@@ -3176,11 +3212,12 @@ Item {
                                 slipmatCropPopup.close();
                                 if (finalUrl && finalUrl.length > 0) {
                                     const list = (Theme.customSlipmats || []).slice();
+                                    const newId = "custom_" + Date.now();
                                     const name = qsTr("Slipmat #%1").arg(list.length + 1);
-                                    list.push({ id: "custom_" + Date.now(), name: name, url: finalUrl });
+                                    list.push({ id: newId, name: name, url: finalUrl });
                                     Theme.customSlipmats = list;
                                     slipmatPopup.applySlipmatUrl(finalUrl);
-                                    slipmatPopup.refreshSlipmatModel();
+                                    slipmatPopup.appendSlipmatItem(newId, name, finalUrl);
                                 }
                             }, Qt.size(768, 768));
                         }
