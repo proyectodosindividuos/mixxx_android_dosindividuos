@@ -1,10 +1,10 @@
 {
-  "version_code": 145,
-  "version_name": "2.4.35-m1.12.0",
-  "apk_name": "mixxx-android-v2.4.35-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.4.35-m1.12.0/mixxx-android-v2.4.35-m1.12.0-signed.apk",
+  "version_code": 146,
+  "version_name": "2.4.36-m1.12.0",
+  "apk_name": "mixxx-android-v2.4.36-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.4.36-m1.12.0/mixxx-android-v2.4.36-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
   "size": 311290688,
-  "sha256": "1a37d2ac367f19262c57a0c17e82686a1c9624fe091fabba05856a4ff62c9e1d",
-  "notes": "v2.4.35-m1.12.0 (Actual)\n- Corregida la superposicion en la biblioteca: el contenedor de contenido y los avisos ahora se anclan arriba de la barra inferior (libraryStatusFooter.top), dejando visibles al 100% + CRATE, + AUTO, STEMS, DECK 1, DECK 2 y Grabaciones.\n- Reemplazados caracteres faltantes (cuadros vacios) en Analizar, Sincronizar Crates, + CRATE y + AUTO.\n\nv2.4.34-m1.12.0\n- Blindaje total de OK en el editor BeatGrid (sanitizacion estricta, bandera de borrado explicito y diagnostico p0..3 de IA BeatThis).\n\nv2.4.33-m1.12.0\n- COMPAS elastico (1 toque = 1 linea roja), BEAT fino sin linea roja extra y chequeo sostenido de tempo >6% (fin al 84/210/120)."
+  "sha256": "5cd7621876fe9b0cc55d892367aec9200db5aab292b472d60ed47b833c105a5b",
+  "notes": "v2.4.36-m1.12.0 (Actual)\n- Altura de fila compacta real en la biblioteca (22 a 52 px, predeterminado 26 px) conectada en vivo al ajuste de Preferencias con texto y pastillas Key proporcionales.\n- Slider de Altura de fila en Interfaz corregido: etiquetas limpias (22px, 34px, 52px) sin encimarse y sin valores menores a 22 px.\n- Aviso inferior de conteo de canciones alineado exactamente con la linea divisoria entre el panel izquierdo y la lista de canciones.\n\nv2.4.35-m1.12.0\n- Corregida la superposicion del footer inferior en la biblioteca y reemplazados caracteres faltantes en botones.\n\nv2.4.34-m1.12.0\n- Blindaje total de OK en el editor BeatGrid (sanitizacion estricta, bandera de borrado explicito y diagnostico p0..3 de IA BeatThis)."
 }
