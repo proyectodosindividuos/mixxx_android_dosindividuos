@@ -67,6 +67,29 @@ ControlSemantics classifyControlSemantics(const ConfigKey& key) {
             item == QLatin1String("CloneFromDeck") ||
             item == QLatin1String("smart_sync") ||
             item == QLatin1String("sync_disable") ||
+            item == QLatin1String("pad_mode_cue") ||
+            item == QLatin1String("pad_mode_stem") ||
+            item == QLatin1String("pad_mode_loop") ||
+            item == QLatin1String("pad_mode_grid") ||
+            item == QLatin1String("beatgrid_start") ||
+            item == QLatin1String("beatgrid_downbeat") ||
+            item == QLatin1String("beatgrid_beat") ||
+            item == QLatin1String("beatgrid_remove") ||
+            item == QLatin1String("beatgrid_clear_all") ||
+            item == QLatin1String("beatgrid_adjust_down") ||
+            item == QLatin1String("beatgrid_adjust_up") ||
+            item == QLatin1String("beatgrid_shift_left") ||
+            item == QLatin1String("beatgrid_shift_right") ||
+            item == QLatin1String("beatgrid_save") ||
+            item == QLatin1String("beatgrid_cancel") ||
+            item == QLatin1String("analyze_deck") ||
+            item == QLatin1String("analyze_selected_grid") ||
+            item == QLatin1String("analyze_selected_all") ||
+            item == QLatin1String("load_selected_deck1") ||
+            item == QLatin1String("load_selected_deck2") ||
+            item == QLatin1String("toggle_smart_sync") ||
+            item == QLatin1String("toggle_bar_align") ||
+            item == QLatin1String("toggle_speed_reset") ||
             item == QLatin1String("beatjump_forward") ||
             item == QLatin1String("beatjump_backward") ||
             item == QLatin1String("beatjump_size_halve") ||
@@ -469,6 +492,47 @@ QmlControllerLearningProxy::QmlControllerLearningProxy(QObject* pParent)
     m_settleTimer.setSingleShot(true);
     m_settleTimer.setInterval(kSettleMillis);
     connect(&m_settleTimer, &QTimer::timeout, this, &QmlControllerLearningProxy::slotSettled);
+
+    // Ensure universal UI-action ControlPushButtons exist for hardware MIDI mapping.
+    auto ensureBtn = [](const QString& group, const QString& item) {
+        const ConfigKey ck(group, item);
+        if (!ControlObject::exists(ck)) {
+            auto* pBtn = new ControlPushButton(ck);
+            pBtn->setButtonMode(mixxx::control::ButtonMode::Trigger);
+            pBtn->setParent(qApp);
+        }
+    };
+    const QStringList deckKeys = {
+            QStringLiteral("pad_mode_cue"),
+            QStringLiteral("pad_mode_stem"),
+            QStringLiteral("pad_mode_loop"),
+            QStringLiteral("pad_mode_grid"),
+            QStringLiteral("beatgrid_start"),
+            QStringLiteral("beatgrid_downbeat"),
+            QStringLiteral("beatgrid_beat"),
+            QStringLiteral("beatgrid_remove"),
+            QStringLiteral("beatgrid_clear_all"),
+            QStringLiteral("beatgrid_adjust_down"),
+            QStringLiteral("beatgrid_adjust_up"),
+            QStringLiteral("beatgrid_shift_left"),
+            QStringLiteral("beatgrid_shift_right"),
+            QStringLiteral("beatgrid_cancel"),
+            QStringLiteral("beatgrid_save"),
+            QStringLiteral("analyze_deck"),
+    };
+    for (int d = 1; d <= 4; ++d) {
+        const QString g = QStringLiteral("[Channel%1]").arg(d);
+        for (const QString& k : deckKeys) {
+            ensureBtn(g, k);
+        }
+    }
+    ensureBtn(QStringLiteral("[Library]"), QStringLiteral("analyze_selected_grid"));
+    ensureBtn(QStringLiteral("[Library]"), QStringLiteral("analyze_selected_all"));
+    ensureBtn(QStringLiteral("[Library]"), QStringLiteral("load_selected_deck1"));
+    ensureBtn(QStringLiteral("[Library]"), QStringLiteral("load_selected_deck2"));
+    ensureBtn(QStringLiteral("[App]"), QStringLiteral("toggle_smart_sync"));
+    ensureBtn(QStringLiteral("[App]"), QStringLiteral("toggle_bar_align"));
+    ensureBtn(QStringLiteral("[App]"), QStringLiteral("toggle_speed_reset"));
     if (const auto pManager = QmlControllerManagerProxy::manager()) {
         connect(pManager.get(),
                 &ControllerManager::devicesChanged,

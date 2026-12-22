@@ -236,6 +236,19 @@ Popup {
                     }
 
                     Settings.UiButton {
+                        id: midiLearnBtn
+                        Layout.preferredHeight: 32
+                        Layout.preferredWidth: 68
+                        accentColor: "#38BDF8"
+                        checked: Mixxx.ControllerLearning.active
+                        fontSize: 10
+                        text: Mixxx.ControllerLearning.active ? qsTr("MIDI...") : qsTr("MIDI")
+                        onClicked: {
+                            Mixxx.ControllerLearning.active = !Mixxx.ControllerLearning.active;
+                        }
+                    }
+
+                    Settings.UiButton {
                         id: advancedModeBtn
                         Layout.preferredHeight: 32
                         Layout.preferredWidth: 126

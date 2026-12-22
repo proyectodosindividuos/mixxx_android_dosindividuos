@@ -170,22 +170,30 @@ Category {
                         PrefCell {
                             titleText: qsTr("Comportamiento SYNC")
                             tipText: qsTr("Inteligente: toque activa ambos SYNC (referencia = otro deck), segundo toque alinea al compás, pulsación larga o SHIFT apaga. Clásico: encendido/apagado simple.")
+                            Mixxx.ControlProxy { group: "[App]"; key: "toggle_smart_sync"; onValueChanged: if (value > 0) Theme.smartSyncMode = !Theme.smartSyncMode }
                             UiButton {
                                 Layout.preferredWidth: 82; Layout.preferredHeight: 26; fontSize: 10
                                 accentColor: "#10B981"; checked: Theme.smartSyncMode
                                 text: Theme.smartSyncMode ? qsTr("Inteligente") : qsTr("Clásico")
-                                onClicked: Theme.smartSyncMode = !Theme.smartSyncMode
+                                onClicked: {
+                                    if (Mixxx.ControllerLearning.active) { Mixxx.ControllerLearning.tapUiControl("[App]", "toggle_smart_sync"); return; }
+                                    Theme.smartSyncMode = !Theme.smartSyncMode;
+                                }
                             }
                         }
 
                         PrefCell {
                             titleText: qsTr("Alinear a Tiempo 1")
                             tipText: qsTr("Al volver a tocar SYNC estando activo, fuerza ambas rejillas al Tiempo 1 del compás más cercano.")
+                            Mixxx.ControlProxy { group: "[App]"; key: "toggle_bar_align"; onValueChanged: if (value > 0) Theme.syncBarAlign = !Theme.syncBarAlign }
                             UiButton {
                                 Layout.preferredWidth: 58; Layout.preferredHeight: 26; fontSize: 10
                                 accentColor: "#10B981"; checked: Theme.syncBarAlign
                                 text: Theme.syncBarAlign ? "ON" : "OFF"
-                                onClicked: Theme.syncBarAlign = !Theme.syncBarAlign
+                                onClicked: {
+                                    if (Mixxx.ControllerLearning.active) { Mixxx.ControllerLearning.tapUiControl("[App]", "toggle_bar_align"); return; }
+                                    Theme.syncBarAlign = !Theme.syncBarAlign;
+                                }
                             }
                         }
 
