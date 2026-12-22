@@ -1742,48 +1742,72 @@ Item {
 
     Mixxx.SkinControlCreator {
         group: "[Skin]"
-        key: "slipmat_picker_request"
+        key: "slipmat_picker_open_d1"
+        buttonMode: Mixxx.SkinControlCreator.Trigger
         Component.onCompleted: root.slipmatControlsCreated = true
     }
     Mixxx.SkinControlCreator {
         group: "[Skin]"
-        key: "slipmat_picker_step"
+        key: "slipmat_picker_open_d2"
+        buttonMode: Mixxx.SkinControlCreator.Trigger
+    }
+    Mixxx.SkinControlCreator {
+        group: "[Skin]"
+        key: "slipmat_picker_next"
+        buttonMode: Mixxx.SkinControlCreator.Trigger
+    }
+    Mixxx.SkinControlCreator {
+        group: "[Skin]"
+        key: "slipmat_picker_prev"
+        buttonMode: Mixxx.SkinControlCreator.Trigger
     }
     Mixxx.SkinControlCreator {
         group: "[Skin]"
         key: "slipmat_picker_confirm"
+        buttonMode: Mixxx.SkinControlCreator.Trigger
     }
 
     Mixxx.ControlProxy {
-        id: slipmatReqProxy
         group: "[Skin]"
-        key: root.slipmatControlsCreated ? "slipmat_picker_request" : ""
+        key: root.slipmatControlsCreated ? "slipmat_picker_open_d1" : ""
         onValueChanged: value => {
-            if (value === 1 || value === 2) {
-                root.openSlipmatPicker(Math.round(value));
-                slipmatReqProxy.value = 0;
+            if (value > 0) {
+                root.openSlipmatPicker(1);
             }
         }
     }
     Mixxx.ControlProxy {
-        id: slipmatStepProxy
         group: "[Skin]"
-        key: root.slipmatControlsCreated ? "slipmat_picker_step" : ""
+        key: root.slipmatControlsCreated ? "slipmat_picker_open_d2" : ""
         onValueChanged: value => {
-            if (value !== 0) {
-                const dir = value > 0 ? 1 : -1;
-                slipmatStepProxy.value = 0;
-                slipmatPopup.stepSlipmatSelection(dir);
+            if (value > 0) {
+                root.openSlipmatPicker(2);
             }
         }
     }
     Mixxx.ControlProxy {
-        id: slipmatConfirmProxy
+        group: "[Skin]"
+        key: root.slipmatControlsCreated ? "slipmat_picker_next" : ""
+        onValueChanged: value => {
+            if (value > 0) {
+                slipmatPopup.stepSlipmatSelection(1);
+            }
+        }
+    }
+    Mixxx.ControlProxy {
+        group: "[Skin]"
+        key: root.slipmatControlsCreated ? "slipmat_picker_prev" : ""
+        onValueChanged: value => {
+            if (value > 0) {
+                slipmatPopup.stepSlipmatSelection(-1);
+            }
+        }
+    }
+    Mixxx.ControlProxy {
         group: "[Skin]"
         key: root.slipmatControlsCreated ? "slipmat_picker_confirm" : ""
         onValueChanged: value => {
             if (value > 0) {
-                slipmatConfirmProxy.value = 0;
                 slipmatPopup.close();
             }
         }

@@ -5,11 +5,14 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.RectF;
 import android.graphics.SurfaceTexture;
 import android.hardware.camera2.CameraAccessException;
 import android.hardware.camera2.CameraCaptureSession;
@@ -17,10 +20,12 @@ import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.CameraDevice;
 import android.hardware.camera2.CameraManager;
 import android.hardware.camera2.CaptureRequest;
+import android.hardware.camera2.params.StreamConfigurationMap;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.util.Log;
+import android.util.Size;
 import android.view.Gravity;
 import android.view.Surface;
 import android.view.TextureView;
@@ -36,9 +41,10 @@ import java.io.FileOutputStream;
 import java.util.Collections;
 
 /**
- * Lightweight in-app Camera2 viewfinder with a live 1:1 circular slipmat guide
- * (dimmed exterior, cyan circle ring, and center spindle dot).
- * Zero external dependencies.
+ * Lightweight in-app Camera2 viewfinder supporting portrait, landscape, and
+ * reverse landscape with exact center-crop Matrix (no stretching/rotation bugs),
+ * ergonomic shutter placement, live 1:1 circular guide, and compact 1024x1024
+ * JPEG q88 output (~80-160 KB per slipmat).
  */
 public class SlipmatCameraActivity extends Activity {
     private static final String TAG = "SlipmatCameraActivity";
@@ -46,11 +52,17 @@ public class SlipmatCameraActivity extends Activity {
     public static final String EXTRA_OUTPUT_PATH = "output_path";
 
     private TextureView mTextureView;
+    private CircleGuideView mGuideView;
+    private View mShutterBtn;
+    private TextView mHintView;
+    private TextView mCancelBtn;
     private CameraDevice mCameraDevice;
     private CameraCaptureSession mCaptureSession;
     private CaptureRequest.Builder mPreviewRequestBuilder;
     private HandlerThread mBackgroundThread;
     private Handler mBackgroundHandler;
+    private Size mPreviewSize = new Size(1280, 720);
+    private int mSensorOrientation = 90;
     private boolean mCapturing = false;
 
     private static class CircleGuideView extends View {
@@ -85,7 +97,6 @@ public class SlipmatCameraActivity extends Activity {
             canvas.drawPath(mPath, mDimPaint);
 
             canvas.drawCircle(cx, cy, r, mRingPaint);
-            // Center spindle guide dot + hairline crosshair
             canvas.drawCircle(cx, cy, Math.max(8f, r * 0.045f), mDotPaint);
             canvas.drawLine(cx - 18f, cy, cx + 18f, cy, mRingPaint);
             canvas.drawLine(cx, cy - 18f, cx, cy + 18f, mRingPaint);
@@ -104,46 +115,32 @@ public class SlipmatCameraActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
 
-        CircleGuideView guide = new CircleGuideView(this);
-        root.addView(guide, new FrameLayout.LayoutParams(
+        mGuideView = new CircleGuideView(this);
+        root.addView(mGuideView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
 
-        // Hint label at top
-        TextView hint = new TextView(this);
-        hint.setText("Encuadra el círculo dentro del aro");
-        hint.setTextColor(Color.parseColor("#E0F7FF"));
-        hint.setTextSize(14f);
-        hint.setPadding(24, 12, 24, 12);
-        hint.setBackgroundColor(Color.argb(140, 12, 16, 23));
-        FrameLayout.LayoutParams hintLp = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-                Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        hintLp.topMargin = 24;
-        root.addView(hint, hintLp);
+        mHintView = new TextView(this);
+        mHintView.setText("Encuadra el círculo dentro del aro");
+        mHintView.setTextColor(Color.parseColor("#E0F7FF"));
+        mHintView.setTextSize(14f);
+        mHintView.setPadding(24, 12, 24, 12);
+        mHintView.setBackgroundColor(Color.argb(140, 12, 16, 23));
+        root.addView(mHintView);
 
-        // Cancel button (top-left)
-        TextView cancelBtn = new TextView(this);
-        cancelBtn.setText("Cancelar");
-        cancelBtn.setTextColor(Color.WHITE);
-        cancelBtn.setTextSize(13f);
-        cancelBtn.setPadding(28, 16, 28, 16);
-        cancelBtn.setBackgroundColor(Color.argb(180, 30, 36, 48));
-        cancelBtn.setOnClickListener(v -> {
+        mCancelBtn = new TextView(this);
+        mCancelBtn.setText("Cancelar");
+        mCancelBtn.setTextColor(Color.WHITE);
+        mCancelBtn.setTextSize(13f);
+        mCancelBtn.setPadding(28, 16, 28, 16);
+        mCancelBtn.setBackgroundColor(Color.argb(180, 30, 36, 48));
+        mCancelBtn.setOnClickListener(v -> {
             setResult(RESULT_CANCELED);
             finish();
         });
-        FrameLayout.LayoutParams cancelLp = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-                Gravity.TOP | Gravity.LEFT);
-        cancelLp.leftMargin = 28;
-        cancelLp.topMargin = 24;
-        root.addView(cancelBtn, cancelLp);
+        root.addView(mCancelBtn);
 
-        // Shutter button (right-center for landscape ergonomics)
-        View shutter = new View(this) {
+        mShutterBtn = new View(this) {
             private final Paint pOuter = new Paint(Paint.ANTI_ALIAS_FLAG);
             private final Paint pInner = new Paint(Paint.ANTI_ALIAS_FLAG);
             {
@@ -162,14 +159,56 @@ public class SlipmatCameraActivity extends Activity {
                 c.drawCircle(cx, cy, r - 12f, pInner);
             }
         };
-        shutter.setOnClickListener(v -> captureCurrentFrame());
-        int shutterSize = (int) (getResources().getDisplayMetrics().density * 72);
-        FrameLayout.LayoutParams shutterLp = new FrameLayout.LayoutParams(
-                shutterSize, shutterSize, Gravity.RIGHT | Gravity.CENTER_VERTICAL);
-        shutterLp.rightMargin = 42;
-        root.addView(shutter, shutterLp);
+        mShutterBtn.setOnClickListener(v -> captureCurrentFrame());
+        root.addView(mShutterBtn);
 
         setContentView(root);
+        layoutControlsForOrientation();
+    }
+
+    private void layoutControlsForOrientation() {
+        float density = getResources().getDisplayMetrics().density;
+        int shutterSize = Math.round(density * 72);
+        boolean isPortrait = getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
+
+        FrameLayout.LayoutParams hintLp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        hintLp.topMargin = Math.round(density * (isPortrait ? 44 : 16));
+        mHintView.setLayoutParams(hintLp);
+
+        FrameLayout.LayoutParams cancelLp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP | Gravity.START);
+        cancelLp.leftMargin = Math.round(density * 18);
+        cancelLp.topMargin = Math.round(density * (isPortrait ? 44 : 16));
+        mCancelBtn.setLayoutParams(cancelLp);
+
+        FrameLayout.LayoutParams shutterLp;
+        if (isPortrait) {
+            shutterLp = new FrameLayout.LayoutParams(
+                    shutterSize, shutterSize, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+            shutterLp.bottomMargin = Math.round(density * 48);
+        } else {
+            shutterLp = new FrameLayout.LayoutParams(
+                    shutterSize, shutterSize, Gravity.END | Gravity.CENTER_VERTICAL);
+            shutterLp.rightMargin = Math.round(density * 32);
+        }
+        mShutterBtn.setLayoutParams(shutterLp);
+        if (mGuideView != null) {
+            mGuideView.invalidate();
+        }
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        layoutControlsForOrientation();
+        if (mTextureView != null && mTextureView.isAvailable()) {
+            mTextureView.post(() -> configureTransform(mTextureView.getWidth(), mTextureView.getHeight()));
+        }
     }
 
     @Override
@@ -187,8 +226,12 @@ public class SlipmatCameraActivity extends Activity {
                 @Override
                 public void onSurfaceTextureAvailable(@NonNull SurfaceTexture surface, int width, int height) {
                     openCamera();
+                    configureTransform(width, height);
                 }
-                @Override public void onSurfaceTextureSizeChanged(@NonNull SurfaceTexture surface, int width, int height) {}
+                @Override
+                public void onSurfaceTextureSizeChanged(@NonNull SurfaceTexture surface, int width, int height) {
+                    configureTransform(width, height);
+                }
                 @Override public boolean onSurfaceTextureDestroyed(@NonNull SurfaceTexture surface) { return true; }
                 @Override public void onSurfaceTextureUpdated(@NonNull SurfaceTexture surface) {}
             });
@@ -236,6 +279,77 @@ public class SlipmatCameraActivity extends Activity {
         mBackgroundHandler = null;
     }
 
+    private Size chooseBestPreviewSize(Size[] choices, int viewW, int viewH) {
+        if (choices == null || choices.length == 0) {
+            return new Size(1280, 720);
+        }
+        double targetRatio = (viewW > 0 && viewH > 0)
+                ? Math.max(viewW, viewH) / (double) Math.min(viewW, viewH)
+                : 16.0 / 9.0;
+        Size best = choices[0];
+        double bestScore = Double.MAX_VALUE;
+        for (Size s : choices) {
+            int maxDim = Math.max(s.getWidth(), s.getHeight());
+            int minDim = Math.min(s.getWidth(), s.getHeight());
+            if (maxDim > 1920 || minDim < 480) continue;
+            double ratio = maxDim / (double) minDim;
+            double ratioDiff = Math.abs(ratio - targetRatio);
+            double resPenalty = Math.abs(maxDim - 1440) / 2000.0;
+            double score = ratioDiff * 4.0 + resPenalty;
+            if (score < bestScore) {
+                bestScore = score;
+                best = s;
+            }
+        }
+        return best;
+    }
+
+    @SuppressWarnings("deprecation")
+    private int getDisplayRotationDegrees() {
+        int rotation = getWindowManager().getDefaultDisplay().getRotation();
+        switch (rotation) {
+            case Surface.ROTATION_90: return 90;
+            case Surface.ROTATION_180: return 180;
+            case Surface.ROTATION_270: return 270;
+            case Surface.ROTATION_0:
+            default: return 0;
+        }
+    }
+
+    private void configureTransform(int viewWidth, int viewHeight) {
+        if (mTextureView == null || mPreviewSize == null || viewWidth <= 0 || viewHeight <= 0) {
+            return;
+        }
+        int rotationDeg = getDisplayRotationDegrees();
+        Matrix matrix = new Matrix();
+        RectF viewRect = new RectF(0, 0, viewWidth, viewHeight);
+        float centerX = viewRect.centerX();
+        float centerY = viewRect.centerY();
+
+        if (rotationDeg == 90 || rotationDeg == 270) {
+            RectF bufferRect = new RectF(0, 0, mPreviewSize.getHeight(), mPreviewSize.getWidth());
+            bufferRect.offset(centerX - bufferRect.centerX(), centerY - bufferRect.centerY());
+            matrix.setRectToRect(viewRect, bufferRect, Matrix.ScaleToFit.FILL);
+            float scale = Math.max(
+                    (float) viewHeight / mPreviewSize.getHeight(),
+                    (float) viewWidth / mPreviewSize.getWidth());
+            matrix.postScale(scale, scale, centerX, centerY);
+            matrix.postRotate(rotationDeg == 90 ? -90 : 90, centerX, centerY);
+        } else {
+            // Portrait / upside-down portrait: preserve aspect ratio with center-crop
+            float bufW = mPreviewSize.getHeight();
+            float bufH = mPreviewSize.getWidth();
+            float scale = Math.max(viewWidth / bufW, viewHeight / bufH);
+            float sx = (bufW * scale) / viewWidth;
+            float sy = (bufH * scale) / viewHeight;
+            matrix.postScale(sx, sy, centerX, centerY);
+            if (rotationDeg == 180) {
+                matrix.postRotate(180, centerX, centerY);
+            }
+        }
+        mTextureView.setTransform(matrix);
+    }
+
     private void openCamera() {
         CameraManager mgr = (CameraManager) getSystemService(Context.CAMERA_SERVICE);
         if (mgr == null) {
@@ -250,6 +364,15 @@ public class SlipmatCameraActivity extends Activity {
                 Integer facing = c.get(CameraCharacteristics.LENS_FACING);
                 if (facing != null && facing == CameraCharacteristics.LENS_FACING_BACK) {
                     targetId = id;
+                    Integer orient = c.get(CameraCharacteristics.SENSOR_ORIENTATION);
+                    if (orient != null) mSensorOrientation = orient;
+                    StreamConfigurationMap map = c.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP);
+                    if (map != null) {
+                        mPreviewSize = chooseBestPreviewSize(
+                                map.getOutputSizes(SurfaceTexture.class),
+                                mTextureView.getWidth(),
+                                mTextureView.getHeight());
+                    }
                     break;
                 }
             }
@@ -295,7 +418,8 @@ public class SlipmatCameraActivity extends Activity {
         try {
             SurfaceTexture st = mTextureView.getSurfaceTexture();
             if (st == null) return;
-            st.setDefaultBufferSize(Math.max(640, mTextureView.getWidth()), Math.max(480, mTextureView.getHeight()));
+            st.setDefaultBufferSize(mPreviewSize.getWidth(), mPreviewSize.getHeight());
+            runOnUiThread(() -> configureTransform(mTextureView.getWidth(), mTextureView.getHeight()));
             Surface surface = new Surface(st);
             mPreviewRequestBuilder = mCameraDevice.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW);
             mPreviewRequestBuilder.addTarget(surface);
@@ -357,7 +481,7 @@ public class SlipmatCameraActivity extends Activity {
             }
             File outFile = new File(dir, "slipmat_cam_" + System.currentTimeMillis() + ".jpg");
             try (FileOutputStream fos = new FileOutputStream(outFile)) {
-                finalBmp.compress(Bitmap.CompressFormat.JPEG, 92, fos);
+                finalBmp.compress(Bitmap.CompressFormat.JPEG, 88, fos);
                 fos.flush();
             }
             if (cropped != finalBmp && cropped != raw) cropped.recycle();

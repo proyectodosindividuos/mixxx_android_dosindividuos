@@ -12,6 +12,8 @@ import android.graphics.Matrix;
 import android.media.ExifInterface;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.Process;
 import android.provider.MediaStore;
 import android.util.Log;
@@ -48,11 +50,15 @@ public class MainActivity extends QtActivityBase {
         }
     };
 
+    private final Handler mUiHandler = new Handler(Looper.getMainLooper());
+
     @Override
     public void onResume() {
         super.onResume();
         UsbPermission.onActivityResumed(this);
         applyImmersiveCutoutMode();
+        // Rescan already-attached USB/MIDI controllers after returning to foreground
+        mUiHandler.postDelayed(UsbPermission::notifyDevicesChanged, 1200);
     }
 
     @Override
@@ -101,6 +107,9 @@ public class MainActivity extends QtActivityBase {
         // Why Mixxx ended last time, off the main thread
         final Context context = getApplicationContext();
         new Thread(() -> ExitReport.save(context), "MixxxExitReport").start();
+
+        // Ensure already-connected USB/MIDI controllers are enumerated after ControllerManager initializes
+        mUiHandler.postDelayed(UsbPermission::notifyDevicesChanged, 3000);
     }
 
     private void applyImmersiveCutoutMode() {

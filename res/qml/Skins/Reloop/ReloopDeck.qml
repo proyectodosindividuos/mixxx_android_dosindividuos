@@ -86,6 +86,8 @@ Rectangle {
     Mixxx.ControlProxy { id: durationControl; group: root.group; key: "duration" }
     Mixxx.ControlProxy { id: playPosControl; group: root.group; key: "playposition"; updateInterval: 100 }
     Mixxx.ControlProxy { id: beatjumpSizeControl; group: root.group; key: "beatjump_size" }
+    Mixxx.ControlProxy { id: beatjumpSizeHalveControl; group: root.group; key: "beatjump_size_halve" }
+    Mixxx.ControlProxy { id: beatjumpSizeDoubleControl; group: root.group; key: "beatjump_size_double" }
     Mixxx.ControlProxy { id: beatjumpBackControl; group: root.group; key: "beatjump_backward" }
     Mixxx.ControlProxy { id: beatjumpFwdControl; group: root.group; key: "beatjump_forward" }
     Mixxx.ControlProxy { id: loopEnabledControl; group: root.group; key: "loop_enabled" }
@@ -464,11 +466,40 @@ Rectangle {
                 }
             }
 
-            // BEATJUMP SIZE OLED
+            // BEATJUMP SIZE HALVE (÷2)
+            ReloopBtn {
+                Layout.fillWidth: false
+                Layout.fillHeight: true
+                Layout.preferredWidth: 19
+                Layout.minimumWidth: 18
+                pressed: bjHalveMa.pressed
+                ledColor: root.cyanLed
+                Text {
+                    anchors.centerIn: parent
+                    text: "÷2"
+                    color: "#CBD5E1"
+                    font.bold: true
+                    font.pixelSize: 7
+                }
+                MouseArea {
+                    id: bjHalveMa
+                    anchors.fill: parent
+                    onClicked: {
+                        if (Mixxx.ControllerLearning.active) {
+                            Mixxx.ControllerLearning.tapUiControl(root.group, "beatjump_size_halve");
+                            return;
+                        }
+                        beatjumpSizeHalveControl.trigger();
+                    }
+                }
+            }
+
+            // BEATJUMP SIZE OLED (read-only display; adjust via ÷2 and ×2 buttons)
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.preferredWidth: 28
+                Layout.preferredWidth: 26
+                Layout.minimumWidth: 22
                 radius: 3
                 color: "#090B0E"
                 border.color: "#2C323C"
@@ -480,16 +511,32 @@ Rectangle {
                     font.bold: true
                     font.pixelSize: 8
                 }
+            }
+
+            // BEATJUMP SIZE DOUBLE (×2)
+            ReloopBtn {
+                Layout.fillWidth: false
+                Layout.fillHeight: true
+                Layout.preferredWidth: 19
+                Layout.minimumWidth: 18
+                pressed: bjDoubleMa.pressed
+                ledColor: root.cyanLed
+                Text {
+                    anchors.centerIn: parent
+                    text: "×2"
+                    color: "#CBD5E1"
+                    font.bold: true
+                    font.pixelSize: 7
+                }
                 MouseArea {
+                    id: bjDoubleMa
                     anchors.fill: parent
                     onClicked: {
                         if (Mixxx.ControllerLearning.active) {
-                            Mixxx.ControllerLearning.tapUiControl(root.group, "beatjump_size");
+                            Mixxx.ControllerLearning.tapUiControl(root.group, "beatjump_size_double");
                             return;
                         }
-                        const sizes = [0.25, 0.5, 1, 2, 4, 8, 16, 32];
-                        const idx = sizes.indexOf(beatjumpSizeControl.value);
-                        beatjumpSizeControl.value = sizes[(idx + 1) % sizes.length];
+                        beatjumpSizeDoubleControl.trigger();
                     }
                 }
             }

@@ -192,6 +192,13 @@ Reloop_Ready.slipmatModeActive = {};
 Reloop_Ready.slipmatTurnAccum = {};
 Reloop_Ready.slipmatIdleTimer = 0;
 
+Reloop_Ready.pulseSkin = function (key) {
+    engine.setValue("[Skin]", key, 1);
+    engine.beginTimer(40, function () {
+        engine.setValue("[Skin]", key, 0);
+    }, true);
+};
+
 Reloop_Ready.confirmSlipmatPicker = function () {
     if (Reloop_Ready.slipmatIdleTimer) {
         engine.stopTimer(Reloop_Ready.slipmatIdleTimer);
@@ -204,7 +211,7 @@ Reloop_Ready.confirmSlipmatPicker = function () {
     Reloop_Ready.slipmatTurnAccum["[Channel1]"] = 0;
     Reloop_Ready.slipmatTurnAccum["[Channel2]"] = 0;
     if (anyActive) {
-        engine.setValue("[Skin]", "slipmat_picker_confirm", 1);
+        Reloop_Ready.pulseSkin("slipmat_picker_confirm");
     }
 };
 
@@ -212,15 +219,15 @@ Reloop_Ready.handleEmptyDeckSlipmatJog = function (group, deckNum, delta) {
     if (!Reloop_Ready.slipmatModeActive[group]) {
         Reloop_Ready.slipmatModeActive[group] = true;
         Reloop_Ready.slipmatTurnAccum[group] = 0;
-        engine.setValue("[Skin]", "slipmat_picker_request", deckNum);
+        Reloop_Ready.pulseSkin(deckNum === 2 ? "slipmat_picker_open_d2" : "slipmat_picker_open_d1");
     }
     var acc = (Reloop_Ready.slipmatTurnAccum[group] || 0) + delta;
     while (acc >= 8) {
-        engine.setValue("[Skin]", "slipmat_picker_step", 1);
+        Reloop_Ready.pulseSkin("slipmat_picker_next");
         acc -= 8;
     }
     while (acc <= -8) {
-        engine.setValue("[Skin]", "slipmat_picker_step", -1);
+        Reloop_Ready.pulseSkin("slipmat_picker_prev");
         acc += 8;
     }
     Reloop_Ready.slipmatTurnAccum[group] = acc;
