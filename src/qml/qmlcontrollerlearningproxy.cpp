@@ -65,6 +65,8 @@ ControlSemantics classifyControlSemantics(const ConfigKey& key) {
             item == QLatin1String("eject") ||
             item == QLatin1String("start") ||
             item == QLatin1String("CloneFromDeck") ||
+            item == QLatin1String("smart_sync") ||
+            item == QLatin1String("sync_disable") ||
             item == QLatin1String("beatjump_forward") ||
             item == QLatin1String("beatjump_backward") ||
             item == QLatin1String("beatjump_size_halve") ||

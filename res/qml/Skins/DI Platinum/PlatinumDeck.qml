@@ -1183,12 +1183,31 @@ Rectangle {
                 MouseArea {
                     id: syncMa
                     anchors.fill: parent
+                    pressAndHoldInterval: Theme.syncHoldDisableMs
                     onClicked: {
-                        if (Mixxx.ControllerLearning.tapUiControl(root.group, "sync_enabled")) return;
+                        if (Mixxx.ControllerLearning.active) {
+                            Mixxx.ControllerLearning.tapUiControl(root.group, "smart_sync");
+                            return;
+                        }
                         if (root.isRemoteSlave) {
                             Mixxx.DualDeck.sendDeckCommand(root.deckNum, "sync_enabled", syncControl.value > 0 ? 0 : 1);
+                        } else if (Theme.smartSyncMode && root.deckPlayer) {
+                            root.deckPlayer.smartSyncTap(Theme.syncBarAlign);
                         } else {
                             syncControl.value = syncControl.value > 0 ? 0 : 1;
+                        }
+                    }
+                    onPressAndHold: {
+                        if (Mixxx.ControllerLearning.active) {
+                            Mixxx.ControllerLearning.tapUiControl(root.group, "sync_disable");
+                            return;
+                        }
+                        if (root.isRemoteSlave) {
+                            Mixxx.DualDeck.sendDeckCommand(root.deckNum, "sync_enabled", 0);
+                        } else if (root.deckPlayer) {
+                            root.deckPlayer.disableSync();
+                        } else {
+                            syncControl.value = 0;
                         }
                     }
                 }

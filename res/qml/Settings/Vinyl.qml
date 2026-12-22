@@ -467,14 +467,9 @@ Category {
                     }
                     InfoBubble {
                         tooltipTitle: qsTr("Guía rápida Timecode / DVS")
-                        tooltipText: qsTr("Controla los decks con vinilos o CDs de timecode (necesitas una tarjeta USB con una entrada estéreo por plato/CDJ).\n\n1. En Audio y salidas → Matriz completa (Entrada): asigna 'Control de vinilo 1 y 2' a los canales 1-2 y 3-4.\n2. Elige abajo el timecode de cada deck.\n3. Activa VINYL en el deck.\n\n⚠ Mesa en modo USB/PC (platos en PHONO). Para tarjetas de 2 entradas, pon Driver USB de Mixxx en SIEMPRE y reinicia.")
+                        tooltipText: qsTr("Controla los decks con vinilos o CDs de timecode (necesitas una tarjeta USB con una entrada estéreo por plato/CDJ).\n\n1. En Audio y salidas, Matriz completa (Entrada): asigna 'Control de vinilo 1 y 2' a los canales 1-2 y 3-4.\n2. Elige abajo el timecode de cada deck.\n3. Activa VINYL en el deck.\n\nMesa en modo USB/PC (platos en PHONO). Para tarjetas de 2 entradas, pon Driver USB de Mixxx en SIEMPRE y reinicia.")
                     }
                     Item { Layout.fillWidth: true }
-                    Text {
-                        color: "#90a4ae"
-                        font.pixelSize: 11
-                        text: qsTr("Pulsa (i) para ver pasos de conexión")
-                    }
                 }
             }
 

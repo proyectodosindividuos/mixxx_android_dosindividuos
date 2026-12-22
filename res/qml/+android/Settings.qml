@@ -33,19 +33,21 @@ Popup {
     property color backgroundColor: "#14171B"
     readonly property color activeAccent: {
         switch (root.activeCategoryIndex) {
-        case 0: return "#FF6A1A"; // Audio y DVS
-        case 1: return "#3898EC"; // Controladoras DJ
-        case 2: return "#12B76A"; // Librería y Stems
-        case 3: return "#A78BFA"; // Apariencia e Info
+        case 0: return "#10B981"; // Preferencias de DJ
+        case 1: return "#FF6A1A"; // Audio y DVS
+        case 2: return "#3898EC"; // Controladoras DJ
+        case 3: return "#12B76A"; // Librería y Stems
+        case 4: return "#A78BFA"; // Apariencia e Info
         default: return "#3898EC";
         }
     }
     readonly property string statusSummaryText: {
         switch (root.activeCategoryIndex) {
-        case 0: return qsTr("Audio Oboe · Guardado");
-        case 1: return qsTr("Perfiles MIDI · Guardado");
-        case 2: return qsTr("Colección lista · Guardado");
-        case 3: return qsTr("Interfaz guardada");
+        case 0: return qsTr("Preferencias DJ · Guardado");
+        case 1: return qsTr("Audio Oboe · Guardado");
+        case 2: return qsTr("Perfiles MIDI · Guardado");
+        case 3: return qsTr("Colección lista · Guardado");
+        case 4: return qsTr("Interfaz guardada");
         default: return qsTr("Guardado automáticamente");
         }
     }
@@ -65,7 +67,7 @@ Popup {
 
     onAdvancedModeChanged: {
         Mixxx.MobileApp.settingsAdvancedMode = root.advancedMode;
-        if (!root.advancedMode && root.categoryListRef && root.categoryListRef.currentIndex >= 4) {
+        if (!root.advancedMode && root.categoryListRef && root.categoryListRef.currentIndex >= 5) {
             root.categoryListRef.currentIndex = 0;
         }
     }
@@ -285,7 +287,7 @@ Popup {
                         required property string accentHex
                         readonly property bool isSelected: categoryList.currentIndex === index
 
-                        visible: root.advancedMode || index < 4
+                        visible: root.advancedMode || index < 5
                         height: ListView.view.height
                         width: visible ? pillRow.implicitWidth + 18 : 0
                         radius: 6
@@ -459,7 +461,7 @@ Popup {
 
                                 readonly property bool isSelected: ListView.isCurrentItem
 
-                                visible: root.advancedMode || index < 4
+                                visible: root.advancedMode || index < 5
                                 height: visible ? 54 : 0
                                 width: ListView.view.width
 
@@ -625,18 +627,20 @@ Popup {
 
                         Repeater {
                             model: categoryList.currentIndex === 0
-                                   ? [qsTr("TIMECODE / DVS"), qsTr("AUDIO Y SALIDAS")]
+                                   ? [qsTr("SYNC Y TEMPO"), qsTr("DECKS Y CARGA"), qsTr("CUE Y KEYLOCK"), qsTr("JOG Y PITCH"), qsTr("REJILLA Y CUES")]
                                    : (categoryList.currentIndex === 1
-                                      ? [qsTr("PERFILES Y USB")]
+                                      ? [qsTr("TIMECODE / DVS"), qsTr("AUDIO Y SALIDAS")]
                                       : (categoryList.currentIndex === 2
-                                         ? [qsTr("BIBLIOTECA"), qsTr("STEMS")]
-                                         : (categoryList.currentIndex === 6
-                                            ? [qsTr("GRABACIÓN"), qsTr("EMISIÓN"), qsTr("AUTODJ")]
-                                            : (categoryList.currentIndex === 3
-                                               ? (root.advancedMode
-                                                  ? [qsTr("INTERFAZ"), qsTr("ONDAS"), qsTr("INFO")]
-                                                  : [qsTr("INTERFAZ"), qsTr("INFO")])
-                                               : []))))
+                                         ? [qsTr("PERFILES Y USB")]
+                                         : (categoryList.currentIndex === 3
+                                            ? [qsTr("BIBLIOTECA"), qsTr("STEMS")]
+                                            : (categoryList.currentIndex === 7
+                                               ? [qsTr("GRABACIÓN"), qsTr("EMISIÓN"), qsTr("AUTODJ")]
+                                               : (categoryList.currentIndex === 4
+                                                  ? (root.advancedMode
+                                                     ? [qsTr("INTERFAZ"), qsTr("ONDAS"), qsTr("INFO")]
+                                                     : [qsTr("INTERFAZ"), qsTr("INFO")])
+                                                  : [])))))
 
                             Settings.UiButton {
                                 required property int index
@@ -735,101 +739,110 @@ Popup {
                         Layout.fillWidth: true
                         Layout.leftMargin: 6
 
+                        Settings.DjPreferences {
+                            id: djPreferencesSection
+                            anchors.fill: parent
+                            visible: categoryList.currentIndex === 0
+                            enabled: visible
+                            subTabIndex: root.subTabIndex
+                            advancedMode: root.advancedMode
+                        }
+
                         Settings.Vinyl {
                             id: vinylSection
                             anchors.fill: parent
-                            visible: categoryList.currentIndex === 0 && root.subTabIndex === 0
+                            visible: categoryList.currentIndex === 1 && root.subTabIndex === 0
                             enabled: visible
                         }
 
                         Settings.SoundHardware {
                             id: soundHardwareSection
                             anchors.fill: parent
-                            visible: categoryList.currentIndex === 0 && root.subTabIndex === 1
+                            visible: categoryList.currentIndex === 1 && root.subTabIndex === 1
                             enabled: visible
                         }
 
                         Settings.Controller {
                             id: controllerSection
                             anchors.fill: parent
-                            visible: categoryList.currentIndex === 1
+                            visible: categoryList.currentIndex === 2
                             enabled: visible
                         }
 
                         Settings.Library {
                             id: librarySection
                             anchors.fill: parent
-                            visible: categoryList.currentIndex === 2 && root.subTabIndex === 0
+                            visible: categoryList.currentIndex === 3 && root.subTabIndex === 0
                             enabled: visible
                         }
 
                         Settings.Stems {
                             id: stemsSection
                             anchors.fill: parent
-                            visible: categoryList.currentIndex === 2 && root.subTabIndex === 1
+                            visible: categoryList.currentIndex === 3 && root.subTabIndex === 1
                             enabled: visible
                         }
 
                         Settings.Interface {
                             id: interfaceSection
                             anchors.fill: parent
-                            visible: categoryList.currentIndex === 3 && root.subTabIndex === 0
+                            visible: categoryList.currentIndex === 4 && root.subTabIndex === 0
                             enabled: visible
                         }
 
                         Settings.Waveform {
                             id: waveformSection
                             anchors.fill: parent
-                            visible: categoryList.currentIndex === 3 && root.advancedMode && root.subTabIndex === 1
+                            visible: categoryList.currentIndex === 4 && root.advancedMode && root.subTabIndex === 1
                             enabled: visible
                         }
 
                         Settings.About {
                             id: aboutSection
                             anchors.fill: parent
-                            visible: categoryList.currentIndex === 3 && (root.advancedMode ? root.subTabIndex === 2 : root.subTabIndex === 1)
+                            visible: categoryList.currentIndex === 4 && (root.advancedMode ? root.subTabIndex === 2 : root.subTabIndex === 1)
                             enabled: visible
                         }
 
                         Settings.MixerEffect {
                             id: mixerEffectSection
                             anchors.fill: parent
-                            visible: root.advancedMode && categoryList.currentIndex === 4
+                            visible: root.advancedMode && categoryList.currentIndex === 5
                             enabled: visible
                         }
 
                         Settings.Analyzer {
                             id: analyzerSection
                             anchors.fill: parent
-                            visible: root.advancedMode && categoryList.currentIndex === 5
+                            visible: root.advancedMode && categoryList.currentIndex === 6
                             enabled: visible
                         }
 
                         Settings.Recording {
                             id: recordingSection
                             anchors.fill: parent
-                            visible: root.advancedMode && categoryList.currentIndex === 6 && root.subTabIndex === 0
+                            visible: root.advancedMode && categoryList.currentIndex === 7 && root.subTabIndex === 0
                             enabled: visible
                         }
 
                         Settings.Broadcast {
                             id: broadcastSection
                             anchors.fill: parent
-                            visible: root.advancedMode && categoryList.currentIndex === 6 && root.subTabIndex === 1
+                            visible: root.advancedMode && categoryList.currentIndex === 7 && root.subTabIndex === 1
                             enabled: visible
                         }
 
                         Settings.AutoDJ {
                             id: autoDjSection
                             anchors.fill: parent
-                            visible: root.advancedMode && categoryList.currentIndex === 6 && root.subTabIndex === 2
+                            visible: root.advancedMode && categoryList.currentIndex === 7 && root.subTabIndex === 2
                             enabled: visible
                         }
 
                         Settings.StatsPerformance {
                             id: statsPerformanceSection
                             anchors.fill: parent
-                            visible: root.advancedMode && categoryList.currentIndex === 7
+                            visible: root.advancedMode && categoryList.currentIndex === 8
                             enabled: visible
                         }
 
@@ -840,6 +853,7 @@ Popup {
                             root.categoryListRef = categoryList;
                             // [AI-GENERATED DISCLAIMER END: Autonomously generated by an AI agent]
                             root.categoryItems = [
+                                djPreferencesSection,
                                 vinylSection,
                                 controllerSection,
                                 librarySection,
@@ -849,21 +863,22 @@ Popup {
                                 recordingSection,
                                 statsPerformanceSection
                             ];
-                            vinylSection.activated.connect(function() { categoryList.currentIndex = 0; root.subTabIndex = 0; });
-                            soundHardwareSection.activated.connect(function() { categoryList.currentIndex = 0; root.subTabIndex = 1; });
-                            controllerSection.activated.connect(function() { categoryList.currentIndex = 1; root.subTabIndex = 0; });
-                            controllerSection.requestNavigateToAudio.connect(function() { categoryList.currentIndex = 0; root.subTabIndex = 1; });
-                            librarySection.activated.connect(function() { categoryList.currentIndex = 2; root.subTabIndex = 0; });
-                            stemsSection.activated.connect(function() { categoryList.currentIndex = 2; root.subTabIndex = 1; });
-                            interfaceSection.activated.connect(function() { categoryList.currentIndex = 3; root.subTabIndex = 0; });
-                            waveformSection.activated.connect(function() { root.advancedMode = true; categoryList.currentIndex = 3; root.subTabIndex = 1; });
-                            aboutSection.activated.connect(function() { categoryList.currentIndex = 3; root.subTabIndex = root.advancedMode ? 2 : 1; });
-                            mixerEffectSection.activated.connect(function() { root.advancedMode = true; categoryList.currentIndex = 4; root.subTabIndex = 0; });
-                            analyzerSection.activated.connect(function() { root.advancedMode = true; categoryList.currentIndex = 5; root.subTabIndex = 0; });
-                            recordingSection.activated.connect(function() { root.advancedMode = true; categoryList.currentIndex = 6; root.subTabIndex = 0; });
-                            broadcastSection.activated.connect(function() { root.advancedMode = true; categoryList.currentIndex = 6; root.subTabIndex = 1; });
-                            autoDjSection.activated.connect(function() { root.advancedMode = true; categoryList.currentIndex = 6; root.subTabIndex = 2; });
-                            statsPerformanceSection.activated.connect(function() { root.advancedMode = true; categoryList.currentIndex = 7; root.subTabIndex = 0; });
+                            djPreferencesSection.activated.connect(function() { categoryList.currentIndex = 0; root.subTabIndex = 0; });
+                            vinylSection.activated.connect(function() { categoryList.currentIndex = 1; root.subTabIndex = 0; });
+                            soundHardwareSection.activated.connect(function() { categoryList.currentIndex = 1; root.subTabIndex = 1; });
+                            controllerSection.activated.connect(function() { categoryList.currentIndex = 2; root.subTabIndex = 0; });
+                            controllerSection.requestNavigateToAudio.connect(function() { categoryList.currentIndex = 1; root.subTabIndex = 1; });
+                            librarySection.activated.connect(function() { categoryList.currentIndex = 3; root.subTabIndex = 0; });
+                            stemsSection.activated.connect(function() { categoryList.currentIndex = 3; root.subTabIndex = 1; });
+                            interfaceSection.activated.connect(function() { categoryList.currentIndex = 4; root.subTabIndex = 0; });
+                            waveformSection.activated.connect(function() { root.advancedMode = true; categoryList.currentIndex = 4; root.subTabIndex = 1; });
+                            aboutSection.activated.connect(function() { categoryList.currentIndex = 4; root.subTabIndex = root.advancedMode ? 2 : 1; });
+                            mixerEffectSection.activated.connect(function() { root.advancedMode = true; categoryList.currentIndex = 5; root.subTabIndex = 0; });
+                            analyzerSection.activated.connect(function() { root.advancedMode = true; categoryList.currentIndex = 6; root.subTabIndex = 0; });
+                            recordingSection.activated.connect(function() { root.advancedMode = true; categoryList.currentIndex = 7; root.subTabIndex = 0; });
+                            broadcastSection.activated.connect(function() { root.advancedMode = true; categoryList.currentIndex = 7; root.subTabIndex = 1; });
+                            autoDjSection.activated.connect(function() { root.advancedMode = true; categoryList.currentIndex = 7; root.subTabIndex = 2; });
+                            statsPerformanceSection.activated.connect(function() { root.advancedMode = true; categoryList.currentIndex = 8; root.subTabIndex = 0; });
                             if (root.pendingCategoryIndex >= 0) {
                                 categoryList.currentIndex = root.pendingCategoryIndex;
                                 root.subTabIndex = root.pendingSubTabIndex;
@@ -888,6 +903,12 @@ Popup {
     ListModel {
         id: sectionProperties
 
+        ListElement {
+            label: QT_TR_NOOP("Preferencias de DJ")
+            iconPath: "images/ui_icons/icon_sliders.svg"
+            accentHex: "#10B981"
+            subtext: QT_TR_NOOP("Sync, Tempo, Decks, Cues")
+        }
         ListElement {
             label: QT_TR_NOOP("Audio y DVS")
             iconPath: "images/ui_icons/icon_headphones.svg"

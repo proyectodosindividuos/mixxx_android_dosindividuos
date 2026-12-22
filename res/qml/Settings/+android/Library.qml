@@ -429,41 +429,32 @@ Category {
                 ColumnLayout {
                     id: backupCol
                     anchors.fill: parent
-                    anchors.margins: 12
-                    spacing: 10
+                    anchors.margins: 10
+                    spacing: 6
 
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 8
-                        Rectangle { width: 8; height: 8; radius: 4; color: "#3898EC" }
+                        Rectangle { width: 7; height: 7; radius: 4; color: "#12B76A" }
                         Text {
-                            text: qsTr("COPIA DE SEGURIDAD DE LA LIBRERÍA")
+                            text: qsTr("COPIA DE SEGURIDAD")
                             font.bold: true
                             font.pixelSize: 12
-                            font.letterSpacing: 0.6
+                            font.letterSpacing: 0.5
                             color: "#EEF2F7"
-                            Layout.fillWidth: true
                         }
-                    }
-
-                    Text {
-                        text: qsTr("Guarda pistas, BPM, tonalidad, cues, playlists, cajas y ajustes en %1 para restaurar después.").arg(Mixxx.MobileLibrary.backupDirectory)
-                        font.pixelSize: 11
-                        color: "#98A2B3"
-                        wrapMode: Text.WordWrap
-                        Layout.fillWidth: true
-                    }
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 12
-
+                        SettingComponents.InfoBubble {
+                            tooltipTitle: qsTr("Copia de seguridad")
+                            tooltipText: qsTr("Guarda pistas, BPM, tonalidad, cues, playlists, cajas y ajustes en %1 para restaurar después.").arg(Mixxx.MobileLibrary.backupDirectory)
+                        }
+                        Item { Layout.fillWidth: true }
                         SettingComponents.UiButton {
-                            Layout.preferredHeight: 38
+                            Layout.preferredHeight: 30
                             accentColor: "#12B76A"
                             variant: "primary"
                             enabled: !Mixxx.MobileLibrary.backupRunning
-                            text: Mixxx.MobileLibrary.backupRunning ? qsTr("CREANDO COPIA...") : qsTr("HACER COPIA AHORA")
+                            fontSize: 10
+                            text: Mixxx.MobileLibrary.backupRunning ? qsTr("CREANDO...") : qsTr("HACER COPIA AHORA")
                             onClicked: {
                                 root.backupError = false;
                                 root.backupMessage = qsTr("Creando copia de seguridad...");
@@ -593,7 +584,7 @@ Category {
                             backgroundColor: "#14303a"
                             normalColor: "#80deea"
                             font.bold: true
-                            text: Mixxx.MobileLibrary.rekordboxDrivesLoading ? qsTr("Looking…") : qsTr("🔍 Find sticks")
+                            text: Mixxx.MobileLibrary.rekordboxDrivesLoading ? qsTr("Buscando...") : qsTr("Buscar USB")
                             onClicked: {
                                 driveBackupCard.message = "";
                                 Mixxx.MobileLibrary.refreshRekordboxDrives();
@@ -712,7 +703,7 @@ Category {
                     spacing: 10
 
                     Text {
-                        text: qsTr("🔍 Search & organization")
+                        text: qsTr("Búsqueda y organización")
                         font.bold: true
                         font.pixelSize: 14
                         color: Theme.white

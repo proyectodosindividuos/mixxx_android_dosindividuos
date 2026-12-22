@@ -669,14 +669,37 @@ Category {
                             anchors.margins: 12
                             spacing: 10
 
-                            Text {
-                                text: qsTr("🌈 COLOR PALETTES")
-                                font.bold: true
-                                font.pixelSize: 13
-                                color: "#ea80fc"
+                            RowLayout {
+                                Layout.fillWidth: true
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: qsTr("COLORES")
+                                    font.bold: true
+                                    font.pixelSize: 13
+                                    color: "#ea80fc"
+                                }
+                                UiButton {
+                                    Layout.preferredWidth: 108
+                                    Layout.preferredHeight: 30
+                                    fontSize: 11
+                                    accentColor: "#38BDF8"
+                                    checked: true
+                                    text: qsTr("Slipmats...")
+                                    onClicked: {
+                                        let p = root;
+                                        while (p) {
+                                            if (typeof p.openSlipmatPicker === "function") {
+                                                p.openSlipmatPicker();
+                                                return;
+                                            }
+                                            p = p.mainWindow || p.parent;
+                                        }
+                                    }
+                                }
                             }
 
                             RowLayout {
+                                visible: false
                                 Layout.fillWidth: true
                                 Text { Layout.fillWidth: true; text: qsTr("Track palette"); color: Theme.white; font.pixelSize: 13 }
                                 ColorPaletteComboBox {
@@ -687,6 +710,7 @@ Category {
                             }
 
                             RowLayout {
+                                visible: false
                                 Layout.fillWidth: true
                                 Text { Layout.fillWidth: true; text: qsTr("Hotcue palette"); color: Theme.white; font.pixelSize: 13 }
                                 ColorPaletteComboBox {
@@ -853,7 +877,7 @@ Category {
 
                             RowLayout {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Allow TrackSense scan on track load (off = manual only)"); color: Theme.white; font.pixelSize: 13 }
+                                Text { Layout.fillWidth: true; text: qsTr("TrackSense al cargar"); color: Theme.white; font.pixelSize: 13 }
                                 RatioChoice {
                                     id: trackSenseAutoScanInput
                                     options: ["on", "off"]

@@ -101,6 +101,9 @@ class QmlPlayerProxy : public QObject {
 
     Q_INVOKABLE void jumpToSection(int sectionIndex);
     Q_INVOKABLE bool phraseSync();
+    Q_INVOKABLE void smartSyncTap(bool preferBarAlign = true);
+    Q_INVOKABLE bool alignToNearestBar();
+    Q_INVOKABLE void disableSync();
     Q_INVOKABLE void armPreTrigger(const QString& action);
     Q_INVOKABLE void cancelPreTrigger();
     Q_INVOKABLE void scanTrackSense(bool replaceAiCues = true);

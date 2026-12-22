@@ -331,15 +331,15 @@ Category {
                 }
             }
 
-            // Learn controller: a mapping made by pressing each control
+            // Learn controller: hidden per user request
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 52
                 border.color: learnMouse.containsMouse ? "#00e5ff" : "#273a4b"
                 border.width: 1
                 color: learnMouse.pressed ? "#1d2a36" : "#181f26"
-                radius: 12
-                visible: root.selectedController == null
+                radius: 8
+                visible: false
 
                 RowLayout {
                     anchors.fill: parent
@@ -351,7 +351,7 @@ Category {
                         color: "#00e5ff"
                         font.bold: true
                         font.pixelSize: 14
-                        text: qsTr("🎛 Learn controller")
+                        text: qsTr("Learn controller")
                     }
                     Text {
                         Layout.fillWidth: true
@@ -370,15 +370,15 @@ Category {
                 }
             }
 
-            // ================= GUÍA PASO A PASO DE CONEXIÓN =================
+            // ================= GUÍA PASO A PASO DE CONEXIÓN (oculta; integrada en tooltip) =================
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: guideContent.implicitHeight + 24
                 color: "#181f26"
-                radius: 12
+                radius: 8
                 border.color: "#273a4b"
                 border.width: 1
-                visible: root.selectedController == null
+                visible: false
 
                 ColumnLayout {
                     id: guideContent
@@ -391,7 +391,7 @@ Category {
                         Layout.fillWidth: true
 
                         Text {
-                            text: qsTr("💡 How do I connect my DJ controller to Android properly?")
+                            text: qsTr("How do I connect my DJ controller to Android properly?")
                             font.pixelSize: 14
                             font.bold: true
                             color: "#90caf9"

@@ -476,6 +476,169 @@ bool QmlPlayerProxy::phraseSync() {
     return true;
 }
 
+void QmlPlayerProxy::smartSyncTap(bool preferBarAlign) {
+    if (!m_pTrackPlayer) {
+        return;
+    }
+    const QString myGroup = m_pTrackPlayer->getGroup();
+    const bool mySyncOn = ControlObject::get(ConfigKey(myGroup, QStringLiteral("sync_enabled"))) > 0.0;
+
+    if (mySyncOn) {
+        // When SYNC is already ON, NEVER disable it — align both grids cleanly.
+        if (preferBarAlign) {
+            alignToNearestBar();
+        } else {
+            ControlObject::set(ConfigKey(myGroup, QStringLiteral("beatsync_phase")), 1.0);
+        }
+        return;
+    }
+
+    // Find reference deck (the deck that was NOT pressed keeps its BPM unchanged).
+    QString refGroup;
+    QString fallbackGroup;
+    double refBpm = 0.0;
+    double fallbackBpm = 0.0;
+    for (int d = 1; d <= 4; ++d) {
+        const QString g = QStringLiteral("[Channel%1]").arg(d);
+        if (g == myGroup) {
+            continue;
+        }
+        if (ControlObject::get(ConfigKey(g, QStringLiteral("track_loaded"))) <= 0.0) {
+            continue;
+        }
+        const double b = ControlObject::get(ConfigKey(g, QStringLiteral("bpm")));
+        if (b <= 20.0) {
+            continue;
+        }
+        const bool playing = ControlObject::get(ConfigKey(g, QStringLiteral("play_indicator"))) > 0.0;
+        if (playing) {
+            refGroup = g;
+            refBpm = b;
+            break;
+        }
+        if (fallbackGroup.isEmpty()) {
+            fallbackGroup = g;
+            fallbackBpm = b;
+        }
+    }
+    if (refGroup.isEmpty()) {
+        refGroup = fallbackGroup;
+        refBpm = fallbackBpm;
+    }
+
+    // If no other loaded deck has BPM, fall back to toggling this deck on.
+    if (refGroup.isEmpty() || refBpm <= 20.0) {
+        ControlObject::set(ConfigKey(myGroup, QStringLiteral("sync_enabled")), 1.0);
+        return;
+    }
+
+    // Turn ON SYNC on the reference deck first and mark it as soft leader so its tempo stays fixed.
+    ControlObject::set(ConfigKey(refGroup, QStringLiteral("sync_enabled")), 1.0);
+    ControlObject::set(ConfigKey(refGroup, QStringLiteral("sync_leader")), 1.0);
+
+    // Enable SYNC on this deck.
+    ControlObject::set(ConfigKey(myGroup, QStringLiteral("sync_enabled")), 1.0);
+
+    // Match BPM explicitly regardless of higher/lower tempo (handles paused reference deck edge cases).
+    const double myCurBpm = ControlObject::get(ConfigKey(myGroup, QStringLiteral("bpm")));
+    const double myCurRatio = ControlObject::get(ConfigKey(myGroup, QStringLiteral("rate_ratio")));
+    if (myCurBpm > 20.0 && myCurRatio > 0.05) {
+        const double baseBpm = myCurBpm / myCurRatio;
+        if (baseBpm > 20.0) {
+            double multiplier = 1.0;
+            if (baseBpm / refBpm > 1.414) {
+                multiplier = 2.0;
+            } else if (baseBpm / refBpm < 0.707) {
+                multiplier = 0.5;
+            }
+            const double targetRatio = (refBpm * multiplier) / baseBpm;
+            if (targetRatio > 0.1 && targetRatio < 4.0) {
+                ControlObject::set(ConfigKey(myGroup, QStringLiteral("rate_ratio")), targetRatio);
+            }
+        }
+    }
+
+    // Optionally align to nearest Bar 1 if both decks are playing.
+    const bool myPlaying = ControlObject::get(ConfigKey(myGroup, QStringLiteral("play_indicator"))) > 0.0;
+    const bool refPlaying = ControlObject::get(ConfigKey(refGroup, QStringLiteral("play_indicator"))) > 0.0;
+    if (preferBarAlign && myPlaying && refPlaying) {
+        alignToNearestBar();
+    }
+}
+
+bool QmlPlayerProxy::alignToNearestBar() {
+    if (!m_pTrackPlayer) {
+        return false;
+    }
+    const QString myGroup = m_pTrackPlayer->getGroup();
+    QString refGroup;
+    for (int d = 1; d <= 4; ++d) {
+        const QString g = QStringLiteral("[Channel%1]").arg(d);
+        if (g == myGroup) {
+            continue;
+        }
+        if (ControlObject::get(ConfigKey(g, QStringLiteral("track_loaded"))) > 0.0 &&
+                ControlObject::get(ConfigKey(g, QStringLiteral("play_indicator"))) > 0.0) {
+            refGroup = g;
+            break;
+        }
+    }
+    if (refGroup.isEmpty()) {
+        for (int d = 1; d <= 4; ++d) {
+            const QString g = QStringLiteral("[Channel%1]").arg(d);
+            if (g != myGroup && ControlObject::get(ConfigKey(g, QStringLiteral("track_loaded"))) > 0.0) {
+                refGroup = g;
+                break;
+            }
+        }
+    }
+    if (refGroup.isEmpty()) {
+        return false;
+    }
+
+    // 1. Lock sub-beat phase immediately using Mixxx's engine phase sync.
+    ControlObject::set(ConfigKey(myGroup, QStringLiteral("beatsync_phase")), 1.0);
+
+    // 2. Align bar phase (0..3) to nearest Bar 1 relative to reference deck.
+    const double myPos = ControlObject::get(ConfigKey(myGroup, QStringLiteral("playposition")));
+    const double myDur = ControlObject::get(ConfigKey(myGroup, QStringLiteral("duration")));
+    const double myBpm = ControlObject::get(ConfigKey(myGroup, QStringLiteral("bpm")));
+    const double refPos = ControlObject::get(ConfigKey(refGroup, QStringLiteral("playposition")));
+    const double refDur = ControlObject::get(ConfigKey(refGroup, QStringLiteral("duration")));
+    const double refBpm = ControlObject::get(ConfigKey(refGroup, QStringLiteral("bpm")));
+
+    if (myDur > 0.0 && myBpm > 20.0 && refDur > 0.0 && refBpm > 20.0) {
+        auto barPhaseOf = [](double pos, double dur, double bpm) -> int {
+            const double totalBeats = pos * dur * (bpm / 60.0);
+            int idx = static_cast<int>(std::floor(totalBeats + 0.5)) % 4;
+            if (idx < 0) {
+                idx += 4;
+            }
+            return idx;
+        };
+        const int myBarBeat = barPhaseOf(myPos, myDur, myBpm);
+        const int refBarBeat = barPhaseOf(refPos, refDur, refBpm);
+        int delta = refBarBeat - myBarBeat;
+        if (delta > 2) {
+            delta -= 4;
+        } else if (delta < -2) {
+            delta += 4;
+        }
+        if (delta != 0) {
+            ControlObject::set(ConfigKey(myGroup, QStringLiteral("beatjump")), delta);
+        }
+    }
+    return true;
+}
+
+void QmlPlayerProxy::disableSync() {
+    if (!m_pTrackPlayer) {
+        return;
+    }
+    const QString myGroup = m_pTrackPlayer->getGroup();
+    ControlObject::set(ConfigKey(myGroup, QStringLiteral("sync_enabled")), 0.0);
+}
+
 void QmlPlayerProxy::armPreTrigger(const QString& action) {
     const QString trimmed = action.trimmed();
     if (m_armedPreTrigger == trimmed) {

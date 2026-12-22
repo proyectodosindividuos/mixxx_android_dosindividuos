@@ -1048,25 +1048,44 @@ Rectangle {
                                 group: root.group
                                 indicatorVisible: true
 
-                                // Perfectly centered 1:1 rotating Slipmat inside the chrome strobe ring (never overlaps groove lines or rim)
+                                // Perfectly centered 1:1 rotating Slipmat with strict circular mask inside the chrome strobe ring
                                 indicator: Item {
                                     width: platterSpinny.width
                                     height: platterSpinny.height
 
-                                    Image {
+                                    Item {
                                         anchors.centerIn: parent
                                         width: Math.round(parent.width * 0.82)
                                         height: width
-                                        source: {
-                                            const u = Theme.activeSlipmatUrl || "";
-                                            if (u.startsWith("file://") || u.startsWith("content://") || u.startsWith("assets:") || u.startsWith("qrc:")) {
-                                                return u;
+
+                                        Image {
+                                            id: slipmatSrcImg
+                                            anchors.fill: parent
+                                            visible: false
+                                            source: {
+                                                const u = Theme.activeSlipmatUrl || "";
+                                                if (u.startsWith("file://") || u.startsWith("content://") || u.startsWith("assets:") || u.startsWith("qrc:")) {
+                                                    return u;
+                                                }
+                                                return Qt.resolvedUrl("../../" + u);
                                             }
-                                            return Qt.resolvedUrl("../../" + u);
+                                            fillMode: Image.PreserveAspectCrop
+                                            smooth: true
+                                            mipmap: true
                                         }
-                                        fillMode: Image.PreserveAspectCrop
-                                        smooth: true
-                                        mipmap: true
+
+                                        Rectangle {
+                                            id: slipmatCircleMask
+                                            anchors.fill: parent
+                                            radius: width / 2
+                                            visible: false
+                                        }
+
+                                        OpacityMask {
+                                            anchors.fill: parent
+                                            source: slipmatSrcImg
+                                            maskSource: slipmatCircleMask
+                                        }
                                     }
                                 }
                             }
@@ -1089,7 +1108,7 @@ Rectangle {
                             }
                         }
 
-                        // TOP-LEFT ROUND BUTTON: SYNC (compact 1:1 circle)
+                        // TOP-LEFT ROUND BUTTON: SYNC (Smart SYNC: tap=match+lock both, tap when ON=align Bar 1, hold=disable)
                         ReloopBtn {
                             anchors.top: parent.top
                             anchors.left: parent.left
@@ -1100,25 +1119,39 @@ Rectangle {
                             z: 4
                             active: syncControl.value > 0
                             pressed: syncMa.pressed
-                            ledColor: root.syncPhaseReleased ? "#F59E0B" : "#38BDF8"
+                            ledColor: syncLeaderControl.value > 0 ? "#F59E0B" : "#38BDF8"
+                            Mixxx.ControlProxy { id: syncLeaderControl; group: root.group; key: "sync_leader" }
                             Text {
                                 anchors.centerIn: parent
                                 text: "SYNC"
                                 font.bold: true
                                 font.pixelSize: 7
-                                color: parent.active ? (root.syncPhaseReleased ? "#FEF3C7" : "#E0F7FF") : "#CBD5E1"
+                                color: parent.active ? (syncLeaderControl.value > 0 ? "#FEF3C7" : "#E0F7FF") : "#CBD5E1"
                             }
                             MouseArea {
                                 id: syncMa
                                 anchors.fill: parent
+                                pressAndHoldInterval: Theme.syncHoldDisableMs
                                 onClicked: {
-                                    if (Mixxx.ControllerLearning.active) { Mixxx.ControllerLearning.tapUiControl(root.group, "sync_enabled"); return; }
-                                    if (syncControl.value > 0 && root.syncPhaseReleased) {
-                                        beatSyncPhaseControl.trigger();
-                                        root.syncPhaseReleased = false;
+                                    if (Mixxx.ControllerLearning.active) {
+                                        Mixxx.ControllerLearning.tapUiControl(root.group, "smart_sync");
+                                        return;
+                                    }
+                                    if (Theme.smartSyncMode && root.deckPlayer) {
+                                        root.deckPlayer.smartSyncTap(Theme.syncBarAlign);
                                     } else {
                                         syncControl.value = syncControl.value > 0 ? 0 : 1;
-                                        root.syncPhaseReleased = false;
+                                    }
+                                }
+                                onPressAndHold: {
+                                    if (Mixxx.ControllerLearning.active) {
+                                        Mixxx.ControllerLearning.tapUiControl(root.group, "sync_disable");
+                                        return;
+                                    }
+                                    if (root.deckPlayer) {
+                                        root.deckPlayer.disableSync();
+                                    } else {
+                                        syncControl.value = 0;
                                     }
                                 }
                             }

@@ -7,6 +7,7 @@ import QtQuick.Dialogs
 import QtQuick.Layouts
 import QtQuick.Window
 import QtQuick.Shapes
+import Qt5Compat.GraphicalEffects
 import "Theme"
 
 Item {
@@ -541,11 +542,6 @@ Item {
                             MenuItem {
                                 text: qsTr("CTL")
                                 onTriggered: root.viewMode = 0
-                            }
-                            MenuSeparator {}
-                            MenuItem {
-                                text: qsTr("Slipmats…")
-                                onTriggered: slipmatPopup.open()
                             }
                         }
                     }
@@ -2117,6 +2113,10 @@ Item {
         }
     }
 
+    function openSlipmatPicker() {
+        slipmatPopup.open();
+    }
+
     FileDialog {
         id: slipmatFileDialog
         title: qsTr("Seleccionar imagen de Slipmat")
@@ -2126,7 +2126,14 @@ Item {
             const urlStr = selectedFile.toString();
             if (urlStr.length > 0) {
                 const list = (Theme.customSlipmats || []).slice();
-                const name = urlStr.split("/").pop().replace(/\.[^.]+$/, "") || "Custom";
+                let name = "";
+                try {
+                    const decoded = decodeURIComponent(urlStr.split("/").pop());
+                    if (decoded.indexOf(":") < 0 && decoded.indexOf("image") !== 0) {
+                        name = decoded.replace(/\.[^.]+$/, "");
+                    }
+                } catch (e) {}
+                if (!name) name = qsTr("Slipmat #%1").arg(list.length + 1);
                 list.push({ id: "custom_" + Date.now(), name: name, url: urlStr });
                 Theme.customSlipmats = list;
                 Theme.activeSlipmatUrl = urlStr;
@@ -2244,19 +2251,38 @@ Item {
                             anchors.margins: 6
                             spacing: 4
 
-                            Image {
+                            Item {
                                 Layout.alignment: Qt.AlignHCenter
                                 Layout.preferredWidth: 60
                                 Layout.preferredHeight: 60
-                                source: {
-                                    const u = modelData.url || "";
-                                    if (u.startsWith("file://") || u.startsWith("content://") || u.startsWith("assets:") || u.startsWith("qrc:")) {
-                                        return u;
+
+                                Image {
+                                    id: slipThumbSrc
+                                    anchors.fill: parent
+                                    visible: false
+                                    source: {
+                                        const u = modelData.url || "";
+                                        if (u.startsWith("file://") || u.startsWith("content://") || u.startsWith("assets:") || u.startsWith("qrc:")) {
+                                            return u;
+                                        }
+                                        return Qt.resolvedUrl("../" + u);
                                     }
-                                    return Qt.resolvedUrl("../" + u);
+                                    fillMode: Image.PreserveAspectCrop
+                                    smooth: true
                                 }
-                                fillMode: Image.PreserveAspectCrop
-                                smooth: true
+
+                                Rectangle {
+                                    id: slipThumbMask
+                                    anchors.fill: parent
+                                    radius: width / 2
+                                    visible: false
+                                }
+
+                                OpacityMask {
+                                    anchors.fill: parent
+                                    source: slipThumbSrc
+                                    maskSource: slipThumbMask
+                                }
                             }
 
                             Text {

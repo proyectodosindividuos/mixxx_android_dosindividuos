@@ -65,6 +65,9 @@ QtObject {
     property int waveformBpmLabelMode: 1
     property bool beatgridBarOnlyChanges: true
     property string quantizeGridValue: "1"
+    property bool smartSyncMode: true
+    property bool syncBarAlign: true
+    property int syncHoldDisableMs: 450
     property var favoriteFxIds: []
     property string activeSlipmatUrl: "images/slipmats/slipmat_black_classic.png"
     property var customSlipmats: []
