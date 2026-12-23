@@ -1,10 +1,10 @@
 {
-  "version_code": 177,
-  "version_name": "2.5.27-beta.3-m1.12.0",
-  "apk_name": "mixxx-android-v2.5.27-beta.3-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.27-beta.3-m1.12.0/mixxx-android-v2.5.27-beta.3-m1.12.0-signed.apk",
+  "version_code": 178,
+  "version_name": "2.5.27-beta.4-m1.12.0",
+  "apk_name": "mixxx-android-v2.5.27-beta.4-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.27-beta.4-m1.12.0/mixxx-android-v2.5.27-beta.4-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
-  "size": 334316842,
-  "sha256": "aada064e8180cc5c8c7f90a61942d908a356d9a76f5065da6cb8537b0b4e8f3c",
-  "notes": "v2.5.27-beta.3-m1.12.0 (Actual)\n- Agrega boton LIBRE / ESCENA en Puntos del Salon (y toggle al re-tocar el punto activo) para soltar el punto fijo y retomar el movimiento de la escena.\n- Agrega boton DETENER en la toolbar de Escenas (y toggle al re-tocar la escena activa) para dejar la jerarquia en Control en Vivo.\n- Registra los nuevos controles MIDI Learn clear_venue_target y stop_scene en LearnController.qml.\n\nv2.5.27-beta.2-m1.12.0\n- Corrige la altura de las 2 pestanas superiores en el Rack DMX v2 (fijas a 28px) para que las 3 columnas de configuracion ocupen todo el alto disponible.\n\nv2.5.27-beta.1-m1.12.0\n- Rack DMX v2: mapa 17CH corregido, 3 ejes independientes, dimmer multiplicativo, Beat Sync multicolor, reglas FX a DMX, 120 escenas y guardado dual .dmx.json + MP3."
+  "size": 334353706,
+  "sha256": "698e218581cea105af35a96e079b23c3f72f17ae52fedfbf9aecc5c9e94dfc62",
+  "notes": "v2.5.27-beta.4-m1.12.0 (Actual)\n- Nuevo analizador de espectro FFT real en vivo (20 Hz - 20 kHz) en EQ Color: boton vectorial de onda junto a LOW, MID y HIGH que abre el modal con pestanas L/M/H, manijas MIN/MAX en Hz, umbral superior, Gain, Fall y medidor vertical.\n- Rediseño de Control en Vivo a 5 columnas independientes a altura completa con scroll horizontal suave (EQ Color, Beat Sync y Laser, Dimmer y Strobe CH6, Motores 3-Ejes, Reglas FX a DMX) para eliminar todo recorte vertical.\n- Permite guardar rangos de frecuencia FFT globalmente (eq_spectrum.json) o dentro de la escena activa, con nuevos controles MIDI Learn.\n\nv2.5.27-beta.3-m1.12.0\n- Agrega boton LIBRE / ESCENA en Puntos del Salon y boton DETENER en Escenas (ambos con toggle) para volver a Control en Vivo.\n\nv2.5.27-beta.2-m1.12.0\n- Corrige la altura de las 2 pestanas superiores en el Rack DMX v2 (fijas a 28px) para aprovechar todo el alto disponible."
 }
