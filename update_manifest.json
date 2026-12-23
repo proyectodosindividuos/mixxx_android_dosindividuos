@@ -1,10 +1,10 @@
 {
-  "version_code": 170,
-  "version_name": "2.5.22-m1.12.0",
-  "apk_name": "mixxx-android-v2.5.22-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.22-m1.12.0/mixxx-android-v2.5.22-m1.12.0-signed.apk",
+  "version_code": 171,
+  "version_name": "2.5.23-m1.12.0",
+  "apk_name": "mixxx-android-v2.5.23-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.23-m1.12.0/mixxx-android-v2.5.23-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
   "size": 334206250,
-  "sha256": "820f6e456a1a19e8a9f88e5cb6fad7b6de7b65c9dfe9ec6ab22a9c11bf710647",
-  "notes": "v2.5.22-m1.12.0 (Actual)\n- Corrige bloqueo en Optimizando controles DJ causado por font.pixelSize decimal (9.5 -> 10) en MainWindow.qml.\n- Corrige selector de efectos en ReloopSingleDeckBooth.qml usando EffectSlotProxy y EffectSelector reales de Mixxx (con Favoritos).\n\nv2.5.21-m1.12.0\n- Recorte nativo de Slipmats en Java (Bitmap + Canvas + Matrix 1024x1024 JPEG) reemplazando grabToImage sobre textura oculta.\n\nv2.5.20-m1.12.0\n- Nueva vista ancha 1 Deck Modo LINK (1D1 / 1D2) en Reloop con pads RGB de 7 modos, LCD 7-segmentos RP-8000, Mixer 2 columnas, 12 botones Beatgrid y unidad FX."
+  "sha256": "d0f474bb4afe9eedda0de792f03756e10595a62fda7de5fc96fed707009a5cff",
+  "notes": "v2.5.23-m1.12.0 (Actual)\n- Fix definitivo del reseteo de la app al crear o borrar slipmats: QmlAutoReload ahora solo vigila archivos .qml, .js y qmldir e ignora imagenes de usuario (slipmats, png, jpg).\n\nv2.5.22-m1.12.0\n- Corrige bloqueo en Optimizando controles DJ (font.pixelSize decimal -> entero) y usa EffectSelector real en ReloopSingleDeckBooth.\n\nv2.5.21-m1.12.0\n- Recorte nativo de Slipmats en Java (Bitmap + Canvas + Matrix 1024x1024 JPEG) reemplazando grabToImage sobre textura oculta."
 }
