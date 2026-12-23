@@ -144,6 +144,8 @@ QmlDmxProxy::QmlDmxProxy(QObject* parent)
     initDefaultLightingState();
     initDefaultVenueTargets();
     loadVenueTargetsJson();
+    initDefaultEqBands();
+    loadEqBandsJson();
     initControls();
     buildDefaultDemoScenes();
 
@@ -562,6 +564,22 @@ void QmlDmxProxy::initControls() {
     addPush("assign_deck2", [this]() { assignSceneToDeck(2); });
     addPush("clear_venue_target", [this]() { clearVenueTarget(); });
     addPush("stop_scene", [this]() { stopScene(); });
+    addPush("eq_spec_open", [this]() {
+        m_eqSpecRequestBand = 0;
+        emit eqSpecPopupRequested(0);
+    });
+    addPush("eq_spec_band_low", [this]() {
+        m_eqSpecRequestBand = 0;
+        emit eqSpecPopupRequested(0);
+    });
+    addPush("eq_spec_band_mid", [this]() {
+        m_eqSpecRequestBand = 1;
+        emit eqSpecPopupRequested(1);
+    });
+    addPush("eq_spec_band_high", [this]() {
+        m_eqSpecRequestBand = 2;
+        emit eqSpecPopupRequested(2);
+    });
     addPush("pan_target", [this]() { cycleVenueTarget(QStringLiteral("pan")); });
     addPush("tilt1_target", [this]() { cycleVenueTarget(QStringLiteral("tilt1")); });
     addPush("tilt2_target", [this]() { cycleVenueTarget(QStringLiteral("tilt2")); });
@@ -1223,8 +1241,139 @@ void QmlDmxProxy::applyStateSnapshot(const QVariantMap& state) {
     m_tricolorEq = m_lightingState.value(QStringLiteral("eq_tricolor_active")).toInt() > 0;
     setStrobe(m_lightingState.value(QStringLiteral("strobe_rate")).toDouble() > 0.05);
     syncToggleControls();
+    if (state.contains(QStringLiteral("eq_bands")) && state.value(QStringLiteral("eq_bands")).canConvert<QVariantMap>()) {
+        const QVariantMap sceneBands = state.value(QStringLiteral("eq_bands")).toMap();
+        for (const char* bk : {"low", "mid", "high"}) {
+            const QString bKey = QString::fromLatin1(bk);
+            if (sceneBands.contains(bKey)) {
+                m_eqBandsConfig.insert(bKey, sceneBands.value(bKey).toMap());
+            }
+        }
+        emit eqBandsChanged();
+    }
     emit lightingStateChanged();
     sendWsSyncState(sent);
+}
+
+void QmlDmxProxy::initDefaultEqBands() {
+    m_eqBandsConfig = QVariantMap{
+            {QStringLiteral("low"), QVariantMap{
+                    {QStringLiteral("minHz"), 20.0},
+                    {QStringLiteral("maxHz"), 250.0},
+                    {QStringLiteral("thresh"), 0.12},
+                    {QStringLiteral("gain"), 1.4},
+                    {QStringLiteral("fall"), 0.55},
+            }},
+            {QStringLiteral("mid"), QVariantMap{
+                    {QStringLiteral("minHz"), 250.0},
+                    {QStringLiteral("maxHz"), 2500.0},
+                    {QStringLiteral("thresh"), 0.12},
+                    {QStringLiteral("gain"), 1.3},
+                    {QStringLiteral("fall"), 0.55},
+            }},
+            {QStringLiteral("high"), QVariantMap{
+                    {QStringLiteral("minHz"), 2500.0},
+                    {QStringLiteral("maxHz"), 16000.0},
+                    {QStringLiteral("thresh"), 0.10},
+                    {QStringLiteral("gain"), 1.5},
+                    {QStringLiteral("fall"), 0.60},
+            }},
+    };
+}
+
+void QmlDmxProxy::loadEqBandsJson() {
+    QFile f(m_lightsDirectory + QStringLiteral("/eq_spectrum.json"));
+    if (!f.open(QIODevice::ReadOnly)) {
+        return;
+    }
+    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+    if (!doc.isObject()) {
+        return;
+    }
+    const QVariantMap loaded = doc.object().toVariantMap();
+    for (const char* bk : {"low", "mid", "high"}) {
+        const QString bKey = QString::fromLatin1(bk);
+        if (loaded.contains(bKey) && loaded.value(bKey).canConvert<QVariantMap>()) {
+            m_eqBandsConfig.insert(bKey, loaded.value(bKey).toMap());
+        }
+    }
+}
+
+void QmlDmxProxy::saveEqBandsJson() {
+    QFile f(m_lightsDirectory + QStringLiteral("/eq_spectrum.json"));
+    if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        f.write(QJsonDocument(QJsonObject::fromVariantMap(m_eqBandsConfig)).toJson(QJsonDocument::Indented));
+    }
+}
+
+void QmlDmxProxy::setSpectrumPopupOpen(bool open) {
+    if (m_spectrumPopupOpen != open) {
+        m_spectrumPopupOpen = open;
+        emit spectrumPopupOpenChanged();
+    }
+}
+
+void QmlDmxProxy::setEqBandParam(const QString& band, const QString& key, double value) {
+    if (!m_eqBandsConfig.contains(band)) {
+        return;
+    }
+    QVariantMap cfg = m_eqBandsConfig.value(band).toMap();
+    double v = value;
+    if (key == QLatin1String("minHz")) {
+        v = qBound(20.0, value, 19500.0);
+        if (v > cfg.value(QStringLiteral("maxHz"), 20000.0).toDouble() - 10.0) {
+            v = cfg.value(QStringLiteral("maxHz"), 20000.0).toDouble() - 10.0;
+        }
+    } else if (key == QLatin1String("maxHz")) {
+        v = qBound(30.0, value, 20000.0);
+        if (v < cfg.value(QStringLiteral("minHz"), 20.0).toDouble() + 10.0) {
+            v = cfg.value(QStringLiteral("minHz"), 20.0).toDouble() + 10.0;
+        }
+    } else if (key == QLatin1String("thresh")) {
+        v = qBound(0.0, value, 0.95);
+    } else if (key == QLatin1String("gain")) {
+        v = qBound(0.2, value, 4.0);
+    } else if (key == QLatin1String("fall")) {
+        v = qBound(0.05, value, 0.95);
+    }
+    cfg.insert(key, v);
+    m_eqBandsConfig.insert(band, cfg);
+    saveEqBandsJson();
+    emit eqBandsChanged();
+}
+
+void QmlDmxProxy::resetEqBandDefaults(const QString& band) {
+    if (band == QLatin1String("low")) {
+        m_eqBandsConfig.insert(band, QVariantMap{
+                {QStringLiteral("minHz"), 20.0}, {QStringLiteral("maxHz"), 250.0},
+                {QStringLiteral("thresh"), 0.12}, {QStringLiteral("gain"), 1.4}, {QStringLiteral("fall"), 0.55}});
+    } else if (band == QLatin1String("mid")) {
+        m_eqBandsConfig.insert(band, QVariantMap{
+                {QStringLiteral("minHz"), 250.0}, {QStringLiteral("maxHz"), 2500.0},
+                {QStringLiteral("thresh"), 0.12}, {QStringLiteral("gain"), 1.3}, {QStringLiteral("fall"), 0.55}});
+    } else if (band == QLatin1String("high")) {
+        m_eqBandsConfig.insert(band, QVariantMap{
+                {QStringLiteral("minHz"), 2500.0}, {QStringLiteral("maxHz"), 16000.0},
+                {QStringLiteral("thresh"), 0.10}, {QStringLiteral("gain"), 1.5}, {QStringLiteral("fall"), 0.60}});
+    }
+    saveEqBandsJson();
+    emit eqBandsChanged();
+}
+
+void QmlDmxProxy::saveEqBandsToCurrentScene() {
+    if (m_slaveMode || !ensureCustomBank()) {
+        return;
+    }
+    if (m_activeSceneIndex >= 0 && m_activeSceneIndex < m_playableFunctions.size()) {
+        auto& fn = m_playableFunctions[m_activeSceneIndex];
+        fn.stateSnapshot.insert(QStringLiteral("eq_bands"), m_eqBandsConfig);
+        m_functionsById[fn.id] = fn;
+        saveCustomScenesJson();
+        setStatus(tr("Rangos EQ guardados en escena: %1").arg(fn.name));
+    } else {
+        saveEqBandsJson();
+        setStatus(tr("Rangos EQ guardados globalmente"));
+    }
 }
 
 void QmlDmxProxy::stopScene() {
@@ -1813,6 +1962,45 @@ void QmlDmxProxy::onTick() {
     double eMid = 0.0;
     double eHigh = 0.0;
 
+    // --- Live FFT Spectrum analysis (Main Mix lock-free tap) --------------------------------
+    const QVariantMap lowCfg = m_eqBandsConfig.value(QStringLiteral("low")).toMap();
+    const QVariantMap midCfg = m_eqBandsConfig.value(QStringLiteral("mid")).toMap();
+    const QVariantMap highCfg = m_eqBandsConfig.value(QStringLiteral("high")).toMap();
+    const float visualFall = static_cast<float>(qBound(0.1,
+            (lowCfg.value(QStringLiteral("fall"), 0.55).toDouble() +
+             midCfg.value(QStringLiteral("fall"), 0.55).toDouble() +
+             highCfg.value(QStringLiteral("fall"), 0.60).toDouble()) / 3.0,
+            0.95));
+    const bool fftHasAudio = m_spectrumAnalyzer.update(visualFall);
+    const double fftLow = m_spectrumAnalyzer.computeBandEnergy(0,
+            static_cast<float>(lowCfg.value(QStringLiteral("minHz"), 20.0).toDouble()),
+            static_cast<float>(lowCfg.value(QStringLiteral("maxHz"), 250.0).toDouble()),
+            static_cast<float>(lowCfg.value(QStringLiteral("gain"), 1.4).toDouble()),
+            static_cast<float>(lowCfg.value(QStringLiteral("thresh"), 0.12).toDouble()),
+            static_cast<float>(lowCfg.value(QStringLiteral("fall"), 0.55).toDouble()));
+    const double fftMid = m_spectrumAnalyzer.computeBandEnergy(1,
+            static_cast<float>(midCfg.value(QStringLiteral("minHz"), 250.0).toDouble()),
+            static_cast<float>(midCfg.value(QStringLiteral("maxHz"), 2500.0).toDouble()),
+            static_cast<float>(midCfg.value(QStringLiteral("gain"), 1.3).toDouble()),
+            static_cast<float>(midCfg.value(QStringLiteral("thresh"), 0.12).toDouble()),
+            static_cast<float>(midCfg.value(QStringLiteral("fall"), 0.55).toDouble()));
+    const double fftHigh = m_spectrumAnalyzer.computeBandEnergy(2,
+            static_cast<float>(highCfg.value(QStringLiteral("minHz"), 2500.0).toDouble()),
+            static_cast<float>(highCfg.value(QStringLiteral("maxHz"), 16000.0).toDouble()),
+            static_cast<float>(highCfg.value(QStringLiteral("gain"), 1.5).toDouble()),
+            static_cast<float>(highCfg.value(QStringLiteral("thresh"), 0.10).toDouble()),
+            static_cast<float>(highCfg.value(QStringLiteral("fall"), 0.60).toDouble()));
+    if (m_spectrumPopupOpen) {
+        const auto& bars = m_spectrumAnalyzer.bars();
+        if (m_spectrumBars.size() != static_cast<qsizetype>(bars.size())) {
+            m_spectrumBars.resize(static_cast<qsizetype>(bars.size()));
+        }
+        for (size_t i = 0; i < bars.size(); ++i) {
+            m_spectrumBars[static_cast<qsizetype>(i)] = static_cast<double>(bars[i]);
+        }
+        emit spectrumChanged();
+    }
+
     const bool frozen = m_slaveMode || m_blackout || !showMaster;
     if (frozen) {
         // BLACKOUT / SHOW MASTER OFF: zero light, laser and strobe, freeze motors where they are.
@@ -1871,9 +2059,15 @@ void QmlDmxProxy::onTick() {
         const double eqL = eqParam(m_pCh1EqLow, m_pCh2EqLow);
         const double eqM = eqParam(m_pCh1EqMid, m_pCh2EqMid);
         const double eqH = eqParam(m_pCh1EqHigh, m_pCh2EqHigh);
-        eLow = eqL * qBound(0.0, 0.35 * vu + (inBeatFlash ? 0.65 : 0.0), 1.0);
-        eMid = eqM * qBound(0.0, vu * 1.1, 1.0);
-        eHigh = eqH * qBound(0.0, vu * 0.5 + qBound(0.0, (m_vuEnvFast - m_vuEnvSlow) * 4.0, 0.5), 1.0);
+        if (fftHasAudio) {
+            eLow = eqL * fftLow;
+            eMid = eqM * fftMid;
+            eHigh = eqH * fftHigh;
+        } else {
+            eLow = eqL * qBound(0.0, 0.35 * vu + (inBeatFlash ? 0.65 : 0.0), 1.0);
+            eMid = eqM * qBound(0.0, vu * 1.1, 1.0);
+            eHigh = eqH * qBound(0.0, vu * 0.5 + qBound(0.0, (m_vuEnvFast - m_vuEnvSlow) * 4.0, 0.5), 1.0);
+        }
 
         const bool eqOn = I("eq_tricolor_active", 1) > 0;
         if (eqOn) {

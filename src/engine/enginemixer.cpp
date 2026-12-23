@@ -22,6 +22,9 @@
 #include "engine/sidechain/enginesidechain.h"
 #include "engine/sync/enginesync.h"
 #include "mixer/playermanager.h"
+#ifdef __ANDROID__
+#include "qml/dmxspectrumtap.h"
+#endif
 #include "moc_enginemixer.cpp"
 #include "preferences/configobject.h"
 #include "preferences/usersettings.h"
@@ -762,6 +765,10 @@ void EngineMixer::process(const std::size_t bufferSize) {
                     m_sampleRate,
                     mainFeatures);
         }
+#ifdef __ANDROID__
+        mixxx::qml::DmxSpectrumTap::pushStereo(
+                m_main.data(), iFrames, static_cast<int>(m_sampleRate));
+#endif
 
         // Balance values
         CSAMPLE balright = 1.;

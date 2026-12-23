@@ -14,6 +14,8 @@
 #include <memory>
 #include <vector>
 
+#include "qml/dmxspectrumtap.h"
+
 class ControlObject;
 class ControlProxy;
 class ControlPushButton;
@@ -92,6 +94,12 @@ class QmlDmxProxy : public QObject {
     Q_PROPERTY(bool wsConnected READ wsConnected NOTIFY wsConnectionChanged)
     Q_PROPERTY(QString pcHost READ pcHost WRITE setPcHost NOTIFY wsConnectionChanged)
 
+    // Live FFT Spectrum Analyzer for EQ COLOR bands (LOW / MID / HIGH)
+    Q_PROPERTY(QVariantList spectrumBars READ spectrumBars NOTIFY spectrumChanged)
+    Q_PROPERTY(bool spectrumPopupOpen READ spectrumPopupOpen WRITE setSpectrumPopupOpen NOTIFY spectrumPopupOpenChanged)
+    Q_PROPERTY(QVariantMap eqBandsConfig READ eqBandsConfig NOTIFY eqBandsChanged)
+    Q_PROPERTY(int eqSpecRequestBand READ eqSpecRequestBand NOTIFY eqSpecPopupRequested)
+
   public:
     explicit QmlDmxProxy(QObject* parent = nullptr);
     ~QmlDmxProxy() override;
@@ -138,6 +146,12 @@ class QmlDmxProxy : public QObject {
     QString trackAssignStatus() const { return m_trackAssignStatus; }
     bool wsConnected() const { return m_wsConnected; }
     QString pcHost() const { return m_pcHost; }
+    QVariantList spectrumBars() const { return m_spectrumBars; }
+    bool spectrumPopupOpen() const { return m_spectrumPopupOpen; }
+    QVariantMap eqBandsConfig() const { return m_eqBandsConfig; }
+    int eqSpecRequestBand() const { return m_eqSpecRequestBand; }
+
+    void setSpectrumPopupOpen(bool open);
 
     void setBlackout(bool on);
     void setStrobe(bool on);
@@ -189,6 +203,11 @@ class QmlDmxProxy : public QObject {
     Q_INVOKABLE bool assignSceneToDeck(int deck1Based);
     Q_INVOKABLE void checkTrackSceneForDeck(int deck1Based, const QString& filePath);
 
+    // Live FFT EQ Band Config
+    Q_INVOKABLE void setEqBandParam(const QString& band, const QString& key, double value);
+    Q_INVOKABLE void resetEqBandDefaults(const QString& band);
+    Q_INVOKABLE void saveEqBandsToCurrentScene();
+
   signals:
     void connectionChanged();
     void statusChanged();
@@ -200,6 +219,10 @@ class QmlDmxProxy : public QObject {
     void lightingStateChanged();
     void venueTargetsChanged();
     void wsConnectionChanged();
+    void spectrumChanged();
+    void spectrumPopupOpenChanged();
+    void eqBandsChanged();
+    void eqSpecPopupRequested(int bandIndex);
 
   private slots:
     void onTick();
@@ -212,6 +235,9 @@ class QmlDmxProxy : public QObject {
     void initDefaultVenueTargets();
     void loadVenueTargetsJson();
     void saveVenueTargetsJson();
+    void initDefaultEqBands();
+    void loadEqBandsJson();
+    void saveEqBandsJson();
     void buildDefaultDemoScenes();
     void applySceneValues(const DmxFunction& fn, QByteArray& universe);
     void applyColorByIndex(int colorIdx, QByteArray& out) const;
@@ -370,6 +396,13 @@ class QmlDmxProxy : public QObject {
     QVariantMap m_deckScene[2];
     QString m_deckSceneSource[2];
     int m_lastAppliedDeck = 0;
+
+    // Live FFT Spectrum Analyzer state
+    DmxSpectrumAnalyzer m_spectrumAnalyzer;
+    QVariantList m_spectrumBars;
+    bool m_spectrumPopupOpen = false;
+    QVariantMap m_eqBandsConfig;
+    int m_eqSpecRequestBand = 0;
 };
 
 } // namespace qml
