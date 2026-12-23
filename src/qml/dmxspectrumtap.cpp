@@ -4,7 +4,7 @@
 #include <cmath>
 #include <vector>
 
-#include "tools/kiss_fftr.h"
+#include "../../lib/qm-dsp/ext/kissfft/tools/kiss_fftr.h"
 
 namespace mixxx {
 namespace qml {
