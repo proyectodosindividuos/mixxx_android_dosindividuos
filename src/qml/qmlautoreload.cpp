@@ -17,8 +17,13 @@ QmlAutoReload::QmlAutoReload()
     connect(&m_autoReloader, &AutoFileReloader::fileChanged, this, &QmlAutoReload::triggered);
 };
 
-QUrl QmlAutoReload::intercept(const QUrl& url, QQmlAbstractUrlInterceptor::DataType) {
+QUrl QmlAutoReload::intercept(const QUrl& url, QQmlAbstractUrlInterceptor::DataType dataType) {
     if (!url.isLocalFile()) {
+        return url;
+    }
+    if (dataType != QQmlAbstractUrlInterceptor::QmlFile &&
+            dataType != QQmlAbstractUrlInterceptor::JavaScriptFile &&
+            dataType != QQmlAbstractUrlInterceptor::QmldirFile) {
         return url;
     }
     QString filePath = url.toLocalFile();
