@@ -240,7 +240,10 @@ Rectangle {
         // 1. MASTER TOP BAR
         RowLayout {
             Layout.fillWidth: true
+            Layout.fillHeight: false
+            Layout.minimumHeight: 30
             Layout.preferredHeight: 30
+            Layout.maximumHeight: 30
             spacing: 5
 
             Image {
@@ -358,14 +361,19 @@ Rectangle {
             }
         }
 
-        // 2. TWO-TAB BAR
+        // 2. TWO-TAB BAR (strictly fixed height so it never steals space from controls)
         RowLayout {
             Layout.fillWidth: true
+            Layout.fillHeight: false
+            Layout.minimumHeight: 28
             Layout.preferredHeight: 28
+            Layout.maximumHeight: 28
             spacing: 6
 
             RackBtn {
-                Layout.fillWidth: true; Layout.fillHeight: true; fontPx: 10
+                Layout.fillWidth: true; Layout.fillHeight: false
+                Layout.minimumHeight: 28; Layout.preferredHeight: 28; Layout.maximumHeight: 28
+                fontPx: 10
                 label: "1. CONTROL EN VIVO (EQ · DIMMER · BEAT · FX · MOTORES 3-EJES)"
                 bgColor: root.activeTab === 0 ? "#003B46" : root.bgBtnIdle
                 borderColor: root.activeTab === 0 ? root.accentCyan : root.borderIdle
@@ -373,7 +381,9 @@ Rectangle {
                 onClicked: root.activeTab = 0
             }
             RackBtn {
-                Layout.fillWidth: true; Layout.fillHeight: true; fontPx: 10
+                Layout.fillWidth: true; Layout.fillHeight: false
+                Layout.minimumHeight: 28; Layout.preferredHeight: 28; Layout.maximumHeight: 28
+                fontPx: 10
                 label: "2. ESCENAS & SALON (" + (Mixxx.Dmx.scenes || []).length + " ESCENAS · PUNTOS · MP3)"
                 bgColor: root.activeTab === 1 ? "#003B46" : root.bgBtnIdle
                 borderColor: root.activeTab === 1 ? root.accentCyan : root.borderIdle
@@ -397,6 +407,7 @@ Rectangle {
                 // COL 1: COLOR & BEAT
                 Rectangle {
                     Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1
+                    clip: true
                     radius: 8; color: root.bgPanel; border.color: root.borderPanel; border.width: 1
 
                     ColumnLayout {
@@ -405,7 +416,11 @@ Rectangle {
                         // EQ COLOR CARD
                         Rectangle {
                             Layout.fillWidth: true
+                            Layout.fillHeight: false
+                            Layout.minimumHeight: 118
                             Layout.preferredHeight: 118
+                            Layout.maximumHeight: 126
+                            clip: true
                             radius: 6; color: root.bgCard; border.color: root.borderPanel; border.width: 1
 
                             ColumnLayout {
@@ -616,6 +631,7 @@ Rectangle {
                 // COL 2: DIMMER & FX RULES
                 Rectangle {
                     Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1
+                    clip: true
                     radius: 8; color: root.bgPanel; border.color: root.borderPanel; border.width: 1
 
                     ColumnLayout {
@@ -624,7 +640,11 @@ Rectangle {
                         // DIMMER MULTIPLICATIVO
                         Rectangle {
                             Layout.fillWidth: true
-                            Layout.preferredHeight: 136
+                            Layout.fillHeight: false
+                            Layout.minimumHeight: 132
+                            Layout.preferredHeight: 134
+                            Layout.maximumHeight: 142
+                            clip: true
                             radius: 6; color: root.bgCard; border.color: root.borderPanel; border.width: 1
 
                             ColumnLayout {
@@ -821,6 +841,7 @@ Rectangle {
                 // COL 3: 3-AXIS INDEPENDENT MOTORS
                 Rectangle {
                     Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1
+                    clip: true
                     radius: 8; color: root.bgPanel; border.color: root.borderPanel; border.width: 1
 
                     ColumnLayout {
@@ -865,7 +886,11 @@ Rectangle {
             // LIVE PRIORITY HIERARCHY BAR (1 -> 6)
             Rectangle {
                 Layout.fillWidth: true
+                Layout.fillHeight: false
+                Layout.minimumHeight: 24
                 Layout.preferredHeight: 24
+                Layout.maximumHeight: 24
+                clip: true
                 radius: 6
                 color: root.bgCard
                 border.color: Mixxx.Dmx.livePriorityLevel >= 6 ? root.accentRed : root.borderPanel
@@ -912,7 +937,12 @@ Rectangle {
 
             // Toolbar
             RowLayout {
-                Layout.fillWidth: true; spacing: 4
+                Layout.fillWidth: true
+                Layout.fillHeight: false
+                Layout.minimumHeight: 28
+                Layout.preferredHeight: 28
+                Layout.maximumHeight: 28
+                spacing: 4
                 RackBtn {
                     Layout.preferredHeight: 26; Layout.preferredWidth: 58; fontPx: 9; label: "PREV"
                     fgColor: root.accentCyan; midiKey: "scene_prev"
@@ -969,7 +999,11 @@ Rectangle {
 
             // Category filter strip
             ListView {
-                Layout.fillWidth: true; Layout.preferredHeight: 24
+                Layout.fillWidth: true
+                Layout.fillHeight: false
+                Layout.minimumHeight: 26
+                Layout.preferredHeight: 26
+                Layout.maximumHeight: 26
                 orientation: ListView.Horizontal; spacing: 4; clip: true
                 model: ["Todas"].concat(Mixxx.Dmx.sceneCategories || [])
                 delegate: RackBtn {
@@ -1038,7 +1072,13 @@ Rectangle {
 
             // Venue Targets calibration strip
             Rectangle {
-                Layout.fillWidth: true; Layout.preferredHeight: 34; radius: 6
+                Layout.fillWidth: true
+                Layout.fillHeight: false
+                Layout.minimumHeight: 34
+                Layout.preferredHeight: 34
+                Layout.maximumHeight: 34
+                clip: true
+                radius: 6
                 color: root.bgCard; border.color: root.borderPanel; border.width: 1
 
                 RowLayout {
