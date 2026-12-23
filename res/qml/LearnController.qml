@@ -179,6 +179,8 @@ Rectangle {
                 ["dmx:tilt2_target", qsTr("DMX Tilt 2 Target")],
                 ["dmx:scene_prev", qsTr("DMX Scene Prev")],
                 ["dmx:scene_next", qsTr("DMX Scene Next")],
+                ["dmx:stop_scene", qsTr("DMX Stop Scene (Live Control)")],
+                ["dmx:clear_venue_target", qsTr("DMX Release Venue Target")],
                 ["dmx:capture_scene", qsTr("DMX Capture Scene")],
                 ["dmx:assign_deck1", qsTr("DMX Assign Scene D1")],
                 ["dmx:assign_deck2", qsTr("DMX Assign Scene D2")],

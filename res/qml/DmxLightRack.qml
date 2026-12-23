@@ -974,6 +974,15 @@ Rectangle {
                     fgColor: root.accentRed
                     onClicked: Mixxx.Dmx.deleteCurrentScene()
                 }
+                RackBtn {
+                    readonly property bool hasScene: Mixxx.Dmx.activeSceneIndex >= 0
+                    Layout.preferredHeight: 26; Layout.preferredWidth: 78; fontPx: 9; label: "DETENER"
+                    bgColor: hasScene ? "#3B141B" : root.bgBtnIdle
+                    borderColor: hasScene ? root.accentRed : root.borderIdle
+                    fgColor: hasScene ? "#FF8A9A" : root.textMuted
+                    midiKey: "stop_scene"
+                    onClicked: Mixxx.Dmx.stopScene()
+                }
 
                 Item { Layout.fillWidth: true }
 
@@ -1083,12 +1092,24 @@ Rectangle {
 
                 RowLayout {
                     anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8; spacing: 5
+                    readonly property bool isTargetPinned: (st.pan_mode === 0 && st.tilt1_mode === 0 && st.tilt2_mode === 0 &&
+                        (st.pan_target || "").length > 0 && st.pan_target === st.tilt1_target && st.pan_target === st.tilt2_target)
+                    readonly property string activeTargetName: isTargetPinned ? (st.pan_target || "") : ""
                     Text { color: root.accentYellow; font.bold: true; font.pixelSize: 9; text: "PUNTOS DEL SALON:" }
+                    RackBtn {
+                        Layout.preferredHeight: 24; Layout.preferredWidth: 92; fontPx: 8
+                        label: "LIBRE / ESCENA"
+                        bgColor: !parent.isTargetPinned ? "#003B46" : root.bgBtnIdle
+                        borderColor: !parent.isTargetPinned ? root.accentCyan : root.borderIdle
+                        fgColor: !parent.isTargetPinned ? root.accentCyan : root.textPrimary
+                        midiKey: "clear_venue_target"
+                        onClicked: Mixxx.Dmx.clearVenueTarget()
+                    }
                     Repeater {
                         model: root.targetNames
                         RackBtn {
                             required property string modelData
-                            readonly property bool sel: root.selectedTarget === modelData
+                            readonly property bool sel: parent.activeTargetName === modelData
                             Layout.preferredHeight: 24; fontPx: 8
                             label: modelData
                             bgColor: sel ? "#3B3300" : root.bgBtnIdle

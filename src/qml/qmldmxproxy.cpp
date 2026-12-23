@@ -351,11 +351,54 @@ void QmlDmxProxy::applyVenueTarget(const QString& name) {
     if (!m_venueTargets.contains(name)) {
         return;
     }
+    // Toggle off if all 3 axes are already pinned (FIJO) to this venue target
+    const bool alreadyPinned =
+            m_lightingState.value(QStringLiteral("pan_mode")).toInt() == 0 &&
+            m_lightingState.value(QStringLiteral("tilt1_mode")).toInt() == 0 &&
+            m_lightingState.value(QStringLiteral("tilt2_mode")).toInt() == 0 &&
+            m_lightingState.value(QStringLiteral("pan_target")).toString() == name &&
+            m_lightingState.value(QStringLiteral("tilt1_target")).toString() == name &&
+            m_lightingState.value(QStringLiteral("tilt2_target")).toString() == name;
+    if (alreadyPinned) {
+        clearVenueTarget();
+        return;
+    }
     for (const char* prefix : {"pan", "tilt1", "tilt2"}) {
         setLightingParam(QString::fromLatin1(prefix) + QStringLiteral("_mode"), 0);
         setLightingParam(QString::fromLatin1(prefix) + QStringLiteral("_target"), name);
     }
     setLightingParam(QStringLiteral("motors_parked"), 0);
+    setStatus(tr("Fijado en punto: %1").arg(name));
+}
+
+void QmlDmxProxy::clearVenueTarget() {
+    if (m_slaveMode) {
+        return;
+    }
+    if (m_activeSceneIndex >= 0 && m_activeSceneIndex < m_playableFunctions.size() &&
+            !m_playableFunctions[m_activeSceneIndex].stateSnapshot.isEmpty()) {
+        const QVariantMap snap = m_playableFunctions[m_activeSceneIndex].stateSnapshot;
+        for (const char* prefix : {"pan", "tilt1", "tilt2"}) {
+            const QString p = QString::fromLatin1(prefix);
+            for (const char* suffix : {"_mode", "_deg", "_beats", "_dir", "_target", "_center"}) {
+                const QString k = p + QString::fromLatin1(suffix);
+                if (snap.contains(k)) {
+                    setLightingParam(k, snap.value(k));
+                }
+            }
+        }
+        if (snap.contains(QStringLiteral("tilt_link"))) {
+            setLightingParam(QStringLiteral("tilt_link"), snap.value(QStringLiteral("tilt_link")));
+        }
+        setLightingParam(QStringLiteral("motors_parked"), 0);
+        setStatus(tr("Movimiento de escena restaurado: %1").arg(m_playableFunctions[m_activeSceneIndex].name));
+        return;
+    }
+    for (const char* prefix : {"pan", "tilt1", "tilt2"}) {
+        setLightingParam(QString::fromLatin1(prefix) + QStringLiteral("_target"), QString());
+    }
+    setLightingParam(QStringLiteral("motors_parked"), 0);
+    setStatus(tr("Punto del salon liberado (Control en Vivo)"));
 }
 
 double QmlDmxProxy::resolveAxisCenter(const QString& prefix, int axisIdx, double fallback) const {
@@ -517,6 +560,8 @@ void QmlDmxProxy::initControls() {
     });
     addPush("assign_deck1", [this]() { assignSceneToDeck(1); });
     addPush("assign_deck2", [this]() { assignSceneToDeck(2); });
+    addPush("clear_venue_target", [this]() { clearVenueTarget(); });
+    addPush("stop_scene", [this]() { stopScene(); });
     addPush("pan_target", [this]() { cycleVenueTarget(QStringLiteral("pan")); });
     addPush("tilt1_target", [this]() { cycleVenueTarget(QStringLiteral("tilt1")); });
     addPush("tilt2_target", [this]() { cycleVenueTarget(QStringLiteral("tilt2")); });
@@ -1182,8 +1227,25 @@ void QmlDmxProxy::applyStateSnapshot(const QVariantMap& state) {
     sendWsSyncState(sent);
 }
 
+void QmlDmxProxy::stopScene() {
+    if (m_slaveMode) {
+        return;
+    }
+    m_activeSceneIndex = -1;
+    m_chaserStepIndex = 0;
+    m_lastAppliedDeck = 0;
+    setLightingParam(QStringLiteral("current_scene"), -1);
+    emit activeSceneChanged();
+    setStatus(tr("Escena detenida — Control en Vivo"));
+}
+
 void QmlDmxProxy::triggerScene(int index) {
     if (index < 0 || index >= m_playableFunctions.size()) {
+        return;
+    }
+    // Toggle off when clicking the scene that is already active
+    if (index == m_activeSceneIndex) {
+        stopScene();
         return;
     }
     m_activeSceneIndex = index;

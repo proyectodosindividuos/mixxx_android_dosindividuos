@@ -181,6 +181,8 @@ class QmlDmxProxy : public QObject {
     // Venue Target Points calibration
     Q_INVOKABLE void calibrateVenueTarget(const QString& name, int pan, int tilt1, int tilt2);
     Q_INVOKABLE void applyVenueTarget(const QString& name);
+    Q_INVOKABLE void clearVenueTarget();
+    Q_INVOKABLE void stopScene();
     Q_INVOKABLE void cycleVenueTarget(const QString& axisPrefix);
 
     // Dual Per-Track Scene Assignment (Sidecar .dmx.json + MP3 TXXX)
