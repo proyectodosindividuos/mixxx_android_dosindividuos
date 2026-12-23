@@ -1,10 +1,10 @@
 {
-  "version_code": 173,
-  "version_name": "2.5.25-m1.12.0",
-  "apk_name": "mixxx-android-v2.5.25-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.25-m1.12.0/mixxx-android-v2.5.25-m1.12.0-signed.apk",
+  "version_code": 174,
+  "version_name": "2.5.26-m1.12.0",
+  "apk_name": "mixxx-android-v2.5.26-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.26-m1.12.0/mixxx-android-v2.5.26-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
   "size": 334210346,
-  "sha256": "f7feb1ff87601f39cfe2a421c8fed14f24da7f9a6532c19438868ed6233c0ba6",
-  "notes": "v2.5.25-m1.12.0 (Actual)\n- Auto-conexion uDMX al arranque cuando el adaptador USB esta fisicamente conectado (sin pedir permisos si no hay aparato).\n- Boton DMX siempre visible en la barra superior (excepto en LINK Esclavo) con estado visual: verde conectado, rosa rack abierto, gris desconectado.\n\nv2.5.24-m1.12.0\n- Corrige vista 1-Deck (Reloop): 8 pads RGB completos, 7 modos clicables sincronizados con Reloop Ready, Hotcues reales, Slipmat circular y 3 ranuras FX.\n\nv2.5.23-m1.12.0\n- Fix definitivo del reseteo de la app al crear o borrar slipmats (QmlAutoReload ignora imagenes de usuario)."
+  "sha256": "1d9c929ae709a86ff095af181d340a08655d7bd77817941689aa32a2b72e9782",
+  "notes": "v2.5.26-m1.12.0 (Actual)\n- Vista 1-Deck (Reloop) unificada al estilo exacto del DualDeck: chasis negro anodizado (#111317), bordes #2A2F38/#343A45, botones radius 3 y pads con textura 3D pad_silicone_3d.png.\n- Padding ultra-compacto para mostrar sin recorte los 8 pads RGB completos (2x4) y las 3 ranuras FX con barra inferior D/W, PFL, 1, 2 y M.\n- Elimina el boton redundante de rango Pitch: ahora se pulsa el propio LCD LED 7-segmentos, muestra brevemente +/-8%, +/-16% o +/-50% y regresa a los numeros.\n\nv2.5.25-m1.12.0\n- Auto-conexion uDMX al arranque cuando el adaptador USB esta conectado y boton DMX siempre visible en la barra superior.\n\nv2.5.24-m1.12.0\n- Corrige vista 1-Deck (Reloop): 7 modos clicables sincronizados con Reloop Ready, Hotcues reales y Slipmat circular."
 }
