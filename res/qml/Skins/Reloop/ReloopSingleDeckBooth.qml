@@ -102,7 +102,22 @@ Rectangle {
     Mixxx.ControlProxy { id: bpmHalveControl; group: root.group; key: "beats_set_halve" }
     Mixxx.ControlProxy { id: beatGridCancelControl; group: root.group; key: "beatgrid_cancel" }
     Mixxx.ControlProxy { id: beatGridSaveControl; group: root.group; key: "beatgrid_save" }
-    Mixxx.ControlProxy { id: padModeControl; group: root.group; key: "pad_mode"; onValueChanged: { if (value >= 0 && value <= 6) root.padMode = Math.round(value); } }
+    // Trigger ControlObjects for bidirectional controller <-> screen pad mode sync
+    Mixxx.SkinControlCreator { group: root.group; key: "pad_mode_hotcue"; buttonMode: Mixxx.SkinControlCreator.Trigger }
+    Mixxx.SkinControlCreator { group: root.group; key: "pad_mode_stems"; buttonMode: Mixxx.SkinControlCreator.Trigger }
+    Mixxx.SkinControlCreator { group: root.group; key: "pad_mode_autoloop"; buttonMode: Mixxx.SkinControlCreator.Trigger }
+    Mixxx.SkinControlCreator { group: root.group; key: "pad_mode_manualloop"; buttonMode: Mixxx.SkinControlCreator.Trigger }
+    Mixxx.SkinControlCreator { group: root.group; key: "pad_mode_sampler"; buttonMode: Mixxx.SkinControlCreator.Trigger }
+    Mixxx.SkinControlCreator { group: root.group; key: "pad_mode_looproll"; buttonMode: Mixxx.SkinControlCreator.Trigger }
+    Mixxx.SkinControlCreator { group: root.group; key: "pad_mode_pitchplay"; buttonMode: Mixxx.SkinControlCreator.Trigger }
+
+    Mixxx.ControlProxy { group: root.group; key: "pad_mode_hotcue"; onValueChanged: { if (value > 0) root.padMode = 0; } }
+    Mixxx.ControlProxy { group: root.group; key: "pad_mode_stems"; onValueChanged: { if (value > 0) root.padMode = 1; } }
+    Mixxx.ControlProxy { group: root.group; key: "pad_mode_autoloop"; onValueChanged: { if (value > 0) root.padMode = 2; } }
+    Mixxx.ControlProxy { group: root.group; key: "pad_mode_manualloop"; onValueChanged: { if (value > 0) root.padMode = 3; } }
+    Mixxx.ControlProxy { group: root.group; key: "pad_mode_sampler"; onValueChanged: { if (value > 0) root.padMode = 4; } }
+    Mixxx.ControlProxy { group: root.group; key: "pad_mode_looproll"; onValueChanged: { if (value > 0) root.padMode = 5; } }
+    Mixxx.ControlProxy { group: root.group; key: "pad_mode_pitchplay"; onValueChanged: { if (value > 0) root.padMode = 6; } }
 
     // Blinking Play LED when paused
     Timer {
@@ -289,16 +304,17 @@ Rectangle {
         }
     }
 
-    // Reusable FX Slot Row inside the right panel (uses real Mixxx EffectSlotProxy + EffectSelector)
     component FxSlotRow: RowLayout {
         id: fxSlot
         property int slotNum: 1
         readonly property string slotGroup: "[EffectRack1_EffectUnit" + root.fxUnitNum + "_Effect" + slotNum + "]"
         readonly property Mixxx.EffectSlotProxy slotProxy: Mixxx.EffectsManager.getEffectSlot(root.fxUnitNum, slotNum)
         Mixxx.ControlProxy { id: slotEnCtrl; group: fxSlot.slotGroup; key: "enabled" }
-        spacing: 5
+        spacing: 4
         Layout.fillWidth: true
-        Layout.preferredHeight: 30
+        Layout.preferredHeight: 24
+        Layout.minimumHeight: 22
+        Layout.maximumHeight: 26
 
         BoothBtn {
             Layout.preferredWidth: 34
@@ -325,8 +341,8 @@ Rectangle {
         }
 
         Item {
-            Layout.preferredWidth: 30
-            Layout.preferredHeight: 30
+            Layout.preferredWidth: 24
+            Layout.preferredHeight: 24
             Skin.ControlKnob {
                 anchors.fill: parent
                 group: fxSlot.slotGroup
@@ -565,7 +581,8 @@ Rectangle {
                                     required property var modelData
                                     Layout.fillWidth: true
                                     Layout.fillHeight: true
-                                    Layout.minimumHeight: 24
+                                    Layout.minimumHeight: 18
+                                    Layout.preferredHeight: 22
                                     pressed: alMa.pressed
                                     label: modelData.lbl
                                     Mixxx.ControlProxy { id: alCtrl; group: root.group; key: modelData.k }
@@ -587,7 +604,8 @@ Rectangle {
                             BoothBtn {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
-                                Layout.minimumHeight: 24
+                                Layout.minimumHeight: 18
+                                Layout.preferredHeight: 20
                                 pressed: linMa.pressed
                                 label: "IN"
                                 ledColor: root.amberLed
@@ -596,7 +614,8 @@ Rectangle {
                             BoothBtn {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
-                                Layout.minimumHeight: 24
+                                Layout.minimumHeight: 18
+                                Layout.preferredHeight: 20
                                 pressed: loutMa.pressed
                                 label: "OUT"
                                 ledColor: root.amberLed
@@ -732,7 +751,10 @@ Rectangle {
 
                     RowLayout {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 20
+                        Layout.preferredHeight: 22
+                        Layout.minimumHeight: 22
+                        Layout.maximumHeight: 22
+                        z: 5
                         spacing: 2
                         Repeater {
                             model: [
@@ -752,120 +774,148 @@ Rectangle {
                                 ledColor: modelData.col
                                 label: modelData.lbl
                                 fontSize: 7
+                                border.color: active ? modelData.col : "#3B4A62"
                                 MouseArea {
                                     anchors.fill: parent
+                                    z: 6
                                     onClicked: {
-                                        if (Mixxx.ControllerLearning.tapUiControl(root.group, "pad_mode")) return;
+                                        const modeKeys = ["pad_mode_hotcue", "pad_mode_stems", "pad_mode_autoloop", "pad_mode_manualloop", "pad_mode_sampler", "pad_mode_looproll", "pad_mode_pitchplay"];
+                                        if (Mixxx.ControllerLearning.tapUiControl(root.group, modeKeys[modelData.m])) return;
                                         root.padMode = modelData.m;
-                                        padModeControl.value = modelData.m;
-                                        root.sendCtrl("pad_mode", modelData.m);
+                                        root.sendCtrl(modeKeys[modelData.m], 1);
                                     }
                                 }
                             }
                         }
                     }
 
-                    // 8 strictly 1:1 square RGB Performance Pads
-                    GridLayout {
-                        id: padGrid
+                    // 8 strictly 1:1 square RGB Performance Pads — sized from REAL height & width (ZERO clipping!)
+                    Item {
+                        id: padGridWrap
                         Layout.fillWidth: true
-                        Layout.preferredHeight: Math.floor((width - 15) / 2) + 5
-                        columns: 4
-                        rowSpacing: 5
-                        columnSpacing: 5
+                        Layout.fillHeight: true
+                        Layout.minimumHeight: 82
+                        Layout.preferredHeight: 112
+                        clip: true
 
-                        Repeater {
-                            model: 8
-                            delegate: Rectangle {
-                                id: rgbPad
-                                required property int index
-                                readonly property int pIdx: index + 1
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: width
-                                radius: 8
-                                border.width: 1.5
-                                property color padBaseColor: {
-                                    if (root.padMode === 0) {
-                                        const c = ["#EF4444", "#F97316", "#EAB308", "#10B981", "#06B6D4", "#3B82F6", "#8B5CF6", "#EC4899"];
-                                        return c[index];
-                                    }
-                                    if (root.padMode === 1) {
-                                        const c = ["#06B6D4", "#10B981", "#F59E0B", "#EC4899", "#334155", "#334155", "#334155", "#334155"];
-                                        return c[index];
-                                    }
-                                    if (root.padMode === 2) return "#0284C7";
-                                    if (root.padMode === 3) return index < 4 ? "#D97706" : "#334155";
-                                    if (root.padMode === 4) return "#7C3AED";
-                                    if (root.padMode === 5) return "#E11D48";
-                                    return index === 4 ? "#06B6D4" : "#4F46E5";
-                                }
-                                border.color: Qt.lighter(padBaseColor, 1.3)
-                                color: Qt.darker(padBaseColor, 1.25)
+                        readonly property real padGap: 4
+                        readonly property real sqSize: Math.max(20, Math.floor(Math.min((width - padGap * 3) / 4, (height - padGap) / 2)))
 
-                                Text {
-                                    anchors.centerIn: parent
-                                    width: parent.width - 4
-                                    horizontalAlignment: Text.AlignHCenter
-                                    elide: Text.ElideRight
-                                    color: "#FFFFFF"
-                                    font.bold: true
-                                    font.pixelSize: 8
-                                    text: {
-                                        if (root.padMode === 0) {
-                                            // Hotcues: NO numbers, only label if assigned!
-                                            const info = root.activeTrack && root.activeTrack.hotcueInfo ? root.activeTrack.hotcueInfo(pIdx) : null;
-                                            return (info && info.label) ? info.label : "";
+                        Grid {
+                            anchors.centerIn: parent
+                            columns: 4
+                            spacing: padGridWrap.padGap
+
+                            Repeater {
+                                model: 8
+                                delegate: Item {
+                                    id: rgbPad
+                                    required property int index
+                                    readonly property int pIdx: index + 1
+                                    width: padGridWrap.sqSize
+                                    height: width
+
+                                    Skin.Hotcue {
+                                        id: boothHc
+                                        visible: false
+                                        activate: root.padMode === 0 && !root.isRemoteSlave && !Mixxx.ControllerLearning.active && !Theme.editHotcueColors && boothPadMa.pressedButtons === Qt.LeftButton && !boothHcPopup.opened
+                                        group: root.group
+                                        hotcueNumber: rgbPad.pIdx
+                                        onIsSetChanged: { if (!isSet) boothHcPopup.close(); }
+                                    }
+                                    Skin.HotcuePopup { id: boothHcPopup; hotcue: boothHc }
+
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        radius: 7
+                                        border.width: (root.padMode === 0 && Theme.editHotcueColors && boothHc.isSet) ? 2 : 1.5
+                                        property color modeCol: {
+                                            if (root.padMode === 0) return boothHc.isSet ? boothHc.color : "#1B2230";
+                                            if (root.padMode === 1) return ["#06B6D4", "#10B981", "#F59E0B", "#EC4899", "#334155", "#334155", "#334155", "#334155"][index];
+                                            if (root.padMode === 2) return "#0284C7";
+                                            if (root.padMode === 3) return index < 4 ? "#D97706" : "#334155";
+                                            if (root.padMode === 4) return "#7C3AED";
+                                            if (root.padMode === 5) return "#E11D48";
+                                            return index === 4 ? "#06B6D4" : "#4F46E5";
                                         }
-                                        if (root.padMode === 1) return ["DRUMS", "BASS", "INSTR", "VOCAL", "ACAP", "INST", "ECHO", "RESET"][index];
-                                        if (root.padMode === 2) return ["1/4", "1/2", "1", "2", "4", "8", "16", "32"][index];
-                                        if (root.padMode === 3) return ["IN", "OUT", "RELP", "EXIT", "/2", "x2", "MV-", "MV+"][index];
-                                        if (root.padMode === 4) return "S" + pIdx;
-                                        if (root.padMode === 5) return ["1/16", "1/8", "1/4", "1/2", "1", "2", "4", "8"][index];
-                                        return ["-4", "-3", "-2", "-1", "0", "+1", "+2", "+3"][index];
-                                    }
-                                }
+                                        border.color: (root.padMode === 0 && !boothHc.isSet) ? "#2E394B" : Qt.lighter(modeCol, 1.3)
+                                        color: (root.padMode === 0 && !boothHc.isSet) ? "#10151F" : Qt.darker(modeCol, 1.2)
+                                        opacity: boothPadMa.pressed ? 0.78 : 1.0
 
-                                MouseArea {
-                                    anchors.fill: parent
-                                    onPressed: {
-                                        if (root.padMode === 0) {
-                                            const k = "hotcue_" + rgbPad.pIdx + "_activate";
-                                            if (Mixxx.ControllerLearning.tapUiControl(root.group, k)) return;
-                                            root.sendCtrl(k, 1);
-                                            if (!root.isRemoteSlave) hotcueProxies.itemAt(rgbPad.index).value = 1;
-                                        } else if (root.padMode === 5) {
-                                            const rolls = ["0.0625", "0.125", "0.25", "0.5", "1", "2", "4", "8"];
-                                            const k = "beatlooproll_" + rolls[rgbPad.index] + "_activate";
-                                            if (Mixxx.ControllerLearning.tapUiControl(root.group, k)) return;
-                                            if (!root.isRemoteSlave) rollProxies.itemAt(rgbPad.index).value = 1;
+                                        Text {
+                                            anchors.centerIn: parent
+                                            width: parent.width - 4
+                                            horizontalAlignment: Text.AlignHCenter
+                                            elide: Text.ElideRight
+                                            color: (root.padMode === 0 && boothHc.isSet) ? "#0B0D10" : "#FFFFFF"
+                                            font.bold: true
+                                            font.pixelSize: 8
+                                            text: {
+                                                // Hotcues: NO numbers, only label if assigned!
+                                                if (root.padMode === 0) return (boothHc.isSet && boothHc.label) ? boothHc.label : "";
+                                                if (root.padMode === 1) return ["DRUMS", "BASS", "INSTR", "VOCAL", "ACAP", "INST", "ECHO", "RESET"][index];
+                                                if (root.padMode === 2) return ["1/4", "1/2", "1", "2", "4", "8", "16", "32"][index];
+                                                if (root.padMode === 3) return ["IN", "OUT", "RELP", "EXIT", "/2", "x2", "MV-", "MV+"][index];
+                                                if (root.padMode === 4) return "S" + rgbPad.pIdx;
+                                                if (root.padMode === 5) return ["1/16", "1/8", "1/4", "1/2", "1", "2", "4", "8"][index];
+                                                return ["-4", "-3", "-2", "-1", "0", "+1", "+2", "+3"][index];
+                                            }
                                         }
                                     }
-                                    onReleased: {
-                                        if (root.padMode === 0 && !root.isRemoteSlave) {
-                                            hotcueProxies.itemAt(rgbPad.index).value = 0;
-                                        } else if (root.padMode === 5 && !root.isRemoteSlave) {
-                                            rollProxies.itemAt(rgbPad.index).value = 0;
+
+                                    MouseArea {
+                                        id: boothPadMa
+                                        anchors.fill: parent
+                                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                        pressAndHoldInterval: 450
+                                        onPressed: mouse => {
+                                            if (root.padMode === 0) {
+                                                const k = "hotcue_" + rgbPad.pIdx + "_activate";
+                                                if (Mixxx.ControllerLearning.tapUiControl(root.group, k)) return;
+                                                if (root.isRemoteSlave) {
+                                                    Mixxx.DualDeck.sendDeckCommand("hotcue_press", rgbPad.pIdx);
+                                                }
+                                            } else if (root.padMode === 5) {
+                                                const rolls = ["0.0625", "0.125", "0.25", "0.5", "1", "2", "4", "8"];
+                                                const k = "beatlooproll_" + rolls[rgbPad.index] + "_activate";
+                                                if (Mixxx.ControllerLearning.tapUiControl(root.group, k)) return;
+                                                if (!root.isRemoteSlave) rollProxies.itemAt(rgbPad.index).value = 1;
+                                            }
                                         }
-                                    }
-                                    onClicked: {
-                                        if (root.padMode === 1 && rgbPad.index < 4) {
-                                            const sk = "stem_" + (rgbPad.index + 1) + "_mute";
-                                            if (Mixxx.ControllerLearning.tapUiControl(root.group, sk)) return;
-                                            const p = stemProxies.itemAt(rgbPad.index);
-                                            p.value = p.value > 0 ? 0 : 1;
-                                        } else if (root.padMode === 2) {
-                                            const al = ["0.25", "0.5", "1", "2", "4", "8", "16", "32"];
-                                            const ak = "beatloop_" + al[rgbPad.index] + "_toggle";
-                                            if (Mixxx.ControllerLearning.tapUiControl(root.group, ak)) return;
-                                            autoLoopProxies.itemAt(rgbPad.index).value = 1;
-                                        } else if (root.padMode === 3) {
-                                            const mk = [loopInControl, loopOutControl, reloopControl, loopExitControl, loopHalveControl, loopDoubleControl, beatGridEarlierControl, beatGridLaterControl][rgbPad.index];
-                                            const kn = ["loop_in", "loop_out", "reloop_toggle", "loop_exit", "loop_halve", "loop_double", "beats_translate_earlier", "beats_translate_later"][rgbPad.index];
-                                            root.pulseCtrl(mk, kn);
-                                        } else if (root.padMode === 4) {
-                                            const sgrp = "[Sampler" + rgbPad.pIdx + "]";
-                                            if (Mixxx.ControllerLearning.tapUiControl(sgrp, "cue_gotoandplay")) return;
-                                            samplerProxies.itemAt(rgbPad.index).value = 1;
+                                        onReleased: {
+                                            if (root.padMode === 0 && root.isRemoteSlave) {
+                                                Mixxx.DualDeck.sendDeckCommand("hotcue_release", rgbPad.pIdx);
+                                            } else if (root.padMode === 5 && !root.isRemoteSlave) {
+                                                rollProxies.itemAt(rgbPad.index).value = 0;
+                                            }
+                                        }
+                                        onPressAndHold: {
+                                            if (root.padMode === 0 && boothHc.isSet) {
+                                                boothHcPopup.open();
+                                            }
+                                        }
+                                        onClicked: mouse => {
+                                            if (root.padMode === 0 && (mouse.button === Qt.RightButton || Theme.editHotcueColors) && boothHc.isSet) {
+                                                boothHcPopup.open();
+                                            } else if (root.padMode === 1 && rgbPad.index < 4) {
+                                                const sk = "stem_" + (rgbPad.index + 1) + "_mute";
+                                                if (Mixxx.ControllerLearning.tapUiControl(root.group, sk)) return;
+                                                const p = stemProxies.itemAt(rgbPad.index);
+                                                p.value = p.value > 0 ? 0 : 1;
+                                            } else if (root.padMode === 2) {
+                                                const al = ["0.25", "0.5", "1", "2", "4", "8", "16", "32"];
+                                                const ak = "beatloop_" + al[rgbPad.index] + "_toggle";
+                                                if (Mixxx.ControllerLearning.tapUiControl(root.group, ak)) return;
+                                                autoLoopProxies.itemAt(rgbPad.index).value = 1;
+                                            } else if (root.padMode === 3) {
+                                                const mk = [loopInControl, loopOutControl, reloopControl, loopExitControl, loopHalveControl, loopDoubleControl, beatGridEarlierControl, beatGridLaterControl][rgbPad.index];
+                                                const kn = ["loop_in", "loop_out", "reloop_toggle", "loop_exit", "loop_halve", "loop_double", "beats_translate_earlier", "beats_translate_later"][rgbPad.index];
+                                                root.pulseCtrl(mk, kn);
+                                            } else if (root.padMode === 4) {
+                                                const sgrp = "[Sampler" + rgbPad.pIdx + "]";
+                                                if (Mixxx.ControllerLearning.tapUiControl(sgrp, "cue_gotoandplay")) return;
+                                                samplerProxies.itemAt(rgbPad.index).value = 1;
+                                            }
                                         }
                                     }
                                 }
@@ -914,10 +964,10 @@ Rectangle {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
 
-                        readonly property real btnSmall: 38
-                        readonly property real btnCue: 42
-                        readonly property real btnPlay: 52
-                        readonly property real gap: 5
+                        readonly property real btnSmall: 28
+                        readonly property real btnCue: 32
+                        readonly property real btnPlay: 36
+                        readonly property real gap: 4
                         readonly property real cx: width * 0.5
                         readonly property real cy: height * 0.5
                         readonly property real maxByCorners: Math.min(
@@ -926,7 +976,7 @@ Rectangle {
                             Math.hypot(cx - btnCue * 0.5, cy - (height - btnCue * 0.5)) - btnCue * 0.5 - gap,
                             Math.hypot(cx - (width - btnPlay * 0.5), cy - (height - btnPlay * 0.5)) - btnPlay * 0.5 - gap
                         )
-                        readonly property real platterDia: Math.max(80, Math.min(width - 6, height - 6, maxByCorners * 2))
+                        readonly property real platterDia: Math.max(96, Math.min(width - 4, height - 4, maxByCorners * 2))
 
                         Image {
                             width: platterStage.platterDia
@@ -939,10 +989,79 @@ Rectangle {
                         }
 
                         DeckComponent.TouchSpinny {
+                            id: boothSpinny
                             anchors.centerIn: parent
-                            width: platterStage.platterDia * 0.82
+                            width: platterStage.platterDia
                             height: width
                             group: root.group
+                            indicatorVisible: true
+                            indicator: Item {
+                                width: boothSpinny.width
+                                height: boothSpinny.height
+                                Item {
+                                    anchors.centerIn: parent
+                                    width: Math.round(parent.width * 0.82)
+                                    height: width
+
+                                    Image {
+                                        id: boothSlipmatImg
+                                        anchors.fill: parent
+                                        visible: false
+                                        source: {
+                                            const u = Theme.syncSlipmatsBothDecks
+                                                      ? (Theme.activeSlipmatUrl || "")
+                                                      : ((root.isDeck1 ? Theme.activeSlipmatUrlDeck1 : Theme.activeSlipmatUrlDeck2) || Theme.activeSlipmatUrl || "");
+                                            if (u.startsWith("file://") || u.startsWith("content://") || u.startsWith("assets:") || u.startsWith("qrc:")) {
+                                                return u;
+                                            }
+                                            return Qt.resolvedUrl("../../" + u);
+                                        }
+                                        fillMode: Image.PreserveAspectCrop
+                                        smooth: true
+                                        mipmap: true
+                                    }
+
+                                    Rectangle {
+                                        id: boothSlipmatMask
+                                        anchors.fill: parent
+                                        radius: width / 2
+                                        visible: false
+                                    }
+
+                                    OpacityMask {
+                                        anchors.fill: parent
+                                        source: boothSlipmatImg
+                                        maskSource: boothSlipmatMask
+                                    }
+                                }
+                            }
+                        }
+
+                        // Fixed metallic center spindle cap on top of spinning slipmat
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: Math.max(6, Math.round(platterStage.platterDia * 0.055))
+                            height: width
+                            radius: width / 2
+                            color: "#CBD5E1"
+                            border.color: "#475569"
+                            border.width: 1
+                            z: 4
+                        }
+
+                        // Long-press empty platter opens per-deck Slipmat selector
+                        TapHandler {
+                            enabled: trackLoadedControl.value <= 0
+                            onLongPressed: {
+                                var p = root.parent;
+                                while (p) {
+                                    if (typeof p.openSlipmatPicker === "function") {
+                                        p.openSlipmatPicker(root.deckNum);
+                                        return;
+                                    }
+                                    p = p.parent;
+                                }
+                            }
                         }
 
                         // SYNC (top-left round)
@@ -1125,8 +1244,8 @@ Rectangle {
 
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.margins: 6
-                    spacing: 6
+                    anchors.margins: 4
+                    spacing: 3
 
                     Text { text: "BEATGRID"; color: root.accentColor; font.bold: true; font.pixelSize: 8 }
 
@@ -1134,27 +1253,27 @@ Rectangle {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         columns: 4
-                        rowSpacing: 4
-                        columnSpacing: 4
+                        rowSpacing: 3
+                        columnSpacing: 3
 
-                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 26; label: "INICIO"; labelColor: "#38BDF8"; fontSize: 8; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridCurPosControl, "beats_translate_curpos") } }
-                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 26; label: "COMPAS"; fontSize: 8; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridCurPosControl, "beats_translate_curpos") } }
-                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 26; label: "BEAT"; fontSize: 8; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridCurPosControl, "beats_translate_curpos") } }
-                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 26; label: "BORRAR"; labelColor: "#FDA4AF"; fontSize: 8; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridCancelControl, "beatgrid_cancel") } }
+                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 19; label: "INICIO"; labelColor: "#38BDF8"; fontSize: 7; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridCurPosControl, "beats_translate_curpos") } }
+                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 19; label: "COMPAS"; fontSize: 7; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridCurPosControl, "beats_translate_curpos") } }
+                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 19; label: "BEAT"; fontSize: 7; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridCurPosControl, "beats_translate_curpos") } }
+                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 19; label: "BORRAR"; labelColor: "#FDA4AF"; fontSize: 7; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridCancelControl, "beatgrid_cancel") } }
 
-                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 26; label: "< AJ"; fontSize: 8; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridEarlierControl, "beats_translate_earlier") } }
-                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 26; label: "AJ >"; fontSize: 8; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridLaterControl, "beats_translate_later") } }
-                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 26; label: "< MV"; fontSize: 8; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridEarlierControl, "beats_translate_earlier") } }
-                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 26; label: "MV >"; fontSize: 8; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridLaterControl, "beats_translate_later") } }
+                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 19; label: "< AJ"; fontSize: 7; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridEarlierControl, "beats_translate_earlier") } }
+                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 19; label: "AJ >"; fontSize: 7; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridLaterControl, "beats_translate_later") } }
+                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 19; label: "< MV"; fontSize: 7; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridEarlierControl, "beats_translate_earlier") } }
+                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 19; label: "MV >"; fontSize: 7; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridLaterControl, "beats_translate_later") } }
 
-                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 26; label: "x2"; fontSize: 9; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(bpmDoubleControl, "beats_set_double") } }
-                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 26; label: "/2"; fontSize: 9; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(bpmHalveControl, "beats_set_halve") } }
+                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 19; label: "x2"; fontSize: 8; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(bpmDoubleControl, "beats_set_double") } }
+                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 19; label: "/2"; fontSize: 8; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(bpmHalveControl, "beats_set_halve") } }
                         BoothBtn {
-                            Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 26
-                            Image { anchors.centerIn: parent; width: 12; height: 12; source: Qt.resolvedUrl("../../images/icons/tabler/x.svg"); sourceSize: Qt.size(24, 24) }
+                            Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 19
+                            Image { anchors.centerIn: parent; width: 11; height: 11; source: Qt.resolvedUrl("../../images/icons/tabler/x.svg"); sourceSize: Qt.size(22, 22) }
                             MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridCancelControl, "beatgrid_cancel") }
                         }
-                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 26; active: true; ledColor: "#10B981"; label: "OK"; labelColor: "#34D399"; fontSize: 9; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridSaveControl, "beatgrid_save") } }
+                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 19; active: true; ledColor: "#10B981"; label: "OK"; labelColor: "#34D399"; fontSize: 8; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridSaveControl, "beatgrid_save") } }
                     }
 
                     Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: "#1E293B" }
@@ -1168,7 +1287,8 @@ Rectangle {
                     // FX Unit bottom bar (D/W, PFL, Super, routing 1/2/M)
                     Rectangle {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 58
+                        Layout.preferredHeight: 46
+                        Layout.minimumHeight: 44
                         radius: 7
                         color: "#0A0F17"
                         border.width: 1

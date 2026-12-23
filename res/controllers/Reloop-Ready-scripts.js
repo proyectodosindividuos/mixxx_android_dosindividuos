@@ -653,12 +653,25 @@ Reloop_Ready.padMode = {};   // group -> mode name
 
 // -- mode selection ----------------------------------------------
 
+Reloop_Ready.PAD_MODE_INDEX = {
+    hotcue: 0,
+    stems: 1,
+    autoloop: 2,
+    manualloop: 3,
+    sampler: 4,
+    looproll: 5,
+    pitchplay: 6,
+};
+
 Reloop_Ready.selectPadMode = function (group, note) {
     var mode = Reloop_Ready.MODE_SELECT[note];
     if (!mode) {
         return;
     }
     Reloop_Ready.padMode[group] = mode;
+    if (Reloop_Ready.PAD_MODE_INDEX[mode] !== undefined) {
+        engine.setValue(group, "pad_mode_" + mode, 1);
+    }
     Reloop_Ready.paintPads(group);
 };
 
