@@ -35,9 +35,13 @@ struct DmxChaserStep {
 struct DmxFunction {
     int id = -1;
     QString name;
+    QString category;
+    QString colorHex;
+    QString summary;
     bool isChaser = false;
     QList<DmxChannelValue> values;
     QList<DmxChaserStep> steps;
+    QVariantMap stateSnapshot;
 };
 
 class QmlDmxProxy : public QObject {
@@ -52,6 +56,7 @@ class QmlDmxProxy : public QObject {
     Q_PROPERTY(QStringList availableProjects READ availableProjects NOTIFY projectsChanged)
     Q_PROPERTY(QString currentProjectName READ currentProjectName NOTIFY projectLoaded)
     Q_PROPERTY(QVariantList scenes READ scenes NOTIFY projectLoaded)
+    Q_PROPERTY(QStringList sceneCategories READ sceneCategories NOTIFY projectLoaded)
     Q_PROPERTY(int activeSceneIndex READ activeSceneIndex NOTIFY activeSceneChanged)
     Q_PROPERTY(bool blackout READ blackout WRITE setBlackout NOTIFY stateChanged)
     Q_PROPERTY(bool strobe READ strobe WRITE setStrobe NOTIFY stateChanged)
@@ -72,9 +77,18 @@ class QmlDmxProxy : public QObject {
     Q_PROPERTY(bool livePlatinum READ livePlatinum NOTIFY universeChanged)
     Q_PROPERTY(bool liveBeatPulse READ liveBeatPulse NOTIFY universeChanged)
     Q_PROPERTY(double liveVu READ liveVu NOTIFY universeChanged)
+    Q_PROPERTY(double liveEqLow READ liveEqLow NOTIFY universeChanged)
+    Q_PROPERTY(double liveEqMid READ liveEqMid NOTIFY universeChanged)
+    Q_PROPERTY(double liveEqHigh READ liveEqHigh NOTIFY universeChanged)
+    Q_PROPERTY(int livePriorityLevel READ livePriorityLevel NOTIFY universeChanged)
+    Q_PROPERTY(QString liveWinnerSummary READ liveWinnerSummary NOTIFY universeChanged)
+    Q_PROPERTY(int onAirDeck READ onAirDeck NOTIFY universeChanged)
 
-    // 6-Module Lighting Rack State ([Lighting],*)
+    // Rack State, Venue Targets, Track Assignment & FX Rules
     Q_PROPERTY(QVariantMap lightingState READ lightingState NOTIFY lightingStateChanged)
+    Q_PROPERTY(QVariantMap venueTargets READ venueTargets NOTIFY venueTargetsChanged)
+    Q_PROPERTY(QVariantList fxRules READ fxRules NOTIFY lightingStateChanged)
+    Q_PROPERTY(QString trackAssignStatus READ trackAssignStatus NOTIFY statusChanged)
     Q_PROPERTY(bool wsConnected READ wsConnected NOTIFY wsConnectionChanged)
     Q_PROPERTY(QString pcHost READ pcHost WRITE setPcHost NOTIFY wsConnectionChanged)
 
@@ -91,6 +105,7 @@ class QmlDmxProxy : public QObject {
     QStringList availableProjects() const { return m_availableProjects; }
     QString currentProjectName() const { return m_currentProjectName; }
     QVariantList scenes() const;
+    QStringList sceneCategories() const { return m_sceneCategories; }
     int activeSceneIndex() const { return m_activeSceneIndex; }
     bool blackout() const { return m_blackout; }
     bool strobe() const { return m_strobe; }
@@ -110,8 +125,17 @@ class QmlDmxProxy : public QObject {
     bool livePlatinum() const { return m_livePlatinum; }
     bool liveBeatPulse() const { return m_liveBeatPulse; }
     double liveVu() const { return m_liveVu; }
+    double liveEqLow() const { return m_liveEqLow; }
+    double liveEqMid() const { return m_liveEqMid; }
+    double liveEqHigh() const { return m_liveEqHigh; }
+    int livePriorityLevel() const { return m_livePriorityLevel; }
+    QString liveWinnerSummary() const { return m_liveWinnerSummary; }
+    int onAirDeck() const { return m_onAirDeck; }
 
     QVariantMap lightingState() const { return m_lightingState; }
+    QVariantMap venueTargets() const { return m_venueTargets; }
+    QVariantList fxRules() const;
+    QString trackAssignStatus() const { return m_trackAssignStatus; }
     bool wsConnected() const { return m_wsConnected; }
     QString pcHost() const { return m_pcHost; }
 
@@ -136,14 +160,32 @@ class QmlDmxProxy : public QObject {
     Q_INVOKABLE void triggerScene(int index);
     Q_INVOKABLE void setManualChannel(int channel1Based, int value);
     Q_INVOKABLE void copyLightsPathToClipboard();
+    Q_INVOKABLE void parkMotors();
+    Q_INVOKABLE void testLights();
 
-    // 6-Module Lighting Rack controls & Scene Management
+    // Lighting Rack controls & Scene Management
     Q_INVOKABLE void setLightingParam(const QString& key, const QVariant& value);
     Q_INVOKABLE void cycleLightingParam(const QString& key, int maxStates);
+    Q_INVOKABLE void toggleBeatColor(int colorIdx);
     Q_INVOKABLE void dispatchHotCueLifo(int pad1Based, bool pressed);
     Q_INVOKABLE void captureCurrentScene();
     Q_INVOKABLE void renameCurrentScene(const QString& newName);
     Q_INVOKABLE void createNewScene(const QString& name);
+    Q_INVOKABLE void deleteCurrentScene();
+
+    // FX Rules
+    Q_INVOKABLE void addFxRule(const QString& source, const QString& behavior);
+    Q_INVOKABLE void updateFxRule(int index, const QString& key, const QVariant& value);
+    Q_INVOKABLE void removeFxRule(int index);
+
+    // Venue Target Points calibration
+    Q_INVOKABLE void calibrateVenueTarget(const QString& name, int pan, int tilt1, int tilt2);
+    Q_INVOKABLE void applyVenueTarget(const QString& name);
+    Q_INVOKABLE void cycleVenueTarget(const QString& axisPrefix);
+
+    // Dual Per-Track Scene Assignment (Sidecar .dmx.json + MP3 TXXX)
+    Q_INVOKABLE bool assignSceneToDeck(int deck1Based);
+    Q_INVOKABLE void checkTrackSceneForDeck(int deck1Based, const QString& filePath);
 
   signals:
     void connectionChanged();
@@ -154,6 +196,7 @@ class QmlDmxProxy : public QObject {
     void stateChanged();
     void universeChanged();
     void lightingStateChanged();
+    void venueTargetsChanged();
     void wsConnectionChanged();
 
   private slots:
@@ -164,12 +207,35 @@ class QmlDmxProxy : public QObject {
   private:
     void initControls();
     void initDefaultLightingState();
+    void initDefaultVenueTargets();
+    void loadVenueTargetsJson();
+    void saveVenueTargetsJson();
     void buildDefaultDemoScenes();
     void applySceneValues(const DmxFunction& fn, QByteArray& universe);
     void applyColorByIndex(int colorIdx, QByteArray& out) const;
+    void addWeightedColor(int colorIdx, double weight, double& r, double& g, double& b, double& w, double& platW) const;
     void setStatus(const QString& text);
     void sendWsSyncState(const QVariantMap& partial = QVariantMap());
     void saveCustomScenesJson();
+    bool ensureCustomBank();
+    void applyStateSnapshot(const QVariantMap& state);
+    void syncToggleControls();
+    QVariantMap currentSnapshot() const;
+    QString trackPathForDeck(int deck1Based) const;
+    void applyDeckScene(int deck1Based);
+    void updateOnAirDeck(bool anyDeckPlaying);
+    // Evaluates one motor axis (pan/tilt1/tilt2) at the current tick. Returns DMX value 0..255.
+    double computeAxisValue(
+            const QString& prefix,
+            int axisIdx,
+            double beatsAdvance,
+            double unitsPerDeg,
+            double fallbackCenter,
+            bool advance,
+            double& phaseRef,
+            double* pCycleBeats) const;
+    double resolveAxisCenter(const QString& prefix, int axisIdx, double fallback) const;
+    static double normalizeUnit(double v);
 
     static QByteArray encodeWsTextFrame(const QByteArray& payload);
     static QList<QByteArray> decodeWsFrames(QByteArray& buffer);
@@ -182,6 +248,7 @@ class QmlDmxProxy : public QObject {
     QString m_lightsDirectory;
     QStringList m_availableProjects;
     QString m_currentProjectName;
+    QStringList m_sceneCategories;
 
     QHash<int, DmxFunction> m_functionsById;
     QList<DmxFunction> m_playableFunctions;
@@ -191,13 +258,25 @@ class QmlDmxProxy : public QObject {
 
     bool m_blackout = false;
     bool m_strobe = false;
-    bool m_strobePhase = false;
     bool m_autoBpm = true;
     double m_masterDimmer = 1.0;
     bool m_tricolorEq = false;
     bool m_motorActive = false;
     bool m_slaveMode = false;
-    double m_motorPhase = 0.0;
+
+    // Independent 3-axis motor phases & robot latched values
+    double m_panPhase = 0.0;
+    double m_tilt1Phase = 0.0;
+    double m_tilt2Phase = 0.0;
+    int m_panRobotVal = 128;
+    int m_tilt1RobotVal = 64;
+    int m_tilt2RobotVal = 64;
+    int m_panBeatCount = 0;
+    int m_tilt1BeatCount = 0;
+    int m_tilt2BeatCount = 0;
+    int m_lastFrozenPan = 128;
+    int m_lastFrozenTilt1 = 64;
+    int m_lastFrozenTilt2 = 64;
 
     QString m_liveColor = QStringLiteral("#000000");
     bool m_liveLaserRed = false;
@@ -209,15 +288,26 @@ class QmlDmxProxy : public QObject {
     bool m_livePlatinum = false;
     bool m_liveBeatPulse = false;
     double m_liveVu = 0.0;
+    double m_liveEqLow = 0.0;
+    double m_liveEqMid = 0.0;
+    double m_liveEqHigh = 0.0;
+    int m_livePriorityLevel = 1;
+    QString m_liveWinnerSummary = QStringLiteral("LISTO");
+    int m_onAirDeck = 1;
 
-    // 6-Module state
+    // Rack state & venue targets
     QVariantMap m_lightingState;
+    QVariantMap m_venueTargets;
+    QString m_trackAssignStatus;
     int m_beatCounter = 0;
+    int m_beatColorCursor = 0;
     bool m_prevBeatActive = false;
     qint64 m_beatFlashUntilMs = 0;
     qint64 m_lastMusicPlayingMs = 0;
     double m_vuEnvFast = 0.0;
     double m_vuEnvSlow = 0.0;
+    double m_fxTailEnv = 0.0;
+    double m_fxSweepPhase = 0.0;
 
     // HotCue LIFO coalescing state
     bool m_hotcueFlashActive = false;
@@ -231,14 +321,27 @@ class QmlDmxProxy : public QObject {
     QString m_pcHost = QStringLiteral("192.168.0.10");
     QByteArray m_wsRxBuffer;
 
-    // Mixxx engine controls
+    // Mixxx engine controls (MIDI Learn)
     std::unique_ptr<ControlPushButton> m_pBlackoutControl;
     std::unique_ptr<ControlPushButton> m_pStrobeControl;
     std::unique_ptr<ControlPushButton> m_pAutoBpmControl;
+    std::unique_ptr<ControlPushButton> m_pParkMotorsControl;
+    std::unique_ptr<ControlPushButton> m_pCaptureSceneControl;
+    std::unique_ptr<ControlPushButton> m_pEqColorControl;
+    std::unique_ptr<ControlPushButton> m_pDimEqControl;
+    std::unique_ptr<ControlPushButton> m_pVolDimmerControl;
+    std::unique_ptr<ControlPushButton> m_pBeatPulseControl;
+    std::unique_ptr<ControlPushButton> m_pTiltLinkControl;
     std::unique_ptr<ControlPotmeter> m_pMasterDimmerControl;
     std::vector<std::unique_ptr<ControlPushButton>> m_sceneControls;
+
+    // Engine telemetry proxies (Deck 1 & Deck 2 On Air)
     std::unique_ptr<ControlProxy> m_pMasterBpm;
+    std::unique_ptr<ControlProxy> m_pCh2Bpm;
     std::unique_ptr<ControlProxy> m_pMainVu;
+    std::unique_ptr<ControlProxy> m_pCrossfader;
+    std::unique_ptr<ControlProxy> m_pCh1Volume;
+    std::unique_ptr<ControlProxy> m_pCh2Volume;
     std::unique_ptr<ControlProxy> m_pCh1Play;
     std::unique_ptr<ControlProxy> m_pCh1Beat;
     std::unique_ptr<ControlProxy> m_pCh2Play;
@@ -246,7 +349,25 @@ class QmlDmxProxy : public QObject {
     std::unique_ptr<ControlProxy> m_pCh1EqLow;
     std::unique_ptr<ControlProxy> m_pCh1EqMid;
     std::unique_ptr<ControlProxy> m_pCh1EqHigh;
+    std::unique_ptr<ControlProxy> m_pCh2EqLow;
+    std::unique_ptr<ControlProxy> m_pCh2EqMid;
+    std::unique_ptr<ControlProxy> m_pCh2EqHigh;
+    std::unique_ptr<ControlProxy> m_pCh1Filter;
+    std::unique_ptr<ControlProxy> m_pCh2Filter;
+    std::vector<std::unique_ptr<ControlProxy>> m_fxUnitMix;
+    std::vector<std::unique_ptr<ControlProxy>> m_fxUnitSuper;
+    std::vector<std::unique_ptr<ControlProxy>> m_fxUnitEnabled;
     std::vector<std::unique_ptr<ControlProxy>> m_hotcueProxies;
+    std::unique_ptr<ControlProxy> m_pCh1TrackLoaded;
+    std::unique_ptr<ControlProxy> m_pCh2TrackLoaded;
+    // Generic MIDI-Learn controls for every actionable rack button/slider ([DMX],*)
+    std::vector<std::unique_ptr<ControlObject>> m_genericControls;
+    std::vector<std::pair<ControlPushButton*, QString>> m_toggleMirrors;
+
+    // Per-deck scene payloads loaded from track sidecar / MP3 tag (index 0 = Deck 1)
+    QVariantMap m_deckScene[2];
+    QString m_deckSceneSource[2];
+    int m_lastAppliedDeck = 0;
 };
 
 } // namespace qml

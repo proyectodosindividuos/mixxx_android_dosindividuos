@@ -8,739 +8,1073 @@ Rectangle {
     id: root
 
     signal closeRequested
-    property int activeModule: 0 // 0:EQ COLOR, 1:DIMMER, 2:BEAT SYNC, 3:TRANSPORT, 4:FX LIGHT, 5:ESCENAS
+    property int activeTab: 0 // 0: CONTROL EN VIVO, 1: ESCENAS & SALÓN
+    property string selectedCategory: "Todas"
+    property string selectedTarget: "BOLA"
+    property int assignDeck: 1
 
-    // Serato Pro Dark Unified Tokens (theme/theme_palette.json)
-    readonly property color bgRack: "#0B0C0E"
+    // Unified dark hardware tokens
+    readonly property color bgRack: "#060709"
     readonly property color bgPanel: "#121316"
+    readonly property color bgCard: "#0E1014"
     readonly property color bgBtnIdle: "#1A1C22"
+    readonly property color borderPanel: "#262A34"
     readonly property color borderIdle: "#2D313D"
     readonly property color textPrimary: "#D8DDE6"
+    readonly property color textMuted: "#9AA4B4"
     readonly property color accentCyan: "#00E5FF"
     readonly property color accentGreen: "#00FF88"
     readonly property color accentYellow: "#FFD600"
     readonly property color accentAmber: "#FF9100"
     readonly property color accentRed: "#FF3D57"
     readonly property color accentBlue: "#2979FF"
-    readonly property color accentLime: "#9BFF00"
+    readonly property color accentPurple: "#A855F7"
+    readonly property color accentPink: "#EC4899"
 
     readonly property var st: Mixxx.Dmx.lightingState || ({})
+    readonly property var colorHexes: ["#FF3D57", "#00FF88", "#2979FF", "#FFFFFF", "#C0D0E8", "#A855F7", "#00E5FF", "#FF9100", "#EC4899"]
+    readonly property var colorNames: ["ROJO", "VERDE", "AZUL", "BLANCO", "PLATINO", "MORADO", "CIAN", "AMBAR", "ROSA"]
+    readonly property var colorShort: ["ROJ", "VER", "AZU", "BLA", "PLA", "MOR", "CIA", "AMB", "ROS"]
+    readonly property var beatLabels: ["64B", "32B", "16B", "8B", "4B", "2B", "1B", "1/2B"]
+    readonly property var modeLabels: ["FIJO", "BOOM", "ROBOT", "GIRO"]
+    readonly property var targetNames: ["CENTRO", "PUBLICO", "TECHO", "PARED IZQ", "PARED DER", "BOLA"]
+    readonly property var fxBehaviors: ["tint", "echo", "tail", "sweep", "strobe", "shake"]
+    readonly property var fxBehaviorLabels: ["TINTE LP-HP", "ECO BEAT", "COLA SUAVE", "BARRIDO", "MICRO-STR", "AGITAR"]
 
-    function colorForIdx(idx) {
-        switch (idx) {
-        case 0: return accentRed;
-        case 1: return accentGreen;
-        case 2: return accentBlue;
-        case 3: return "#FFFFFF";
-        case 4: return "#C0D0E8"; // Platino
-        default: return accentCyan;
+    function tapLearn(key) {
+        if (Mixxx.ControllerLearning.active) {
+            Mixxx.ControllerLearning.tapUiControl("[DMX]", key);
+            return true;
         }
+        return false;
     }
-    function colorName(idx) {
-        return ["ROJO", "VERDE", "AZUL", "BLANCO", "PLATINO"][idx] || "ROJO";
+
+    function filteredScenes() {
+        const all = Mixxx.Dmx.scenes || [];
+        if (root.selectedCategory === "Todas")
+            return all;
+        return all.filter(s => s.category === root.selectedCategory);
+    }
+
+    function activeSceneName() {
+        const all = Mixxx.Dmx.scenes || [];
+        const idx = Mixxx.Dmx.activeSceneIndex;
+        if (idx >= 0 && idx < all.length)
+            return all[idx].name;
+        return "Manual";
     }
 
     color: bgRack
     clip: true
 
+    // Compact reusable button helper inside the rack
+    component RackBtn: Rectangle {
+        id: rb
+        property string label: ""
+        property color bgColor: root.bgBtnIdle
+        property color borderColor: root.borderIdle
+        property color fgColor: root.textPrimary
+        property color swatchColor: "transparent"
+        property bool showSwatch: false
+        property int fontPx: 9
+        property string midiKey: ""
+        signal clicked()
+
+        radius: 6
+        color: rbMouse.pressed ? Qt.lighter(bgColor, 1.35) : bgColor
+        border.color: borderColor
+        border.width: 1
+        implicitHeight: 24
+        implicitWidth: Math.max(40, rbRow.implicitWidth + 14)
+
+        RowLayout {
+            id: rbRow
+            anchors.centerIn: parent
+            spacing: 4
+            Rectangle {
+                visible: rb.showSwatch
+                width: 9; height: 9; radius: 2
+                color: rb.swatchColor
+                border.color: "#66FFFFFF"
+                border.width: 1
+            }
+            Text {
+                text: rb.label
+                color: rb.fgColor
+                font.bold: true
+                font.pixelSize: rb.fontPx
+                elide: Text.ElideRight
+            }
+        }
+        MouseArea {
+            id: rbMouse
+            anchors.fill: parent
+            onClicked: {
+                if (rb.midiKey.length > 0 && root.tapLearn(rb.midiKey))
+                    return;
+                rb.clicked();
+            }
+        }
+    }
+
+    // Small technical priority badge (1..6)
+    component PriBadge: Rectangle {
+        property string num: "1"
+        width: 15; height: 15; radius: 4
+        color: "#1F2430"
+        border.color: "#2E3A4A"; border.width: 1
+        Text { anchors.centerIn: parent; text: num; color: root.accentCyan; font.bold: true; font.pixelSize: 9 }
+    }
+
+    // Independent motor axis card (PAN / TILT 1 / TILT 2)
+    component AxisCard: Rectangle {
+        id: ac
+        property string prefix: "pan"
+        property string title: "PAN (CH 1)"
+        property color accent: root.accentCyan
+        property real maxDeg: 540
+        property bool linkedFollow: false
+        property string followLabel: ""
+
+        readonly property int mode: st[prefix + "_mode"] !== undefined ? st[prefix + "_mode"] : 0
+        readonly property real deg: st[prefix + "_deg"] !== undefined ? st[prefix + "_deg"] : 45
+        readonly property int beatsIdx: st[prefix + "_beats"] !== undefined ? st[prefix + "_beats"] : 4
+        readonly property int dir: st[prefix + "_dir"] !== undefined ? st[prefix + "_dir"] : 0
+        readonly property string tgt: st[prefix + "_target"] || ""
+
+        radius: 6
+        color: root.bgCard
+        border.color: root.borderPanel
+        border.width: 1
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 6
+            spacing: 4
+
+            RowLayout {
+                Layout.fillWidth: true
+                Text {
+                    color: ac.accent; font.bold: true; font.pixelSize: 10
+                    text: ac.title
+                }
+                Item { Layout.fillWidth: true }
+                Text {
+                    color: ac.linkedFollow ? "#82B1FF" : root.textMuted
+                    font.pixelSize: 9; font.family: "monospace"
+                    text: ac.linkedFollow
+                          ? ac.followLabel
+                          : (Math.round(ac.deg) + "° · " + (root.beatLabels[ac.beatsIdx] || "4B") + (ac.tgt ? " · " + ac.tgt : ""))
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 3
+                opacity: ac.linkedFollow ? 0.45 : 1.0
+                Repeater {
+                    model: root.modeLabels
+                    RackBtn {
+                        required property string modelData
+                        required property int index
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 22
+                        fontPx: 8
+                        label: modelData
+                        bgColor: ac.mode === index ? Qt.rgba(ac.accent.r, ac.accent.g, ac.accent.b, 0.22) : root.bgBtnIdle
+                        borderColor: ac.mode === index ? ac.accent : root.borderIdle
+                        fgColor: ac.mode === index ? ac.accent : root.textMuted
+                        midiKey: ac.prefix + "_mode"
+                        onClicked: Mixxx.Dmx.setLightingParam(ac.prefix + "_mode", index)
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 4
+                opacity: ac.linkedFollow ? 0.45 : 1.0
+
+                Slider {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 20
+                    from: 5; to: ac.maxDeg; stepSize: 5
+                    value: Math.max(5, Math.min(ac.maxDeg, ac.deg))
+                    onPressedChanged: if (pressed) root.tapLearn(ac.prefix + "_deg")
+                    onMoved: Mixxx.Dmx.setLightingParam(ac.prefix + "_deg", value)
+                }
+                RackBtn {
+                    Layout.preferredHeight: 22; Layout.preferredWidth: 40; fontPx: 8
+                    label: root.beatLabels[ac.beatsIdx] || "4B"
+                    borderColor: ac.accent
+                    fgColor: ac.accent
+                    midiKey: ac.prefix + "_beats"
+                    onClicked: Mixxx.Dmx.cycleLightingParam(ac.prefix + "_beats", 8)
+                }
+                RackBtn {
+                    Layout.preferredHeight: 22; Layout.preferredWidth: 42; fontPx: 8
+                    label: ac.dir === 1 ? "INV" : "NORM"
+                    bgColor: ac.dir === 1 ? "#3B141B" : root.bgBtnIdle
+                    borderColor: ac.dir === 1 ? root.accentRed : root.borderIdle
+                    fgColor: ac.dir === 1 ? "#FF8A9A" : root.textPrimary
+                    midiKey: ac.prefix + "_dir"
+                    onClicked: Mixxx.Dmx.setLightingParam(ac.prefix + "_dir", ac.dir === 1 ? 0 : 1)
+                }
+                RackBtn {
+                    Layout.preferredHeight: 22; Layout.preferredWidth: 56; fontPx: 8
+                    label: ac.tgt.length > 0 ? ac.tgt : "LIBRE"
+                    borderColor: ac.tgt.length > 0 ? root.accentYellow : root.borderIdle
+                    fgColor: ac.tgt.length > 0 ? root.accentYellow : root.textMuted
+                    midiKey: ac.prefix + "_target"
+                    onClicked: Mixxx.Dmx.cycleVenueTarget(ac.prefix)
+                }
+            }
+        }
+    }
+
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 8
-        spacing: 6
+        anchors.margins: 6
+        spacing: 5
 
-        // 1. MASTER TOP BAR (Zero horizontal overflow)
+        // 1. MASTER TOP BAR
         RowLayout {
             Layout.fillWidth: true
-            spacing: 6
+            Layout.preferredHeight: 30
+            spacing: 5
 
             Image {
-                Layout.preferredHeight: 24
-                Layout.preferredWidth: 24
+                Layout.preferredHeight: 22; Layout.preferredWidth: 22
                 source: "qrc:/images/branding/dosindividuos_icon.svg"
                 fillMode: Image.PreserveAspectFit
             }
 
-            // Live DMX fixture orb
             Rectangle {
-                Layout.preferredHeight: 26
-                Layout.preferredWidth: 26
-                radius: 13
+                Layout.preferredHeight: 22; Layout.preferredWidth: 22
+                radius: 11
                 color: Mixxx.Dmx.blackout ? "#000000" : Mixxx.Dmx.liveColor
-                border.color: Mixxx.Dmx.livePlatinum ? "#FFFFFF" : borderIdle
+                border.color: Mixxx.Dmx.livePlatinum ? "#FFFFFF" : "#3C4252"
                 border.width: 2
             }
 
-            // SHOW MASTER (#00FF88 black text ON / #FF3D57 white text OFF)
-            Rectangle {
-                readonly property bool isMasterOn: (st.scene_free_mode !== undefined ? st.scene_free_mode : 1) > 0
-                Layout.preferredHeight: 30
-                Layout.preferredWidth: 112
-                radius: 6
-                color: isMasterOn ? accentGreen : accentRed
-                border.color: isMasterOn ? "#80FFC4" : "#FF8A9A"
-                border.width: 2
-
-                Text {
-                    anchors.centerIn: parent
-                    color: parent.isMasterOn ? "#000000" : "#FFFFFF"
-                    font.bold: true
-                    font.pixelSize: 10
-                    text: parent.isMasterOn ? "SHOW MASTER: ON" : "SHOW MASTER: OFF"
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: Mixxx.Dmx.setLightingParam("scene_free_mode", parent.isMasterOn ? 0 : 1)
-                }
+            RackBtn {
+                readonly property bool isOn: (st.scene_free_mode !== undefined ? st.scene_free_mode : 1) > 0
+                Layout.preferredHeight: 26; Layout.preferredWidth: 116; fontPx: 10
+                label: isOn ? "SHOW MASTER: ON" : "SHOW MASTER: OFF"
+                bgColor: isOn ? root.accentGreen : root.accentRed
+                borderColor: isOn ? "#80FFC4" : "#FF8A9A"
+                fgColor: isOn ? "#000000" : "#FFFFFF"
+                midiKey: "show_master"
+                onClicked: Mixxx.Dmx.setLightingParam("scene_free_mode", isOn ? 0 : 1)
             }
 
-            // uDMX USB-OTG
-            Skin.Button {
-                Layout.preferredHeight: 30
-                Layout.preferredWidth: 96
-                activeColor: accentGreen
-                backgroundColor: Mixxx.Dmx.connected ? "#0D3B26" : bgBtnIdle
-                normalColor: Mixxx.Dmx.connected ? accentGreen : textPrimary
-                text: Mixxx.Dmx.connected ? "● uDMX OK" : "○ uDMX USB"
-                font.bold: true
-                font.pixelSize: 10
+            RackBtn {
+                Layout.preferredHeight: 26; Layout.preferredWidth: 82; fontPx: 9
+                label: Mixxx.Dmx.connected ? "uDMX OK" : "uDMX USB"
+                bgColor: Mixxx.Dmx.connected ? "#0D3B26" : root.bgBtnIdle
+                borderColor: Mixxx.Dmx.connected ? root.accentGreen : root.borderIdle
+                fgColor: Mixxx.Dmx.connected ? root.accentGreen : root.textPrimary
                 onClicked: Mixxx.Dmx.connected ? Mixxx.Dmx.disconnectUdmx() : Mixxx.Dmx.connectUdmx()
             }
 
-            // WS PC (:9999/qlcplusWS)
             TextField {
                 id: pcIpInput
-                Layout.preferredWidth: 108
-                Layout.preferredHeight: 30
+                Layout.preferredWidth: 96; Layout.preferredHeight: 26
                 text: Mixxx.Dmx.pcHost
                 placeholderText: "192.168.0.x"
-                color: textPrimary
-                font.pixelSize: 10
+                color: root.textPrimary
+                font.pixelSize: 9
+                padding: 4
                 background: Rectangle {
-                    color: bgPanel
-                    border.color: Mixxx.Dmx.wsConnected ? accentCyan : borderIdle
-                    radius: 4
+                    color: root.bgPanel
+                    border.color: Mixxx.Dmx.wsConnected ? root.accentCyan : root.borderIdle
+                    radius: 6
                 }
             }
 
-            Skin.Button {
-                Layout.preferredHeight: 30
-                Layout.preferredWidth: 82
-                activeColor: accentCyan
-                backgroundColor: Mixxx.Dmx.wsConnected ? "#003B46" : bgBtnIdle
-                normalColor: Mixxx.Dmx.wsConnected ? accentCyan : textPrimary
-                text: Mixxx.Dmx.wsConnected ? "● WS PC" : "○ WS :9999"
-                font.bold: true
-                font.pixelSize: 10
+            RackBtn {
+                Layout.preferredHeight: 26; Layout.preferredWidth: 68; fontPx: 9
+                label: Mixxx.Dmx.wsConnected ? "WS OK" : "WS :9999"
+                bgColor: Mixxx.Dmx.wsConnected ? "#003B46" : root.bgBtnIdle
+                borderColor: Mixxx.Dmx.wsConnected ? root.accentCyan : root.borderIdle
+                fgColor: Mixxx.Dmx.wsConnected ? root.accentCyan : root.textPrimary
                 onClicked: Mixxx.Dmx.wsConnected ? Mixxx.Dmx.disconnectPcWs() : Mixxx.Dmx.connectPcWs(pcIpInput.text)
             }
 
-            Skin.Button {
-                Layout.preferredHeight: 30
-                Layout.preferredWidth: 108
-                readonly property bool motorsStopped: (Mixxx.Dmx.lightingState.motor_preset === 12) && !Mixxx.Dmx.motorActive
-                activeColor: "#FF9800"
-                backgroundColor: motorsStopped ? bgBtnIdle : "#5C2D00"
-                normalColor: motorsStopped ? textPrimary : "#FFB74D"
-                text: motorsStopped ? "▶ MOTOR" : "⏹ PARAR MOTORES"
-                font.bold: true
-                font.pixelSize: 10
-                onClicked: {
-                    if (motorsStopped) {
-                        Mixxx.Dmx.setLightingParam("motor_preset", 4);
-                    } else {
-                        Mixxx.Dmx.motorActive = false;
-                        Mixxx.Dmx.setLightingParam("motor_preset", 12);
-                    }
-                }
+            RackBtn {
+                readonly property bool parked: (st.motors_parked || 0) > 0
+                Layout.preferredHeight: 26; Layout.preferredWidth: 108; fontPx: 9
+                label: parked ? "REANUDAR MOT" : "PARAR MOTORES"
+                bgColor: parked ? root.bgBtnIdle : "#4A2400"
+                borderColor: parked ? root.borderIdle : root.accentAmber
+                fgColor: parked ? root.textPrimary : "#FFB74D"
+                midiKey: "park_motors"
+                onClicked: Mixxx.Dmx.parkMotors()
             }
 
-            Skin.Button {
-                Layout.preferredHeight: 30
-                Layout.preferredWidth: 74
-                activeColor: accentRed
-                backgroundColor: Mixxx.Dmx.blackout ? accentRed : bgBtnIdle
-                normalColor: "#FFFFFF"
-                text: "BLACKOUT"
-                font.bold: true
-                font.pixelSize: 10
+            RackBtn {
+                Layout.preferredHeight: 26; Layout.preferredWidth: 74; fontPx: 9
+                label: "BLACKOUT"
+                bgColor: Mixxx.Dmx.blackout ? root.accentRed : root.bgBtnIdle
+                borderColor: Mixxx.Dmx.blackout ? "#FF8A9A" : root.borderIdle
+                fgColor: "#FFFFFF"
+                midiKey: "blackout"
                 onClicked: Mixxx.Dmx.blackout = !Mixxx.Dmx.blackout
             }
 
-            Skin.Button {
-                Layout.preferredHeight: 30
-                Layout.preferredWidth: 66
-                activeColor: accentLime
-                backgroundColor: bgBtnIdle
-                normalColor: accentLime
-                text: "TEST"
-                font.bold: true
-                font.pixelSize: 10
-                onClicked: {
-                    Mixxx.Dmx.blackout = false;
-                    Mixxx.Dmx.setManualChannel(1, 128);
-                    Mixxx.Dmx.setManualChannel(3, 128);
-                    Mixxx.Dmx.setManualChannel(5, 128);
-                    Mixxx.Dmx.setManualChannel(6, 255);
-                    Mixxx.Dmx.setManualChannel(7, 255);
-                    Mixxx.Dmx.setManualChannel(8, 255);
-                    Mixxx.Dmx.setManualChannel(9, 255);
-                    Mixxx.Dmx.setManualChannel(10, 255);
-                    Mixxx.Dmx.setManualChannel(11, 0);
-                }
+            RackBtn {
+                Layout.preferredHeight: 26; Layout.preferredWidth: 52; fontPx: 9
+                label: "TEST"
+                fgColor: "#9BFF00"
+                borderColor: "#4D7A00"
+                midiKey: "test_lights"
+                onClicked: Mixxx.Dmx.testLights()
             }
 
             Item { Layout.fillWidth: true }
 
-            Skin.Button {
-                Layout.preferredHeight: 30
-                Layout.preferredWidth: 64
-                activeColor: accentRed
-                backgroundColor: bgBtnIdle
-                normalColor: textPrimary
-                text: "Cerrar"
-                font.bold: true
-                font.pixelSize: 10
+            Rectangle {
+                Layout.preferredHeight: 26
+                Layout.maximumWidth: 170
+                Layout.preferredWidth: Math.min(170, activeScText.implicitWidth + 14)
+                radius: 6
+                color: "#0B232A"
+                border.color: "#8000E5FF"; border.width: 1
+                Text {
+                    id: activeScText
+                    anchors.centerIn: parent
+                    width: Math.min(154, implicitWidth)
+                    text: root.activeSceneName()
+                    color: root.accentCyan
+                    font.bold: true; font.pixelSize: 9
+                    elide: Text.ElideRight
+                }
+            }
+
+            RackBtn {
+                Layout.preferredHeight: 26; Layout.preferredWidth: 62; fontPx: 9
+                label: "CERRAR"
                 onClicked: root.closeRequested()
             }
         }
 
-        // 2. 6-MODULE TAB SELECTOR (EQ COLOR | DIMMER | BEAT SYNC | TRANSPORT | FX LIGHT | ESCENAS)
+        // 2. TWO-TAB BAR
         RowLayout {
             Layout.fillWidth: true
-            spacing: 4
+            Layout.preferredHeight: 28
+            spacing: 6
 
-            Repeater {
-                model: [
-                    "1. EQ COLOR",
-                    "2. DIMMER",
-                    "3. BEAT SYNC",
-                    "4. TRANSPORT",
-                    "5. FX LIGHT",
-                    "6. ESCENAS"
-                ]
-                Skin.Button {
-                    required property string modelData
-                    required property int index
-                    readonly property bool isSel: root.activeModule === index
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 32
-                    activeColor: accentCyan
-                    backgroundColor: isSel ? "#003B46" : bgBtnIdle
-                    normalColor: isSel ? accentCyan : textPrimary
-                    font.bold: true
-                    font.pixelSize: 10
-                    text: modelData
-                    onClicked: root.activeModule = index
+            RackBtn {
+                Layout.fillWidth: true; Layout.fillHeight: true; fontPx: 10
+                label: "1. CONTROL EN VIVO (EQ · DIMMER · BEAT · FX · MOTORES 3-EJES)"
+                bgColor: root.activeTab === 0 ? "#003B46" : root.bgBtnIdle
+                borderColor: root.activeTab === 0 ? root.accentCyan : root.borderIdle
+                fgColor: root.activeTab === 0 ? root.accentCyan : root.textPrimary
+                onClicked: root.activeTab = 0
+            }
+            RackBtn {
+                Layout.fillWidth: true; Layout.fillHeight: true; fontPx: 10
+                label: "2. ESCENAS & SALON (" + (Mixxx.Dmx.scenes || []).length + " ESCENAS · PUNTOS · MP3)"
+                bgColor: root.activeTab === 1 ? "#003B46" : root.bgBtnIdle
+                borderColor: root.activeTab === 1 ? root.accentCyan : root.borderIdle
+                fgColor: root.activeTab === 1 ? root.accentCyan : root.textPrimary
+                onClicked: root.activeTab = 1
+            }
+        }
+
+        // 3. TAB 1 — CONTROL EN VIVO (3 COLUMNS + LIVE PRIORITY STRIP)
+        ColumnLayout {
+            visible: root.activeTab === 0
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 5
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                spacing: 5
+
+                // COL 1: COLOR & BEAT
+                Rectangle {
+                    Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1
+                    radius: 8; color: root.bgPanel; border.color: root.borderPanel; border.width: 1
+
+                    ColumnLayout {
+                        anchors.fill: parent; anchors.margins: 6; spacing: 5
+
+                        // EQ COLOR CARD
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 118
+                            radius: 6; color: root.bgCard; border.color: root.borderPanel; border.width: 1
+
+                            ColumnLayout {
+                                anchors.fill: parent; anchors.margins: 6; spacing: 5
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    PriBadge { num: "2" }
+                                    Text {
+                                        color: root.accentCyan; font.bold: true; font.pixelSize: 10
+                                        text: "EQ COLOR (D" + Mixxx.Dmx.onAirDeck + " ON AIR)"
+                                    }
+                                    Item { Layout.fillWidth: true }
+                                    RackBtn {
+                                        readonly property bool on: (st.eq_tricolor_active !== undefined ? st.eq_tricolor_active : 1) > 0
+                                        Layout.preferredHeight: 20; Layout.preferredWidth: 82; fontPx: 8
+                                        label: on ? "EQ COLOR: ON" : "EQ COLOR: OFF"
+                                        bgColor: on ? "#003B46" : root.bgBtnIdle
+                                        borderColor: on ? root.accentCyan : root.borderIdle
+                                        fgColor: on ? root.accentCyan : root.textMuted
+                                        midiKey: "eq_color"
+                                        onClicked: Mixxx.Dmx.setLightingParam("eq_tricolor_active", on ? 0 : 1)
+                                    }
+                                }
+
+                                // Neutral ON/OFF toggles (no misleading colors)
+                                RowLayout {
+                                    Layout.fillWidth: true; spacing: 4
+                                    Repeater {
+                                        model: [
+                                            { label: "LOW", key: "band_low_active", midi: "band_low" },
+                                            { label: "MID", key: "band_mid_active", midi: "band_mid" },
+                                            { label: "HIGH", key: "band_high_active", midi: "band_high" }
+                                        ]
+                                        RackBtn {
+                                            required property var modelData
+                                            readonly property bool on: (st[modelData.key] !== undefined ? st[modelData.key] : 0) > 0
+                                            Layout.fillWidth: true; Layout.preferredHeight: 26; fontPx: 9
+                                            label: modelData.label + (on ? ": ON" : ": OFF")
+                                            bgColor: on ? "#1F3A3D" : root.bgBtnIdle
+                                            borderColor: on ? root.accentCyan : root.borderIdle
+                                            fgColor: on ? "#FFFFFF" : root.textMuted
+                                            midiKey: modelData.midi
+                                            onClicked: Mixxx.Dmx.setLightingParam(modelData.key, on ? 0 : 1)
+                                        }
+                                    }
+                                }
+
+                                // Real per-band color pickers
+                                RowLayout {
+                                    Layout.fillWidth: true; spacing: 4
+                                    Repeater {
+                                        model: [
+                                            { prefix: "L: ", key: "color_low", midi: "color_low", def: 0 },
+                                            { prefix: "M: ", key: "color_mid", midi: "color_mid", def: 2 },
+                                            { prefix: "H: ", key: "color_high", midi: "color_high", def: 4 }
+                                        ]
+                                        RackBtn {
+                                            required property var modelData
+                                            readonly property int cIdx: st[modelData.key] !== undefined ? st[modelData.key] : modelData.def
+                                            Layout.fillWidth: true; Layout.preferredHeight: 26; fontPx: 8
+                                            showSwatch: true
+                                            swatchColor: root.colorHexes[cIdx] || "#FFFFFF"
+                                            label: modelData.prefix + (root.colorNames[cIdx] || "ROJO")
+                                            midiKey: modelData.midi
+                                            onClicked: Mixxx.Dmx.cycleLightingParam(modelData.key, 9)
+                                        }
+                                    }
+                                }
+
+                                // Live 3-band meters
+                                RowLayout {
+                                    Layout.fillWidth: true; spacing: 6
+                                    Rectangle {
+                                        Layout.fillWidth: true; Layout.preferredHeight: 5; radius: 2; color: "#20242E"
+                                        Rectangle { width: parent.width * Mixxx.Dmx.liveEqLow; height: parent.height; radius: 2; color: root.colorHexes[st.color_low || 0] }
+                                    }
+                                    Rectangle {
+                                        Layout.fillWidth: true; Layout.preferredHeight: 5; radius: 2; color: "#20242E"
+                                        Rectangle { width: parent.width * Mixxx.Dmx.liveEqMid; height: parent.height; radius: 2; color: root.colorHexes[st.color_mid !== undefined ? st.color_mid : 2] }
+                                    }
+                                    Rectangle {
+                                        Layout.fillWidth: true; Layout.preferredHeight: 5; radius: 2; color: "#20242E"
+                                        Rectangle { width: parent.width * Mixxx.Dmx.liveEqHigh; height: parent.height; radius: 2; color: root.colorHexes[st.color_high !== undefined ? st.color_high : 4] }
+                                    }
+                                }
+                            }
+                        }
+
+                        // BEAT SYNC & LASER CARD
+                        Rectangle {
+                            Layout.fillWidth: true; Layout.fillHeight: true
+                            radius: 6; color: root.bgCard; border.color: root.borderPanel; border.width: 1
+
+                            ColumnLayout {
+                                anchors.fill: parent; anchors.margins: 6; spacing: 5
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    PriBadge { num: "2" }
+                                    Text { color: root.accentGreen; font.bold: true; font.pixelSize: 10; text: "BEAT SYNC & LASER" }
+                                    Item { Layout.fillWidth: true }
+                                    RackBtn {
+                                        readonly property bool isAudio: (st.rhythm_source || 0) === 1
+                                        Layout.preferredHeight: 20; Layout.preferredWidth: 92; fontPx: 8
+                                        label: isAudio ? "FUENTE: AUDIO" : "FUENTE: GRID"
+                                        bgColor: "#0D3B26"; borderColor: root.accentGreen; fgColor: root.accentGreen
+                                        midiKey: "rhythm_audio"
+                                        onClicked: Mixxx.Dmx.setLightingParam("rhythm_source", isAudio ? 0 : 1)
+                                    }
+                                }
+
+                                RowLayout {
+                                    Layout.fillWidth: true; spacing: 3
+                                    Text { color: root.textMuted; font.bold: true; font.pixelSize: 8; text: "CADA:" }
+                                    Repeater {
+                                        model: [
+                                            { label: "1B", idx: 3 },
+                                            { label: "2B", idx: 4 },
+                                            { label: "4B", idx: 5 },
+                                            { label: "8B", idx: 6 },
+                                            { label: "16B", idx: 7 }
+                                        ]
+                                        RackBtn {
+                                            required property var modelData
+                                            readonly property bool sel: (st.beat_divider !== undefined ? st.beat_divider : 4) === modelData.idx
+                                            Layout.fillWidth: true; Layout.preferredHeight: 24; fontPx: 8
+                                            label: modelData.label
+                                            bgColor: sel ? "#003B46" : root.bgBtnIdle
+                                            borderColor: sel ? root.accentCyan : root.borderIdle
+                                            fgColor: sel ? root.accentCyan : root.textPrimary
+                                            midiKey: "beat_divider"
+                                            onClicked: Mixxx.Dmx.setLightingParam("beat_divider", modelData.idx)
+                                        }
+                                    }
+                                }
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    Text { color: root.textMuted; font.bold: true; font.pixelSize: 8; text: "CABEZA RITMICA (rotan por beat):" }
+                                    Item { Layout.fillWidth: true }
+                                    RackBtn {
+                                        readonly property bool on: (st.flash_heads_enabled !== undefined ? st.flash_heads_enabled : 1) > 0
+                                        Layout.preferredHeight: 18; Layout.preferredWidth: 46; fontPx: 8
+                                        label: on ? "ON" : "OFF"
+                                        bgColor: on ? "#003B46" : root.bgBtnIdle
+                                        borderColor: on ? root.accentCyan : root.borderIdle
+                                        fgColor: on ? root.accentCyan : root.textMuted
+                                        midiKey: "flash_heads"
+                                        onClicked: Mixxx.Dmx.setLightingParam("flash_heads_enabled", on ? 0 : 1)
+                                    }
+                                }
+
+                                // Multi-color beat cycle selector (9 colors)
+                                GridLayout {
+                                    Layout.fillWidth: true
+                                    columns: 5; rowSpacing: 3; columnSpacing: 3
+                                    Repeater {
+                                        model: 9
+                                        RackBtn {
+                                            required property int index
+                                            readonly property int mask: st.beat_colors_mask !== undefined ? st.beat_colors_mask : 16
+                                            readonly property bool on: (mask & (1 << index)) !== 0
+                                            Layout.fillWidth: true; Layout.preferredHeight: 24; fontPx: 8
+                                            showSwatch: true
+                                            swatchColor: root.colorHexes[index]
+                                            label: root.colorShort[index]
+                                            opacity: on ? 1.0 : 0.42
+                                            borderColor: on ? root.colorHexes[index] : root.borderIdle
+                                            midiKey: "beat_color_" + (index + 1)
+                                            onClicked: Mixxx.Dmx.toggleBeatColor(index)
+                                        }
+                                    }
+                                }
+
+                                Item { Layout.fillHeight: true }
+
+                                RowLayout {
+                                    Layout.fillWidth: true; spacing: 4
+                                    RackBtn {
+                                        readonly property bool on: (st.flash_laser_red_enabled || 0) > 0
+                                        Layout.fillWidth: true; Layout.preferredHeight: 26; fontPx: 9
+                                        showSwatch: true; swatchColor: root.accentRed
+                                        label: on ? "LASER R: ON" : "LASER R: OFF"
+                                        bgColor: on ? "#3B141B" : root.bgBtnIdle
+                                        borderColor: on ? root.accentRed : root.borderIdle
+                                        fgColor: on ? "#FF8A9A" : root.textMuted
+                                        midiKey: "laser_red"
+                                        onClicked: Mixxx.Dmx.setLightingParam("flash_laser_red_enabled", on ? 0 : 1)
+                                    }
+                                    RackBtn {
+                                        readonly property bool on: (st.flash_laser_green_enabled || 0) > 0
+                                        Layout.fillWidth: true; Layout.preferredHeight: 26; fontPx: 9
+                                        showSwatch: true; swatchColor: root.accentGreen
+                                        label: on ? "LASER G: ON" : "LASER G: OFF"
+                                        bgColor: on ? "#0D3B26" : root.bgBtnIdle
+                                        borderColor: on ? root.accentGreen : root.borderIdle
+                                        fgColor: on ? root.accentGreen : root.textMuted
+                                        midiKey: "laser_green"
+                                        onClicked: Mixxx.Dmx.setLightingParam("flash_laser_green_enabled", on ? 0 : 1)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // COL 2: DIMMER & FX RULES
+                Rectangle {
+                    Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1
+                    radius: 8; color: root.bgPanel; border.color: root.borderPanel; border.width: 1
+
+                    ColumnLayout {
+                        anchors.fill: parent; anchors.margins: 6; spacing: 5
+
+                        // DIMMER MULTIPLICATIVO
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 136
+                            radius: 6; color: root.bgCard; border.color: root.borderPanel; border.width: 1
+
+                            ColumnLayout {
+                                anchors.fill: parent; anchors.margins: 6; spacing: 4
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    PriBadge { num: "3" }
+                                    Text { color: root.accentYellow; font.bold: true; font.pixelSize: 10; text: "DIMMER (MASTER x VOL x EQ x PULSO)" }
+                                    Item { Layout.fillWidth: true }
+                                    Text { color: root.accentGreen; font.bold: true; font.pixelSize: 9; font.family: "monospace"; text: Math.round(Mixxx.Dmx.liveDimmer * 100) + "%" }
+                                }
+
+                                RowLayout {
+                                    Layout.fillWidth: true; spacing: 3
+                                    Repeater {
+                                        model: [
+                                            { label: "VOL", key: "vol_dimmer_enabled", midi: "vol_dimmer", col: root.accentCyan },
+                                            { label: "DIM EQ", key: "dimmer_eq_dominant", midi: "dim_eq", col: root.accentCyan },
+                                            { label: "PULSO", key: "beat_transient_enabled", midi: "beat_pulse", col: root.accentAmber },
+                                            { label: "DUCK", key: "invert_duck_active", midi: "duck_invert", col: root.accentYellow }
+                                        ]
+                                        RackBtn {
+                                            required property var modelData
+                                            readonly property bool on: (st[modelData.key] || 0) > 0
+                                            Layout.fillWidth: true; Layout.preferredHeight: 24; fontPx: 8
+                                            label: modelData.label === "DUCK" ? (on ? "DUCK: INV" : "DUCK: NORM") : (modelData.label + (on ? ": ON" : ": OFF"))
+                                            bgColor: on ? Qt.rgba(modelData.col.r, modelData.col.g, modelData.col.b, 0.2) : root.bgBtnIdle
+                                            borderColor: on ? modelData.col : root.borderIdle
+                                            fgColor: on ? modelData.col : root.textMuted
+                                            midiKey: modelData.midi
+                                            onClicked: Mixxx.Dmx.setLightingParam(modelData.key, on ? 0 : 1)
+                                        }
+                                    }
+                                }
+
+                                GridLayout {
+                                    Layout.fillWidth: true; columns: 2; columnSpacing: 8; rowSpacing: 2
+                                    ColumnLayout {
+                                        Layout.fillWidth: true; spacing: 0
+                                        Text { color: root.accentCyan; font.bold: true; font.pixelSize: 8; text: "MASTER: " + Math.round((st.master_dimmer !== undefined ? st.master_dimmer : 1) * 100) + "%" }
+                                        Slider {
+                                            Layout.fillWidth: true; Layout.preferredHeight: 22; from: 0; to: 1
+                                            value: st.master_dimmer !== undefined ? st.master_dimmer : 1
+                                            onPressedChanged: if (pressed) root.tapLearn("master_dimmer")
+                                            onMoved: Mixxx.Dmx.setLightingParam("master_dimmer", value)
+                                        }
+                                    }
+                                    ColumnLayout {
+                                        Layout.fillWidth: true; spacing: 0
+                                        Text { color: root.accentAmber; font.bold: true; font.pixelSize: 8; text: "PUMP: " + Math.round((st.pump_depth !== undefined ? st.pump_depth : 0.55) * 100) + "%" }
+                                        Slider {
+                                            Layout.fillWidth: true; Layout.preferredHeight: 22; from: 0; to: 1
+                                            value: st.pump_depth !== undefined ? st.pump_depth : 0.55
+                                            onPressedChanged: if (pressed) root.tapLearn("pump_depth")
+                                            onMoved: Mixxx.Dmx.setLightingParam("pump_depth", value)
+                                        }
+                                    }
+                                    ColumnLayout {
+                                        Layout.fillWidth: true; spacing: 0
+                                        Text { color: root.accentGreen; font.bold: true; font.pixelSize: 8; text: "DIM MIN: " + Math.round((st.dimmer_min !== undefined ? st.dimmer_min : 0.15) * 100) + "%" }
+                                        Slider {
+                                            Layout.fillWidth: true; Layout.preferredHeight: 22; from: 0; to: 1
+                                            value: st.dimmer_min !== undefined ? st.dimmer_min : 0.15
+                                            onPressedChanged: if (pressed) root.tapLearn("dimmer_min")
+                                            onMoved: Mixxx.Dmx.setLightingParam("dimmer_min", value)
+                                        }
+                                    }
+                                    ColumnLayout {
+                                        Layout.fillWidth: true; spacing: 0
+                                        Text { color: root.accentGreen; font.bold: true; font.pixelSize: 8; text: "DIM MAX: " + Math.round((st.dimmer_max !== undefined ? st.dimmer_max : 1) * 100) + "%" }
+                                        Slider {
+                                            Layout.fillWidth: true; Layout.preferredHeight: 22; from: 0; to: 1
+                                            value: st.dimmer_max !== undefined ? st.dimmer_max : 1
+                                            onPressedChanged: if (pressed) root.tapLearn("dimmer_max")
+                                            onMoved: Mixxx.Dmx.setLightingParam("dimmer_max", value)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // FX RULES + REAL STROBE CH6
+                        Rectangle {
+                            Layout.fillWidth: true; Layout.fillHeight: true
+                            radius: 6; color: root.bgCard; border.color: root.borderPanel; border.width: 1
+
+                            ColumnLayout {
+                                anchors.fill: parent; anchors.margins: 6; spacing: 4
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    PriBadge { num: "4" }
+                                    Text { color: root.accentAmber; font.bold: true; font.pixelSize: 10; text: "REGLAS FX -> DMX" }
+                                    Item { Layout.fillWidth: true }
+                                    RackBtn {
+                                        readonly property bool on: (st.fx_reactive_enabled !== undefined ? st.fx_reactive_enabled : 1) > 0
+                                        Layout.preferredHeight: 19; Layout.preferredWidth: 42; fontPx: 8
+                                        label: on ? "ON" : "OFF"
+                                        borderColor: on ? root.accentAmber : root.borderIdle
+                                        fgColor: on ? root.accentAmber : root.textMuted
+                                        midiKey: "fx_reactive"
+                                        onClicked: Mixxx.Dmx.setLightingParam("fx_reactive_enabled", on ? 0 : 1)
+                                    }
+                                    RackBtn {
+                                        Layout.preferredHeight: 19; Layout.preferredWidth: 56; fontPx: 8
+                                        label: "+ REGLA"
+                                        borderColor: root.accentGreen; fgColor: root.accentGreen
+                                        onClicked: Mixxx.Dmx.addFxRule("FX1", "echo")
+                                    }
+                                }
+
+                                ListView {
+                                    Layout.fillWidth: true; Layout.fillHeight: true
+                                    clip: true; spacing: 3
+                                    model: Mixxx.Dmx.fxRules || []
+                                    delegate: Rectangle {
+                                        required property var modelData
+                                        required property int index
+                                        width: ListView.view.width; height: 28; radius: 5
+                                        color: "#14171D"; border.color: "#262C38"; border.width: 1
+
+                                        RowLayout {
+                                            anchors.fill: parent; anchors.margins: 4; spacing: 3
+                                            RackBtn {
+                                                Layout.preferredHeight: 20; Layout.preferredWidth: 46; fontPx: 8
+                                                label: modelData.source || "FX1"
+                                                fgColor: (modelData.source === "FILTER") ? root.accentCyan : root.accentAmber
+                                                onClicked: {
+                                                    const srcs = ["FILTER", "FX1", "FX2", "FX3", "FX4"];
+                                                    const i = (srcs.indexOf(modelData.source) + 1) % srcs.length;
+                                                    Mixxx.Dmx.updateFxRule(index, "source", srcs[i]);
+                                                }
+                                            }
+                                            RackBtn {
+                                                Layout.fillWidth: true; Layout.preferredHeight: 20; fontPx: 7
+                                                readonly property int bi: Math.max(0, root.fxBehaviors.indexOf(modelData.behavior || "tint"))
+                                                label: root.fxBehaviorLabels[bi]
+                                                onClicked: {
+                                                    const ni = (bi + 1) % root.fxBehaviors.length;
+                                                    Mixxx.Dmx.updateFxRule(index, "behavior", root.fxBehaviors[ni]);
+                                                }
+                                            }
+                                            Repeater {
+                                                model: [
+                                                    { t: "C", k: "color" },
+                                                    { t: "D", k: "dimmer" },
+                                                    { t: "M", k: "motor" },
+                                                    { t: "S", k: "strobe" },
+                                                    { t: "L", k: "laser" }
+                                                ]
+                                                RackBtn {
+                                                    required property var modelData
+                                                    readonly property bool on: (parent.parent.modelData[modelData.k] || 0) > 0
+                                                    Layout.preferredHeight: 20; Layout.preferredWidth: 20; fontPx: 8
+                                                    label: modelData.t
+                                                    bgColor: on ? "#003B46" : root.bgBtnIdle
+                                                    borderColor: on ? root.accentCyan : root.borderIdle
+                                                    fgColor: on ? root.accentCyan : "#5C6475"
+                                                    onClicked: Mixxx.Dmx.updateFxRule(index, modelData.k, on ? 0 : 1)
+                                                }
+                                            }
+                                            RackBtn {
+                                                Layout.preferredHeight: 20; Layout.preferredWidth: 20; fontPx: 9
+                                                label: "X"
+                                                fgColor: root.accentRed
+                                                onClicked: Mixxx.Dmx.removeFxRule(index)
+                                            }
+                                        }
+                                    }
+                                }
+
+                                // Real Strobe CH 6
+                                Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: root.borderPanel }
+                                RowLayout {
+                                    Layout.fillWidth: true; spacing: 6
+                                    PriBadge { num: "5" }
+                                    Text {
+                                        color: root.accentYellow; font.bold: true; font.pixelSize: 9
+                                        text: "STROBE REAL (CH 6): " + Math.round((st.strobe_rate || 0) * 100) + "%"
+                                    }
+                                    Slider {
+                                        Layout.fillWidth: true; Layout.preferredHeight: 22
+                                        from: 0; to: 1; value: st.strobe_rate || 0
+                                        onPressedChanged: if (pressed) root.tapLearn("strobe_rate")
+                                        onMoved: Mixxx.Dmx.setLightingParam("strobe_rate", value)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // COL 3: 3-AXIS INDEPENDENT MOTORS
+                Rectangle {
+                    Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1
+                    radius: 8; color: root.bgPanel; border.color: root.borderPanel; border.width: 1
+
+                    ColumnLayout {
+                        anchors.fill: parent; anchors.margins: 6; spacing: 5
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            PriBadge { num: "1" }
+                            Text { color: root.accentCyan; font.bold: true; font.pixelSize: 10; text: "MOTORES 3-EJES (BPM · CH 4)" }
+                            Item { Layout.fillWidth: true }
+                            RackBtn {
+                                readonly property int lk: st.tilt_link !== undefined ? st.tilt_link : 2
+                                Layout.preferredHeight: 20; Layout.preferredWidth: 104; fontPx: 8
+                                label: "TILT 1-2: " + (["LIBRE", "IGUAL", "OPUESTO"][lk] || "OPUESTO")
+                                bgColor: lk === 0 ? root.bgBtnIdle : "#10254A"
+                                borderColor: lk === 0 ? root.borderIdle : root.accentBlue
+                                fgColor: lk === 0 ? root.textPrimary : "#82B1FF"
+                                midiKey: "tilt_link"
+                                onClicked: Mixxx.Dmx.cycleLightingParam("tilt_link", 3)
+                            }
+                        }
+
+                        AxisCard {
+                            Layout.fillWidth: true; Layout.fillHeight: true
+                            prefix: "pan"; title: "PAN (CH 1)"; accent: root.accentCyan; maxDeg: 540
+                        }
+                        AxisCard {
+                            Layout.fillWidth: true; Layout.fillHeight: true
+                            prefix: "tilt1"; title: "TILT 1 (CH 2)"; accent: root.accentGreen; maxDeg: 270
+                        }
+                        AxisCard {
+                            Layout.fillWidth: true; Layout.fillHeight: true
+                            readonly property int lk: st.tilt_link !== undefined ? st.tilt_link : 2
+                            prefix: "tilt2"; title: "TILT 2 (CH 3)"; accent: root.accentAmber; maxDeg: 270
+                            linkedFollow: lk !== 0
+                            followLabel: lk === 1 ? "SIGUE TILT 1 (IGUAL)" : "SIGUE TILT 1 (OPUESTO)"
+                        }
+                    }
+                }
+            }
+
+            // LIVE PRIORITY HIERARCHY BAR (1 -> 6)
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 24
+                radius: 6
+                color: root.bgCard
+                border.color: Mixxx.Dmx.livePriorityLevel >= 6 ? root.accentRed : root.borderPanel
+                border.width: 1
+
+                RowLayout {
+                    anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8; spacing: 5
+                    Text { color: root.textMuted; font.bold: true; font.pixelSize: 8; text: "JERARQUIA:" }
+                    Repeater {
+                        model: [
+                            { lvl: 1, name: "1 ESCENA", col: root.textPrimary },
+                            { lvl: 2, name: "2 EQ/BEAT", col: root.accentCyan },
+                            { lvl: 3, name: "3 DIMMER", col: root.accentYellow },
+                            { lvl: 4, name: "4 FX", col: root.accentAmber },
+                            { lvl: 5, name: "5 HOTCUE/STR", col: "#FFB74D" },
+                            { lvl: 6, name: "6 BLACKOUT", col: root.accentRed }
+                        ]
+                        Rectangle {
+                            required property var modelData
+                            readonly property bool active: Mixxx.Dmx.livePriorityLevel >= modelData.lvl
+                            Layout.preferredHeight: 16
+                            Layout.preferredWidth: pLbl.implicitWidth + 10
+                            radius: 4
+                            color: active ? Qt.rgba(modelData.col.r, modelData.col.g, modelData.col.b, 0.24) : root.bgBtnIdle
+                            Text { id: pLbl; anchors.centerIn: parent; text: modelData.name; color: active ? modelData.col : "#6A7282"; font.bold: true; font.pixelSize: 8 }
+                        }
+                    }
+                    Item { Layout.fillWidth: true }
+                    Text {
+                        color: Mixxx.Dmx.livePriorityLevel >= 6 ? root.accentRed : root.accentGreen
+                        font.bold: true; font.pixelSize: 9; font.family: "monospace"
+                        text: Mixxx.Dmx.liveWinnerSummary
+                    }
                 }
             }
         }
 
-        // 3. MODULE CONTENT CONTAINER
-        Rectangle {
+        // 4. TAB 2 — ESCENAS & SALÓN
+        ColumnLayout {
+            visible: root.activeTab === 1
             Layout.fillWidth: true
             Layout.fillHeight: true
-            color: bgPanel
-            border.color: borderIdle
-            border.width: 1
-            radius: 8
-            clip: true
+            spacing: 5
 
-            // MODULE 1: EQ COLOR
-            ColumnLayout {
-                visible: root.activeModule === 0
-                anchors.fill: parent
-                anchors.margins: 10
-                spacing: 10
+            // Toolbar
+            RowLayout {
+                Layout.fillWidth: true; spacing: 4
+                RackBtn {
+                    Layout.preferredHeight: 26; Layout.preferredWidth: 58; fontPx: 9; label: "PREV"
+                    fgColor: root.accentCyan; midiKey: "scene_prev"
+                    onClicked: Mixxx.Dmx.triggerScene(Math.max(0, Mixxx.Dmx.activeSceneIndex - 1))
+                }
+                RackBtn {
+                    Layout.preferredHeight: 26; Layout.preferredWidth: 58; fontPx: 9; label: "NEXT"
+                    fgColor: root.accentCyan; midiKey: "scene_next"
+                    onClicked: Mixxx.Dmx.triggerScene(Math.min((Mixxx.Dmx.scenes || []).length - 1, Mixxx.Dmx.activeSceneIndex + 1))
+                }
+                RackBtn {
+                    Layout.preferredHeight: 26; Layout.preferredWidth: 82; fontPx: 9; label: "CAPTURAR"
+                    bgColor: "#0D3B26"; borderColor: root.accentGreen; fgColor: root.accentGreen
+                    midiKey: "capture_scene"
+                    onClicked: Mixxx.Dmx.captureCurrentScene()
+                }
+                RackBtn {
+                    Layout.preferredHeight: 26; Layout.preferredWidth: 82; fontPx: 9; label: "RENOMBRAR"
+                    fgColor: root.accentAmber
+                    onClicked: { renameField.text = root.activeSceneName(); renamePopup.open(); }
+                }
+                RackBtn {
+                    Layout.preferredHeight: 26; Layout.preferredWidth: 70; fontPx: 9; label: "+ NUEVA"
+                    fgColor: root.accentGreen
+                    onClicked: Mixxx.Dmx.createNewScene("")
+                }
+                RackBtn {
+                    Layout.preferredHeight: 26; Layout.preferredWidth: 66; fontPx: 9; label: "BORRAR"
+                    fgColor: root.accentRed
+                    onClicked: Mixxx.Dmx.deleteCurrentScene()
+                }
 
-                Flow {
-                    Layout.fillWidth: true
-                    spacing: 8
+                Item { Layout.fillWidth: true }
 
-                    // Band toggles
-                    Skin.Button {
-                        readonly property bool on: (st.band_low_active || 0) > 0
-                        height: 44; width: 110
-                        backgroundColor: on ? accentRed : bgBtnIdle
-                        activeColor: "#FF8A9A"
-                        normalColor: "#FFFFFF"
-                        font.bold: true; font.pixelSize: 11
-                        text: on ? "LOW: ON" : "LOW: OFF"
-                        onClicked: Mixxx.Dmx.setLightingParam("band_low_active", on ? 0 : 1)
-                    }
-                    Skin.Button {
-                        readonly property bool on: (st.band_mid_active || 0) > 0
-                        height: 44; width: 110
-                        backgroundColor: on ? accentGreen : bgBtnIdle
-                        activeColor: "#80FFC4"
-                        normalColor: on ? "#000000" : textPrimary
-                        font.bold: true; font.pixelSize: 11
-                        text: on ? "MID: ON" : "MID: OFF"
-                        onClicked: Mixxx.Dmx.setLightingParam("band_mid_active", on ? 0 : 1)
-                    }
-                    Skin.Button {
-                        readonly property bool on: (st.band_high_active || 0) > 0
-                        height: 44; width: 110
-                        backgroundColor: on ? accentBlue : bgBtnIdle
-                        activeColor: "#82B1FF"
-                        normalColor: "#FFFFFF"
-                        font.bold: true; font.pixelSize: 11
-                        text: on ? "HIGH: ON" : "HIGH: OFF"
-                        onClicked: Mixxx.Dmx.setLightingParam("band_high_active", on ? 0 : 1)
-                    }
-
-                    // Band Color Cyclers (reflecting real DMX color!)
-                    Skin.Button {
-                        readonly property int idx: st.color_low !== undefined ? st.color_low : 2
-                        height: 44; width: 120
-                        backgroundColor: root.colorForIdx(idx)
-                        activeColor: "#FFFFFF"
-                        normalColor: (idx === 3 || idx === 4 || idx === 1) ? "#000000" : "#FFFFFF"
-                        font.bold: true; font.pixelSize: 11
-                        text: "L: " + root.colorName(idx)
-                        onClicked: Mixxx.Dmx.cycleLightingParam("color_low", 5)
-                    }
-                    Skin.Button {
-                        readonly property int idx: st.color_mid !== undefined ? st.color_mid : 4
-                        height: 44; width: 120
-                        backgroundColor: root.colorForIdx(idx)
-                        activeColor: "#FFFFFF"
-                        normalColor: (idx === 3 || idx === 4 || idx === 1) ? "#000000" : "#FFFFFF"
-                        font.bold: true; font.pixelSize: 11
-                        text: "M: " + root.colorName(idx)
-                        onClicked: Mixxx.Dmx.cycleLightingParam("color_mid", 5)
-                    }
-                    Skin.Button {
-                        readonly property int idx: st.color_high !== undefined ? st.color_high : 3
-                        height: 44; width: 120
-                        backgroundColor: root.colorForIdx(idx)
-                        activeColor: "#FFFFFF"
-                        normalColor: (idx === 3 || idx === 4 || idx === 1) ? "#000000" : "#FFFFFF"
-                        font.bold: true; font.pixelSize: 11
-                        text: "H: " + root.colorName(idx)
-                        onClicked: Mixxx.Dmx.cycleLightingParam("color_high", 5)
-                    }
-
-                    Skin.Button {
-                        readonly property bool on: (st.eq_tricolor_active || 0) > 0
-                        height: 44; width: 135
-                        backgroundColor: on ? accentAmber : bgBtnIdle
-                        activeColor: accentYellow
-                        normalColor: on ? "#000000" : textPrimary
-                        font.bold: true; font.pixelSize: 11
-                        text: on ? "EQ TRICOLOR: ON" : "EQ TRICOLOR: OFF"
-                        onClicked: Mixxx.Dmx.setLightingParam("eq_tricolor_active", on ? 0 : 1)
-                    }
-                    Skin.Button {
-                        readonly property bool on: (st.dimmer_eq_dominant || 0) > 0
-                        height: 44; width: 135
-                        backgroundColor: on ? accentCyan : bgBtnIdle
-                        activeColor: "#FFFFFF"
-                        normalColor: on ? "#000000" : textPrimary
-                        font.bold: true; font.pixelSize: 11
-                        text: on ? "DIM EQ: ON" : "DIM EQ: OFF"
-                        onClicked: Mixxx.Dmx.setLightingParam("dimmer_eq_dominant", on ? 0 : 1)
-                    }
-                    Skin.Button {
-                        height: 44; width: 135
-                        backgroundColor: "#263238"
-                        activeColor: "#FFFFFF"
-                        normalColor: "#FFFFFF"
-                        font.bold: true; font.pixelSize: 11
-                        text: "⚡ PLATINO CH11"
-                        onClicked: Mixxx.Dmx.triggerPlatinum()
-                    }
+                Text {
+                    color: root.textMuted; font.pixelSize: 8; font.family: "monospace"
+                    Layout.maximumWidth: 210; elide: Text.ElideRight
+                    text: Mixxx.Dmx.trackAssignStatus.length > 0 ? Mixxx.Dmx.trackAssignStatus : "SIDECAR + MP3"
+                }
+                RackBtn {
+                    Layout.preferredHeight: 26; Layout.preferredWidth: 42; fontPx: 9
+                    label: "D" + root.assignDeck
+                    fgColor: root.accentYellow; borderColor: root.accentYellow
+                    onClicked: root.assignDeck = root.assignDeck === 1 ? 2 : 1
+                }
+                RackBtn {
+                    Layout.preferredHeight: 26; Layout.preferredWidth: 112; fontPx: 9
+                    label: "ASIGNAR A D" + root.assignDeck
+                    bgColor: "#003B46"; borderColor: root.accentCyan; fgColor: root.accentCyan
+                    midiKey: "assign_deck" + root.assignDeck
+                    onClicked: Mixxx.Dmx.assignSceneToDeck(root.assignDeck)
                 }
             }
 
-            // MODULE 2: DIMMER
-            ColumnLayout {
-                visible: root.activeModule === 1
-                anchors.fill: parent
-                anchors.margins: 10
-                spacing: 10
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 8
-
-                    Skin.Button {
-                        readonly property bool on: (st.vol_dimmer_enabled || 0) > 0
-                        Layout.fillWidth: true; Layout.preferredHeight: 40
-                        backgroundColor: on ? accentCyan : bgBtnIdle
-                        normalColor: on ? "#000000" : textPrimary
-                        font.bold: true; font.pixelSize: 11
-                        text: on ? "VOL DIMMER: ON" : "VOL DIMMER: OFF"
-                        onClicked: Mixxx.Dmx.setLightingParam("vol_dimmer_enabled", on ? 0 : 1)
-                    }
-                    Skin.Button {
-                        readonly property bool on: (st.beat_transient_enabled || 0) > 0
-                        Layout.fillWidth: true; Layout.preferredHeight: 40
-                        backgroundColor: on ? accentAmber : bgBtnIdle
-                        normalColor: on ? "#000000" : textPrimary
-                        font.bold: true; font.pixelSize: 11
-                        text: on ? "PULSO RITMO: ON" : "PULSO RITMO: OFF"
-                        onClicked: Mixxx.Dmx.setLightingParam("beat_transient_enabled", on ? 0 : 1)
-                    }
-                    Skin.Button {
-                        readonly property bool on: (st.invert_duck_active || 0) > 0
-                        Layout.fillWidth: true; Layout.preferredHeight: 40
-                        backgroundColor: on ? accentYellow : bgBtnIdle
-                        normalColor: on ? "#000000" : textPrimary
-                        font.bold: true; font.pixelSize: 11
-                        text: on ? "DUCK: INVERTIDO" : "DUCK: NORMAL"
-                        onClicked: Mixxx.Dmx.setLightingParam("invert_duck_active", on ? 0 : 1)
-                    }
-                }
-
-                GridLayout {
-                    Layout.fillWidth: true
-                    columns: 2
-                    columnSpacing: 16
-                    rowSpacing: 8
-
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        Text { color: accentCyan; font.bold: true; font.pixelSize: 11; text: "MASTER DIMMER: " + Math.round((st.master_dimmer !== undefined ? st.master_dimmer : 1) * 100) + "%" }
-                        Slider { Layout.fillWidth: true; from: 0; to: 1; value: st.master_dimmer !== undefined ? st.master_dimmer : 1; onMoved: Mixxx.Dmx.setLightingParam("master_dimmer", value) }
-                    }
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        Text { color: accentAmber; font.bold: true; font.pixelSize: 11; text: "PUMP DEPTH: " + Math.round((st.pump_depth !== undefined ? st.pump_depth : 0.55) * 100) + "%" }
-                        Slider { Layout.fillWidth: true; from: 0; to: 1; value: st.pump_depth !== undefined ? st.pump_depth : 0.55; onMoved: Mixxx.Dmx.setLightingParam("pump_depth", value) }
-                    }
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        Text { color: accentGreen; font.bold: true; font.pixelSize: 11; text: "DIM MÍN: " + Math.round((st.dimmer_min !== undefined ? st.dimmer_min : 0.15) * 100) + "%" }
-                        Slider { Layout.fillWidth: true; from: 0; to: 1; value: st.dimmer_min !== undefined ? st.dimmer_min : 0.15; onMoved: Mixxx.Dmx.setLightingParam("dimmer_min", value) }
-                    }
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        Text { color: accentGreen; font.bold: true; font.pixelSize: 11; text: "DIM MÁX: " + Math.round((st.dimmer_max !== undefined ? st.dimmer_max : 1) * 100) + "%" }
-                        Slider { Layout.fillWidth: true; from: 0; to: 1; value: st.dimmer_max !== undefined ? st.dimmer_max : 1; onMoved: Mixxx.Dmx.setLightingParam("dimmer_max", value) }
-                    }
+            // Category filter strip
+            ListView {
+                Layout.fillWidth: true; Layout.preferredHeight: 24
+                orientation: ListView.Horizontal; spacing: 4; clip: true
+                model: ["Todas"].concat(Mixxx.Dmx.sceneCategories || [])
+                delegate: RackBtn {
+                    required property string modelData
+                    readonly property bool sel: root.selectedCategory === modelData
+                    height: 24; fontPx: 9
+                    label: modelData
+                    bgColor: sel ? "#003B46" : root.bgBtnIdle
+                    borderColor: sel ? root.accentCyan : root.borderIdle
+                    fgColor: sel ? root.accentCyan : root.textPrimary
+                    onClicked: root.selectedCategory = modelData
                 }
             }
 
-            // MODULE 3: BEAT SYNC
-            ColumnLayout {
-                visible: root.activeModule === 2
-                anchors.fill: parent
-                anchors.margins: 10
-                spacing: 10
+            // 5-column scene grid
+            GridView {
+                id: sceneGrid
+                Layout.fillWidth: true; Layout.fillHeight: true; clip: true
+                cellWidth: Math.floor(width / 5)
+                cellHeight: Math.max(46, Math.floor(height / 3))
+                model: root.filteredScenes()
 
-                Flow {
-                    Layout.fillWidth: true
-                    spacing: 8
+                delegate: Item {
+                    required property var modelData
+                    readonly property bool isCurrent: Mixxx.Dmx.activeSceneIndex === modelData.index
+                    width: sceneGrid.cellWidth; height: sceneGrid.cellHeight
 
-                    Skin.Button {
-                        readonly property int src: st.rhythm_source || 0
-                        height: 40; width: 135
-                        backgroundColor: accentGreen
-                        normalColor: "#000000"
-                        font.bold: true; font.pixelSize: 11
-                        text: src === 0 ? "RITMO: GRID" : "RITMO: AUDIO"
-                        onClicked: Mixxx.Dmx.cycleLightingParam("rhythm_source", 2)
-                    }
-                    Skin.Button {
-                        height: 40; width: 44
-                        backgroundColor: bgBtnIdle; normalColor: textPrimary
-                        font.bold: true; text: "<"
-                        onClicked: Mixxx.Dmx.setLightingParam("beat_divider", Math.max(0, (st.beat_divider || 4) - 1))
-                    }
-                    Skin.Button {
-                        readonly property var divLabels: ["1/8 B", "1/4 B", "1/2 B", "1 BEAT", "2 BEATS", "4 BEATS", "8 BEATS", "16 BEATS", "32 BEATS", "64 BEATS", "AUTO"]
-                        height: 40; width: 110
-                        backgroundColor: "#003B46"; normalColor: accentCyan
-                        font.bold: true; font.pixelSize: 11
-                        text: divLabels[Math.min(10, st.beat_divider || 4)]
-                        onClicked: Mixxx.Dmx.cycleLightingParam("beat_divider", 11)
-                    }
-                    Skin.Button {
-                        height: 40; width: 44
-                        backgroundColor: bgBtnIdle; normalColor: textPrimary
-                        font.bold: true; text: ">"
-                        onClicked: Mixxx.Dmx.setLightingParam("beat_divider", Math.min(10, (st.beat_divider || 4) + 1))
-                    }
-                    Skin.Button {
-                        readonly property var fcLabels: ["BEAT: OFF", "BEAT: BLANCO", "BEAT: PLATINO", "BEAT: ROJO", "BEAT: VERDE", "BEAT: AZUL", "BEAT: ALTERNO"]
-                        readonly property int fc: st.flash_head_color !== undefined ? st.flash_head_color : 2
-                        height: 40; width: 130
-                        backgroundColor: fc === 0 ? bgBtnIdle : (fc === 2 ? "#37474F" : accentBlue)
-                        normalColor: "#FFFFFF"
-                        font.bold: true; font.pixelSize: 11
-                        text: fcLabels[fc]
-                        onClicked: Mixxx.Dmx.cycleLightingParam("flash_head_color", 7)
-                    }
-                    Skin.Button {
-                        readonly property bool on: (st.flash_heads_enabled || 0) > 0
-                        height: 40; width: 155
-                        backgroundColor: on ? accentCyan : bgBtnIdle
-                        normalColor: on ? "#000000" : textPrimary
-                        font.bold: true; font.pixelSize: 11
-                        text: on ? "CABEZA RÍTMICA: ON" : "CABEZA RÍTMICA: OFF"
-                        onClicked: Mixxx.Dmx.setLightingParam("flash_heads_enabled", on ? 0 : 1)
-                    }
-                    Skin.Button {
-                        readonly property bool on: (st.flash_laser_red_enabled || 0) > 0
-                        height: 40; width: 120
-                        backgroundColor: on ? accentRed : bgBtnIdle
-                        normalColor: "#FFFFFF"
-                        font.bold: true; font.pixelSize: 11
-                        text: on ? "LÁSER R: ON" : "LÁSER R: OFF"
-                        onClicked: Mixxx.Dmx.setLightingParam("flash_laser_red_enabled", on ? 0 : 1)
-                    }
-                    Skin.Button {
-                        readonly property bool on: (st.flash_laser_green_enabled || 0) > 0
-                        height: 40; width: 120
-                        backgroundColor: on ? accentGreen : bgBtnIdle
-                        normalColor: on ? "#000000" : textPrimary
-                        font.bold: true; font.pixelSize: 11
-                        text: on ? "LÁSER G: ON" : "LÁSER G: OFF"
-                        onClicked: Mixxx.Dmx.setLightingParam("flash_laser_green_enabled", on ? 0 : 1)
-                    }
-                }
-            }
+                    Rectangle {
+                        anchors.fill: parent; anchors.margins: 3; radius: 6
+                        color: isCurrent ? "#003B46" : root.bgBtnIdle
+                        border.color: isCurrent ? root.accentCyan : root.borderIdle
+                        border.width: isCurrent ? 2 : 1
 
-            // MODULE 4: TRANSPORT / MOTORES (PAN / TILT)
-            ScrollView {
-                visible: root.activeModule === 3
-                anchors.fill: parent
-                anchors.margins: 8
-                clip: true
-
-                ColumnLayout {
-                    width: parent.width
-                    spacing: 8
-
-                    Text { color: accentCyan; font.bold: true; font.pixelSize: 11; text: "PRESET MOTOR (Boomerang / Robot / Giro / Fijo):" }
-                    Flow {
-                        Layout.fillWidth: true; spacing: 5
-                        Repeater {
-                            model: ["B 5°", "B 10°", "B 15°", "B 45°", "B 90°", "B 180°", "B 360°", "R 1°", "R 3°", "R 5°", "R 10°", "GIRO", "FIJO"]
-                            Skin.Button {
-                                required property string modelData
-                                required property int index
-                                readonly property bool sel: (st.motor_preset !== undefined ? st.motor_preset : 4) === index
-                                height: 30; width: 64
-                                backgroundColor: sel ? accentCyan : bgBtnIdle
-                                normalColor: sel ? "#000000" : textPrimary
-                                font.bold: true; font.pixelSize: 10
-                                text: modelData
-                                onClicked: Mixxx.Dmx.setLightingParam("motor_preset", index)
+                        ColumnLayout {
+                            anchors.fill: parent; anchors.margins: 6; spacing: 2
+                            RowLayout {
+                                Layout.fillWidth: true; spacing: 5
+                                Rectangle {
+                                    width: 9; height: 9; radius: 2
+                                    color: modelData.accent || root.accentCyan
+                                    border.color: "#66FFFFFF"; border.width: 1
+                                }
+                                Text {
+                                    Layout.fillWidth: true
+                                    color: isCurrent ? "#FFFFFF" : root.textPrimary
+                                    font.bold: true; font.pixelSize: 10
+                                    elide: Text.ElideRight
+                                    text: modelData.name
+                                }
                             }
-                        }
-                    }
-
-                    RowLayout {
-                        Layout.fillWidth: true; spacing: 6
-                        Text { color: textPrimary; font.bold: true; font.pixelSize: 10; text: "PAN:" }
-                        Repeater {
-                            model: ["16B", "8B", "4B", "2B", "1B", "1/2B"]
-                            Skin.Button {
-                                required property string modelData; required property int index
-                                readonly property bool sel: (st.pan_speed !== undefined ? st.pan_speed : 2) === index
-                                height: 28; width: 46
-                                backgroundColor: sel ? accentCyan : bgBtnIdle
-                                normalColor: sel ? "#000000" : textPrimary
-                                font.bold: true; font.pixelSize: 10; text: modelData
-                                onClicked: Mixxx.Dmx.setLightingParam("pan_speed", index)
-                            }
-                        }
-                        Text { color: textPrimary; font.bold: true; font.pixelSize: 10; text: "TILT:" }
-                        Repeater {
-                            model: ["16B", "8B", "4B", "2B", "1B", "1/2B"]
-                            Skin.Button {
-                                required property string modelData; required property int index
-                                readonly property bool sel: (st.tilt_speed !== undefined ? st.tilt_speed : 2) === index
-                                height: 28; width: 46
-                                backgroundColor: sel ? accentCyan : bgBtnIdle
-                                normalColor: sel ? "#000000" : textPrimary
-                                font.bold: true; font.pixelSize: 10; text: modelData
-                                onClicked: Mixxx.Dmx.setLightingParam("tilt_speed", index)
-                            }
-                        }
-                    }
-
-                    Flow {
-                        Layout.fillWidth: true; spacing: 6
-                        Repeater {
-                            model: ["Opuesto", "Simétrico", "Solo Tilt", "Tilt Fijo", "Solo Tilt Sim"]
-                            Skin.Button {
-                                required property string modelData; required property int index
-                                readonly property bool sel: (st.tilt_mode || 0) === index
-                                height: 30; width: 88
-                                backgroundColor: sel ? accentBlue : bgBtnIdle
-                                normalColor: "#FFFFFF"
-                                font.bold: true; font.pixelSize: 10; text: modelData
-                                onClicked: Mixxx.Dmx.setLightingParam("tilt_mode", index)
-                            }
-                        }
-                        Skin.Button {
-                            readonly property bool on: (st.scratch_dvs_enabled || 0) > 0
-                            height: 30; width: 120
-                            backgroundColor: on ? accentCyan : bgBtnIdle
-                            normalColor: on ? "#000000" : textPrimary
-                            font.bold: true; font.pixelSize: 10
-                            text: on ? "SCRATCH DVS: ON" : "SCRATCH DVS: OFF"
-                            onClicked: Mixxx.Dmx.setLightingParam("scratch_dvs_enabled", on ? 0 : 1)
-                        }
-                        Skin.Button {
-                            readonly property bool on: (st.scratch_fx_mode || 0) > 0
-                            height: 30; width: 130
-                            backgroundColor: on ? accentAmber : bgBtnIdle
-                            normalColor: on ? "#000000" : textPrimary
-                            font.bold: true; font.pixelSize: 10
-                            text: on ? "SCRATCH FX: FULL" : "SCRATCH FX: TILT"
-                            onClicked: Mixxx.Dmx.setLightingParam("scratch_fx_mode", on ? 0 : 1)
-                        }
-                    }
-                }
-            }
-
-            // MODULE 5: FX LIGHT & STROBO
-            ColumnLayout {
-                visible: root.activeModule === 4
-                anchors.fill: parent
-                anchors.margins: 10
-                spacing: 10
-
-                Flow {
-                    Layout.fillWidth: true; spacing: 8
-                    Skin.Button {
-                        readonly property bool on: (st.fx_reactive_enabled || 0) > 0
-                        height: 40; width: 130
-                        backgroundColor: on ? accentAmber : bgBtnIdle
-                        normalColor: on ? "#000000" : textPrimary
-                        font.bold: true; font.pixelSize: 11
-                        text: on ? "FX-LGT: ON" : "FX-LGT: OFF"
-                        onClicked: Mixxx.Dmx.setLightingParam("fx_reactive_enabled", on ? 0 : 1)
-                    }
-                    Skin.Button {
-                        readonly property var pal: ["BLANCO+PLATINO", "ROJO+BLANCO", "AZUL+CYAN", "VERDE+LIMA", "ROJO+AZUL", "MULTICOLOR"]
-                        readonly property int idx: st.fx_palette || 0
-                        height: 40; width: 165
-                        backgroundColor: "#263238"; normalColor: accentYellow
-                        font.bold: true; font.pixelSize: 11
-                        text: "FX: " + pal[idx]
-                        onClicked: Mixxx.Dmx.cycleLightingParam("fx_palette", 6)
-                    }
-                    Skin.Button {
-                        readonly property bool on: (st.fx_flash_speed || 0) > 0
-                        height: 40; width: 130
-                        backgroundColor: on ? accentRed : bgBtnIdle
-                        normalColor: "#FFFFFF"
-                        font.bold: true; font.pixelSize: 11
-                        text: on ? "FX FLASH: ON" : "FX FLASH: OFF"
-                        onClicked: Mixxx.Dmx.setLightingParam("fx_flash_speed", on ? 0 : 1)
-                    }
-                    Skin.Button {
-                        readonly property bool on: (st.fx_tilt_shake || 0) > 0
-                        height: 40; width: 130
-                        backgroundColor: on ? accentCyan : bgBtnIdle
-                        normalColor: on ? "#000000" : textPrimary
-                        font.bold: true; font.pixelSize: 11
-                        text: on ? "FX TILT: ON" : "FX TILT: OFF"
-                        onClicked: Mixxx.Dmx.setLightingParam("fx_tilt_shake", on ? 0 : 1)
-                    }
-                }
-
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    Text { color: accentYellow; font.bold: true; font.pixelSize: 11; text: "VELOCIDAD ESTROBO (CH 15): " + Math.round((st.strobe_rate || 0) * 100) + "%" }
-                    Slider { Layout.fillWidth: true; from: 0; to: 1; value: st.strobe_rate || 0; onMoved: Mixxx.Dmx.setLightingParam("strobe_rate", value) }
-                }
-            }
-
-            // MODULE 6: ESCENAS DINÁMICAS (Notes 118, 124, 128, 129)
-            ColumnLayout {
-                visible: root.activeModule === 5
-                anchors.fill: parent
-                anchors.margins: 8
-                spacing: 6
-
-                RowLayout {
-                    Layout.fillWidth: true; spacing: 6
-
-                    Skin.Button {
-                        height: 32; width: 70; backgroundColor: bgBtnIdle; normalColor: accentCyan
-                        font.bold: true; font.pixelSize: 10; text: "< PREV"
-                        onClicked: Mixxx.Dmx.triggerScene(Math.max(0, Mixxx.Dmx.activeSceneIndex - 1))
-                    }
-                    Skin.Button {
-                        height: 32; width: 70; backgroundColor: bgBtnIdle; normalColor: accentCyan
-                        font.bold: true; font.pixelSize: 10; text: "NEXT >"
-                        onClicked: Mixxx.Dmx.triggerScene(Math.min((Mixxx.Dmx.scenes || []).length - 1, Mixxx.Dmx.activeSceneIndex + 1))
-                    }
-                    Skin.Button {
-                        height: 32; width: 88; backgroundColor: bgBtnIdle; normalColor: accentGreen
-                        font.bold: true; font.pixelSize: 10; text: "CAPTURAR"
-                        onClicked: Mixxx.Dmx.captureCurrentScene()
-                    }
-                    Skin.Button {
-                        height: 32; width: 88; backgroundColor: bgBtnIdle; normalColor: accentAmber
-                        font.bold: true; font.pixelSize: 10; text: "RENOMBRAR"
-                        onClicked: renamePopup.open()
-                    }
-                    Skin.Button {
-                        height: 32; width: 76; backgroundColor: "#103522"; normalColor: accentGreen
-                        font.bold: true; font.pixelSize: 10; text: "+ NUEVA"
-                        onClicked: Mixxx.Dmx.createNewScene("")
-                    }
-                    Skin.Button {
-                        readonly property var fades: ["FADE: 0s", "FADE: 5s", "FADE: 10s", "FADE: 15s", "FADE: 30s"]
-                        height: 32; width: 82; backgroundColor: bgBtnIdle; normalColor: accentCyan
-                        font.bold: true; font.pixelSize: 10
-                        text: fades[st.fade_close_duration !== undefined ? st.fade_close_duration : 2]
-                        onClicked: Mixxx.Dmx.cycleLightingParam("fade_close_duration", 5)
-                    }
-                    Skin.Button {
-                        height: 32; width: 96; backgroundColor: bgBtnIdle; normalColor: accentLime
-                        font.bold: true; font.pixelSize: 10
-                        text: Mixxx.Dmx.currentProjectName === "custom_scenes.json" ? "show.qxw" : "custom.json"
-                        onClicked: Mixxx.Dmx.currentProjectName === "custom_scenes.json"
-                                   ? Mixxx.Dmx.loadProject(Mixxx.Dmx.lightsDirectory + "/show_luces.qxw")
-                                   : Mixxx.Dmx.loadCustomScenesJson()
-                    }
-                }
-
-                GridView {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    clip: true
-                    cellHeight: 46
-                    cellWidth: Math.max(135, Math.floor(width / Math.max(1, Math.floor(width / 145))))
-                    model: Mixxx.Dmx.scenes || []
-
-                    delegate: Item {
-                        required property var modelData
-                        readonly property bool isCurrent: Mixxx.Dmx.activeSceneIndex === modelData.index
-                        width: GridView.view.cellWidth
-                        height: GridView.view.cellHeight
-
-                        Rectangle {
-                            anchors.fill: parent
-                            anchors.margins: 3
-                            radius: 6
-                            color: isCurrent ? "#003B46" : bgBtnIdle
-                            border.color: isCurrent ? accentCyan : borderIdle
-                            border.width: isCurrent ? 2 : 1
-
                             Text {
-                                anchors.fill: parent
-                                anchors.margins: 6
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                                color: isCurrent ? "#FFFFFF" : textPrimary
+                                Layout.fillWidth: true
+                                color: root.textMuted; font.pixelSize: 8; font.family: "monospace"
                                 elide: Text.ElideRight
-                                font.bold: isCurrent
-                                font.pixelSize: 10
-                                text: modelData.name
+                                text: modelData.info || modelData.category || ""
                             }
+                        }
 
-                            MouseArea {
-                                anchors.fill: parent
-                                onClicked: Mixxx.Dmx.triggerScene(modelData.index)
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: Mixxx.Dmx.triggerScene(modelData.index)
+                        }
+                    }
+                }
+            }
+
+            // Venue Targets calibration strip
+            Rectangle {
+                Layout.fillWidth: true; Layout.preferredHeight: 34; radius: 6
+                color: root.bgCard; border.color: root.borderPanel; border.width: 1
+
+                RowLayout {
+                    anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8; spacing: 5
+                    Text { color: root.accentYellow; font.bold: true; font.pixelSize: 9; text: "PUNTOS DEL SALON:" }
+                    Repeater {
+                        model: root.targetNames
+                        RackBtn {
+                            required property string modelData
+                            readonly property bool sel: root.selectedTarget === modelData
+                            Layout.preferredHeight: 24; fontPx: 8
+                            label: modelData
+                            bgColor: sel ? "#3B3300" : root.bgBtnIdle
+                            borderColor: sel ? root.accentYellow : root.borderIdle
+                            fgColor: sel ? root.accentYellow : root.textPrimary
+                            onClicked: {
+                                root.selectedTarget = modelData;
+                                Mixxx.Dmx.applyVenueTarget(modelData);
                             }
+                        }
+                    }
+                    Item { Layout.fillWidth: true }
+                    RackBtn {
+                        Layout.preferredHeight: 24; Layout.preferredWidth: 112; fontPx: 9
+                        label: "CALIBRAR PUNTO"
+                        bgColor: "#4A2400"; borderColor: root.accentAmber; fgColor: "#FFB74D"
+                        onClicked: {
+                            const pt = (Mixxx.Dmx.venueTargets || ({}))[root.selectedTarget] || { pan: 128, tilt1: 64, tilt2: 64 };
+                            calibPan.value = pt.pan;
+                            calibT1.value = pt.tilt1;
+                            calibT2.value = pt.tilt2;
+                            Mixxx.Dmx.setLightingParam("calib_pan", pt.pan);
+                            Mixxx.Dmx.setLightingParam("calib_tilt1", pt.tilt1);
+                            Mixxx.Dmx.setLightingParam("calib_tilt2", pt.tilt2);
+                            Mixxx.Dmx.setLightingParam("calib_active", 1);
+                            calibPopup.open();
                         }
                     }
                 }
@@ -748,28 +1082,66 @@ Rectangle {
         }
     }
 
+    // Rename scene popup
     Popup {
         id: renamePopup
-        modal: true
-        anchors.centerIn: parent
-        width: 320
-        padding: 14
-        background: Rectangle { color: bgPanel; border.color: accentAmber; border.width: 2; radius: 8 }
+        modal: true; anchors.centerIn: parent; width: 320; padding: 14
+        background: Rectangle { color: root.bgPanel; border.color: root.accentAmber; border.width: 2; radius: 8 }
         ColumnLayout {
             width: parent.width; spacing: 10
-            Text { color: accentAmber; font.bold: true; text: "Renombrar Escena Actual" }
+            Text { color: root.accentAmber; font.bold: true; font.pixelSize: 12; text: "Renombrar Escena Actual" }
             TextField {
                 id: renameField
                 Layout.fillWidth: true; color: "#FFFFFF"; placeholderText: "Nuevo nombre..."
-                background: Rectangle { color: bgRack; border.color: borderIdle; radius: 4 }
+                background: Rectangle { color: root.bgRack; border.color: root.borderIdle; radius: 6 }
             }
             RowLayout {
                 Layout.alignment: Qt.AlignRight; spacing: 8
-                Skin.Button { Layout.preferredHeight: 32; Layout.preferredWidth: 80; text: "Cancelar"; onClicked: renamePopup.close() }
-                Skin.Button {
-                    Layout.preferredHeight: 32; Layout.preferredWidth: 90
-                    backgroundColor: accentAmber; normalColor: "#000000"; font.bold: true; text: "Guardar"
+                RackBtn { Layout.preferredHeight: 30; Layout.preferredWidth: 80; label: "Cancelar"; onClicked: renamePopup.close() }
+                RackBtn {
+                    Layout.preferredHeight: 30; Layout.preferredWidth: 90
+                    bgColor: root.accentAmber; borderColor: root.accentAmber; fgColor: "#000000"; label: "Guardar"
                     onClicked: { Mixxx.Dmx.renameCurrentScene(renameField.text); renamePopup.close(); }
+                }
+            }
+        }
+    }
+
+    // Live venue point calibration popup
+    Popup {
+        id: calibPopup
+        modal: true; anchors.centerIn: parent; width: 380; padding: 14
+        onClosed: Mixxx.Dmx.setLightingParam("calib_active", 0)
+        background: Rectangle { color: root.bgPanel; border.color: root.accentYellow; border.width: 2; radius: 8 }
+        ColumnLayout {
+            width: parent.width; spacing: 8
+            Text { color: root.accentYellow; font.bold: true; font.pixelSize: 12; text: "Calibrar punto: " + root.selectedTarget }
+            Text { color: root.textMuted; font.pixelSize: 10; text: "Ajusta los ejes en vivo hasta apuntar al lugar exacto y guarda." }
+            RowLayout {
+                Layout.fillWidth: true
+                Text { Layout.preferredWidth: 68; color: root.accentCyan; font.bold: true; font.pixelSize: 10; text: "PAN: " + Math.round(calibPan.value) }
+                Slider { id: calibPan; Layout.fillWidth: true; from: 0; to: 255; stepSize: 1; onMoved: Mixxx.Dmx.setLightingParam("calib_pan", value) }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Text { Layout.preferredWidth: 68; color: root.accentGreen; font.bold: true; font.pixelSize: 10; text: "TILT 1: " + Math.round(calibT1.value) }
+                Slider { id: calibT1; Layout.fillWidth: true; from: 0; to: 255; stepSize: 1; onMoved: Mixxx.Dmx.setLightingParam("calib_tilt1", value) }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Text { Layout.preferredWidth: 68; color: root.accentAmber; font.bold: true; font.pixelSize: 10; text: "TILT 2: " + Math.round(calibT2.value) }
+                Slider { id: calibT2; Layout.fillWidth: true; from: 0; to: 255; stepSize: 1; onMoved: Mixxx.Dmx.setLightingParam("calib_tilt2", value) }
+            }
+            RowLayout {
+                Layout.alignment: Qt.AlignRight; spacing: 8
+                RackBtn { Layout.preferredHeight: 30; Layout.preferredWidth: 80; label: "Cancelar"; onClicked: calibPopup.close() }
+                RackBtn {
+                    Layout.preferredHeight: 30; Layout.preferredWidth: 110
+                    bgColor: root.accentYellow; borderColor: root.accentYellow; fgColor: "#000000"; label: "Guardar Punto"
+                    onClicked: {
+                        Mixxx.Dmx.calibrateVenueTarget(root.selectedTarget, Math.round(calibPan.value), Math.round(calibT1.value), Math.round(calibT2.value));
+                        calibPopup.close();
+                    }
                 }
             }
         }

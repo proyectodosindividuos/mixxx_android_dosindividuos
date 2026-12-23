@@ -37,6 +37,7 @@ if(QML)
       src/qml/qmlmobilesingletons.cpp
       src/qml/qmlstreamingproxy.cpp
       src/qml/qmldmxproxy.cpp
+      src/qml/dmxtrackstorage.cpp
       src/qml/qmlseratosyncproxy.cpp
       src/qml/qmldualdeckproxy.cpp
   )
