@@ -845,14 +845,22 @@ Item {
                             onClicked: dualDeckLoader.active = !dualDeckLoader.active
                         }
 
-                        // Condicional: solo si hay dispositivo DMX o uDMX / WS conectado
+                        // Siempre visible (excepto en modo LINK Esclavo) para abrir el Rack DMX y activar/conectar uDMX o WS
                         Skin.Button {
-                            visible: (Mixxx.Dmx.connected || Mixxx.Dmx.wsConnected) && !Mixxx.DualDeck.isSlave
+                            visible: !Mixxx.DualDeck.isSlave
                             Layout.preferredHeight: 28
-                            Layout.preferredWidth: 40
-                            activeColor: "#f43f5e"
-                            backgroundColor: dmxRackLoader.active ? "#881337" : (Theme.dayMode ? "#dbe2ec" : "#181d27")
-                            normalColor: dmxRackLoader.active ? "#fda4af" : (Theme.dayMode ? "#1e293b" : "#b0bec5")
+                            Layout.preferredWidth: 42
+                            activeColor: dmxRackLoader.active ? "#f43f5e" : "#22c55e"
+                            backgroundColor: dmxRackLoader.active
+                                    ? "#881337"
+                                    : ((Mixxx.Dmx.connected || Mixxx.Dmx.wsConnected)
+                                            ? "#14532d"
+                                            : (Theme.dayMode ? "#dbe2ec" : "#181d27"))
+                            normalColor: dmxRackLoader.active
+                                    ? "#fda4af"
+                                    : ((Mixxx.Dmx.connected || Mixxx.Dmx.wsConnected)
+                                            ? "#86efac"
+                                            : (Theme.dayMode ? "#1e293b" : "#b0bec5"))
                             checkable: true
                             checked: dmxRackLoader.active
                             text: "DMX"

@@ -26,6 +26,22 @@ public class UdmxHelper {
         return sConnection != null && sDevice != null;
     }
 
+    public static boolean isDevicePresent(Context ctx) {
+        if (ctx == null) {
+            return false;
+        }
+        UsbManager manager = (UsbManager) ctx.getSystemService(Context.USB_SERVICE);
+        if (manager == null) {
+            return false;
+        }
+        for (UsbDevice dev : manager.getDeviceList().values()) {
+            if (dev.getVendorId() == UDMX_VID && dev.getProductId() == UDMX_PID) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static synchronized String deviceName() {
         if (sDevice == null) {
             return "";

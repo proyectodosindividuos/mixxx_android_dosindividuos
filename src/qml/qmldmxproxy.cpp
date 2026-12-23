@@ -80,6 +80,24 @@ QmlDmxProxy::QmlDmxProxy(QObject* parent)
 
     connect(&m_timer, &QTimer::timeout, this, &QmlDmxProxy::onTick);
     m_timer.start(kTickIntervalMs);
+
+#ifdef Q_OS_ANDROID
+    // Auto-connect uDMX at startup when physically attached (avoids prompting when absent).
+    QTimer::singleShot(2500, this, [this]() {
+        if (m_slaveMode || m_connected) {
+            return;
+        }
+        QJniObject ctx = QNativeInterface::QAndroidApplication::context();
+        const bool present = QJniObject::callStaticMethod<jboolean>(
+                "org/mixxx/UdmxHelper",
+                "isDevicePresent",
+                "(Landroid/content/Context;)Z",
+                ctx.object());
+        if (present) {
+            connectUdmx();
+        }
+    });
+#endif
 }
 
 QmlDmxProxy::~QmlDmxProxy() {
