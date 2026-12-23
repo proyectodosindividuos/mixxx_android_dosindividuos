@@ -1,10 +1,10 @@
 {
-  "version_code": 171,
-  "version_name": "2.5.23-m1.12.0",
-  "apk_name": "mixxx-android-v2.5.23-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.23-m1.12.0/mixxx-android-v2.5.23-m1.12.0-signed.apk",
+  "version_code": 172,
+  "version_name": "2.5.24-m1.12.0",
+  "apk_name": "mixxx-android-v2.5.24-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.24-m1.12.0/mixxx-android-v2.5.24-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
-  "size": 334206250,
-  "sha256": "d0f474bb4afe9eedda0de792f03756e10595a62fda7de5fc96fed707009a5cff",
-  "notes": "v2.5.23-m1.12.0 (Actual)\n- Fix definitivo del reseteo de la app al crear o borrar slipmats: QmlAutoReload ahora solo vigila archivos .qml, .js y qmldir e ignora imagenes de usuario (slipmats, png, jpg).\n\nv2.5.22-m1.12.0\n- Corrige bloqueo en Optimizando controles DJ (font.pixelSize decimal -> entero) y usa EffectSelector real en ReloopSingleDeckBooth.\n\nv2.5.21-m1.12.0\n- Recorte nativo de Slipmats en Java (Bitmap + Canvas + Matrix 1024x1024 JPEG) reemplazando grabToImage sobre textura oculta."
+  "size": 334210346,
+  "sha256": "8991f0067dc2b28caa3554dad422f83e95f0eed3ec242ddf7f4af7b4b875989d",
+  "notes": "v2.5.24-m1.12.0 (Actual)\n- Corrige vista 1-Deck (Reloop): 2 filas completas de 8 pads RGB visibles sin recorte y botones de modo (CUE/STEM/AUTO/MAN/SMP/ROLL/PTCH) altos y clicables.\n- Sincroniza Hotcues reales con Skin.Hotcue (colores y nombres de la pista, sin numeros) y con el controlador fisico.\n- Sincroniza el cambio de modo de pad desde Reloop Ready (Auto Loop, Loop Roll, Sampler, Manual Loop, Pitch Play, Hotcue) en vivo.\n- Agrega Slipmat circular real (OpacityMask) al plato 1-Deck, reduce botones de esquina para dar protagonismo al plato y ajusta las 3 ranuras FX sin recorte.\n\nv2.5.23-m1.12.0\n- Fix definitivo del reseteo de la app al crear o borrar slipmats (QmlAutoReload ignora imagenes de usuario).\n\nv2.5.22-m1.12.0\n- Corrige bloqueo en Optimizando controles DJ (font.pixelSize decimal -> entero) y usa EffectSelector real en ReloopSingleDeckBooth."
 }
