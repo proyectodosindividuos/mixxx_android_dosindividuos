@@ -49,9 +49,9 @@ Rectangle {
     property real platterMotorAngle: 0
     property real motorSpeedRatio: 0
 
-    color: "#0B0E14"
+    color: "#111317"
     radius: 7
-    border.color: "#263347"
+    border.color: "#2A2F38"
     border.width: 1
     clip: true
 
@@ -202,12 +202,12 @@ Rectangle {
         property string label: ""
         property color labelColor: active ? "#FFFFFF" : "#CBD5E1"
         property int fontSize: 9
-        radius: 6
+        radius: 3
         border.width: 1
-        border.color: active ? ledColor : "#2B394F"
+        border.color: active ? ledColor : "#343A45"
         gradient: Gradient {
-            GradientStop { position: 0.0; color: pressed ? "#0B1018" : (active ? Qt.tint("#131C28", Qt.rgba(ledColor.r, ledColor.g, ledColor.b, 0.34)) : "#1C2432") }
-            GradientStop { position: 1.0; color: pressed ? "#080B10" : (active ? Qt.tint("#0E1520", Qt.rgba(ledColor.r, ledColor.g, ledColor.b, 0.22)) : "#121822") }
+            GradientStop { position: 0.0; color: pressed ? "#0E1217" : (active ? Qt.tint("#171C24", Qt.rgba(ledColor.r, ledColor.g, ledColor.b, 0.22)) : "#23272E") }
+            GradientStop { position: 1.0; color: pressed ? "#0A0C10" : (active ? Qt.tint("#0E1218", Qt.rgba(ledColor.r, ledColor.g, ledColor.b, 0.14)) : "#14171C") }
         }
         Text {
             anchors.centerIn: parent
@@ -312,9 +312,9 @@ Rectangle {
         Mixxx.ControlProxy { id: slotEnCtrl; group: fxSlot.slotGroup; key: "enabled" }
         spacing: 4
         Layout.fillWidth: true
-        Layout.preferredHeight: 24
-        Layout.minimumHeight: 22
-        Layout.maximumHeight: 26
+        Layout.preferredHeight: 21
+        Layout.minimumHeight: 19
+        Layout.maximumHeight: 22
 
         BoothBtn {
             Layout.preferredWidth: 34
@@ -355,23 +355,23 @@ Rectangle {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 4
-        spacing: 4
+        anchors.margins: 2
+        spacing: 2
 
         // 1. INFOBAR (BPM, Title, Time, Key, LOAD, EJECT + wide [D1][D2] at the right end)
         RowLayout {
             Layout.fillWidth: true
-            Layout.preferredHeight: 32
-            Layout.minimumHeight: 32
-            Layout.maximumHeight: 32
-            spacing: 5
+            Layout.preferredHeight: 26
+            Layout.minimumHeight: 26
+            Layout.maximumHeight: 26
+            spacing: 2
 
             // BPM (no duplicate % pitch — lives in RP-8000 LCD)
             Rectangle {
                 Layout.preferredWidth: 108
                 Layout.fillHeight: true
                 radius: 6
-                color: "#090D14"
+                color: "#090B0F"
                 border.width: 1
                 border.color: root.accentColor
                 Text {
@@ -391,9 +391,9 @@ Rectangle {
                 Layout.minimumWidth: 80
                 Layout.fillHeight: true
                 radius: 6
-                color: "#090D14"
+                color: "#090B0F"
                 border.width: 1
-                border.color: "#223045"
+                border.color: "#2A2F38"
                 clip: true
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
@@ -425,9 +425,9 @@ Rectangle {
                 Layout.preferredWidth: 96
                 Layout.fillHeight: true
                 radius: 6
-                color: "#090D14"
+                color: "#090B0F"
                 border.width: 1
-                border.color: "#223045"
+                border.color: "#2A2F38"
                 Text {
                     anchors.centerIn: parent
                     text: root.formatTimeText(playPosControl.value, durationControl.value, root.timeDisplayMode)
@@ -501,9 +501,9 @@ Rectangle {
                 Layout.preferredWidth: 128
                 Layout.fillHeight: true
                 radius: 6
-                color: "#090D14"
+                color: "#090B0F"
                 border.width: 1
-                border.color: "#223045"
+                border.color: "#2A2F38"
                 RowLayout {
                     anchors.fill: parent
                     anchors.margins: 3
@@ -540,28 +540,28 @@ Rectangle {
         RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 6
+            spacing: 3
 
             // ZONE A: AUTOLOOP + IN/OUT | BEATJUMP | SLIP + KEY SHIFT | 7-MODE 1:1 RGB PADS
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.preferredWidth: 29
-                radius: 8
-                color: "#0E131D"
+                radius: 5
+                color: "#111317"
                 border.width: 1
-                border.color: "#263347"
+                border.color: "#2A2F38"
 
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.margins: 6
-                    spacing: 5
+                    anchors.margins: 3
+                    spacing: 2
 
-                    // Stretched top controls (ZERO dead space above pads)
+                    // Compact top controls (leaves maximum vertical space for 2x4 1:1 pads!)
                     ColumnLayout {
                         Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        spacing: 5
+                        Layout.fillHeight: false
+                        spacing: 2
 
                         Text { text: "AUTOLOOP"; color: root.accentColor; font.bold: true; font.pixelSize: 8 }
                         RowLayout {
@@ -632,7 +632,7 @@ Rectangle {
                                 Layout.fillWidth: true
                                 Layout.preferredWidth: 14
                                 Layout.fillHeight: true
-                                Layout.minimumHeight: 28
+                                Layout.minimumHeight: 18; Layout.preferredHeight: 20
                                 active: true
                                 ledColor: "#F43F5E"
                                 pressed: bjbMa.pressed
@@ -643,7 +643,7 @@ Rectangle {
                                 Layout.fillWidth: true
                                 Layout.preferredWidth: 11
                                 Layout.fillHeight: true
-                                Layout.minimumHeight: 28
+                                Layout.minimumHeight: 18; Layout.preferredHeight: 20
                                 label: "/2"
                                 pressed: bjhMa.pressed
                                 MouseArea { id: bjhMa; anchors.fill: parent; onClicked: root.pulseCtrl(beatjumpHalveControl, "beatjump_size_halve") }
@@ -653,9 +653,9 @@ Rectangle {
                                 Layout.fillHeight: true
                                 Layout.minimumHeight: 24
                                 radius: 6
-                                color: "#070B11"
+                                color: "#0A0C10"
                                 border.width: 1
-                                border.color: "#334155"
+                                border.color: "#343A45"
                                 Text {
                                     anchors.centerIn: parent
                                     text: root.formatBeatjumpSize(beatjumpSizeControl.value)
@@ -668,7 +668,7 @@ Rectangle {
                                 Layout.fillWidth: true
                                 Layout.preferredWidth: 11
                                 Layout.fillHeight: true
-                                Layout.minimumHeight: 28
+                                Layout.minimumHeight: 18; Layout.preferredHeight: 20
                                 label: "x2"
                                 pressed: bjdMa.pressed
                                 MouseArea { id: bjdMa; anchors.fill: parent; onClicked: root.pulseCtrl(beatjumpDoubleControl, "beatjump_size_double") }
@@ -677,7 +677,7 @@ Rectangle {
                                 Layout.fillWidth: true
                                 Layout.preferredWidth: 14
                                 Layout.fillHeight: true
-                                Layout.minimumHeight: 28
+                                Layout.minimumHeight: 18; Layout.preferredHeight: 20
                                 active: true
                                 ledColor: "#F43F5E"
                                 pressed: bjfMa.pressed
@@ -694,7 +694,7 @@ Rectangle {
                             BoothBtn {
                                 Layout.preferredWidth: 58
                                 Layout.fillHeight: true
-                                Layout.minimumHeight: 28
+                                Layout.minimumHeight: 18; Layout.preferredHeight: 20
                                 active: slipControl.value > 0
                                 ledColor: root.cyanLed
                                 pressed: slipMa.pressed
@@ -704,11 +704,11 @@ Rectangle {
                             Rectangle {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
-                                Layout.minimumHeight: 28
+                                Layout.minimumHeight: 18; Layout.preferredHeight: 20
                                 radius: 6
-                                color: "#070B11"
+                                color: "#0A0C10"
                                 border.width: 1
-                                border.color: "#26354A"
+                                border.color: "#2A2F38"
                                 RowLayout {
                                     anchors.fill: parent
                                     anchors.margins: 2
@@ -747,13 +747,13 @@ Rectangle {
                     }
 
                     // Separator + 7-Mode Bidirectional Performance Pad Selector
-                    Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: "#1E293B" }
+                    Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: "#2A2F38" }
 
                     RowLayout {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 22
-                        Layout.minimumHeight: 22
-                        Layout.maximumHeight: 22
+                        Layout.preferredHeight: 18
+                        Layout.minimumHeight: 18
+                        Layout.maximumHeight: 18
                         z: 5
                         spacing: 2
                         Repeater {
@@ -794,12 +794,11 @@ Rectangle {
                         id: padGridWrap
                         Layout.fillWidth: true
                         Layout.fillHeight: true
-                        Layout.minimumHeight: 82
-                        Layout.preferredHeight: 112
+                        Layout.minimumHeight: 40
                         clip: true
 
-                        readonly property real padGap: 4
-                        readonly property real sqSize: Math.max(20, Math.floor(Math.min((width - padGap * 3) / 4, (height - padGap) / 2)))
+                        readonly property real padGap: 3
+                        readonly property real sqSize: Math.max(16, Math.floor(Math.min((width - padGap * 3) / 4, (height - padGap) / 2)))
 
                         Grid {
                             anchors.centerIn: parent
@@ -825,22 +824,38 @@ Rectangle {
                                     }
                                     Skin.HotcuePopup { id: boothHcPopup; hotcue: boothHc }
 
-                                    Rectangle {
+                                    Item {
                                         anchors.fill: parent
-                                        radius: 7
-                                        border.width: (root.padMode === 0 && Theme.editHotcueColors && boothHc.isSet) ? 2 : 1.5
                                         property color modeCol: {
-                                            if (root.padMode === 0) return boothHc.isSet ? boothHc.color : "#1B2230";
-                                            if (root.padMode === 1) return ["#06B6D4", "#10B981", "#F59E0B", "#EC4899", "#334155", "#334155", "#334155", "#334155"][index];
-                                            if (root.padMode === 2) return "#0284C7";
-                                            if (root.padMode === 3) return index < 4 ? "#D97706" : "#334155";
-                                            if (root.padMode === 4) return "#7C3AED";
-                                            if (root.padMode === 5) return "#E11D48";
-                                            return index === 4 ? "#06B6D4" : "#4F46E5";
+                                            if (root.padMode === 0) return boothHc.isSet ? boothHc.color : "#2C3340";
+                                            if (root.padMode === 1) return ["#18C8FF", "#22C55E", "#F5B427", "#FB7185", "#343A45", "#343A45", "#343A45", "#343A45"][index];
+                                            if (root.padMode === 2) return "#18C8FF";
+                                            if (root.padMode === 3) return index < 4 ? "#F5B427" : "#343A45";
+                                            if (root.padMode === 4) return "#A855F7";
+                                            if (root.padMode === 5) return "#FB7185";
+                                            return index === 4 ? "#18C8FF" : "#6366F1";
                                         }
-                                        border.color: (root.padMode === 0 && !boothHc.isSet) ? "#2E394B" : Qt.lighter(modeCol, 1.3)
-                                        color: (root.padMode === 0 && !boothHc.isSet) ? "#10151F" : Qt.darker(modeCol, 1.2)
-                                        opacity: boothPadMa.pressed ? 0.78 : 1.0
+                                        Image {
+                                            id: pad3dImg
+                                            anchors.fill: parent
+                                            source: Qt.resolvedUrl("images/pad_silicone_3d.png")
+                                            fillMode: Image.Stretch
+                                            smooth: true
+                                            opacity: (root.padMode === 0 && !boothHc.isSet) ? 0.28 : (boothPadMa.pressed ? 0.78 : 1.0)
+                                        }
+                                        ColorOverlay {
+                                            anchors.fill: pad3dImg
+                                            source: pad3dImg
+                                            visible: root.padMode !== 0 || boothHc.isSet
+                                            color: Qt.rgba(parent.modeCol.r, parent.modeCol.g, parent.modeCol.b, 0.78)
+                                        }
+                                        Rectangle {
+                                            anchors.fill: parent
+                                            radius: 3
+                                            color: "transparent"
+                                            border.width: (root.padMode === 0 && Theme.editHotcueColors && boothHc.isSet) ? 2 : 1
+                                            border.color: (root.padMode === 0 && Theme.editHotcueColors && boothHc.isSet) ? "#FBBF24" : ((root.padMode === 0 && !boothHc.isSet) ? "#2C3340" : Qt.lighter(parent.modeCol, 1.25))
+                                        }
 
                                         Text {
                                             anchors.centerIn: parent
@@ -948,10 +963,10 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.preferredWidth: 34
-                radius: 8
-                color: "#0E131D"
+                radius: 5
+                color: "#111317"
                 border.width: 1
-                border.color: "#263347"
+                border.color: "#2A2F38"
 
                 RowLayout {
                     anchors.fill: parent
@@ -1160,9 +1175,9 @@ Rectangle {
                         Layout.preferredWidth: 74
                         Layout.fillHeight: true
                         radius: 7
-                        color: "#0A0F17"
+                        color: "#0A0C10"
                         border.width: 1
-                        border.color: "#243044"
+                        border.color: "#262C36"
 
                         ColumnLayout {
                             anchors.fill: parent
@@ -1170,18 +1185,11 @@ Rectangle {
                             spacing: 4
 
                             Rp8000SevenSegLcd {
+                                id: pitchLcd
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 28
                                 value: root.isRemoteSlave ? Mixxx.DualDeck.slavePitch : (rateControl.value * rateRangeControl.value * 100)
-                            }
-
-                            BoothBtn {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 22
-                                active: true
-                                ledColor: CamelotUtils.pitchRangeColor(rateRangeControl.value)
-                                label: CamelotUtils.pitchRangeText(rateRangeControl.value)
-                                fontSize: 9
+                                overlayColor: CamelotUtils.pitchRangeColor(rateRangeControl.value)
                                 MouseArea {
                                     anchors.fill: parent
                                     onClicked: {
@@ -1189,6 +1197,7 @@ Rectangle {
                                         const nextR = CamelotUtils.nextPitchRange(rateRangeControl.value);
                                         if (root.isRemoteSlave) root.sendCtrl("rateRange", nextR);
                                         else rateRangeControl.value = nextR;
+                                        pitchLcd.flashText(CamelotUtils.pitchRangeText(nextR), 1200);
                                     }
                                 }
                             }
@@ -1237,15 +1246,15 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.preferredWidth: 27
-                radius: 8
-                color: "#0E131D"
+                radius: 5
+                color: "#111317"
                 border.width: 1
-                border.color: "#263347"
+                border.color: "#2A2F38"
 
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.margins: 4
-                    spacing: 3
+                    anchors.margins: 3
+                    spacing: 2
 
                     Text { text: "BEATGRID"; color: root.accentColor; font.bold: true; font.pixelSize: 8 }
 
@@ -1256,27 +1265,27 @@ Rectangle {
                         rowSpacing: 3
                         columnSpacing: 3
 
-                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 19; label: "INICIO"; labelColor: "#38BDF8"; fontSize: 7; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridCurPosControl, "beats_translate_curpos") } }
-                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 19; label: "COMPAS"; fontSize: 7; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridCurPosControl, "beats_translate_curpos") } }
-                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 19; label: "BEAT"; fontSize: 7; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridCurPosControl, "beats_translate_curpos") } }
-                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 19; label: "BORRAR"; labelColor: "#FDA4AF"; fontSize: 7; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridCancelControl, "beatgrid_cancel") } }
+                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 16; Layout.preferredHeight: 18; label: "INICIO"; labelColor: "#38BDF8"; fontSize: 7; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridCurPosControl, "beats_translate_curpos") } }
+                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 16; Layout.preferredHeight: 18; label: "COMPAS"; fontSize: 7; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridCurPosControl, "beats_translate_curpos") } }
+                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 16; Layout.preferredHeight: 18; label: "BEAT"; fontSize: 7; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridCurPosControl, "beats_translate_curpos") } }
+                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 16; Layout.preferredHeight: 18; label: "BORRAR"; labelColor: "#FDA4AF"; fontSize: 7; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridCancelControl, "beatgrid_cancel") } }
 
-                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 19; label: "< AJ"; fontSize: 7; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridEarlierControl, "beats_translate_earlier") } }
-                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 19; label: "AJ >"; fontSize: 7; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridLaterControl, "beats_translate_later") } }
-                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 19; label: "< MV"; fontSize: 7; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridEarlierControl, "beats_translate_earlier") } }
-                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 19; label: "MV >"; fontSize: 7; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridLaterControl, "beats_translate_later") } }
+                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 16; Layout.preferredHeight: 18; label: "< AJ"; fontSize: 7; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridEarlierControl, "beats_translate_earlier") } }
+                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 16; Layout.preferredHeight: 18; label: "AJ >"; fontSize: 7; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridLaterControl, "beats_translate_later") } }
+                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 16; Layout.preferredHeight: 18; label: "< MV"; fontSize: 7; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridEarlierControl, "beats_translate_earlier") } }
+                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 16; Layout.preferredHeight: 18; label: "MV >"; fontSize: 7; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridLaterControl, "beats_translate_later") } }
 
-                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 19; label: "x2"; fontSize: 8; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(bpmDoubleControl, "beats_set_double") } }
-                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 19; label: "/2"; fontSize: 8; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(bpmHalveControl, "beats_set_halve") } }
+                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 16; Layout.preferredHeight: 18; label: "x2"; fontSize: 8; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(bpmDoubleControl, "beats_set_double") } }
+                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 16; Layout.preferredHeight: 18; label: "/2"; fontSize: 8; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(bpmHalveControl, "beats_set_halve") } }
                         BoothBtn {
                             Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 19
                             Image { anchors.centerIn: parent; width: 11; height: 11; source: Qt.resolvedUrl("../../images/icons/tabler/x.svg"); sourceSize: Qt.size(22, 22) }
                             MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridCancelControl, "beatgrid_cancel") }
                         }
-                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 19; active: true; ledColor: "#10B981"; label: "OK"; labelColor: "#34D399"; fontSize: 8; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridSaveControl, "beatgrid_save") } }
+                        BoothBtn { Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: 16; Layout.preferredHeight: 18; active: true; ledColor: "#10B981"; label: "OK"; labelColor: "#34D399"; fontSize: 8; MouseArea { anchors.fill: parent; onClicked: root.pulseCtrl(beatGridSaveControl, "beatgrid_save") } }
                     }
 
-                    Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: "#1E293B" }
+                    Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: "#2A2F38" }
 
                     Text { text: "FX " + root.fxUnitNum + " UNIDAD"; color: root.accentColor; font.bold: true; font.pixelSize: 8 }
 
@@ -1287,12 +1296,12 @@ Rectangle {
                     // FX Unit bottom bar (D/W, PFL, Super, routing 1/2/M)
                     Rectangle {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 46
-                        Layout.minimumHeight: 44
+                        Layout.preferredHeight: 40
+                        Layout.minimumHeight: 38
                         radius: 7
-                        color: "#0A0F17"
+                        color: "#0A0C10"
                         border.width: 1
-                        border.color: "#243044"
+                        border.color: "#262C36"
 
                         ColumnLayout {
                             anchors.fill: parent
@@ -1322,8 +1331,8 @@ Rectangle {
 
                             RowLayout {
                                 Layout.fillWidth: true
-                                Layout.preferredHeight: 20
-                                spacing: 4
+                                Layout.preferredHeight: 16
+                                spacing: 2
                                 Repeater {
                                     model: [
                                         { lbl: "1", key: "group_[Channel1]_enable" },
@@ -1354,10 +1363,10 @@ Rectangle {
     Component {
         id: mixerComponent
         Rectangle {
-            radius: 8
-            color: "#111620"
+            radius: 5
+            color: "#101216"
             border.width: 1
-            border.color: "#29384E"
+            border.color: "#2E343E"
 
             ColumnLayout {
                 anchors.fill: parent
@@ -1397,9 +1406,9 @@ Rectangle {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             radius: 7
-                            color: "#0A0F17"
+                            color: "#0A0C10"
                             border.width: 1
-                            border.color: "#243044"
+                            border.color: "#262C36"
 
                             RowLayout {
                                 anchors.fill: parent
@@ -1410,7 +1419,7 @@ Rectangle {
                                     Layout.preferredWidth: 7
                                     Layout.fillHeight: true
                                     radius: 3
-                                    color: "#06090F"
+                                    color: "#0A0C10"
                                     Rectangle {
                                         anchors.left: parent.left
                                         anchors.right: parent.right
@@ -1438,7 +1447,7 @@ Rectangle {
                                     Layout.preferredWidth: 7
                                     Layout.fillHeight: true
                                     radius: 3
-                                    color: "#06090F"
+                                    color: "#0A0C10"
                                     Rectangle {
                                         anchors.left: parent.left
                                         anchors.right: parent.right

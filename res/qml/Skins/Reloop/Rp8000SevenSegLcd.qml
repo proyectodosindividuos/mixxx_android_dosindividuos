@@ -9,11 +9,26 @@ Rectangle {
     property color activeColor: "#F1F5F9"
     property color ghostColor: "#14FFFFFF"
     property int decimals: 2
+    property string overlayText: ""
+    property color overlayColor: "#F5B427"
 
-    radius: 4
-    color: "#14181F"
+    function flashText(txt, ms) {
+        root.overlayText = txt;
+        flashTimer.interval = (ms && ms > 0) ? ms : 1200;
+        flashTimer.restart();
+    }
+
+    Timer {
+        id: flashTimer
+        interval: 1200
+        repeat: false
+        onTriggered: root.overlayText = ""
+    }
+
+    radius: 3
+    color: "#0A0C10"
     border.width: 1
-    border.color: "#394452"
+    border.color: overlayText !== "" ? overlayColor : "#2A2F38"
     clip: true
 
     onValueChanged: lcdCanvas.requestPaint()
@@ -21,10 +36,21 @@ Rectangle {
     onWidthChanged: lcdCanvas.requestPaint()
     onHeightChanged: lcdCanvas.requestPaint()
 
+    Text {
+        anchors.centerIn: parent
+        visible: root.overlayText !== ""
+        text: root.overlayText
+        color: root.overlayColor
+        font.bold: true
+        font.pixelSize: Math.max(10, Math.round(root.height * 0.50))
+        z: 2
+    }
+
     Canvas {
         id: lcdCanvas
         anchors.fill: parent
         anchors.margins: 2
+        visible: root.overlayText === ""
 
         readonly property var segMap: ({
             "0": [1, 1, 1, 1, 1, 1, 0],
