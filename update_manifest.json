@@ -1,10 +1,10 @@
 {
-  "version_code": 178,
-  "version_name": "2.5.27-beta.4-m1.12.0",
-  "apk_name": "mixxx-android-v2.5.27-beta.4-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.27-beta.4-m1.12.0/mixxx-android-v2.5.27-beta.4-m1.12.0-signed.apk",
+  "version_code": 179,
+  "version_name": "2.5.27-beta.5-m1.12.0",
+  "apk_name": "mixxx-android-v2.5.27-beta.5-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.27-beta.5-m1.12.0/mixxx-android-v2.5.27-beta.5-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
   "size": 334353706,
-  "sha256": "698e218581cea105af35a96e079b23c3f72f17ae52fedfbf9aecc5c9e94dfc62",
-  "notes": "v2.5.27-beta.4-m1.12.0 (Actual)\n- Nuevo analizador de espectro FFT real en vivo (20 Hz - 20 kHz) en EQ Color: boton vectorial de onda junto a LOW, MID y HIGH que abre el modal con pestanas L/M/H, manijas MIN/MAX en Hz, umbral superior, Gain, Fall y medidor vertical.\n- Rediseño de Control en Vivo a 5 columnas independientes a altura completa con scroll horizontal suave (EQ Color, Beat Sync y Laser, Dimmer y Strobe CH6, Motores 3-Ejes, Reglas FX a DMX) para eliminar todo recorte vertical.\n- Permite guardar rangos de frecuencia FFT globalmente (eq_spectrum.json) o dentro de la escena activa, con nuevos controles MIDI Learn.\n\nv2.5.27-beta.3-m1.12.0\n- Agrega boton LIBRE / ESCENA en Puntos del Salon y boton DETENER en Escenas (ambos con toggle) para volver a Control en Vivo.\n\nv2.5.27-beta.2-m1.12.0\n- Corrige la altura de las 2 pestanas superiores en el Rack DMX v2 (fijas a 28px) para aprovechar todo el alto disponible."
+  "sha256": "eb7d3152bb15c6e0230f2d5723da88f07b6549f15a8c81d336a1de5428bf12bd",
+  "notes": "v2.5.27-beta.5-m1.12.0 (Actual)\n- Corrige el cierre en pantalla de carga de beta.4 causado por discrepancia de ABI en kiss_fft_scalar (double en QueenMaryDsp vs float en el analizador FFT) y mueve los buffers FFT fuera del stack.\n- Mantiene el static_assert en compilacion para blindar el tamano de kiss_fft_scalar.\n\nv2.5.27-beta.4-m1.12.0\n- Nuevo analizador de espectro FFT real en vivo (20 Hz - 20 kHz) en EQ Color y rediseño de Control en Vivo a 5 columnas con scroll horizontal.\n\nv2.5.27-beta.3-m1.12.0\n- Agrega boton LIBRE / ESCENA en Puntos del Salon y boton DETENER en Escenas (ambos con toggle) para volver a Control en Vivo."
 }
