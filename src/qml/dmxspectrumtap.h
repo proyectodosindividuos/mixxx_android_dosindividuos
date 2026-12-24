@@ -56,6 +56,8 @@ class DmxSpectrumAnalyzer {
     void* m_pFftCfg = nullptr;
     std::array<float, DmxSpectrumTap::kFftSize> m_window{};
     std::array<float, DmxSpectrumTap::kFftSize> m_timeBuf{};
+    std::array<double, DmxSpectrumTap::kFftSize> m_fftIn{};
+    std::array<double, (DmxSpectrumTap::kFftSize / 2 + 1) * 2> m_fftOut{};
     std::array<float, DmxSpectrumTap::kFftSize / 2 + 1> m_mag{};
     std::array<float, DmxSpectrumTap::kNumBars> m_bars{};
     std::array<float, 3> m_bandSmoothed{};

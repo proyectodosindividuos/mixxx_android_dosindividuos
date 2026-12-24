@@ -4,7 +4,13 @@
 #include <cmath>
 #include <vector>
 
+// Must match QueenMaryDsp's PRIVATE compile definition in CMakeLists.txt
+#ifndef kiss_fft_scalar
+#define kiss_fft_scalar double
+#endif
 #include "../../lib/qm-dsp/ext/kissfft/tools/kiss_fftr.h"
+static_assert(sizeof(kiss_fft_scalar) == sizeof(double),
+        "kiss_fft_scalar must be double to match QueenMaryDsp ABI");
 
 namespace mixxx {
 namespace qml {
@@ -85,18 +91,18 @@ bool DmxSpectrumAnalyzer::update(float globalFall) {
     for (int i = 0; i < DmxSpectrumTap::kFftSize; ++i) {
         const float s = m_timeBuf[i];
         energySum += s * s;
-        m_timeBuf[i] = s * m_window[i];
+        m_fftIn[i] = static_cast<double>(s * m_window[i]);
     }
 
     constexpr int kBins = DmxSpectrumTap::kFftSize / 2 + 1;
-    kiss_fft_cpx freqOut[kBins];
-    kiss_fftr(static_cast<kiss_fftr_cfg>(m_pFftCfg), m_timeBuf.data(), freqOut);
+    auto* pFreqOut = reinterpret_cast<kiss_fft_cpx*>(m_fftOut.data());
+    kiss_fftr(static_cast<kiss_fftr_cfg>(m_pFftCfg), m_fftIn.data(), pFreqOut);
 
-    const float norm = 2.0f / static_cast<float>(DmxSpectrumTap::kFftSize);
+    const double norm = 2.0 / static_cast<double>(DmxSpectrumTap::kFftSize);
     for (int i = 0; i < kBins; ++i) {
-        const float re = freqOut[i].r;
-        const float im = freqOut[i].i;
-        m_mag[i] = std::sqrt(re * re + im * im) * norm;
+        const double re = pFreqOut[i].r;
+        const double im = pFreqOut[i].i;
+        m_mag[i] = static_cast<float>(std::sqrt(re * re + im * im) * norm);
     }
 
     const float binHz = static_cast<float>(m_lastSampleRate) /
