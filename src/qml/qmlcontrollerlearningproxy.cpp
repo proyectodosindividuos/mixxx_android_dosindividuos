@@ -83,6 +83,10 @@ ControlSemantics classifyControlSemantics(const ConfigKey& key) {
             item == QLatin1String("beatgrid_save") ||
             item == QLatin1String("beatgrid_cancel") ||
             item == QLatin1String("analyze_deck") ||
+            item == QLatin1String("reanalyze_beats") ||
+            item == QLatin1String("tracksense_scan") ||
+            item == QLatin1String("waveform_split_stems") ||
+            item == QLatin1String("beatgrid_popup") ||
             item == QLatin1String("analyze_selected_grid") ||
             item == QLatin1String("analyze_selected_all") ||
             item == QLatin1String("load_selected_deck1") ||
@@ -519,6 +523,10 @@ QmlControllerLearningProxy::QmlControllerLearningProxy(QObject* pParent)
             QStringLiteral("beatgrid_cancel"),
             QStringLiteral("beatgrid_save"),
             QStringLiteral("analyze_deck"),
+            QStringLiteral("reanalyze_beats"),
+            QStringLiteral("tracksense_scan"),
+            QStringLiteral("waveform_split_stems"),
+            QStringLiteral("beatgrid_popup"),
     };
     for (int d = 1; d <= 4; ++d) {
         const QString g = QStringLiteral("[Channel%1]").arg(d);

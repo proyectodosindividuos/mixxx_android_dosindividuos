@@ -2,6 +2,7 @@ import "." as Skin
 import Mixxx 1.0 as Mixxx
 import Mixxx.Controls 1.0 as MixxxControls
 import QtQuick 2.12
+import QtQuick.Controls
 import QtQuick.Layouts
 import "Theme"
 
@@ -888,6 +889,264 @@ Item {
             if (item) {
                 item.group = root.group;
                 item.open();
+            }
+        }
+    }
+
+    // Lazy-loaded Beatgrid Editor Modal (separate Loader per Rule 9)
+    Loader {
+        id: beatgridPopupLoader
+        onLoaded: {
+            if (item) {
+                item.group = root.group;
+                item.open();
+            }
+        }
+    }
+
+    // Single-finger long press opens the waveform context menu (450 ms).
+    // TapHandler coexists cleanly with PinchHandler without blocking 2-finger zoom.
+    TapHandler {
+        id: contextMenuTapHandler
+
+        acceptedButtons: Qt.LeftButton
+        acceptedDevices: PointerDevice.TouchScreen | PointerDevice.Mouse
+        gesturePolicy: TapHandler.ReleaseWithinBounds
+        longPressThreshold: 0.45
+
+        onLongPressed: {
+            if (zoomPinchHandler.active || !root.currentTrack || !waveContextMenu.parent) {
+                return;
+            }
+            const pt = root.mapToItem(waveContextMenu.parent, point.position.x, point.position.y);
+            const menuW = waveContextMenu.width;
+            const menuH = waveContextMenu.implicitHeight > 0 ? waveContextMenu.implicitHeight : 256;
+            const margin = 12;
+            const maxX = Math.max(margin, waveContextMenu.parent.width - menuW - margin);
+            const maxY = Math.max(margin, waveContextMenu.parent.height - menuH - margin);
+            waveContextMenu.x = Math.max(margin, Math.min(pt.x - menuW * 0.5, maxX));
+            waveContextMenu.y = Math.max(margin, Math.min(pt.y + 8, maxY));
+            waveContextMenu.open();
+        }
+    }
+
+    function openBeatgridPopup() {
+        if (beatgridPopupLoader.item) {
+            beatgridPopupLoader.item.group = root.group;
+            beatgridPopupLoader.item.open();
+        } else {
+            beatgridPopupLoader.setSource(Qt.resolvedUrl("Deck/BeatgridPopup.qml"), { "group": root.group });
+        }
+    }
+
+    component WaveMenuItem: Rectangle {
+        id: menuBtn
+
+        required property string iconPath
+        required property string label
+        required property string midiKey
+        property string badgeText: ""
+        property bool badgeActive: false
+        property color iconColor: "#CBD5E1"
+        signal triggered()
+
+        Layout.fillWidth: true
+        Layout.preferredHeight: 40
+        radius: 6
+        color: menuBtnMa.pressed ? "#1E293B" : (menuBtnMa.containsMouse ? "#172030" : "#111722")
+        border.width: 1
+        border.color: menuBtn.badgeActive ? root.deckColor : (menuBtnMa.pressed ? "#475569" : "#222C3D")
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 10
+            anchors.rightMargin: 10
+            spacing: 10
+
+            Image {
+                Layout.preferredWidth: 16
+                Layout.preferredHeight: 16
+                source: Qt.resolvedUrl(menuBtn.iconPath)
+                sourceSize.width: 32
+                sourceSize.height: 32
+                fillMode: Image.PreserveAspectFit
+                smooth: true
+            }
+
+            Text {
+                Layout.fillWidth: true
+                text: menuBtn.label
+                color: "#F1F5F9"
+                font.pixelSize: 12
+                font.bold: true
+                elide: Text.ElideRight
+            }
+
+            Rectangle {
+                visible: menuBtn.badgeText.length > 0
+                Layout.preferredHeight: 18
+                Layout.preferredWidth: badgeLbl.implicitWidth + 10
+                radius: 4
+                color: menuBtn.badgeActive ? Qt.darker(root.deckColor, 2.2) : "#1E293B"
+                border.width: 1
+                border.color: menuBtn.badgeActive ? root.deckColor : "#334155"
+
+                Text {
+                    id: badgeLbl
+                    anchors.centerIn: parent
+                    text: menuBtn.badgeText
+                    color: menuBtn.badgeActive ? "#FFFFFF" : "#94A3B8"
+                    font.pixelSize: 9
+                    font.bold: true
+                }
+            }
+        }
+
+        MouseArea {
+            id: menuBtnMa
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: {
+                if (Mixxx.ControllerLearning.tapUiControl(root.group, menuBtn.midiKey)) {
+                    return;
+                }
+                waveContextMenu.close();
+                menuBtn.triggered();
+            }
+        }
+    }
+
+    // Floating hardware-style context menu anchored near touch point
+    Popup {
+        id: waveContextMenu
+
+        parent: Overlay.overlay
+        width: parent ? Math.min(264, parent.width - 24) : 264
+        padding: 10
+        modal: false
+        focus: true
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+        background: Rectangle {
+            color: "#0F141E"
+            border.color: "#2A3547"
+            border.width: 1
+            radius: 8
+        }
+
+        contentItem: ColumnLayout {
+            spacing: 6
+
+            // Header: Deck badge + track title + close icon
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.bottomMargin: 2
+                spacing: 8
+
+                Rectangle {
+                    Layout.preferredHeight: 18
+                    Layout.preferredWidth: deckCtxLbl.implicitWidth + 10
+                    radius: 4
+                    color: root.deckBgColor
+                    border.color: root.deckColor
+                    border.width: 1
+
+                    Text {
+                        id: deckCtxLbl
+                        anchors.centerIn: parent
+                        text: root.deckName
+                        color: "#FFFFFF"
+                        font.pixelSize: 9
+                        font.bold: true
+                    }
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: root.currentTrack ? (root.currentTrack.title || "") : ""
+                    color: "#CBD5E1"
+                    font.pixelSize: 11
+                    font.bold: true
+                    elide: Text.ElideRight
+                }
+
+                Rectangle {
+                    Layout.preferredWidth: 24
+                    Layout.preferredHeight: 24
+                    radius: 6
+                    color: closeCtxMa.pressed ? "#334155" : "transparent"
+
+                    Image {
+                        anchors.centerIn: parent
+                        width: 14
+                        height: 14
+                        source: Qt.resolvedUrl("images/icons/tabler/x.svg")
+                        sourceSize.width: 28
+                        sourceSize.height: 28
+                        fillMode: Image.PreserveAspectFit
+                    }
+
+                    MouseArea {
+                        id: closeCtxMa
+                        anchors.fill: parent
+                        onClicked: waveContextMenu.close()
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 1
+                color: "#1E293B"
+            }
+
+            WaveMenuItem {
+                iconPath: "images/icons/tabler/search.svg"
+                label: qsTr("Analizar pista completa")
+                midiKey: "analyze_deck"
+                onTriggered: {
+                    if (root.currentTrack) {
+                        Mixxx.Library.analyze(root.currentTrack);
+                    }
+                }
+            }
+
+            WaveMenuItem {
+                iconPath: "images/icons/tabler/rotate-ccw.svg"
+                label: qsTr("Reanalizar beatgrid")
+                midiKey: "reanalyze_beats"
+                onTriggered: {
+                    if (root.currentTrack) {
+                        Mixxx.MobileLibrary.reanalyzeBeats(root.currentTrack);
+                    }
+                }
+            }
+
+            WaveMenuItem {
+                iconPath: "images/icons/tabler/music.svg"
+                label: qsTr("Analizar estructura (TrackSense)")
+                midiKey: "tracksense_scan"
+                onTriggered: {
+                    if (root.deckPlayer) {
+                        root.deckPlayer.scanTrackSense(true);
+                    }
+                }
+            }
+
+            WaveMenuItem {
+                iconPath: "images/icons/tabler/columns-3.svg"
+                label: qsTr("Dividir stems en onda")
+                midiKey: "waveform_split_stems"
+                badgeText: root.splitStemTracks ? "ON" : "OFF"
+                badgeActive: root.splitStemTracks
+                onTriggered: root.splitStemTracks = !root.splitStemTracks
+            }
+
+            WaveMenuItem {
+                iconPath: "images/icons/tabler/adjustments-horizontal.svg"
+                label: qsTr("Editar beatgrid")
+                midiKey: "beatgrid_popup"
+                onTriggered: root.openBeatgridPopup()
             }
         }
     }
