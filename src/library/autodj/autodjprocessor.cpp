@@ -443,6 +443,17 @@ AutoDJProcessor::AutoDJError AutoDJProcessor::skipNext() {
 
 AutoDJProcessor::AutoDJError AutoDJProcessor::toggleAutoDJ(bool enable) {
     if (enable) { // Enable Auto DJ
+#ifdef __ANDROID__
+        // Android UI runs in 2-deck mode (show4decks: false). Ensure [Channel1]
+        // and [Channel2] have LEFT/RIGHT crossfader orientation so Automix never
+        // falls back to hidden decks 3/4.
+        ControlObject::set(
+                ConfigKey(QStringLiteral("[Channel1]"), QStringLiteral("orientation")),
+                static_cast<double>(EngineChannel::LEFT));
+        ControlObject::set(
+                ConfigKey(QStringLiteral("[Channel2]"), QStringLiteral("orientation")),
+                static_cast<double>(EngineChannel::RIGHT));
+#endif
         DeckAttributes* pLeftDeck = getLeftDeck();
         DeckAttributes* pRightDeck = getRightDeck();
         if (!pLeftDeck || !pRightDeck) {
@@ -2320,6 +2331,11 @@ void AutoDJProcessor::setTransitionMode(TransitionMode newMode) {
 }
 
 DeckAttributes* AutoDJProcessor::getLeftDeck() {
+#ifdef __ANDROID__
+    if (!m_decks.empty() && m_decks[0]->isLeft()) {
+        return m_decks[0].get();
+    }
+#endif
     // find first left deck
     for (const auto& pDeck : m_decks) {
         if (pDeck->isLeft()) {
@@ -2330,6 +2346,11 @@ DeckAttributes* AutoDJProcessor::getLeftDeck() {
 }
 
 DeckAttributes* AutoDJProcessor::getRightDeck() {
+#ifdef __ANDROID__
+    if (m_decks.size() > 1 && m_decks[1]->isRight()) {
+        return m_decks[1].get();
+    }
+#endif
     // find first right deck
     for (const auto& pDeck : m_decks) {
         if (pDeck->isRight()) {
