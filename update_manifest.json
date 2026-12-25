@@ -1,10 +1,10 @@
 {
-  "version_code": 181,
-  "version_name": "2.5.27-beta.7-m1.12.0",
-  "apk_name": "mixxx-android-v2.5.27-beta.7-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.27-beta.7-m1.12.0/mixxx-android-v2.5.27-beta.7-m1.12.0-signed.apk",
+  "version_code": 182,
+  "version_name": "2.5.27-m1.12.0",
+  "apk_name": "mixxx-android-v2.5.27-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.27-m1.12.0/mixxx-android-v2.5.27-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
-  "size": 334353706,
-  "sha256": "3a93721e240b7b54e1be037d47dd99c7528360689637d2190cd714d59ffb1d50",
-  "notes": "v2.5.27-beta.7-m1.12.0 (Actual)\n- Nuevo menu contextual al mantener presionada la onda principal (450 ms) en todas las skins, sin interferir con el zoom de dos dedos.\n- Permite analizar pista completa, reanalizar beatgrid, analizar estructura (TrackSense), dividir stems en la onda y abrir el editor de beatgrid.\n- Iconos SVG nativos y ajuste automatico dentro de los bordes visibles en telefonos y tablets.\n- Cobertura MIDI Learn completa para las cinco acciones del menu de onda por deck.\n\nv2.5.27-beta.6-m1.12.0\n- Corrige fallo de Automix en Deck 2 asegurando asignacion LEFT/RIGHT a Deck 1 y Deck 2 bajo Android.\n\nv2.5.27-beta.5-m1.12.0\n- Corrige el cierre en pantalla de carga de beta.4 por discrepancia de ABI en kiss_fft_scalar."
+  "size": 334359014,
+  "sha256": "26e9316fbd005d803f85598ed82c50a978c4d535be97f5f6bb806e0f41b7c745",
+  "notes": "v2.5.27-m1.12.0 (Actual)\n- Rediseño compacto de AutoMix en una sola barra superior con iconos SVG y tooltips, y lista plana densa sin cajas redondeadas.\n- Elimina el boton Saltar Silencio y lo deja siempre activo como regla automatica en modo Fijo.\n- Simplifica el panel lateral de Biblioteca moviendo sincronizar cajas a la fila de botones y eliminando la fila redundante de AutoMix.\n- Unifica el estado de AutoMix y el conteo de Biblioteca en una sola barra inferior dividida en dos zonas.\n\nv2.5.27-beta.7-m1.12.0\n- Nuevo menu contextual al mantener presionada la onda principal (450 ms) con analisis y cobertura MIDI Learn completa.\n\nv2.5.27-beta.6-m1.12.0\n- Corrige fallo de Automix en Deck 2 asegurando asignacion LEFT/RIGHT a Deck 1 y Deck 2 bajo Android."
 }
