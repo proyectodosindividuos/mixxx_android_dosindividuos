@@ -1,10 +1,10 @@
 {
-  "version_code": 184,
-  "version_name": "2.5.29-m1.12.0",
-  "apk_name": "mixxx-android-v2.5.29-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.29-m1.12.0/mixxx-android-v2.5.29-m1.12.0-signed.apk",
+  "version_code": 185,
+  "version_name": "2.5.30-m1.12.0",
+  "apk_name": "mixxx-android-v2.5.30-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.30-m1.12.0/mixxx-android-v2.5.30-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
   "size": 335174320,
-  "sha256": "c7b6ea0ee136ee280c1d0f0a019db207d71b111b9c00c27f604dee62e984676a",
-  "notes": "v2.5.29-m1.12.0 (Actual)\n- Enrutamiento nativo de audio Android (deviceId automatico + modo Media) para que Bluetooth A2DP funcione al instante sin quedarse en el parlante.\n- Baja latencia real en Bluetooth (buffer 960 frames / 20 ms a 48 kHz con respaldo automatico a 1920 si falla).\n- Mantiene intacta la latencia minima USB (LowLatency / MMAP / FastMixer) y prioridad absoluta para controladores DJ (Reloop, Numark, Mixer).\n- Reintento automatico de 1.2 s al conectar un bafle Bluetooth para asegurar la negociacion del codec A2DP.\n\nv2.5.28-m1.12.0\n- Fix del boton PLAY/plato en pausa, plato plano con luz SVG fija, inicio en DJ 2 Decks con Mixer y memoria de caja en Biblioteca.\n\nv2.5.27-m1.12.0\n- Rediseño compacto de AutoMix con iconos SVG, lista plana y barra inferior compartida con Biblioteca."
+  "sha256": "9c9878c3a8f8e53c1b836a90a665b9dd2a799dcf9885b6c3194e6983d7789c84",
+  "notes": "v2.5.30-m1.12.0 (Actual)\n- Corrige los bloqueos, la lentitud y el estancamiento de AutoMix con Bluetooth conectado: ya no se cierra ni destruye el stream activo en cada evento Bluetooth.\n- Android enruta en caliente hacia Bluetooth A2DP sin pausar el reloj de audio ni bloquear el hilo de interfaz.\n- Mantiene intacta la prioridad y latencia minima USB para controladores DJ (Reloop, Numark, Mixer).\n\nv2.5.29-m1.12.0\n- Enrutamiento nativo de audio Android (deviceId automatico) para Bluetooth A2DP con baja latencia (960 frames / 20 ms).\n\nv2.5.28-m1.12.0\n- Fix del boton PLAY/plato en pausa, plato plano con luz SVG fija, inicio en DJ 2 Decks con Mixer y memoria de caja en Biblioteca."
 }
