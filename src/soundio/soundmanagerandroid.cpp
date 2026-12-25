@@ -101,8 +101,17 @@ void SoundManagerAndroid::slotAudioDevicesChanged() {
 
     qInfo() << "Bluetooth/wired audio route changed, refreshing Android audio devices";
     m_pSoundManager->clearAndQueryDevices();
-    autoRouteBluetoothOrFallback();
+    const bool rerouted = autoRouteBluetoothOrFallback();
     m_pSoundManager->setupDevices();
+    if (!rerouted) {
+        // Give Bluetooth A2DP codec negotiation time to settle, then verify once more.
+        QTimer::singleShot(1200, this, [this]() {
+            m_pSoundManager->clearAndQueryDevices();
+            if (autoRouteBluetoothOrFallback()) {
+                m_pSoundManager->setupDevices();
+            }
+        });
+    }
 }
 
 void SoundManagerAndroid::slotUsbDevicesChanged() {
@@ -559,6 +568,7 @@ bool SoundManagerAndroid::autoRouteBluetoothOrFallback() {
         }
     }
 
+    SoundDevicePointer pSystemDefault;
     SoundDevicePointer pBluetooth;
     SoundDevicePointer pWired;
     SoundDevicePointer pSpeaker;
@@ -572,7 +582,10 @@ bool SoundManagerAndroid::autoRouteBluetoothOrFallback() {
         if (name.contains(QStringLiteral("earpiece"), Qt::CaseInsensitive)) {
             continue;
         }
-        if (!pBluetooth && name.contains(QStringLiteral("Bluetooth"), Qt::CaseInsensitive)) {
+        if (!pSystemDefault &&
+                name.contains(QStringLiteral("Sistema Android: Predeterminado"), Qt::CaseInsensitive)) {
+            pSystemDefault = pDevice;
+        } else if (!pBluetooth && name.contains(QStringLiteral("Bluetooth"), Qt::CaseInsensitive)) {
             pBluetooth = pDevice;
         } else if (!pWired && name.contains(QStringLiteral("Wired"), Qt::CaseInsensitive)) {
             pWired = pDevice;
@@ -584,10 +597,14 @@ bool SoundManagerAndroid::autoRouteBluetoothOrFallback() {
     }
 
     SoundDevicePointer pTarget;
-    if (pBluetooth && (!configuredPresent || configuredIsSpeaker)) {
+    // Prefer Android's native system default output (deviceId = 0) when no USB DJ interface
+    // is configured, so AAudio routes seamlessly between Bluetooth A2DP, wired, and speaker.
+    if (pSystemDefault && (!configuredPresent || configuredIsSpeaker)) {
+        pTarget = pSystemDefault;
+    } else if (pBluetooth && (!configuredPresent || configuredIsSpeaker)) {
         pTarget = pBluetooth;
     } else if (!configuredPresent) {
-        pTarget = pWired ? pWired : pSpeaker;
+        pTarget = pSystemDefault ? pSystemDefault : (pWired ? pWired : pSpeaker);
     }
 
     if (!pTarget || isConfiguredOutput(config, pTarget)) {

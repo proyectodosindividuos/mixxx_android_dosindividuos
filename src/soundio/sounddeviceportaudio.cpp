@@ -253,13 +253,21 @@ SoundDeviceStatus SoundDevicePortAudio::open(bool isClkRefDevice, int syncBuffer
     m_outputParams.device = m_deviceId.deviceIndex;
     m_outputParams.sampleFormat = paFloat32;
 #ifdef PA_USE_OBOE
+    const QString oboeDisplayName = getDisplayName();
+    const bool isUsbOboe = (m_deviceTypeId == PaHostApiTypeId::paOboe) &&
+            (oboeDisplayName.endsWith(QStringLiteral(": USB")) ||
+                    oboeDisplayName.contains(QStringLiteral("Direct USB"), Qt::CaseInsensitive));
     const bool isBluetoothOboe = (m_deviceTypeId == PaHostApiTypeId::paOboe) &&
-            getDisplayName().contains(QStringLiteral("Bluetooth"), Qt::CaseInsensitive);
-    if (isBluetoothOboe && framesPerBuffer < 2048) {
-        framesPerBuffer = 2048;
+            oboeDisplayName.contains(QStringLiteral("Bluetooth"), Qt::CaseInsensitive);
+    // Any non-USB Oboe output (System Default, Bluetooth, Speaker, Wired) uses Android's
+    // native Media router (PerformanceMode::None) so it switches live to Bluetooth A2DP
+    // with low-latency 960-frame (20 ms @ 48 kHz) buffers. USB DJ gear keeps LowLatency.
+    const bool isSystemMediaOboe = (m_deviceTypeId == PaHostApiTypeId::paOboe) && !isUsbOboe;
+    if (isSystemMediaOboe && framesPerBuffer < 960) {
+        framesPerBuffer = 960;
         bufferMSec = framesPerBuffer / m_sampleRate.toDouble() * 1000;
-        qDebug() << "Bluetooth Oboe: using media buffer framesPerBuffer =" << framesPerBuffer
-                 << "(" << bufferMSec << "ms)";
+        qDebug() << "System/Bluetooth Oboe: using low-latency media buffer framesPerBuffer ="
+                 << framesPerBuffer << "(" << bufferMSec << "ms)";
     }
 #endif
     m_outputParams.suggestedLatency = bufferMSec / 1000.0;
@@ -269,7 +277,7 @@ SoundDeviceStatus SoundDevicePortAudio::open(bool isClkRefDevice, int syncBuffer
         PaOboe_InitializeStreamInfo(&obeoStreamInfo);
         obeoStreamInfo.androidOutputUsage = PaOboe_Usage::Media;
         obeoStreamInfo.androidInputPreset = PaOboe_InputPreset::Generic;
-        obeoStreamInfo.performanceMode = isBluetoothOboe
+        obeoStreamInfo.performanceMode = isSystemMediaOboe
                 ? PaOboe_PerformanceMode::None
                 : PaOboe_PerformanceMode::LowLatency;
         obeoStreamInfo.sharingMode = PaOboe_SharingMode::Shared;
@@ -400,21 +408,35 @@ SoundDeviceStatus SoundDevicePortAudio::open(bool isClkRefDevice, int syncBuffer
             (void*)this); // pointer passed to the callback function
 
 #ifdef PA_USE_OBOE
-    if (err != paNoError && isBluetoothOboe) {
-        const double altRate = (m_sampleRate == mixxx::audio::SampleRate(44100)) ? 48000.0 : 44100.0;
-        qWarning() << "Bluetooth Oboe Pa_OpenStream failed at" << m_sampleRate
-                   << "Hz, retrying at" << altRate << "Hz";
-        m_outputParams.suggestedLatency = (framesPerBuffer / altRate);
+    if (err != paNoError && isSystemMediaOboe) {
+        // First fallback: double buffer to 1920 frames (40 ms @ 48 kHz) at current sample rate.
+        const unsigned long safeFrames = std::max<unsigned long>(1920, framesPerBuffer);
+        qWarning() << "System/Bluetooth Oboe Pa_OpenStream failed at" << m_sampleRate
+                   << "Hz /" << framesPerBuffer << "frames, retrying with" << safeFrames << "frames";
+        m_outputParams.suggestedLatency = safeFrames / m_sampleRate.toDouble();
         err = Pa_OpenStream(&pStream,
                 pInputParams,
                 pOutputParams,
-                altRate,
-                framesPerBuffer,
+                m_sampleRate.toDouble(),
+                safeFrames,
                 paClipOff,
                 pCallback,
                 (void*)this);
-        if (err == paNoError) {
-            m_sampleRate = mixxx::audio::SampleRate::fromDouble(altRate);
+        if (err != paNoError && isBluetoothOboe) {
+            const double altRate = (m_sampleRate == mixxx::audio::SampleRate(44100)) ? 48000.0 : 44100.0;
+            qWarning() << "Bluetooth Oboe retrying at" << altRate << "Hz";
+            m_outputParams.suggestedLatency = safeFrames / altRate;
+            err = Pa_OpenStream(&pStream,
+                    pInputParams,
+                    pOutputParams,
+                    altRate,
+                    safeFrames,
+                    paClipOff,
+                    pCallback,
+                    (void*)this);
+            if (err == paNoError) {
+                m_sampleRate = mixxx::audio::SampleRate::fromDouble(altRate);
+            }
         }
     }
 #endif

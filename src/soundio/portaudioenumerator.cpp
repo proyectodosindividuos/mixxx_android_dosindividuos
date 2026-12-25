@@ -216,6 +216,26 @@ void PortAudioEnumerator::initialize() {
         qDebug() << "audioManager inputDevices:" << inputDevices.size();
         parse(PaOboe_Direction::Input, inputDevices);
 
+        // Register Android system default output (deviceId = 0 / Unspecified) so Oboe/AAudio
+        // natively routes between Bluetooth A2DP, wired headphones, and built-in speaker
+        // without pinning to a specific deviceId. USB DJ interfaces remain separate & explicit.
+        {
+            const QString sysDefaultName = QStringLiteral("Sistema Android: Predeterminado");
+            const auto result = PaOboe_RegisterDevice(
+                    sysDefaultName.toStdString().c_str(),
+                    0,
+                    PaOboe_Direction::Output,
+                    2,
+                    defaultNativeSampleRate);
+            if (result != paNoError) {
+                qWarning() << "Error registering Android system default output:"
+                           << Pa_GetErrorText(result);
+            } else {
+                qInfo() << "audioManager - Registering Oboe system default output:"
+                        << sysDefaultName << "@" << defaultNativeSampleRate << "Hz";
+            }
+        }
+
         auto outputDevices =
                 audioManager.callMethod<QJniArray<QJniObject>>("getDevices",
                         "(I)[Landroid/media/AudioDeviceInfo;",
