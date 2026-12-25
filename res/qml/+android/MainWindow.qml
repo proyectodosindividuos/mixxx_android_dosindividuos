@@ -1587,7 +1587,7 @@ Item {
                     property bool keepLoaded: false
 
                     active: keepLoaded || root.viewMode === 0 || root.viewMode === 2 || root.maximizeLibrary || root.height - mixer.height >= 400
-                    onLoaded: keepLoaded = true
+                    onLoaded: Qt.callLater(function() { keepLoaded = true; })
                     visible: root.viewMode === 0 || root.viewMode === 2 || root.maximizeLibrary || (root.viewMode === 1 && root.height - mixer.height >= 400)
                     width: parent.width
 

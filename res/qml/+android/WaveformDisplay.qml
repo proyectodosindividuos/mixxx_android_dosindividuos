@@ -335,7 +335,7 @@ Item {
         }
 
         Timer {
-            interval: 16
+            interval: 40
             repeat: true
             running: root.visible && root.width > 0
             onTriggered: {
@@ -346,12 +346,16 @@ Item {
                     if (!item) continue;
                     const d = labels[i];
                     const hasBpm = Boolean(d.bpmText && d.bpmText.length > 0);
-                    item.x = d.x + 3;
-                    item.isBpmPill = hasBpm;
-                    item.isAnchor = Boolean(d.isAnchor);
-                    item.labelText = d.label || "";
-                    item.bpmText = d.bpmText || "";
-                    item.visible = true;
+                    const isAnchor = Boolean(d.isAnchor);
+                    const nextX = d.x + 3;
+                    const nextLabel = d.label || "";
+                    const nextBpm = d.bpmText || "";
+                    if (item.x !== nextX) item.x = nextX;
+                    if (item.isBpmPill !== hasBpm) item.isBpmPill = hasBpm;
+                    if (item.isAnchor !== isAnchor) item.isAnchor = isAnchor;
+                    if (item.labelText !== nextLabel) item.labelText = nextLabel;
+                    if (item.bpmText !== nextBpm) item.bpmText = nextBpm;
+                    if (!item.visible) item.visible = true;
                 }
                 for (let i = count; i < beatLabelOverlay.maxLabels; ++i) {
                     const item = labelPool.itemAt(i);

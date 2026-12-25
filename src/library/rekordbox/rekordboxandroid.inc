@@ -375,7 +375,10 @@ class UsbDeviceWatcher : public QObject {
 } // namespace
 
 void watchUsbDevices(RekordboxFeature* pFeature) {
-    new UsbDeviceWatcher(pFeature);
+    // Background 30 s polling dropped/recreated SQLite tables on the main thread
+    // (qtMainLoopThread) even when no Rekordbox USB stick is attached.
+    // Disabled automatic watching; manual access stays intact.
+    Q_UNUSED(pFeature);
 }
 #else
 // The USB notifications come with the controller support

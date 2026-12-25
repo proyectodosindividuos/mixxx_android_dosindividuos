@@ -260,13 +260,13 @@ SoundDeviceStatus SoundDevicePortAudio::open(bool isClkRefDevice, int syncBuffer
     const bool isBluetoothOboe = (m_deviceTypeId == PaHostApiTypeId::paOboe) &&
             oboeDisplayName.contains(QStringLiteral("Bluetooth"), Qt::CaseInsensitive);
     // Any non-USB Oboe output (System Default, Bluetooth, Speaker, Wired) uses Android's
-    // native Media router (PerformanceMode::None) so it switches live to Bluetooth A2DP
-    // with low-latency 960-frame (20 ms @ 48 kHz) buffers. USB DJ gear keeps LowLatency.
+    // native Media router (PerformanceMode::None) with a stable 1920-frame (40 ms @ 48 kHz)
+    // buffer to prevent UI-induced underflows. USB DJ gear keeps LowLatency (192 frames / 4 ms).
     const bool isSystemMediaOboe = (m_deviceTypeId == PaHostApiTypeId::paOboe) && !isUsbOboe;
-    if (isSystemMediaOboe && framesPerBuffer < 960) {
-        framesPerBuffer = 960;
+    if (isSystemMediaOboe && framesPerBuffer < 1920) {
+        framesPerBuffer = 1920;
         bufferMSec = framesPerBuffer / m_sampleRate.toDouble() * 1000;
-        qDebug() << "System/Bluetooth Oboe: using low-latency media buffer framesPerBuffer ="
+        qDebug() << "System/Bluetooth Oboe: using stable media buffer framesPerBuffer ="
                  << framesPerBuffer << "(" << bufferMSec << "ms)";
     }
 #endif
