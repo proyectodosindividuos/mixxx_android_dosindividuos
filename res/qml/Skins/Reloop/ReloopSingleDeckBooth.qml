@@ -127,15 +127,15 @@ Rectangle {
         onTriggered: root.playBlinkOn = !root.playBlinkOn
     }
 
-    // Independent motor platter timer (keeps spinning when DJ scratches in vinyl mode)
+    // Independent motor platter timer (stops completely when paused & settled)
     Timer {
-        interval: 16
+        interval: 33
         repeat: true
-        running: true
+        running: (playIndicatorControl.value > 0) || Math.abs(root.motorSpeedRatio) > 0.002
         onTriggered: {
             const playing = playIndicatorControl.value > 0;
             const target = playing ? (1.0 + rateControl.value * rateRangeControl.value) : 0.0;
-            const alpha = playing ? 0.14 : 0.08;
+            const alpha = playing ? 0.24 : 0.14;
             root.motorSpeedRatio += (target - root.motorSpeedRatio) * alpha;
             if (Math.abs(root.motorSpeedRatio) > 0.002) {
                 const nudge = Math.max(-0.5, Math.min(0.5, jogControl.value * 0.08));
@@ -839,15 +839,16 @@ Rectangle {
                                             id: pad3dImg
                                             anchors.fill: parent
                                             source: Qt.resolvedUrl("images/pad_silicone_3d.png")
+                                            sourceSize: Qt.size(128, 128)
                                             fillMode: Image.Stretch
                                             smooth: true
                                             opacity: (root.padMode === 0 && !boothHc.isSet) ? 0.28 : (boothPadMa.pressed ? 0.78 : 1.0)
                                         }
-                                        ColorOverlay {
+                                        Rectangle {
                                             anchors.fill: pad3dImg
-                                            source: pad3dImg
+                                            radius: 3
                                             visible: root.padMode !== 0 || boothHc.isSet
-                                            color: Qt.rgba(parent.modeCol.r, parent.modeCol.g, parent.modeCol.b, 0.78)
+                                            color: Qt.rgba(parent.modeCol.r, parent.modeCol.g, parent.modeCol.b, 0.72)
                                         }
                                         Rectangle {
                                             anchors.fill: parent
@@ -998,9 +999,9 @@ Rectangle {
                             height: platterStage.platterDia
                             anchors.centerIn: parent
                             source: Qt.resolvedUrl("images/platter_rp8000_flat.png")
+                            sourceSize: Qt.size(512, 512)
                             rotation: root.platterMotorAngle
                             smooth: true
-                            mipmap: true
                         }
 
                         // Stationary overhead lighting overlay (keeps reflections fixed while platter spins)
@@ -1027,11 +1028,15 @@ Rectangle {
                                     anchors.centerIn: parent
                                     width: Math.round(parent.width * 0.82)
                                     height: width
+                                    layer.enabled: true
 
                                     Image {
                                         id: boothSlipmatImg
                                         anchors.fill: parent
                                         visible: false
+                                        asynchronous: true
+                                        cache: true
+                                        sourceSize: Qt.size(320, 320)
                                         source: {
                                             const u = Theme.syncSlipmatsBothDecks
                                                       ? (Theme.activeSlipmatUrl || "")
@@ -1043,7 +1048,6 @@ Rectangle {
                                         }
                                         fillMode: Image.PreserveAspectCrop
                                         smooth: true
-                                        mipmap: true
                                     }
 
                                     Rectangle {

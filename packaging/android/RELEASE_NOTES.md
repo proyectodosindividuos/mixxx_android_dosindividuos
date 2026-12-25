@@ -1,11 +1,10 @@
-v2.5.31-m1.12.0 (Actual)
-- Reduce la carga de CPU del hilo principal (qtMainLoopThread) optimizando el timer de etiquetas de onda (16 ms a 40 ms con cache de propiedades).
-- Desactiva el escaneo automatico de USB Rekordbox cada 30 s que borraba y recreaba tablas SQLite en el hilo principal.
-- Sube el buffer Bluetooth/sistema a 1920 frames (40 ms a 48 kHz) para eliminar el LED CPU rojo manteniendo USB DJ intacto en LowLatency.
-- Corrige el binding loop QML de Loader.active en MainWindow.
+v2.5.32-m1.12.0 (Actual)
+- Optimizacion de rendimiento en skin Reloop con la misma apariencia visual: elimina 24 shaders ColorOverlay FBO en pads RGB.
+- Cachea la mascara circular del slipmat en GPU y limita sourceSize en PNGs grandes para reducir ~4x el uso de VRAM.
+- Baja el timer del plato a 30 FPS con delta real y detiene el timer en pausa en vista 1D para liberar CPU en qtMainLoopThread.
+
+v2.5.31-m1.12.0
+- Optimiza timer de etiquetas de onda (40 ms), desactiva escaneo Rekordbox cada 30 s, buffer BT 1920 frames y fix binding loop.
 
 v2.5.30-m1.12.0
 - Mantiene vivo el stream nativo de Android durante eventos Bluetooth, evitando bloqueos UI y estancamiento de AutoMix.
-
-v2.5.29-m1.12.0
-- Enrutamiento nativo de audio Android (deviceId automatico) para Bluetooth A2DP.

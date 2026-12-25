@@ -829,15 +829,16 @@ Rectangle {
                                                 id: padBaseImg
                                                 anchors.fill: parent
                                                 source: Qt.resolvedUrl("images/pad_silicone_3d.png")
+                                                sourceSize: Qt.size(128, 128)
                                                 fillMode: Image.Stretch
                                                 smooth: true
                                                 opacity: hotcue.isSet ? (padMa.pressed ? 0.85 : 1.0) : 0.28
                                             }
-                                            ColorOverlay {
+                                            Rectangle {
                                                 anchors.fill: padBaseImg
-                                                source: padBaseImg
+                                                radius: 3
                                                 visible: hotcue.isSet
-                                                color: Qt.rgba(hotcue.color.r, hotcue.color.g, hotcue.color.b, 0.80)
+                                                color: Qt.rgba(hotcue.color.r, hotcue.color.g, hotcue.color.b, 0.72)
                                             }
                                             Rectangle {
                                                 anchors.fill: parent
@@ -1159,20 +1160,30 @@ Rectangle {
                             property real platterMotorAngle: 0
                             Mixxx.ControlProxy { id: jogNudgeControl; group: root.group; key: "jog" }
                             Timer {
-                                interval: 16
+                                interval: 33
                                 repeat: true
+                                property real lastTickMs: 0
                                 running: (playControl.value > 0) || playRoundBtn.brakingActive || playRoundBtn.startingActive
+                                onRunningChanged: {
+                                    if (running) {
+                                        lastTickMs = Date.now();
+                                    }
+                                }
                                 onTriggered: {
+                                    const now = Date.now();
+                                    const dt = lastTickMs > 0 ? Math.min(0.1, (now - lastTickMs) / 1000.0) : 0.033;
+                                    lastTickMs = now;
                                     const ratio = Math.max(0.0, rateRatioControl.value || 0.0);
                                     const nudge = Math.max(-0.5, Math.min(0.5, (jogNudgeControl.value || 0.0) * 0.06));
                                     const degPerSec = 200.0 * Math.max(0.0, ratio + nudge);
-                                    platterContainer.platterMotorAngle = (platterContainer.platterMotorAngle + degPerSec * 0.016) % 360.0;
+                                    platterContainer.platterMotorAngle = (platterContainer.platterMotorAngle + degPerSec * dt) % 360.0;
                                 }
                             }
 
                             Image {
                                 anchors.fill: parent
                                 source: Qt.resolvedUrl("images/platter_rp8000_flat.png")
+                                sourceSize: Qt.size(384, 384)
                                 fillMode: Image.PreserveAspectFit
                                 smooth: true
                                 rotation: platterContainer.platterMotorAngle
@@ -1201,11 +1212,15 @@ Rectangle {
                                         anchors.centerIn: parent
                                         width: Math.round(parent.width * 0.82)
                                         height: width
+                                        layer.enabled: true
 
                                         Image {
                                             id: slipmatSrcImg
                                             anchors.fill: parent
                                             visible: false
+                                            asynchronous: true
+                                            cache: true
+                                            sourceSize: Qt.size(256, 256)
                                             source: {
                                                 const u = Theme.syncSlipmatsBothDecks
                                                           ? (Theme.activeSlipmatUrl || "")
@@ -1217,7 +1232,6 @@ Rectangle {
                                             }
                                             fillMode: Image.PreserveAspectCrop
                                             smooth: true
-                                            mipmap: true
                                         }
 
                                         Rectangle {
