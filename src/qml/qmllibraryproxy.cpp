@@ -466,6 +466,16 @@ void QmlLibraryProxy::resetColumnWidths() {
     settings.endGroup();
 }
 
+QStringList QmlLibraryProxy::getLastBrowserPath() const {
+    QSettings settings;
+    return settings.value(QStringLiteral("Library/LastBrowserPath")).toStringList();
+}
+
+void QmlLibraryProxy::setLastBrowserPath(const QStringList& path) {
+    QSettings settings;
+    settings.setValue(QStringLiteral("Library/LastBrowserPath"), path);
+}
+
 void QmlLibraryProxy::searchInCurrentView() {
     VERIFY_OR_DEBUG_ASSERT(s_pLibrary) {
         return;

@@ -198,6 +198,8 @@ class QmlLibraryProxy : public QObject {
     Q_INVOKABLE double getColumnWidth(const QString& key, double defaultWidth) const;
     Q_INVOKABLE void setColumnWidth(const QString& key, double width);
     Q_INVOKABLE void resetColumnWidths();
+    Q_INVOKABLE QStringList getLastBrowserPath() const;
+    Q_INVOKABLE void setLastBrowserPath(const QStringList& path);
     Q_INVOKABLE void searchInCurrentView();
     Q_INVOKABLE void searchInTracksLibrary();
     Q_INVOKABLE void showAutoDJ();

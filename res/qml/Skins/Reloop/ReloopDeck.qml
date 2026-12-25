@@ -51,7 +51,7 @@ Rectangle {
 
     // Core Mixxx Controls
     Mixxx.ControlProxy { id: trackLoadedControl; group: root.group; key: "track_loaded" }
-    Mixxx.ControlProxy { id: playControl; group: root.group; key: "play_indicator" }
+    Mixxx.ControlProxy { id: playControl; group: root.group; key: "play" }
     Mixxx.ControlProxy { id: playToggleControl; group: root.group; key: "play" }
     Mixxx.ControlProxy { id: cueControl; group: root.group; key: "cue_default" }
     Mixxx.ControlProxy { id: syncControl; group: root.group; key: "sync_enabled" }
@@ -1172,10 +1172,18 @@ Rectangle {
 
                             Image {
                                 anchors.fill: parent
-                                source: Qt.resolvedUrl("images/platter_rp8000.png")
+                                source: Qt.resolvedUrl("images/platter_rp8000_flat.png")
                                 fillMode: Image.PreserveAspectFit
                                 smooth: true
                                 rotation: platterContainer.platterMotorAngle
+                            }
+
+                            // Stationary overhead lighting overlay (keeps reflections fixed while platter spins)
+                            Image {
+                                anchors.fill: parent
+                                source: Qt.resolvedUrl("images/platter_light_overlay.svg")
+                                fillMode: Image.PreserveAspectFit
+                                smooth: true
                             }
 
                             DeckComponent.TouchSpinny {

@@ -24,6 +24,68 @@ Rectangle {
     // Whether the tracks shown are a whole USB drive (Rekordbox or Engine
     // DJ) rather than one of its playlists
     property bool activeIsDrive: false
+    property bool _restoringSelection: false
+
+    function indexPath(index) {
+        const parts = [];
+        let cur = index;
+        let guard = 0;
+        while (cur && cur.valid && guard < 12) {
+            const lbl = root.model.data(cur, Qt.DisplayRole);
+            parts.unshift(lbl ? lbl.toString() : "");
+            cur = cur.parent;
+            guard++;
+        }
+        return parts;
+    }
+
+    function restoreLastSelection() {
+        const saved = Mixxx.Library.getLastBrowserPath();
+        if (!saved || saved.length === 0) {
+            root.activate(root.model.index(0, 0));
+            return;
+        }
+        root._restoringSelection = true;
+        let parentIdx = root.model.index(-1, -1);
+        let foundIdx = root.model.index(-1, -1);
+        for (let depth = 0; depth < saved.length; ++depth) {
+            const target = saved[depth];
+            const count = root.model.rowCount(parentIdx);
+            let matched = false;
+            for (let r = 0; r < count; ++r) {
+                const candidate = root.model.index(r, 0, parentIdx);
+                const lbl = root.model.data(candidate, Qt.DisplayRole);
+                if (lbl && lbl.toString() === target) {
+                    foundIdx = candidate;
+                    if (depth < saved.length - 1) {
+                        if (root.model.hasChildren(candidate)) {
+                            const treeRow = featureView.rowAtIndex(candidate);
+                            if (treeRow >= 0 && !featureView.isExpanded(treeRow)) {
+                                featureView.expand(treeRow);
+                            }
+                        }
+                        parentIdx = candidate;
+                    }
+                    matched = true;
+                    break;
+                }
+            }
+            if (!matched) {
+                foundIdx = root.model.index(-1, -1);
+                break;
+            }
+        }
+        if (foundIdx.valid) {
+            const row = featureView.rowAtIndex(foundIdx);
+            if (row >= 0) {
+                root.selectRow(row);
+            }
+            root.activate(foundIdx);
+        } else {
+            root.activate(root.model.index(0, 0));
+        }
+        root._restoringSelection = false;
+    }
 
     // Reading the databases on USB drives, and browsing folders (FOLDER, e.g.
     // on SD cards), needs more than the music permission
@@ -69,6 +131,9 @@ Rectangle {
         const parent = index.parent;
         const sectionIcon = parent.valid && !parent.parent.valid ? root.model.data(parent, Qt.UserRole + 1) : "";
         root.activeIsDrive = sectionIcon === "rekordbox" || sectionIcon === "enginedj";
+        if (!root._restoringSelection && index && index.valid) {
+            Mixxx.Library.setLastBrowserPath(root.indexPath(index));
+        }
         root.model.activate(index);
     }
     function activateCurrent() {
@@ -116,7 +181,9 @@ Rectangle {
     border.width: highlighted ? 2 : 1
 
     Component.onCompleted: {
-        root.activate(root.model.index(0, 0));
+        Qt.callLater(function() {
+            root.restoreLastSelection();
+        });
     }
 
     Rectangle {

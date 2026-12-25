@@ -18,7 +18,8 @@ Item {
 
     property alias editDeck: editDeckButton.checked
     property var focusedDeck: null
-    property int viewMode: Mixxx.MobileApp.mobileViewMode
+    // Always start in DJ 2 Decks view (viewMode: 1); user can still switch freely during session.
+    property int viewMode: 1
     onViewModeChanged: Mixxx.MobileApp.mobileViewMode = viewMode
     // Items of the top bar hidden in Settings → Interface
     readonly property var hiddenTopBarItems: Mixxx.MobileApp.hiddenTopBarItems
@@ -165,7 +166,8 @@ Item {
         group: "[Master]"
         key: "headSplit"
     }
-    property bool hideMixerForHardware: Mixxx.MobileApp.hideMixerForHardware
+    // Always start with Mixer visible for DJ 2 Decks; LINK Slave still switches automatically when live.
+    property bool hideMixerForHardware: false
     onHideMixerForHardwareChanged: Mixxx.MobileApp.hideMixerForHardware = hideMixerForHardware
 
     property int manualSingleDeck: 0 // 0: off, 1: Deck 1, 2: Deck 2

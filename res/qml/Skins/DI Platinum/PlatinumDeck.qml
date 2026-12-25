@@ -55,7 +55,7 @@ Rectangle {
 
     // Core Mixxx Controls
     Mixxx.ControlProxy { id: trackLoadedControl; group: root.group; key: "track_loaded" }
-    Mixxx.ControlProxy { id: playControl; group: root.group; key: "play_indicator" }
+    Mixxx.ControlProxy { id: playControl; group: root.group; key: "play" }
     Mixxx.ControlProxy { id: playToggleControl; group: root.group; key: "play" }
     Mixxx.ControlProxy { id: cueControl; group: root.group; key: "cue_default" }
     Mixxx.ControlProxy { id: syncControl; group: root.group; key: "sync_enabled" }
