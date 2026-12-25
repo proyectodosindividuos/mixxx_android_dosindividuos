@@ -1,10 +1,10 @@
 {
-  "version_code": 186,
-  "version_name": "2.5.31-m1.12.0",
-  "apk_name": "mixxx-android-v2.5.31-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.31-m1.12.0/mixxx-android-v2.5.31-m1.12.0-signed.apk",
+  "version_code": 187,
+  "version_name": "2.5.32-m1.12.0",
+  "apk_name": "mixxx-android-v2.5.32-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.32-m1.12.0/mixxx-android-v2.5.32-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
-  "size": 335174320,
-  "sha256": "04e8e39ccf43415b750c40332031cd35fee91494f6d6eb3c43d46c0e9a1d54ac",
-  "notes": "v2.5.31-m1.12.0 (Actual)\n- Reduce la carga de CPU del hilo principal (qtMainLoopThread) optimizando el timer de etiquetas de onda (16 ms a 40 ms con cache de propiedades).\n- Desactiva el escaneo automatico de USB Rekordbox cada 30 s que borraba y recreaba tablas SQLite en el hilo principal.\n- Sube el buffer Bluetooth/sistema a 1920 frames (40 ms a 48 kHz) para eliminar el LED CPU rojo manteniendo USB DJ intacto en LowLatency.\n- Corrige el binding loop QML de Loader.active en MainWindow.\n\nv2.5.30-m1.12.0\n- Mantiene vivo el stream nativo de Android durante eventos Bluetooth, evitando bloqueos UI y estancamiento de AutoMix.\n\nv2.5.29-m1.12.0\n- Enrutamiento nativo de audio Android (deviceId automatico) para Bluetooth A2DP."
+  "size": 335174507,
+  "sha256": "06ff328a801558899652974096aeec03d55ff45e20a14dbb2a679a81af1386d7",
+  "notes": "v2.5.32-m1.12.0 (Actual)\n- Optimizacion de rendimiento en skin Reloop con la misma apariencia visual: elimina 24 shaders ColorOverlay FBO en pads RGB.\n- Cachea la mascara circular del slipmat en GPU y limita sourceSize en PNGs grandes para reducir ~4x el uso de VRAM.\n- Baja el timer del plato a 30 FPS con delta real y detiene el timer en pausa en vista 1D para liberar CPU en qtMainLoopThread.\n\nv2.5.31-m1.12.0\n- Optimiza timer de etiquetas de onda (40 ms), desactiva escaneo Rekordbox cada 30 s, buffer BT 1920 frames y fix binding loop.\n\nv2.5.30-m1.12.0\n- Mantiene vivo el stream nativo de Android durante eventos Bluetooth, evitando bloqueos UI y estancamiento de AutoMix."
 }
