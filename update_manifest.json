@@ -1,10 +1,10 @@
 {
-  "version_code": 182,
-  "version_name": "2.5.27-m1.12.0",
-  "apk_name": "mixxx-android-v2.5.27-m1.12.0-signed.apk",
-  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.27-m1.12.0/mixxx-android-v2.5.27-m1.12.0-signed.apk",
+  "version_code": 183,
+  "version_name": "2.5.28-m1.12.0",
+  "apk_name": "mixxx-android-v2.5.28-m1.12.0-signed.apk",
+  "apk_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases/download/v2.5.28-m1.12.0/mixxx-android-v2.5.28-m1.12.0-signed.apk",
   "release_url": "https://github.com/proyectodosindividuos/mixxx_android_dosindividuos/releases",
-  "size": 334359014,
-  "sha256": "26e9316fbd005d803f85598ed82c50a978c4d535be97f5f6bb806e0f41b7c745",
-  "notes": "v2.5.27-m1.12.0 (Actual)\n- Rediseño compacto de AutoMix en una sola barra superior con iconos SVG y tooltips, y lista plana densa sin cajas redondeadas.\n- Elimina el boton Saltar Silencio y lo deja siempre activo como regla automatica en modo Fijo.\n- Simplifica el panel lateral de Biblioteca moviendo sincronizar cajas a la fila de botones y eliminando la fila redundante de AutoMix.\n- Unifica el estado de AutoMix y el conteo de Biblioteca en una sola barra inferior dividida en dos zonas.\n\nv2.5.27-beta.7-m1.12.0\n- Nuevo menu contextual al mantener presionada la onda principal (450 ms) con analisis y cobertura MIDI Learn completa.\n\nv2.5.27-beta.6-m1.12.0\n- Corrige fallo de Automix en Deck 2 asegurando asignacion LEFT/RIGHT a Deck 1 y Deck 2 bajo Android."
+  "size": 335174320,
+  "sha256": "181a9f7dc88b2edc83e6f61ebf3e5fe78dcc92e04b4f34a8485bcec257254aa1",
+  "notes": "v2.5.28-m1.12.0 (Actual)\n- Corrige el parpadeo del boton PLAY y los tirones del plato en pausa: el icono Pausa ahora solo aparece al reproducir.\n- Nuevo plato Reloop con iluminacion plana 360 grados y capa de luz SVG fija mientras gira el disco.\n- La aplicacion inicia siempre en la vista DJ 2 Decks con Mixer (respetando 1 Deck cuando LINK Esclavo se conecta en vivo).\n- La Biblioteca ahora recuerda la ultima caja, playlist o carpeta abierta antes de cerrar la app.\n\nv2.5.27-m1.12.0\n- Rediseño compacto de AutoMix con iconos SVG, lista plana y barra inferior compartida con Biblioteca.\n\nv2.5.27-beta.7-m1.12.0\n- Nuevo menu contextual al mantener presionada la onda principal (450 ms) con analisis y MIDI Learn completo."
 }
