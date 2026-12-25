@@ -97,20 +97,19 @@ void SoundManagerAndroid::slotAudioDevicesChanged() {
         if (isUsb) {
             return;
         }
+        // When Android's native system default output (deviceId = 0) is already active,
+        // Android routes live between Bluetooth A2DP, wired, and speaker without closing
+        // the stream. Do NOT tear down the stream or block the UI thread with setupDevices().
+        if (name.contains(QStringLiteral("Sistema Android: Predeterminado"), Qt::CaseInsensitive)) {
+            qInfo() << "System default Oboe output already active; letting Android route Bluetooth live";
+            return;
+        }
     }
 
     qInfo() << "Bluetooth/wired audio route changed, refreshing Android audio devices";
     m_pSoundManager->clearAndQueryDevices();
-    const bool rerouted = autoRouteBluetoothOrFallback();
-    m_pSoundManager->setupDevices();
-    if (!rerouted) {
-        // Give Bluetooth A2DP codec negotiation time to settle, then verify once more.
-        QTimer::singleShot(1200, this, [this]() {
-            m_pSoundManager->clearAndQueryDevices();
-            if (autoRouteBluetoothOrFallback()) {
-                m_pSoundManager->setupDevices();
-            }
-        });
+    if (autoRouteBluetoothOrFallback()) {
+        m_pSoundManager->setupDevices();
     }
 }
 
