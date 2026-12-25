@@ -5,7 +5,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "Theme"
 
-// Integrated AutoMix workspace embedded inside the Library (replaces the floating AutoDjOverlay modal).
+// Integrated AutoMix workspace embedded inside the Library (compact single-bar + flat list).
 Rectangle {
     id: root
 
@@ -26,64 +26,121 @@ Rectangle {
         }
     }
 
-    color: "#0c1018"
-    border.color: "#1e293b"
+    color: "#090D14"
+    border.color: "#1E293B"
     border.width: 1
 
+    // Fixed mode (id: 2) always skips silence internally via FixedSkipSilence.
     readonly property var transitionModes: [
-        { "id": 4, "label": qsTr("SECCIONES") },
-        { "id": 0, "label": qsTr("INTRO/OUTRO") },
-        { "id": 1, "label": qsTr("OUTRO") },
-        { "id": 2, "label": qsTr("FIJO") },
-        { "id": 3, "label": qsTr("SALTAR SILENCIO") }
+        { "id": 4, "tip": qsTr("Transicion por secciones"), "icon": "images/icons/tabler/layout-rows.svg" },
+        { "id": 0, "tip": qsTr("Intro / Outro"), "icon": "images/icons/tabler/arrow-bar-to-right.svg" },
+        { "id": 1, "tip": qsTr("Outro"), "icon": "images/icons/tabler/arrow-bar-right.svg" },
+        { "id": 2, "tip": qsTr("Fijo (salta silencios)"), "icon": "images/icons/tabler/sliders-horizontal.svg" }
     ]
+
+    component IconActionBtn: Rectangle {
+        id: iconBtn
+
+        required property string iconPath
+        required property string tipText
+        property bool active: false
+        property bool enabledBtn: true
+        property bool danger: false
+        property color baseColor: "#172030"
+        property color activeBgColor: "#1D4ED8"
+        property color activeBorderColor: "#38BDF8"
+        property int iconSize: 16
+        signal clicked()
+
+        Layout.preferredWidth: 30
+        Layout.preferredHeight: 30
+        radius: 6
+        opacity: enabledBtn ? 1.0 : 0.4
+        color: active
+                ? activeBgColor
+                : (btnMa.pressed ? "#263348" : (danger ? "#3B1219" : baseColor))
+        border.width: 1
+        border.color: active
+                ? activeBorderColor
+                : (danger ? "#7F1D1D" : (btnMa.pressed ? "#475569" : "#273247"))
+
+        ToolTip.visible: btnMa.containsPress || tipTimer.running
+        ToolTip.text: iconBtn.tipText
+        ToolTip.delay: 0
+
+        Timer {
+            id: tipTimer
+            interval: 1400
+            repeat: false
+        }
+
+        Image {
+            anchors.centerIn: parent
+            width: iconBtn.iconSize
+            height: iconBtn.iconSize
+            source: Qt.resolvedUrl(iconBtn.iconPath)
+            sourceSize.width: iconBtn.iconSize * 2
+            sourceSize.height: iconBtn.iconSize * 2
+            fillMode: Image.PreserveAspectFit
+            smooth: true
+        }
+
+        MouseArea {
+            id: btnMa
+            anchors.fill: parent
+            enabled: iconBtn.enabledBtn
+            pressAndHoldInterval: 350
+            onClicked: iconBtn.clicked()
+            onPressAndHold: tipTimer.restart()
+        }
+    }
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 8
-        spacing: 6
+        anchors.margins: 4
+        spacing: 4
 
-        // Row 1: Single clean action bar with VACIAR always pinned on the right (zero overflow)
+        // Single ultra-compact toolbar (actions + transition + modes + VACIAR pinned right)
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: 40
+            Layout.preferredHeight: 38
             radius: 6
-            color: "#121824"
-            border.color: "#273247"
+            color: "#111722"
+            border.color: "#222C3E"
             border.width: 1
             clip: true
 
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 6
-                anchors.rightMargin: 6
-                spacing: 5
+                anchors.leftMargin: 5
+                anchors.rightMargin: 5
+                spacing: 4
 
                 Flickable {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    contentWidth: actionButtonsRow.implicitWidth
+                    contentWidth: actionBarRow.implicitWidth
                     contentHeight: height
                     flickableDirection: Flickable.HorizontalFlick
                     boundsBehavior: Flickable.StopAtBounds
                     clip: true
 
                     RowLayout {
-                        id: actionButtonsRow
+                        id: actionBarRow
                         height: parent.height
                         spacing: 4
 
                         Skin.Button {
                             Layout.preferredHeight: 30
-                            Layout.preferredWidth: Mixxx.MobileLibrary.autoDjEnabled ? 72 : 104
-                            activeColor: Mixxx.MobileLibrary.autoDjEnabled ? "#ef4444" : "#22c55e"
-                            backgroundColor: Mixxx.MobileLibrary.autoDjEnabled ? "#7f1d1d" : "#15803d"
-                            normalColor: "#ffffff"
+                            Layout.preferredWidth: Mixxx.MobileLibrary.autoDjEnabled ? 68 : 90
+                            activeColor: Mixxx.MobileLibrary.autoDjEnabled ? "#EF4444" : "#22C55E"
+                            backgroundColor: Mixxx.MobileLibrary.autoDjEnabled ? "#7F1D1D" : "#15803D"
+                            normalColor: "#FFFFFF"
                             font.bold: true
                             font.pixelSize: 9
                             text: Mixxx.MobileLibrary.autoDjEnabled
                                     ? qsTr("DETENER")
-                                    : qsTr("ACTIVAR EN DJ")
+                                    : qsTr("ACTIVAR")
                             onClicked: {
                                 if (Mixxx.MobileLibrary.autoDjEnabled) {
                                     Mixxx.MobileLibrary.toggleAutoDj(false);
@@ -95,88 +152,128 @@ Rectangle {
                             }
                         }
 
-                        Skin.Button {
-                            Layout.preferredHeight: 30
-                            Layout.preferredWidth: 88
-                            activeColor: "#3898EC"
-                            backgroundColor: "#14273D"
-                            normalColor: "#BAE6FD"
-                            font.bold: true
-                            font.pixelSize: 9
-                            text: qsTr("LISTA / CAJA")
+                        IconActionBtn {
+                            iconPath: "images/icons/tabler/playlist.svg"
+                            tipText: qsTr("Lista / Caja")
+                            baseColor: "#14273D"
                             onClicked: {
                                 collectionPickerPopup.collections = Mixxx.MobileLibrary.autoDjCollections();
                                 collectionPickerPopup.open();
                             }
                         }
 
-                        Skin.Button {
-                            Layout.preferredHeight: 30
-                            Layout.preferredWidth: 64
-                            enabled: Mixxx.MobileLibrary.autoDjEnabled
-                            activeColor: "#38bdf8"
-                            backgroundColor: "#1a2333"
-                            normalColor: enabled ? "#e2e8f0" : "#64748b"
-                            font.bold: true
-                            font.pixelSize: 9
-                            text: qsTr("MEZCLAR")
+                        IconActionBtn {
+                            iconPath: "images/icons/tabler/arrows-exchange.svg"
+                            tipText: qsTr("Mezclar ahora")
+                            enabledBtn: Mixxx.MobileLibrary.autoDjEnabled
                             onClicked: Mixxx.MobileLibrary.fadeAutoDjNow()
                         }
 
-                        Skin.Button {
-                            Layout.preferredHeight: 30
-                            Layout.preferredWidth: 56
-                            enabled: Mixxx.MobileLibrary.autoDjQueueCount > 0
-                            activeColor: "#38bdf8"
-                            backgroundColor: "#1a2333"
-                            normalColor: enabled ? "#e2e8f0" : "#64748b"
-                            font.bold: true
-                            font.pixelSize: 9
-                            text: qsTr("SALTAR")
+                        IconActionBtn {
+                            iconPath: "images/icons/tabler/player-skip-forward.svg"
+                            tipText: qsTr("Saltar pista")
+                            enabledBtn: Mixxx.MobileLibrary.autoDjQueueCount > 0
                             onClicked: Mixxx.MobileLibrary.skipAutoDjNext()
                         }
 
-                        Skin.Button {
-                            Layout.preferredHeight: 30
-                            Layout.preferredWidth: 68
-                            enabled: Mixxx.MobileLibrary.autoDjQueueCount > 1
-                            activeColor: "#38bdf8"
-                            backgroundColor: "#1a2333"
-                            normalColor: enabled ? "#e2e8f0" : "#64748b"
-                            font.bold: true
-                            font.pixelSize: 9
-                            text: qsTr("ALEATORIO")
+                        IconActionBtn {
+                            iconPath: "images/icons/tabler/arrows-shuffle.svg"
+                            tipText: qsTr("Aleatorio")
+                            enabledBtn: Mixxx.MobileLibrary.autoDjQueueCount > 1
                             onClicked: Mixxx.MobileLibrary.shuffleAutoDjQueue()
                         }
 
-                        Skin.Button {
-                            Layout.preferredHeight: 30
-                            Layout.preferredWidth: 72
-                            enabled: Mixxx.MobileLibrary.autoDjQueueCount > 2
-                            activeColor: "#38bdf8"
-                            backgroundColor: "#102836"
-                            normalColor: enabled ? "#7dd3fc" : "#64748b"
-                            font.bold: true
-                            font.pixelSize: 9
-                            text: qsTr("FLOW SORT")
+                        IconActionBtn {
+                            iconPath: "images/icons/tabler/wave-sine.svg"
+                            tipText: qsTr("Flow Sort (armonia y BPM)")
+                            baseColor: "#102836"
+                            enabledBtn: Mixxx.MobileLibrary.autoDjQueueCount > 2
                             onClicked: {
                                 const n = Mixxx.MobileLibrary.sortAutoDjByHarmony();
-                                root.flowStatus = n > 0 ? qsTr("Ordenado por armonía (%1)").arg(n) : "";
+                                root.flowStatus = n > 0 ? qsTr("Armonia (%1)").arg(n) : "";
                             }
+                        }
+
+                        // Subtle divider
+                        Rectangle {
+                            Layout.preferredWidth: 1
+                            Layout.preferredHeight: 20
+                            color: "#2A3547"
+                        }
+
+                        // Transition seconds with clock SVG (replaces "Transicion:" label)
+                        Image {
+                            Layout.preferredWidth: 14
+                            Layout.preferredHeight: 14
+                            source: Qt.resolvedUrl("images/icons/tabler/clock.svg")
+                            sourceSize.width: 28
+                            sourceSize.height: 28
+                            fillMode: Image.PreserveAspectFit
+                            smooth: true
+                        }
+
+                        Skin.Button {
+                            Layout.preferredHeight: 26
+                            Layout.preferredWidth: 24
+                            backgroundColor: "#1B2333"
+                            normalColor: "#FFFFFF"
+                            font.bold: true
+                            text: "-"
+                            onClicked: Mixxx.MobileLibrary.autoDjTransitionSeconds = Math.max(1, Mixxx.MobileLibrary.autoDjTransitionSeconds - 1)
+                        }
+
+                        Text {
+                            text: Mixxx.MobileLibrary.autoDjTransitionSeconds + "s"
+                            color: "#38BDF8"
+                            font.bold: true
+                            font.pixelSize: 10
+                            Layout.preferredWidth: 24
+                            horizontalAlignment: Text.AlignHCenter
+                        }
+
+                        Skin.Button {
+                            Layout.preferredHeight: 26
+                            Layout.preferredWidth: 24
+                            backgroundColor: "#1B2333"
+                            normalColor: "#FFFFFF"
+                            font.bold: true
+                            text: "+"
+                            onClicked: Mixxx.MobileLibrary.autoDjTransitionSeconds = Math.min(60, Mixxx.MobileLibrary.autoDjTransitionSeconds + 1)
+                        }
+
+                        // 4 transition mode SVG buttons (skip silence is always enforced)
+                        Repeater {
+                            model: root.transitionModes
+                            IconActionBtn {
+                                required property var modelData
+                                iconPath: modelData.icon
+                                tipText: modelData.tip
+                                active: Mixxx.MobileLibrary.autoDjTransitionMode === modelData.id
+                                onClicked: Mixxx.MobileLibrary.autoDjTransitionMode = modelData.id
+                            }
+                        }
+
+                        Skin.Button {
+                            Layout.preferredHeight: 26
+                            Layout.preferredWidth: 50
+                            readonly property bool syncOn: Mixxx.MobileLibrary.autoDjAutoSync
+                            activeColor: "#22C55E"
+                            backgroundColor: syncOn ? "#14532D" : "#1B2333"
+                            normalColor: syncOn ? "#86EFAC" : "#CBD5E1"
+                            font.bold: true
+                            font.pixelSize: 9
+                            text: "SYNC"
+                            onClicked: Mixxx.MobileLibrary.autoDjAutoSync = !syncOn
                         }
                     }
                 }
 
-                Skin.Button {
-                    Layout.preferredHeight: 30
-                    Layout.preferredWidth: 64
-                    enabled: Mixxx.MobileLibrary.autoDjQueueCount > 0
-                    activeColor: "#ef4444"
-                    backgroundColor: "#3b1219"
-                    normalColor: enabled ? "#fca5a5" : "#64748b"
-                    font.bold: true
-                    font.pixelSize: 10
-                    text: qsTr("VACIAR")
+                // Clear queue pinned on the right
+                IconActionBtn {
+                    iconPath: "images/icons/tabler/trash.svg"
+                    tipText: qsTr("Vaciar cola")
+                    danger: true
+                    enabledBtn: Mixxx.MobileLibrary.autoDjQueueCount > 0
                     onClicked: {
                         root.flowStatus = "";
                         Mixxx.MobileLibrary.clearAutoDjQueue();
@@ -185,173 +282,28 @@ Rectangle {
             }
         }
 
-        // Source Indicator Strip: always shows which Playlist/Crate is loaded in AutoMix
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 24
-            radius: 5
-            color: Mixxx.MobileLibrary.autoDjSourceLabel.length > 0 ? "#0F2234" : "#111622"
-            border.color: Mixxx.MobileLibrary.autoDjSourceLabel.length > 0 ? "#1D4ED8" : "#222C3E"
-            border.width: 1
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 8
-                anchors.rightMargin: 8
-                spacing: 8
-
-                Text {
-                    Layout.fillWidth: true
-                    elide: Text.ElideRight
-                    font.pixelSize: 10
-                    font.bold: true
-                    color: Mixxx.MobileLibrary.autoDjSourceLabel.length > 0 ? "#93C5FD" : "#CBD5E1"
-                    text: {
-                        const cnt = Mixxx.MobileLibrary.autoDjQueueCount;
-                        if (Mixxx.MobileLibrary.autoDjSourceLabel.length > 0) {
-                            return qsTr("Fuente: %1 · %2 pistas").arg(Mixxx.MobileLibrary.autoDjSourceLabel).arg(cnt);
-                        }
-                        if (cnt === 0) {
-                            return qsTr("Cola vacía — pulsa LISTA / CAJA para elegir qué música sonará");
-                        }
-                        if (cnt > 500) {
-                            return qsTr("Cola manual · %1 pistas — pulsa VACIAR o elige en LISTA / CAJA").arg(cnt);
-                        }
-                        return qsTr("Cola manual · %1 pistas").arg(cnt);
-                    }
-                }
-
-                Text {
-                    visible: root.flowStatus.length > 0
-                    text: root.flowStatus
-                    color: "#38BDF8"
-                    font.pixelSize: 9
-                    font.bold: true
-                }
-            }
-        }
-
-        // Row 2: Compact Transition Strip (horizontally scrollable if narrow)
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 34
-            radius: 6
-            color: "#101520"
-            border.color: "#222c3e"
-            border.width: 1
-            clip: true
-
-            Flickable {
-                anchors.fill: parent
-                anchors.leftMargin: 6
-                anchors.rightMargin: 6
-                contentWidth: transitionRow.implicitWidth
-                contentHeight: height
-                flickableDirection: Flickable.HorizontalFlick
-                boundsBehavior: Flickable.StopAtBounds
-
-                RowLayout {
-                    id: transitionRow
-                    height: parent.height
-                    spacing: 5
-
-                    Text {
-                        text: qsTr("Transición:")
-                        color: "#94a3b8"
-                        font.pixelSize: 10
-                        font.bold: true
-                    }
-
-                    Skin.Button {
-                        Layout.preferredHeight: 24
-                        Layout.preferredWidth: 26
-                        backgroundColor: "#1b2333"
-                        normalColor: "#ffffff"
-                        font.bold: true
-                        text: "-"
-                        onClicked: Mixxx.MobileLibrary.autoDjTransitionSeconds = Math.max(1, Mixxx.MobileLibrary.autoDjTransitionSeconds - 1)
-                    }
-
-                    Text {
-                        text: Mixxx.MobileLibrary.autoDjTransitionSeconds + " s"
-                        color: "#38bdf8"
-                        font.bold: true
-                        font.pixelSize: 11
-                        Layout.preferredWidth: 30
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-
-                    Skin.Button {
-                        Layout.preferredHeight: 24
-                        Layout.preferredWidth: 26
-                        backgroundColor: "#1b2333"
-                        normalColor: "#ffffff"
-                        font.bold: true
-                        text: "+"
-                        onClicked: Mixxx.MobileLibrary.autoDjTransitionSeconds = Math.min(60, Mixxx.MobileLibrary.autoDjTransitionSeconds + 1)
-                    }
-
-                    Repeater {
-                        model: root.transitionModes
-                        Skin.Button {
-                            required property var modelData
-                            readonly property bool selectedMode: Mixxx.MobileLibrary.autoDjTransitionMode === modelData.id
-                            Layout.preferredHeight: 24
-                            Layout.preferredWidth: Math.max(58, implicitWidth + 10)
-                            activeColor: "#38bdf8"
-                            backgroundColor: selectedMode ? "#1d4ed8" : "#1b2333"
-                            normalColor: selectedMode ? "#ffffff" : "#cbd5e1"
-                            font.bold: true
-                            font.pixelSize: 9
-                            text: modelData.label
-                            onClicked: Mixxx.MobileLibrary.autoDjTransitionMode = modelData.id
-                        }
-                    }
-
-                    Skin.Button {
-                        Layout.preferredHeight: 24
-                        Layout.preferredWidth: Math.max(76, implicitWidth + 10)
-                        readonly property bool syncOn: Mixxx.MobileLibrary.autoDjAutoSync
-                        activeColor: "#22c55e"
-                        backgroundColor: syncOn ? "#14532d" : "#1b2333"
-                        normalColor: syncOn ? "#86efac" : "#cbd5e1"
-                        font.bold: true
-                        font.pixelSize: 9
-                        text: syncOn ? qsTr("AUTO SYNC ON") : qsTr("AUTO SYNC")
-                        onClicked: Mixxx.MobileLibrary.autoDjAutoSync = !syncOn
-                    }
-                }
-            }
-        }
-
-        // Error or Flow status banner
+        // Error banner (only shown when there is an active error)
         Text {
-            visible: Mixxx.MobileLibrary.autoDjErrorText.length > 0 || root.flowStatus.length > 0
+            visible: Mixxx.MobileLibrary.autoDjErrorText.length > 0
             Layout.fillWidth: true
-            color: Mixxx.MobileLibrary.autoDjErrorText.length > 0 ? "#f87171" : "#38bdf8"
+            Layout.leftMargin: 4
+            color: "#F87171"
             font.pixelSize: 10
             font.bold: true
-            text: Mixxx.MobileLibrary.autoDjErrorText.length > 0
-                    ? Mixxx.MobileLibrary.autoDjErrorText
-                    : root.flowStatus
+            text: Mixxx.MobileLibrary.autoDjErrorText
             elide: Text.ElideRight
         }
 
-        // Queue List (capped at 200 visible rows for instant opening)
-        Rectangle {
+        // Flat dense queue list (no boxed cards, maximum vertical rows)
+        Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            radius: 6
-            color: "#090d14"
-            border.color: "#1e293b"
-            border.width: 1
             clip: true
 
             ListView {
                 id: queueList
                 anchors.fill: parent
-                anchors.margins: 4
-                spacing: 4
+                spacing: 0
                 clip: true
                 model: Mixxx.MobileLibrary.autoDjQueueTracks
 
@@ -360,39 +312,50 @@ Rectangle {
                     required property int index
 
                     width: queueList.width
-                    height: 44
-                    radius: 5
-                    color: index === 0 ? "#121f33" : "#111724"
-                    border.color: index === 0 ? "#38bdf8" : "#1f293b"
-                    border.width: 1
+                    height: 36
+                    color: index === 0 ? "#102033" : (index % 2 === 0 ? "#0A0F17" : "#0D131D")
+
+                    // Cyan accent bar on NEXT track
+                    Rectangle {
+                        visible: index === 0
+                        anchors.left: parent.left
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        width: 3
+                        color: "#38BDF8"
+                    }
+
+                    // Hairline bottom divider
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        height: 1
+                        color: "#1B2432"
+                    }
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: 8
-                        anchors.rightMargin: 6
-                        spacing: 8
+                        anchors.leftMargin: index === 0 ? 8 : 6
+                        anchors.rightMargin: 4
+                        spacing: 6
 
-                        Rectangle {
-                            Layout.preferredWidth: 34
-                            Layout.preferredHeight: 22
-                            radius: 4
-                            color: index === 0 ? "#0c3a54" : "#1a2232"
-                            Text {
-                                anchors.centerIn: parent
-                                text: index === 0 ? qsTr("SIG") : ("#" + modelData.position)
-                                color: index === 0 ? "#7dd3fc" : "#94a3b8"
-                                font.bold: true
-                                font.pixelSize: 9
-                            }
+                        Text {
+                            Layout.preferredWidth: 28
+                            horizontalAlignment: Text.AlignHCenter
+                            text: index === 0 ? qsTr("SIG") : ("#" + modelData.position)
+                            color: index === 0 ? "#7DD3FC" : "#64748B"
+                            font.bold: true
+                            font.pixelSize: 9
                         }
 
                         ColumnLayout {
                             Layout.fillWidth: true
-                            spacing: 1
+                            spacing: 0
                             Text {
                                 Layout.fillWidth: true
                                 text: modelData.title
-                                color: "#f8fafc"
+                                color: "#F8FAFC"
                                 font.bold: true
                                 font.pixelSize: 11
                                 elide: Text.ElideRight
@@ -400,39 +363,39 @@ Rectangle {
                             Text {
                                 Layout.fillWidth: true
                                 text: (modelData.artist ? modelData.artist + "  ·  " : "") + modelData.bpm + " BPM  ·  " + modelData.duration
-                                color: "#94a3b8"
+                                color: "#94A3B8"
                                 font.pixelSize: 9
                                 elide: Text.ElideRight
                             }
                         }
 
-                        Skin.Button {
-                            Layout.preferredWidth: 28
-                            Layout.preferredHeight: 28
-                            enabled: index > 0
-                            backgroundColor: "#1c2536"
-                            normalColor: enabled ? "#e2e8f0" : "#475569"
-                            font.bold: true
-                            text: "▲"
+                        IconActionBtn {
+                            Layout.preferredWidth: 26
+                            Layout.preferredHeight: 26
+                            iconSize: 14
+                            iconPath: "images/icons/tabler/chevron-up.svg"
+                            tipText: qsTr("Subir")
+                            enabledBtn: index > 0
+                            baseColor: "#141C29"
                             onClicked: Mixxx.MobileLibrary.moveAutoDjTrack(modelData.row, modelData.row - 1)
                         }
-                        Skin.Button {
-                            Layout.preferredWidth: 28
-                            Layout.preferredHeight: 28
-                            enabled: index < queueList.count - 1
-                            backgroundColor: "#1c2536"
-                            normalColor: enabled ? "#e2e8f0" : "#475569"
-                            font.bold: true
-                            text: "▼"
+                        IconActionBtn {
+                            Layout.preferredWidth: 26
+                            Layout.preferredHeight: 26
+                            iconSize: 14
+                            iconPath: "images/icons/tabler/chevron-down.svg"
+                            tipText: qsTr("Bajar")
+                            enabledBtn: index < queueList.count - 1
+                            baseColor: "#141C29"
                             onClicked: Mixxx.MobileLibrary.moveAutoDjTrack(modelData.row, modelData.row + 1)
                         }
-                        Skin.Button {
-                            Layout.preferredWidth: 28
-                            Layout.preferredHeight: 28
-                            backgroundColor: "#3b1219"
-                            normalColor: "#fca5a5"
-                            font.bold: true
-                            text: "✕"
+                        IconActionBtn {
+                            Layout.preferredWidth: 26
+                            Layout.preferredHeight: 26
+                            iconSize: 13
+                            iconPath: "images/icons/tabler/x.svg"
+                            tipText: qsTr("Quitar de la cola")
+                            danger: true
                             onClicked: Mixxx.MobileLibrary.removeAutoDjTrack(modelData.row)
                         }
                     }
@@ -442,10 +405,10 @@ Rectangle {
             Text {
                 anchors.centerIn: parent
                 visible: Mixxx.MobileLibrary.autoDjQueueCount === 0
-                color: "#64748b"
+                color: "#64748B"
                 font.pixelSize: 12
                 horizontalAlignment: Text.AlignHCenter
-                text: qsTr("La cola de AutoMix está vacía.\nUsa 'LISTA / CAJA' arriba o '+ AUTO' en la Biblioteca para elegir qué música sonará.")
+                text: qsTr("La cola de AutoMix esta vacia.\nUsa el icono de lista/caja arriba o '+ AUTO' en la Biblioteca.")
             }
         }
     }
@@ -482,19 +445,34 @@ Rectangle {
                     font.bold: true
                     font.pixelSize: 13
                 }
-                Skin.Button {
+                Rectangle {
                     Layout.preferredHeight: 26
-                    Layout.preferredWidth: 28
-                    backgroundColor: "#1E293B"
-                    normalColor: "#E2E8F0"
-                    text: "✕"
-                    onClicked: collectionPickerPopup.close()
+                    Layout.preferredWidth: 26
+                    radius: 6
+                    color: closePickerMa.pressed ? "#334155" : "#1E293B"
+                    border.color: "#334155"
+                    border.width: 1
+
+                    Image {
+                        anchors.centerIn: parent
+                        width: 14
+                        height: 14
+                        source: Qt.resolvedUrl("images/icons/tabler/x.svg")
+                        sourceSize.width: 28
+                        sourceSize.height: 28
+                        fillMode: Image.PreserveAspectFit
+                    }
+                    MouseArea {
+                        id: closePickerMa
+                        anchors.fill: parent
+                        onClicked: collectionPickerPopup.close()
+                    }
                 }
             }
 
             Text {
                 Layout.fillWidth: true
-                text: qsTr("Al elegir una Lista o Caja se reemplaza la cola actual para que puedas revisarla y luego pulsar ACTIVAR EN DJ.")
+                text: qsTr("Al elegir una Lista o Caja se reemplaza la cola actual para que puedas revisarla y luego pulsar ACTIVAR.")
                 color: "#94A3B8"
                 font.pixelSize: 10
                 wrapMode: Text.WordWrap

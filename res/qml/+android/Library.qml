@@ -928,7 +928,7 @@ Item {
 
                         Text {
                             Layout.fillWidth: true
-                            text: qsTr("Crates y Subcrates · Sincronizado con _Serato_")
+                            text: qsTr("Cajas y subcajas")
                             color: "#78909c"
                             font.pixelSize: 8
                             elide: Text.ElideRight
@@ -944,14 +944,14 @@ Item {
                             Rectangle {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
-                                radius: 3
+                                radius: 4
                                 color: "#2b1d12"
                                 border.color: "#ff9100"
                                 border.width: 1
 
                                 Text {
                                     anchors.centerIn: parent
-                                    text: qsTr("+ Crate")
+                                    text: qsTr("+ Caja")
                                     color: "#ffcc80"
                                     font.bold: true
                                     font.pixelSize: 9
@@ -968,7 +968,7 @@ Item {
                             Rectangle {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
-                                radius: 3
+                                radius: 4
                                 color: "#131c24"
                                 border.color: "#64748b"
                                 border.width: 1
@@ -992,7 +992,7 @@ Item {
                             Rectangle {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
-                                radius: 3
+                                radius: 4
                                 color: "#0d2938"
                                 border.color: "#00b0ff"
                                 border.width: 1
@@ -1009,112 +1009,53 @@ Item {
                                     onClicked: smartPlaylistDialog.open()
                                 }
                             }
-                        }
 
-                        // Sync _Serato_ Subcrates & SmartCrates (bidirectional with PC via DriveSync)
-                        Rectangle {
-                            id: syncCratesBtn
-                            property string syncMsg: ""
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 24
-                            Layout.minimumHeight: 24
-                            Layout.maximumHeight: 24
-                            radius: 4
-                            color: syncCratesMa.pressed ? "#1E3A5F" : "#111D2D"
-                            border.color: syncMsg.length > 0 ? "#22C55E" : "#3898EC"
-                            border.width: 1
+                            // Compact SVG sync button in the same row (no wasted vertical space)
+                            Rectangle {
+                                id: syncCratesBtn
+                                property string syncMsg: ""
+                                Layout.preferredWidth: 28
+                                Layout.fillHeight: true
+                                radius: 4
+                                color: syncCratesMa.pressed ? "#1E3A5F" : "#111D2D"
+                                border.color: syncMsg.length > 0 ? "#22C55E" : "#3898EC"
+                                border.width: 1
 
-                            Timer {
-                                id: autoSeratoSyncTimer
-                                interval: 2500
-                                running: true
-                                repeat: false
-                                onTriggered: Mixxx.MobileLibrary.syncSeratoCratesFromDisk()
-                            }
-                            Timer {
-                                id: syncMsgClearTimer
-                                interval: 4000
-                                repeat: false
-                                onTriggered: syncCratesBtn.syncMsg = ""
-                            }
+                                ToolTip.visible: syncCratesMa.containsPress || syncMsg.length > 0
+                                ToolTip.text: syncMsg.length > 0 ? syncMsg : qsTr("Sincronizar cajas")
+                                ToolTip.delay: 0
 
-                            Text {
-                                anchors.centerIn: parent
-                                width: parent.width - 10
-                                horizontalAlignment: Text.AlignHCenter
-                                elide: Text.ElideRight
-                                text: syncCratesBtn.syncMsg.length > 0
-                                        ? syncCratesBtn.syncMsg
-                                        : qsTr("Sincronizar Crates _Serato_")
-                                color: syncCratesBtn.syncMsg.length > 0 ? "#86EFAC" : "#93C5FD"
-                                font.bold: true
-                                font.pixelSize: 9
-                            }
-                            MouseArea {
-                                id: syncCratesMa
-                                anchors.fill: parent
-                                onClicked: {
-                                    syncCratesBtn.syncMsg = Mixxx.MobileLibrary.syncSeratoCratesFromDisk();
-                                    syncMsgClearTimer.restart();
+                                Timer {
+                                    id: autoSeratoSyncTimer
+                                    interval: 2500
+                                    running: true
+                                    repeat: false
+                                    onTriggered: Mixxx.MobileLibrary.syncSeratoCratesFromDisk()
                                 }
-                            }
-                        }
-
-                        // Integrated AutoMix Tab Entry in Sidebar
-                        Rectangle {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 32
-                            Layout.minimumHeight: 32
-                            Layout.maximumHeight: 32
-                            radius: 4
-                            color: root.showAutoMixView
-                                    ? "#123524"
-                                    : (Mixxx.MobileLibrary.autoDjEnabled ? "#0d261a" : "#151b26")
-                            border.color: root.showAutoMixView || Mixxx.MobileLibrary.autoDjEnabled
-                                    ? "#22c55e"
-                                    : "#2c3648"
-                            border.width: root.showAutoMixView ? 2 : 1
-
-                            RowLayout {
-                                anchors.fill: parent
-                                anchors.leftMargin: 8
-                                anchors.rightMargin: 8
-                                spacing: 6
-
-                                Text {
-                                    text: Mixxx.MobileLibrary.autoDjEnabled ? "●" : "⚡"
-                                    color: "#22c55e"
-                                    font.bold: true
-                                    font.pixelSize: 11
+                                Timer {
+                                    id: syncMsgClearTimer
+                                    interval: 3500
+                                    repeat: false
+                                    onTriggered: syncCratesBtn.syncMsg = ""
                                 }
-                                Text {
-                                    Layout.fillWidth: true
-                                    text: qsTr("AutoMix")
-                                    color: root.showAutoMixView || Mixxx.MobileLibrary.autoDjEnabled ? "#86efac" : "#e2e8f0"
-                                    font.bold: true
-                                    font.pixelSize: 11
-                                    elide: Text.ElideRight
+
+                                Image {
+                                    anchors.centerIn: parent
+                                    width: 14
+                                    height: 14
+                                    source: Qt.resolvedUrl("images/icons/tabler/rotate.svg")
+                                    sourceSize.width: 28
+                                    sourceSize.height: 28
+                                    fillMode: Image.PreserveAspectFit
+                                    smooth: true
                                 }
-                                Rectangle {
-                                    Layout.preferredHeight: 18
-                                    Layout.preferredWidth: Math.max(24, autoCountLbl.implicitWidth + 10)
-                                    radius: 4
-                                    color: Mixxx.MobileLibrary.autoDjQueueCount > 0 ? "#16a34a" : "#252f40"
-                                    Text {
-                                        id: autoCountLbl
-                                        anchors.centerIn: parent
-                                        text: Mixxx.MobileLibrary.autoDjQueueCount
-                                        color: "#ffffff"
-                                        font.bold: true
-                                        font.pixelSize: 9
+                                MouseArea {
+                                    id: syncCratesMa
+                                    anchors.fill: parent
+                                    onClicked: {
+                                        syncCratesBtn.syncMsg = Mixxx.MobileLibrary.syncSeratoCratesFromDisk();
+                                        syncMsgClearTimer.restart();
                                     }
-                                }
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                onClicked: {
-                                    root.librarySourceMode = 0;
-                                    root.showAutoMixView = true;
                                 }
                             }
                         }
@@ -1683,19 +1624,57 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        height: 18
+        height: 20
         color: "#0C1017"
         border.color: "#1E2633"
         border.width: 1
         z: 5
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.left: parent.left
-            anchors.leftMargin: (root.librarySourceMode === 0 && sideBarSplitView.visible) ? (sideBarSplitView.width + 10) : 10
-            color: "#94A3B8"
-            font.pixelSize: 10
-            font.family: "monospace"
-            text: (browser ? browser.activeLabel : qsTr("Biblioteca")) + "  ·  " + ((typeof trackList !== "undefined" && trackList && trackList.model) ? trackList.model.rowCount() + " canciones" : "")
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 10
+            anchors.rightMargin: 10
+            spacing: 10
+
+            // Left zone: AutoMix queue status
+            Text {
+                Layout.fillWidth: true
+                elide: Text.ElideRight
+                color: Mixxx.MobileLibrary.autoDjSourceLabel.length > 0 ? "#93C5FD" : "#CBD5E1"
+                font.pixelSize: 10
+                font.family: "monospace"
+                text: {
+                    const cnt = Mixxx.MobileLibrary.autoDjQueueCount;
+                    const src = Mixxx.MobileLibrary.autoDjSourceLabel;
+                    const flow = (typeof autoMixPanel !== "undefined" && autoMixPanel && autoMixPanel.flowStatus.length > 0)
+                            ? ("  ·  " + autoMixPanel.flowStatus)
+                            : "";
+                    if (src.length > 0) {
+                        return qsTr("AutoMix: %1 · %2 pistas").arg(src).arg(cnt) + flow;
+                    }
+                    if (cnt === 0) {
+                        return qsTr("AutoMix: cola vacia") + flow;
+                    }
+                    return qsTr("Cola manual · %1 pistas").arg(cnt) + flow;
+                }
+            }
+
+            // Hairline divider separating AutoMix and Library status
+            Rectangle {
+                Layout.preferredWidth: 1
+                Layout.preferredHeight: 12
+                color: "#2A3547"
+            }
+
+            // Right zone: active Library source & total tracks
+            Text {
+                color: "#94A3B8"
+                font.pixelSize: 10
+                font.family: "monospace"
+                horizontalAlignment: Text.AlignRight
+                elide: Text.ElideRight
+                text: (browser ? browser.activeLabel : qsTr("Biblioteca")) + "  ·  " + ((typeof trackList !== "undefined" && trackList && trackList.model) ? trackList.model.rowCount() + " canciones" : "")
+            }
         }
     }
 }

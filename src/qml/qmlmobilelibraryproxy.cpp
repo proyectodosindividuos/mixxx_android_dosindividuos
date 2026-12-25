@@ -2054,7 +2054,14 @@ void QmlMobileLibraryProxy::setAutoDjTransitionSeconds(int seconds) {
 int QmlMobileLibraryProxy::autoDjTransitionMode() const {
     const_cast<QmlMobileLibraryProxy*>(this)->ensureAutoDjConnections();
     AutoDJProcessor* pProcessor = autoDjProcessor();
-    return pProcessor ? static_cast<int>(pProcessor->getTransitionMode()) : 0;
+    if (!pProcessor) {
+        return 0;
+    }
+    const int mode = static_cast<int>(pProcessor->getTransitionMode());
+    // Skip-silence is always enforced for Fixed mode; expose FixedSkipSilence (3) as Fixed (2) in UI.
+    return (mode == static_cast<int>(AutoDJProcessor::TransitionMode::FixedSkipSilence))
+            ? static_cast<int>(AutoDJProcessor::TransitionMode::FixedFullTrack)
+            : mode;
 }
 
 void QmlMobileLibraryProxy::setAutoDjTransitionMode(int mode) {
@@ -2063,9 +2070,13 @@ void QmlMobileLibraryProxy::setAutoDjTransitionMode(int mode) {
     if (!pProcessor) {
         return;
     }
-    const int clamped = std::clamp(mode,
+    int clamped = std::clamp(mode,
             0,
             static_cast<int>(AutoDJProcessor::TransitionMode::Sections));
+    // Always enforce silence skipping whenever Fixed mode (2) is selected.
+    if (clamped == static_cast<int>(AutoDJProcessor::TransitionMode::FixedFullTrack)) {
+        clamped = static_cast<int>(AutoDJProcessor::TransitionMode::FixedSkipSilence);
+    }
     const auto newMode = static_cast<AutoDJProcessor::TransitionMode>(clamped);
     pProcessor->setTransitionMode(newMode);
     if (const UserSettingsPointer pConfig = QmlConfigProxy::get()) {
